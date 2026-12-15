@@ -137,7 +137,9 @@ const rootRoute = createRootRoute({
       <Outlet />
       {!isPhasePreviewFrame() && (
         <React.Suspense fallback={null}>
-          <TanStackRouterDevtools />
+          <TanStackRouterDevtools
+            toggleButtonProps={{ style: { bottom: 64 } }}
+          />
         </React.Suspense>
       )}
     </App>
@@ -407,6 +409,8 @@ const projectIdeaNewRedirectRoute = createRoute({
 const projectSurveyNewSearchSchema = yup.object({
   idea_id: yup.string().optional(),
   go_back: yup.string().optional(),
+  answer_field_id: yup.string().optional(),
+  answer_value: yup.string().optional(),
 });
 
 type ProjectSurveyNewSearchParams = yup.InferType<

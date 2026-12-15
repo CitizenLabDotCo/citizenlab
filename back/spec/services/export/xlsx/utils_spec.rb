@@ -71,6 +71,7 @@ describe Export::Xlsx::Utils do
         "trailing-quotes''"                   | 'trailing-quotes'
         'too_long......................|....' | 'too_long......................|'
         'With illegal characters \/*?:[]'     | 'With illegal characters '
+        "#{'A' * 30}'s plan"                  | ('A' * 30)
       end
 
       with_them do

@@ -1,3 +1,9 @@
+import {
+  addJump,
+  closeLogicModal,
+  openLogicModal,
+  setPageNext,
+} from './logicModal';
 import { createSurveyProject } from './utils';
 
 describe('Survey logic conflict', () => {
@@ -29,43 +35,32 @@ describe('Survey logic conflict', () => {
     cy.visit(`/admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
     cy.dataCy('e2e-field-row').should('have.length', 3);
 
-    // Add a new page
+    // The logic below goes to these pages before they are saved. The helper
+    // moves each new page down after dropping it, which needs the canvas to
+    // have settled.
     cy.wait(1000);
     cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 4);
-
-    // Add another page
     cy.wait(1000);
     cy.addItemToFormBuilder('#toolbox_page');
     cy.dataCy('e2e-field-row').should('have.length', 5);
 
-    // Save
-    // TODO: this should not be necessary, but it is because of a bug
-    // where we can't change survey logic until we save the survey
-    // See https://www.notion.so/govocal/Cannot-add-survey-logic-sometimes-1929663b7b268020a8b4c9fb6912269a
-    cy.get('form').submit();
-    // Make sure we see "Survey successfully saved" message
-    cy.get('[data-testid="feedbackSuccessMessage"]');
-
     // Point first page to third page
-    cy.dataCy('e2e-field-row').first().click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
-    cy.dataCy('e2e-add-rule-button').click();
-    cy.dataCy('e2e-rule-input-select').find('select').select('Page 3');
+    openLogicModal(() => cy.dataCy('e2e-field-row').first());
+    setPageNext('Page 3');
+    closeLogicModal();
 
-    // Open settings first question
-    cy.dataCy('e2e-field-row').eq(1).click();
-    cy.dataCy('e2e-form-builder-logic-tab').click();
+    // Open the logic of the first question
+    openLogicModal(() => cy.dataCy('e2e-field-row').eq(1));
 
-    // Point first option to page 2
-    cy.dataCy('e2e-add-rule-button').first().click();
-    cy.dataCy('e2e-rule-input-select').first().find('select').select('Page 2');
+    // Point first option to page 2 (a new rule starts on it)
+    addJump({ goTo: 'Page 2' });
 
     // Set no answer to go to survey end
-    cy.dataCy('e2e-add-rule-button').eq(2).click();
-    cy.dataCy('e2e-rule-input-select').eq(1).find('select').select('Ending');
+    addJump({ operator: 'is not answered', goTo: 'Ending' });
+    closeLogicModal();
 
-    // Save again
+    // Save
     cy.get('form').submit();
     cy.get('[data-testid="feedbackSuccessMessage"]');
 

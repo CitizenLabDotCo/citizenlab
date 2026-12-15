@@ -344,6 +344,11 @@ export default defineMessages({
     defaultMessage:
       'The total number of pages in the PDF must be evenly divisible by the specified number of pages per form.',
   },
+  bulk_import_pdf_forms_not_read: {
+    id: 'app.errors.bulk_import_pdf_forms_not_read',
+    defaultMessage:
+      'No answers could be read, so no input was created. Form number (pages): {value}. Check these pages, then upload only these pages again or enter the answers by hand.',
+  },
   bulk_import_user_not_valid: {
     id: 'app.errors.bulk_import_user_not_valid',
     defaultMessage:

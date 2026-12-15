@@ -52,10 +52,12 @@ function convertBlobToFile(blob: Blob, fileName: string) {
 }
 
 export async function convertUrlToUploadFile(
-  url: string,
+  url: string | null | undefined,
   fileId?: string | null,
   filename?: string | null
 ) {
+  if (!url) return null;
+
   const headers = new Headers();
   headers.append('cache-control', 'no-cache');
   headers.append('pragma', 'no-cache');

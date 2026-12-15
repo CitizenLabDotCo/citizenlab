@@ -1,0 +1,341 @@
+/* The rest state of each method story. The stage (grey, 195 px high) is the method card's art slot. */
+
+.illustration {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-8);
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* A resident-side surface: radius 8, hairline, popover shadow. */
+.surface {
+  box-sizing: border-box;
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-panel);
+  box-shadow: var(--gv-shadow-dropdown);
+}
+
+/* Figma widths per method are set below. */
+.card {
+  composes: surface;
+  display: flex;
+  flex-direction: column;
+}
+
+.padded {
+  padding: var(--gv-space-16);
+}
+
+.compact {
+  padding: var(--gv-space-12);
+}
+
+.title {
+  composes: uiStrong from '../typography.module.css';
+  color: var(--gv-text-body);
+}
+
+.text {
+  composes: ui from '../typography.module.css';
+  color: var(--gv-text-body);
+}
+
+.meta {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-secondary);
+}
+
+.accent {
+  composes: small from '../typography.module.css';
+  color: var(--gv-text-link);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+}
+
+/* Front-office initials avatar: a quiet grey disc. */
+.avatar {
+  composes: small from '../typography.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-20);
+  height: var(--gv-size-20);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-secondary);
+}
+
+/* Progress bars: the light blue on the track grey. */
+.bar {
+  height: var(--gv-space-4);
+  overflow: hidden;
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-track);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gv-component-method-illustration-accent);
+}
+
+/* Ideation */
+.ideation .card {
+  width: 214px; /* Figma */
+  gap: var(--gv-space-2);
+}
+
+/* Survey */
+.survey .card {
+  width: 250px; /* Figma */
+  gap: var(--gv-space-8);
+}
+
+.faces {
+  display: flex;
+  gap: var(--gv-space-10);
+  color: var(--gv-icon-secondary);
+}
+
+.face {
+  width: var(--gv-size-28);
+  height: var(--gv-size-28);
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.face circle:first-child {
+  fill: var(--gv-surface-panel);
+  stroke: var(--gv-border-strong);
+}
+
+/* Proposals */
+.proposals .card {
+  width: 260px; /* Figma */
+  gap: var(--gv-space-8);
+}
+
+.votes {
+  composes: ui from '../typography.module.css';
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gv-space-4);
+  color: var(--gv-text-secondary);
+}
+
+.votes svg {
+  color: var(--gv-icon-secondary);
+}
+
+.count {
+  composes: uiStrong from '../typography.module.css';
+  color: var(--gv-text-link);
+}
+
+/* Front-office status chip: outline in the status colour. */
+.status {
+  composes: small from '../typography.module.css';
+  padding: 0 var(--gv-space-8);
+  border: var(--gv-border-width-1) solid var(--gv-border-accent);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-link);
+}
+
+/* Document annotation: a comment pinned to the text's lower-right corner. */
+.document {
+  position: relative;
+  padding-bottom: var(--gv-space-20);
+}
+
+.document .card {
+  width: 274px; /* Figma */
+  gap: var(--gv-space-8);
+}
+
+.passage {
+  composes: small from '../typography.module.css';
+  display: flex;
+  flex-direction: column;
+  color: var(--gv-text-secondary);
+}
+
+.highlight {
+  color: var(--gv-text-link);
+  text-decoration: underline;
+}
+
+.comment {
+  composes: surface row;
+  composes: small from '../typography.module.css';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: var(--gv-space-6) var(--gv-space-10);
+  color: var(--gv-text-body);
+}
+
+/* Poll */
+.poll .card {
+  min-width: 278px; /* Figma; longer answers widen it */
+  gap: var(--gv-space-12);
+}
+
+.options {
+  display: flex;
+  gap: var(--gv-space-6);
+}
+
+.option {
+  composes: ui from '../typography.module.css';
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-6);
+  height: var(--gv-size-32);
+  padding: 0 var(--gv-space-10);
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-4);
+  color: var(--gv-text-body);
+}
+
+.chosen {
+  border: var(--gv-border-width-2) solid var(--gv-border-selected);
+  color: var(--gv-text-link);
+}
+
+.chosen svg {
+  width: var(--gv-size-icon-14);
+}
+
+.radio {
+  box-sizing: border-box;
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  border: var(--gv-border-width-1) solid var(--gv-border-control);
+  border-radius: var(--gv-radius-full);
+}
+
+/* Voting */
+.voting .card {
+  flex-direction: row;
+  width: 266px; /* Figma */
+  gap: var(--gv-space-10);
+  padding: var(--gv-space-8);
+}
+
+.rank {
+  composes: small from '../typography.module.css';
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--gv-size-36);
+  height: var(--gv-size-48);
+  padding: var(--gv-space-6);
+  border-radius: var(--gv-radius-4);
+  background: var(--gv-surface-muted);
+  color: var(--gv-text-secondary);
+}
+
+.result {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gv-space-2);
+  min-width: 0;
+}
+
+/* Common ground */
+.commonGround .card {
+  min-width: 278px; /* Figma; longer answers widen it */
+  gap: var(--gv-space-8);
+  padding: var(--gv-space-14);
+}
+
+.commonGround .option {
+  padding: 0 var(--gv-space-8);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-surface-muted);
+  color: var(--gv-icon-inverse);
+}
+
+.mark svg {
+  width: 10px; /* fits the 16 px disc */
+  height: 10px;
+}
+
+.agree {
+  background: var(--gv-chart-agree);
+}
+
+.disagree {
+  background: var(--gv-surface-danger-strong);
+}
+
+/* Information */
+.information .card {
+  width: 248px; /* Figma */
+  gap: var(--gv-space-12);
+  white-space: normal;
+}
+
+.step {
+  composes: smallStrong from '../typography.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gv-size-24);
+  height: var(--gv-size-24);
+  border-radius: var(--gv-radius-full);
+  background: var(--gv-component-method-illustration-accent);
+  color: var(--gv-text-inverse);
+}
+
+.phase {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gv-space-8);
+}
+
+.phaseTitle {
+  composes: uiStrong from '../typography.module.css';
+  display: block;
+  color: var(--gv-text-link);
+}
+
+/* Volunteering */
+.volunteering .card {
+  width: 238px; /* Figma */
+  overflow: hidden;
+}
+
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 62px; /* Figma */
+  background: var(--gv-surface-muted);
+  color: var(--gv-icon-tertiary);
+}
+
+.cause {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gv-space-12) var(--gv-space-12) var(--gv-space-10);
+}

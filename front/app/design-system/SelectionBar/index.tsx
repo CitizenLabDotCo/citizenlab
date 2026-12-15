@@ -12,7 +12,8 @@ import '../tokens.css';
 
 type SelectionBarProps = {
   count: number;
-  // The batch actions: secondary Buttons, size 28, with a leading icon.
+  // The batch actions: secondary Buttons, size 28 and isCompact, with a
+  // leading icon.
   children: ReactNode;
   onClearSelection: () => void;
 };

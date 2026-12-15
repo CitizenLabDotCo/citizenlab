@@ -15,6 +15,11 @@ module ContentBuilder
       RENDER_TIMEOUT_SECONDS = 90
       OPEN_TIMEOUT_SECONDS = 5
       SECRET_HEADER = 'X-Renderer-Secret'
+      # A busy or stopping task answers 503 or refuses the connection. Each attempt
+      # looks the name up again and may reach another task, so a few tries a moment
+      # apart usually get through. A timeout is not retried: the work may have run.
+      RETRIES = 2
+      RETRY_DELAY_SECONDS = 2
 
       class Error < StandardError; end
 
@@ -33,14 +38,8 @@ module ContentBuilder
       def build(source:, manifest:, messages:, locales:)
         raise Unavailable, 'CUSTOM_BLOCK_RENDERER_SECRET is not configured.' if @secret.blank?
 
-        response = connection.post('/build') do |request|
-          request.body = {
-            source: source,
-            manifest: manifest,
-            messages: messages,
-            locales: locales
-          }.to_json
-        end
+        body = { source: source, manifest: manifest, messages: messages, locales: locales }.to_json
+        response = with_retries { connection.post('/build', body) }
 
         unless response.success?
           raise Unavailable, "The renderer responded with #{response.status}: #{response.body.to_s.truncate(200)}"
@@ -62,17 +61,16 @@ module ContentBuilder
       def render(target:, locale:, layout_id:, app_origin:, token:, api_origin: nil, screenshot: true)
         raise Unavailable, 'CUSTOM_BLOCK_RENDERER_SECRET is not configured.' if @secret.blank?
 
-        response = render_connection.post('/render') do |request|
-          request.body = {
-            target: target,
-            locale: locale,
-            layoutId: layout_id,
-            appOrigin: app_origin,
-            apiOrigin: api_origin,
-            token: token,
-            screenshot: screenshot
-          }.to_json
-        end
+        body = {
+          target: target,
+          locale: locale,
+          layoutId: layout_id,
+          appOrigin: app_origin,
+          apiOrigin: api_origin,
+          token: token,
+          screenshot: screenshot
+        }.to_json
+        response = with_retries { render_connection.post('/render', body) }
 
         unless response.success?
           raise Unavailable, "The renderer responded with #{response.status}: #{response.body.to_s.truncate(200)}"
@@ -90,7 +88,7 @@ module ContentBuilder
       def sdk_declarations
         raise Unavailable, 'CUSTOM_BLOCK_RENDERER_SECRET is not configured.' if @secret.blank?
 
-        response = connection.get('/sdk/v1.d.ts')
+        response = with_retries { connection.get('/sdk/v1.d.ts') }
         unless response.success?
           raise Unavailable, "The renderer responded with #{response.status} for the SDK declarations."
         end
@@ -107,6 +105,19 @@ module ContentBuilder
       end
 
       private
+
+      def with_retries
+        (RETRIES + 1).times do |attempt|
+          last_attempt = attempt == RETRIES
+          begin
+            response = yield
+            return response if response.status != 503 || last_attempt
+          rescue Faraday::ConnectionFailed
+            raise if last_attempt
+          end
+          sleep RETRY_DELAY_SECONDS
+        end
+      end
 
       def render_connection
         @render_connection ||= build_connection(RENDER_TIMEOUT_SECONDS)

@@ -2,6 +2,9 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
+    # The jump conditions the form builder offers on a number question, each printed as a line.
+    NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
+
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
       @all_fields = all_fields
@@ -37,15 +40,21 @@ module BulkImportIdeas::Exporters
         page_field = group.find { |f| f[:input_type] == 'page' }
         next unless page_field
 
-        logic_fields = @logic_fields_per_page[page_field[:id]]
-        next if logic_fields.blank?
-
-        instructions_html = build_logic_instructions_html(logic_fields, fields)
+        instructions_html = build_logic_instructions(page_field[:id], fields)
         next if instructions_html.blank?
 
         # Attach to the last question, or to the page itself if there are no questions
         target = group.reverse.find { |f| f[:input_type] != 'page' } || page_field
         target[:logic_instructions] = instructions_html
+      end
+    end
+
+    # Attach the display condition of each question and page, printed under its title. Only the
+    # conditions the form builder can make are printed: one condition on one earlier question.
+    def attach_display_instructions(fields)
+      fields.each do |field|
+        instruction = display_instruction(field, fields)
+        field[:display_instruction] = instruction if instruction
       end
     end
 
@@ -57,41 +66,27 @@ module BulkImportIdeas::Exporters
         @section_labels[page.id] = logic_t('logic_section', letter: index_to_letter(index))
       end
 
-      @option_id_map = {}
-      @printable_fields.each do |field|
-        field.options.each { |opt| @option_id_map[opt.id] = opt }
-      end
-
-      @logic_fields_per_page = Hash.new { |h, k| h[k] = [] }
-      current_page_id = nil
-      @printable_fields.each do |field|
-        if field.page?
-          current_page_id = field.id
-          @logic_fields_per_page[current_page_id] << field if field.logic? && field.logic['next_page_id'].present?
-        elsif field.logic? && field.logic['rules'].present?
-          @logic_fields_per_page[current_page_id] << field
-        end
-      end
+      @questions = @printable_fields.reject(&:page?).index_by(&:id)
+      @walker = FormLogic.walker(@printable_fields.select(&:id))
+      @logic_pages = @walker.pages.index_by(&:id)
     end
 
+    # A to Z, then AA, AB and so on, like spreadsheet columns
     def index_to_letter(index)
-      ('A'..'Z').to_a[index] || (index + 1).to_s
+      index.times.reduce('A') { |letters, _| letters.next }
     end
 
-    def build_logic_instructions_html(logic_fields, field_hashes)
-      lines = logic_fields.flat_map do |field|
-        if field.page?
-          page_logic_instruction(field)
-        else
-          question_logic_instructions(field, field_hashes)
-        end
-      end
+    def build_logic_instructions(page_id, field_hashes)
+      page = @logic_pages[page_id]
+      return if page.nil?
 
-      lines.compact.join('<br>')
+      # The page default goes last: respondents follow it only when no question rule applies.
+      lines = page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+      lines << page_logic_instruction(page.next_target) if page.next_target
+      lines.compact.join('<br>').presence
     end
 
-    def page_logic_instruction(field)
-      target_id = field.logic['next_page_id']
+    def page_logic_instruction(target_id)
       if end_page?(target_id)
         "<em>#{logic_t('logic_no_further_questions')}</em>"
       else
@@ -100,33 +95,139 @@ module BulkImportIdeas::Exporters
       end
     end
 
-    def question_logic_instructions(field, field_hashes)
-      question_num = field_hashes.find { |f| f[:id] == field.id }&.dig(:question_number_int)
-      return [] unless question_num
+    # One line per answer on the printed form (each option or scale value, then no answer)
+    # that jumps: the first jump of the page that only depends on this question and matches
+    # that answer, as respondents would follow it.
+    def question_logic_instructions(page, question_id, field_hashes)
+      question = @questions[question_id]
+      question_num = field_hashes.find { |f| f[:id] == question_id }&.dig(:question_number_int)
+      return [] unless question && question_num
 
-      sorted_rules = field.logic['rules']&.sort_by do |rule|
-        opt = @option_id_map[rule['if'].to_s]
-        opt ? field.options.index(opt) : Float::INFINITY
-      end
+      jumps = jumps_using_only(page, question_id)
+      return [] if jumps.empty?
+      return number_logic_instructions(jumps, question_num) if question.input_type == 'number'
 
-      sorted_rules&.filter_map do |rule|
-        option = @option_id_map[rule['if'].to_s]
-        next unless option
-
-        letter = index_to_letter(field.options.index(option))
-        target_id = rule['goto_page_id']
-
-        if end_page?(target_id)
-          "<em>#{logic_t('logic_if_answered_end', option: letter, question: question_num)}</em>"
-        else
-          label = @section_labels[target_id]
-          "<em>#{logic_t('logic_if_answered_go_to', option: letter, question: question_num, section: label)}</em>" if label
-        end
+      (printed_answers(question) + [:no_answer]).filter_map do |answer|
+        answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
+        jump = @walker.matching_jump(jumps, answers)
+        jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
     end
 
+    # A number question has too many answers to list, so each of its jumps gets a line, in the
+    # order respondents follow them: the first that applies wins.
+    def number_logic_instructions(jumps, question_num)
+      lines = jumps.filter_map do |jump|
+        leaf = jump['when']
+        next unless leaf.is_a?(Hash) && NUMBER_JUMP_OPERATORS.include?(leaf['op'])
+
+        number_jump_instruction(leaf, question_num, jump['goto'])
+      end
+      return lines if lines.size < 2
+
+      ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
+    end
+
+    def number_jump_instruction(leaf, question_num, target_id)
+      params = { question: question_num, value: number_label(leaf['value']) }
+      operator = leaf['op'] == 'absent' ? 'not_answered' : "number_#{leaf['op']}"
+      return "<em>#{logic_t("logic_if_#{operator}_end", **params)}</em>" if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      label && "<em>#{logic_t("logic_if_#{operator}_go_to", **params, section: label)}</em>"
+    end
+
+    # Written as the form's language writes numbers, without a zero decimal part: 18.0 prints as
+    # 18, and 1250.5 as 1,250.5 in English and 1.250,5 in Dutch.
+    def number_label(value)
+      return if value.nil?
+
+      value = value.to_i if value.is_a?(Float) && value == value.to_i
+      ActiveSupport::NumberHelper.number_to_delimited(value, locale: @locale)
+    end
+
+    def jumps_using_only(page, question_id)
+      page.jumps.select do |jump|
+        FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [question_id]
+      end
+    end
+
+    def printed_answers(question)
+      return (1..question.maximum.to_i).to_a if question.supports_linear_scale?
+
+      question.options.map(&:answer_key)
+    end
+
+    def answer_value(question, answer)
+      question.supports_multiple_selection? ? [answer] : answer
+    end
+
+    def answer_logic_instruction(question, answer, question_num, target_id)
+      if answer == :no_answer
+        return "<em>#{logic_t('logic_if_not_answered_end', question: question_num)}</em>" if end_page?(target_id)
+
+        label = @section_labels[target_id]
+        return label && "<em>#{logic_t('logic_if_not_answered_go_to', question: question_num, section: label)}</em>"
+      end
+
+      option = answer_label(question, answer)
+      return unless option
+      return "<em>#{logic_t('logic_if_answered_end', option: option, question: question_num)}</em>" if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      "<em>#{logic_t('logic_if_answered_go_to', option: option, question: question_num, section: label)}</em>" if label
+    end
+
+    # The letter of an option as printed, or a scale value as it is.
+    def answer_label(question, answer)
+      return answer.to_s if answer.is_a?(Numeric)
+
+      index = question.options.index { |option| option.answer_key == answer }
+      index_to_letter(index) if index
+    end
+
+    def display_instruction(field, field_hashes)
+      condition = @walker.display_condition(field[:id])
+      return unless condition.is_a?(Hash)
+
+      source = @questions[condition['field']]
+      question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
+      return unless source && question_num && FormLogic::Conditions.builder_display_operator?(condition['op'], source.input_type)
+
+      subject = field[:input_type] == 'page' ? 'section' : 'question'
+      return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
+      if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
+        return "<em>#{logic_t("logic_show_#{subject}_if_number_#{condition['op']}", question: question_num, value: number_label(condition['value']))}</em>"
+      end
+
+      labels = Array(condition['value']).map { |value| value_label(source, value) }
+      return if labels.empty? || labels.any?(&:nil?)
+
+      key = "logic_show_#{subject}_if_#{display_variant(condition['op'], labels.size, source)}"
+      "<em>#{logic_t(key, question: question_num, option: labels.first, options: labels.join(', '))}</em>"
+    end
+
+    # One message per operator, and a shorter one when the condition lists a single answer.
+    # `none_of` on a multiple choice question is about ticking, so it has its own messages.
+    def display_variant(operator, count, source)
+      if operator == 'none_of' && source.supports_multiple_selection?
+        return count == 1 ? 'ticked_other_than_option' : 'ticked_none_of'
+      end
+      return { 'one_of' => 'answered_option', 'none_of' => 'answered_other_than_option' }.fetch(operator, 'ticked_option') if count == 1
+
+      operator
+    end
+
+    # The letter of an option as printed, from its id, or a scale value as it is.
+    def value_label(question, value)
+      return value.to_s if value.is_a?(Numeric)
+
+      index = question.options.index { |option| option.id == value }
+      index_to_letter(index) if index
+    end
+
     def end_page?(page_id)
-      @all_fields.find { |f| f.id == page_id }&.form_end_page?
+      page_id == FormLogic::END_TARGET || @all_fields.find { |f| f.id == page_id }&.form_end_page?
     end
 
     def logic_t(key, **params)

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import useAnalytics from 'api/analytics/useAnalytics';
+import { useEmailDeliveriesLive } from 'api/graph_data_units';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -10,9 +10,8 @@ import {
   mergeTimeSeries,
   parseExcelData,
 } from './parse';
-import { query } from './query';
 import { getTranslations } from './translations';
-import { QueryParameters, Response } from './typings';
+import { QueryParameters } from './typings';
 
 export default function useEmailDeliveriesData({
   startAtMoment,
@@ -23,34 +22,32 @@ export default function useEmailDeliveriesData({
   const { formatMessage } = useIntl();
   const [currentResolution, setCurrentResolution] = useState(resolution);
 
-  const { data: analytics } = useAnalytics<Response>(
-    query({
-      projectId,
-      startAtMoment,
-      endAtMoment,
+  const { data } = useEmailDeliveriesLive(
+    {
+      project_id: projectId,
+      start_at: startAtMoment?.local().format('YYYY-MM-DD'),
+      end_at: endAtMoment?.local().format('YYYY-MM-DD'),
       resolution,
-    }),
-    () => setCurrentResolution(resolution)
+    },
+    { onSuccess: () => setCurrentResolution(resolution) }
   );
+  const attributes = data?.data.attributes;
 
   const translations = getTranslations(formatMessage);
-  const stats = analytics ? parseStats(analytics.data.attributes) : null;
+  const stats = attributes ? parseStats(attributes) : null;
   const preparedTimeSeries =
-    analytics &&
-    mergeTimeSeries(analytics.data.attributes[3], currentResolution);
-  const timeSeries =
-    analytics?.data && preparedTimeSeries
-      ? parseTimeSeries(
-          preparedTimeSeries,
-          startAtMoment,
-          endAtMoment,
-          currentResolution
-        )
-      : null;
-  const xlsxData =
-    analytics?.data && stats
-      ? parseExcelData(stats, timeSeries, translations)
-      : null;
+    attributes && mergeTimeSeries(attributes[3], currentResolution);
+  const timeSeries = preparedTimeSeries
+    ? parseTimeSeries(
+        preparedTimeSeries,
+        startAtMoment,
+        endAtMoment,
+        currentResolution
+      )
+    : null;
+  const xlsxData = stats
+    ? parseExcelData(stats, timeSeries, translations)
+    : null;
 
   return { currentResolution, stats, timeSeries, xlsxData };
 }

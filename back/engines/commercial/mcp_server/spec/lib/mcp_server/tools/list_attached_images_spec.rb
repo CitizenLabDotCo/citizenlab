@@ -10,14 +10,15 @@ describe McpServer::Tools::ListAttachedImages do
     run_mcp_tool(described_class, params:, current_user:)
   end
 
-  it 'lists images on a project' do
-    images = create_list(:project_image, 2, project:)
+  it 'lists the card image of a project' do
+    create(:project_image, project:)
+    image = create(:project_image, project:)
 
     response = list(resource_type: 'project', resource_id: project.id)
 
     expect(response).not_to be_error
     ids = response.structured_content[:data].pluck(:id)
-    expect(ids).to match_array(images.map(&:id))
+    expect(ids).to eq [image.id]
   end
 
   it 'lists images on an event' do

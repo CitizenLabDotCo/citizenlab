@@ -12,6 +12,9 @@ import useEmailCampaigns from 'api/campaigns/email/useEmailCampaigns';
 import { isEmailCampaignDraft } from 'api/campaigns/email/util';
 
 import useInfinitePagination from 'hooks/useInfinitePagination';
+import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
+
+import RedesignedCustomEmails from 'containers/Admin/projects/project/backofficeRedesign/SectionPages/CustomEmails';
 
 import DraftCampaignRow from 'components/admin/Email/DraftCampaignRow';
 import SentCampaignRow from 'components/admin/Email/SentCampaignRow';
@@ -27,7 +30,7 @@ import messages from '../messages';
 
 import NewCampaignButton from './NewCampaignButton';
 
-const CustomEmails = () => {
+const LegacyCustomEmails = () => {
   const { projectId } = useParams({ strict: false }) as { projectId: string };
   const { data: campaigns, fetchNextPage } = useEmailCampaigns({
     context: { projectId },
@@ -124,6 +127,17 @@ const CustomEmails = () => {
       </Box>
     );
   }
+};
+
+const CustomEmails = () => {
+  const { projectId } = useParams({ strict: false }) as { projectId: string };
+  const redesigned = useProjectBackofficeRedesign();
+
+  return redesigned ? (
+    <RedesignedCustomEmails projectId={projectId} />
+  ) : (
+    <LegacyCustomEmails />
+  );
 };
 
 export default CustomEmails;

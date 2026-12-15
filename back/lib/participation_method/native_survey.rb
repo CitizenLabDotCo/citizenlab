@@ -4,7 +4,7 @@ module ParticipationMethod
   class NativeSurvey < Base
     ALLOWED_EXTRA_FIELD_TYPES = %w[
       page number linear_scale rating text multiline_text select multiselect
-      multiselect_image file_upload shapefile_upload point line polygon multipoint
+      multiselect_image file_upload shapefile_upload line polygon multipoint
       ranking matrix_linear_scale sentiment_linear_scale
     ]
 
@@ -96,8 +96,7 @@ module ParticipationMethod
     end
 
     def supports_private_attributes_in_export?
-      setting = AppConfiguration.instance.settings.dig('core', 'private_attributes_in_export')
-      setting.nil? ? true : setting
+      AppConfiguration.instance.private_attributes_in_export?
     end
 
     def allow_posting_again_after

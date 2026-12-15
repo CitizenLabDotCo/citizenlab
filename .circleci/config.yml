@@ -31,6 +31,7 @@ install-front-dependencies: &install-front-dependencies
 # Every production cluster, as "<cl2_cluster_name> <AWS region>". The
 # cl2_cluster_name is the one in cl2-deployment's Scalr workspaces. Used by the
 # matrix jobs that deploy to each cluster.
+
 production-clusters: &production-clusters
   - production-benelux eu-central-1
   - prd-paris eu-west-3
@@ -40,7 +41,6 @@ production-clusters: &production-clusters
   - prd-usw us-west-2
   - prd-uk eu-west-2
   - prd-aus ap-southeast-2
-
 parameters:
   # This parameter is used to trigger the main workflow
   trigger:
@@ -797,6 +797,7 @@ jobs:
   front-lint:
     docker:
       - image: citizenlabdotco/cl2-devops-front-buildenv
+    resource_class: medium+
     working_directory: ~/citizenlab/front
     steps:
       - shallow-clone
@@ -810,6 +811,23 @@ jobs:
             - /root/.npm
           key: v2-npm-cache-{{ checksum "package-lock.json" }}
       - run: npm run lint
+
+  front-typecheck:
+    docker:
+      - image: citizenlabdotco/cl2-devops-front-buildenv
+    resource_class: medium+
+    working_directory: ~/citizenlab/front
+    steps:
+      - shallow-clone
+      - restore_cache:
+          keys:
+            - v2-npm-cache-{{ checksum "package-lock.json" }}
+      - <<: *install-front-dependencies
+      - save_cache:
+          paths:
+            - /root/.npm
+          key: v2-npm-cache-{{ checksum "package-lock.json" }}
+      - run: npm run typecheck
 
   front-license-check:
     docker:
@@ -1658,6 +1676,13 @@ workflows:
               ignore:
                 - crowdin_master
                 - /l10n_.*/
+      - front-typecheck:
+          context: citizenlab-ee-environment
+          filters:
+            branches:
+              ignore:
+                - crowdin_master
+                - /l10n_.*/
       - front-detect-deadcode:
           context: citizenlab-ee-environment
           filters:
@@ -1701,6 +1726,7 @@ workflows:
             - front-test
             - front-build
             - front-license-check
+            - front-typecheck
           filters:
             branches:
               only:
@@ -2133,7 +2159,7 @@ workflows:
             - "South America"
             - "Canada"
             - "US West"
-            #     - "UK"
+      #     - "UK"
             - "Australia"
 
   manual-chromatic:

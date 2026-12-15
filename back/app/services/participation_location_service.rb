@@ -29,11 +29,30 @@ class ParticipationLocationService
       ParticipationLocation.create!(trackable: trackable, **attrs)
     end
 
+    def enabled_for?(project)
+      AppConfiguration.instance.feature_activated?('participation_location_tracking') &&
+        !!project&.track_participation_location
+    end
+
+    # The location is private data, so exports only include it where the
+    # platform allows private attributes in exports.
+    def exported_for?(project)
+      enabled_for?(project) && AppConfiguration.instance.private_attributes_in_export?
+    end
+
+    # For exports spanning several projects. Same rules as exported_for?,
+    # with the platform checks first so most tenants skip the query.
+    def exported_project_ids(project_ids)
+      return [] unless AppConfiguration.instance.feature_activated?('participation_location_tracking') &&
+                       AppConfiguration.instance.private_attributes_in_export?
+
+      Project.where(id: project_ids, track_participation_location: true).pluck(:id)
+    end
+
     private
 
     def should_track?(trackable)
-      AppConfiguration.instance.feature_activated?('participation_location_tracking') &&
-        trackable.project&.track_participation_location
+      enabled_for?(trackable.project) && ParticipationTrackingService.track?(trackable)
     end
 
     def parse_decimal(value)

@@ -1,0 +1,32 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+.help {
+  composes: small from '../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.errorMessage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.text {
+  composes: ui from '../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-secondary);
+}
+
+.defaultMessage {
+  composes: ui from '../../../../../design-system/typography.module.css';
+  margin: 0;
+  padding: var(--gv-space-12) var(--gv-space-16);
+  border-radius: var(--gv-radius-8);
+  background: var(--gv-surface-sunken);
+  color: var(--gv-text-primary);
+}

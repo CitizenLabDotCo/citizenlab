@@ -59,7 +59,7 @@ TRANSLATION_IDS = {
   'app.containers.IdeaButton.addA__TERM__' => {
     'idea' => 'app.containers.IdeaButton.submitYourIdea',
     'option' => 'app.containers.IdeaButton.addAnOption',
-    'issue' => 'app.containers.IdeaButton.submitAnIssue',
+    'issue' => 'app.containers.IdeaButton.submitAnIssue1',
     'initiative' => 'app.containers.IdeaButton.addAnInitiative',
     'observation' => 'app.containers.IdeaButton.addAnObservation'
   },
@@ -70,7 +70,7 @@ TRANSLATION_IDS = {
   'app.components.ProjectCard.submitYour__TERM__' => {
     'question' => 'app.components.ProjectCard.joinDiscussion',
     'contribution' => 'app.components.ProjectCard.contributeYourInput',
-    'issue' => 'app.components.ProjectCard.submitAnIssue',
+    'issue' => 'app.components.ProjectCard.submitAnIssue1',
     'option' => 'app.components.ProjectCard.addYourOption'
   },
   'app.components.ProjectCard.viewThe__TERM__s' => {

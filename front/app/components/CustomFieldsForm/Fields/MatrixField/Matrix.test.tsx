@@ -4,6 +4,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
+import { installFakeLayout, translatePage } from './fakeLayout';
 import Matrix from './Matrix';
 
 const question: IFlatCustomField = {
@@ -62,5 +63,59 @@ describe('Matrix', () => {
     expect(second).toBeChecked();
     expect(first).toBeDisabled();
     expect(screen.queryByText('Clear all')).not.toBeInTheDocument();
+  });
+
+  describe('when a translation tool rewrites the page', () => {
+    const AVAILABLE_WIDTH = 600;
+    const TRANSLATED_TABLE_WIDTH = 900;
+    const TRANSLATED_LABEL = 'Ich stimme nicht zu';
+
+    // jsdom has no layout, so only translated content is too wide here
+    const contentWidth = (element: Element) =>
+      element.innerHTML.includes(TRANSLATED_LABEL)
+        ? TRANSLATED_TABLE_WIDTH
+        : AVAILABLE_WIDTH;
+
+    let deliverResizes: () => void;
+    let uninstallFakeLayout: () => void;
+
+    beforeEach(() => {
+      ({ deliverResizes, uninstall: uninstallFakeLayout } = installFakeLayout({
+        availableWidth: () => AVAILABLE_WIDTH,
+        contentWidth,
+      }));
+    });
+
+    afterEach(() => uninstallFakeLayout());
+
+    it('keeps showing the list once the translated table no longer fits', () => {
+      render(
+        <Matrix
+          question={{
+            ...question,
+            linear_scale_label_1_multiloc: { en: 'Disagree' },
+            linear_scale_label_2_multiloc: { en: 'Neutral' },
+            linear_scale_label_3_multiloc: { en: 'Agree' },
+          }}
+          onChange={jest.fn()}
+        />
+      );
+
+      // Let the untranslated table fit and settle
+      deliverResizes();
+      deliverResizes();
+      expect(screen.getByRole('table')).toBeInTheDocument();
+
+      translatePage('Disagree', TRANSLATED_LABEL);
+      deliverResizes();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+      // The available space is unchanged, so the layout must not switch back
+      deliverResizes();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('group', { name: 'Statement 1' })
+      ).toBeInTheDocument();
+    });
   });
 });

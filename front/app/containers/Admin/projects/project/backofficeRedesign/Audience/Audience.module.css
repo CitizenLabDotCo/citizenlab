@@ -1,0 +1,113 @@
+.audience {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+  padding: var(--gv-space-16) var(--gv-space-24) var(--gv-space-24);
+}
+
+.panel {
+  composes: panel from '../../../../../../design-system/surfaces.module.css';
+  padding: var(--gv-space-20);
+}
+
+.toolbar {
+  composes: toolbar from '../_shared/listManager.module.css';
+}
+
+.display {
+  composes: display from '../_shared/listManager.module.css';
+}
+
+.pagination {
+  composes: pagination from '../_shared/listManager.module.css';
+}
+
+.dimmed {
+  composes: dimmed from '../_shared/listManager.module.css';
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  min-width: 0;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Long emails end in an ellipsis instead of running into the next column. */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tabPanel {
+  margin-top: var(--gv-space-16);
+}
+
+/* Room for the button that opens the collapsed Participation panel: its 8 px
+   inset, its 32 px size and the same 8 px again before the tabs. */
+.audience[data-panel-collapsed] {
+  padding-left: calc(var(--gv-space-8) + var(--gv-size-32) + var(--gv-space-8));
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.period {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gv-space-12);
+}
+
+/* The Insights demographic cards sit two to a row, as in the prototype. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+.chart {
+  height: 280px;
+}
+
+.resolution {
+  margin-left: auto;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+/* Sources, language and devices side by side, as in the prototype. */
+.triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gv-space-16);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}

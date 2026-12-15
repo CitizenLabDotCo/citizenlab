@@ -1,9 +1,8 @@
-import { Response, EmptyResponse } from './typings';
+import { InputStatusResponse } from 'api/graph_data_units/responseTypes/InputStatusWidget';
 
-export const isEmptyResponse = (
-  response: Response | EmptyResponse
-): response is EmptyResponse => {
-  const [feedbackRows, statusRows] = response.data.attributes;
+type Attributes = InputStatusResponse['data']['attributes'];
+
+export const isEmptyResponse = ([feedbackRows, statusRows]: Attributes) => {
   const feedbackRow = feedbackRows[0];
 
   return (

@@ -21,6 +21,13 @@
   width: auto;
 }
 
+/* Scrolls when the popover has less room than the list needs. */
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .footer {
   display: flex;
   flex-shrink: 0;

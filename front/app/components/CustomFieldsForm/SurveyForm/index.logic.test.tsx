@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { LogicType } from 'api/custom_fields/types';
-
+import { Condition, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
@@ -86,13 +85,17 @@ jest.mock('api/phases/usePhases', () => () => ({
   data: { data: [phaseData] },
 }));
 
-const page = (id: string, title: string, logic: LogicType = {}) =>
+const page = (
+  id: string,
+  title: string,
+  logic: ReturnType<typeof makeCustomField>['logic'] = {}
+) =>
   makeCustomField({
     id,
+    logic,
     key: id === 'page-end' ? 'form_end' : id.replace('-', '_'),
     input_type: 'page',
     title_multiloc: { en: title },
-    logic,
     page_layout: 'default',
     options: [],
   });
@@ -103,11 +106,10 @@ const textQuestion = (id: string, title: string) =>
     key: id,
     input_type: 'text',
     title_multiloc: { en: title },
-    logic: { rules: [] },
   });
 
 // Option ids differ from the keys that answers hold, as with real data.
-const choiceQuestion = (rules: LogicType['rules']) =>
+const choiceQuestion = () =>
   makeCustomField({
     id: 'choice',
     key: 'choice',
@@ -118,31 +120,44 @@ const choiceQuestion = (rules: LogicType['rules']) =>
       { id: 'id-no', key: 'no', title_multiloc: { en: 'No' } },
       { id: 'id-maybe', key: 'maybe', title_multiloc: { en: 'Maybe' } },
     ],
-    logic: { rules },
   });
 
-const buildForm = ({
-  firstPageLogic = {},
-  rules = [
-    { if: 'id-yes', goto_page_id: 'page-end' },
-    { if: 'id-no', goto_page_id: 'page-3' },
-  ],
-}: {
-  firstPageLogic?: LogicType;
-  rules?: LogicType['rules'];
-} = {}) => [
-  page('page-1', 'First page', firstPageLogic),
-  choiceQuestion(rules),
-  page('page-2', 'Second page'),
-  textQuestion('q_two', 'Question Two'),
-  page('page-3', 'Third page'),
-  textQuestion('q_three', 'Question Three'),
-  page('page-end', 'Thank you'),
-];
+// Conditions list option ids; answers hold option keys.
+const choiceIs = (...keys: string[]): Condition => ({
+  field: 'choice',
+  op: 'one_of',
+  value: keys.map((key) => `id-${key}`),
+});
 
-let mockCustomFields = buildForm();
+type SurveyFormData = {
+  fields: ReturnType<typeof page>[];
+};
+
+// The logic of the first page.
+const buildForm = ({
+  jumps = [
+    { when: choiceIs('yes'), goto: 'page-end' },
+    { when: choiceIs('no'), goto: 'page-3' },
+  ],
+  next,
+}: {
+  jumps?: Jump[];
+  next?: string;
+} = {}): SurveyFormData => ({
+  fields: [
+    page('page-1', 'First page', { jumps, ...(next ? { next } : {}) }),
+    choiceQuestion(),
+    page('page-2', 'Second page'),
+    textQuestion('q_two', 'Question Two'),
+    page('page-3', 'Third page'),
+    textQuestion('q_three', 'Question Three'),
+    page('page-end', 'Thank you'),
+  ],
+});
+
+let mockForm: SurveyFormData = buildForm();
 jest.mock('api/custom_fields/useCustomFields', () => () => ({
-  data: mockCustomFields,
+  data: mockForm.fields,
   isLoading: false,
 }));
 
@@ -195,7 +210,7 @@ describe('SurveyForm with logic', () => {
       isPlaceholderData: false,
       dataUpdatedAt: 1,
     };
-    mockCustomFields = buildForm();
+    mockForm = buildForm();
   });
 
   it('switches the button to Submit when the chosen answer jumps to the end', async () => {
@@ -228,6 +243,7 @@ describe('SurveyForm with logic', () => {
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: { choice: 'yes', publication_status: 'published' },
+      source: expect.any(Object),
     });
     expect(await screen.findByText('Thank you')).toBeInTheDocument();
   });
@@ -243,11 +259,12 @@ describe('SurveyForm with logic', () => {
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
   });
 
-  it('does not follow the any-other-answer rule of a select and goes to the next page (currently existing bug, B2)', async () => {
-    mockCustomFields = buildForm({
-      rules: [
-        { if: 'id-yes', goto_page_id: 'page-end' },
-        { if: 'any_other_answer', goto_page_id: 'page-3' },
+  it('follows the first jump whose condition matches', async () => {
+    mockForm = buildForm({
+      jumps: [
+        { when: choiceIs('yes'), goto: 'page-end' },
+        { when: choiceIs('no', 'maybe'), goto: 'page-3' },
+        { when: choiceIs('maybe'), goto: 'page-end' },
       ],
     });
     const user = userEvent.setup();
@@ -256,13 +273,13 @@ describe('SurveyForm with logic', () => {
     await choose(user, 'Maybe');
     await clickNext(user);
 
-    expect(await screen.findByText('Question Two')).toBeInTheDocument();
+    expect(await screen.findByText('Question Three')).toBeInTheDocument();
+    expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
   });
 
-  it('goes to the next page, not the page default, when the answer matches no rule (currently existing bug, B6)', async () => {
-    mockCustomFields = buildForm({
-      firstPageLogic: { next_page_id: 'page-3' },
-      rules: [{ if: 'id-yes', goto_page_id: 'page-end' }],
+  it('goes to the next page when no jump matches', async () => {
+    mockForm = buildForm({
+      jumps: [{ when: choiceIs('yes'), goto: 'page-end' }],
     });
     const user = userEvent.setup();
     renderSurvey();
@@ -273,10 +290,10 @@ describe('SurveyForm with logic', () => {
     expect(await screen.findByText('Question Two')).toBeInTheDocument();
   });
 
-  it('follows the page default when no question on the page has rules', async () => {
-    mockCustomFields = buildForm({
-      firstPageLogic: { next_page_id: 'page-3' },
-      rules: [],
+  it('follows the page default when no jump matches', async () => {
+    mockForm = buildForm({
+      jumps: [{ when: choiceIs('yes'), goto: 'page-end' }],
+      next: 'page-3',
     });
     const user = userEvent.setup();
     renderSurvey();
@@ -321,6 +338,7 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       },
+      source: expect.any(Object),
     });
   });
 
@@ -350,10 +368,12 @@ describe('SurveyForm with logic', () => {
         q_three: 'kept',
         publication_status: 'published',
       }),
+      source: expect.any(Object),
     });
     expect(mockAddIdea).toHaveBeenCalledWith({
       phaseId: 'phase-1',
       requestBody: expect.not.objectContaining({ q_two: expect.anything() }),
+      source: expect.any(Object),
     });
   });
 
@@ -380,24 +400,25 @@ describe('SurveyForm with logic', () => {
     expect(await screen.findByLabelText(/Question Two/)).toHaveValue('');
   });
 
-  it('renders no page and no buttons after a jump to a page that is not in the form (currently existing bug, N9)', async () => {
-    mockCustomFields = buildForm({
-      rules: [{ if: 'id-no', goto_page_id: 'page-missing' }],
+  it('submits from the page whose rule jumps to a page that is not in the form', async () => {
+    mockForm = buildForm({
+      jumps: [{ when: choiceIs('no'), goto: 'page-missing' }],
     });
     const user = userEvent.setup();
     renderSurvey();
 
     await choose(user, 'No');
-    await clickNext(user);
+    await user.click(await screen.findByRole('button', { name: /submit/i }));
 
-    await waitFor(() =>
-      expect(screen.queryByText('Pick one')).not.toBeInTheDocument()
-    );
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: { choice: 'no', publication_status: 'published' },
+      source: expect.any(Object),
+    });
+    expect(await screen.findByText('Thank you')).toBeInTheDocument();
     expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
     expect(screen.queryByText('Question Three')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /next|submit/i })
-    ).not.toBeInTheDocument();
   });
 
   it('saves the draft of a signed-in respondent on every page it visits', async () => {
@@ -434,5 +455,146 @@ describe('SurveyForm with logic', () => {
       }),
     });
     expect(mockAddIdea).not.toHaveBeenCalled();
+  });
+});
+
+describe('SurveyForm with display conditions', () => {
+  // "Why not?" shows on the first page when the answer is No; page 2 only
+  // when it is Yes.
+  const showHideForm = (): SurveyFormData => ({
+    fields: [
+      page('page-1', 'First page'),
+      choiceQuestion(),
+      {
+        ...textQuestion('why', 'Why not?'),
+        required: true,
+        logic: { display: choiceIs('no') },
+      },
+      page('page-2', 'Second page', { display: choiceIs('yes') }),
+      textQuestion('q_two', 'Question Two'),
+      page('page-3', 'Third page'),
+      textQuestion('q_three', 'Question Three'),
+      page('page-end', 'Thank you'),
+    ],
+  });
+
+  beforeEach(() => {
+    mockAddIdea.mockClear();
+    mockAuthUser = undefined;
+    mockDraftIdeaQuery = {
+      data: undefined,
+      isLoading: false,
+      isSuccess: true,
+      isPlaceholderData: false,
+      dataUpdatedAt: 1,
+    };
+    mockForm = showHideForm();
+  });
+
+  it('shows a question on the same page as soon as the answer matches, and hides it again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await screen.findByRole('radio', { name: 'No' });
+    expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument();
+
+    await choose(user, 'No');
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.queryByLabelText(/Why not\?/)).not.toBeInTheDocument()
+    );
+  });
+
+  it('tells screen readers when a question appears or disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '1 question was added below.'
+    );
+
+    await choose(user, 'Yes');
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question was removed.'
+      )
+    );
+  });
+
+  it('tells screen readers when a question that had an answer disappears', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Yes');
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        '1 question you answered was removed, and your answer to it was cleared.'
+      )
+    );
+  });
+
+  it('does not require a hidden question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Yes');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Two/)).toBeInTheDocument();
+  });
+
+  it('requires a shown required question', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Why not\?/)).toBeInTheDocument();
+    expect(screen.queryByText('Question Three')).not.toBeInTheDocument();
+    expect(screen.queryByText('Question Two')).not.toBeInTheDocument();
+  });
+
+  it('skips a hidden page', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'Maybe');
+    await clickNext(user);
+
+    expect(await screen.findByLabelText(/Question Three/)).toBeInTheDocument();
+  });
+
+  it('does not send the answer of a question that was hidden again', async () => {
+    const user = userEvent.setup();
+    renderSurvey();
+
+    await choose(user, 'No');
+    await user.type(await screen.findByLabelText(/Why not\?/), 'too far');
+    await choose(user, 'Maybe');
+    await clickNext(user);
+    await user.type(await screen.findByLabelText(/Question Three/), 'done');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.not.objectContaining({ why: expect.anything() }),
+      source: expect.any(Object),
+    });
+    expect(mockAddIdea).toHaveBeenCalledWith({
+      phaseId: 'phase-1',
+      requestBody: expect.objectContaining({
+        choice: 'maybe',
+        q_three: 'done',
+      }),
+      source: expect.any(Object),
+    });
   });
 });

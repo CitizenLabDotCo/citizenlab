@@ -1,12 +1,22 @@
+import { v4 as uuidv4 } from 'uuid';
+
 import { setSurveyFields } from '../native_survey/utils';
 
 type Multiloc = Record<string, string>;
 
-type RuleParams = { if: string | number; goto_page_id: string };
+// An option id, a scale value, 'any_other_answer' or 'no_answer'.
+type RuleParams = { if: string | number; goto: string };
 type FieldParams = Record<string, unknown>;
 
-export type SavedRule = { if: string | number | null; goto_page_id: string };
-export type SavedLogic = { rules?: SavedRule[]; next_page_id?: string };
+export type SavedJump = {
+  when: { field: string; op: string; value?: unknown };
+  goto: string;
+};
+export type SavedLogic = {
+  jumps?: SavedJump[];
+  next?: string;
+  display?: SavedJump['when'];
+};
 
 export type CustomFieldResource = {
   id: string;
@@ -22,7 +32,7 @@ export type CustomFieldResource = {
 type IncludedResource = {
   id: string;
   type: string;
-  attributes: { key?: string; title_multiloc?: Multiloc; temp_id?: string };
+  attributes: { key?: string; title_multiloc?: Multiloc };
 };
 
 export type CustomFieldsResponse = {
@@ -37,22 +47,22 @@ export type LogicSurvey = {
   fields: CustomFieldsResponse;
 };
 
-// Pages and options are created with a temp_id that rules can point at; the
-// update_all endpoint swaps those for the real ids when it saves the logic.
+// A new page or option is created with the id it's given, so jumps can go to
+// the page or point at the option.
+type PageOptions = { id?: string; nextPageId?: string };
+
 const pageField = ({
-  tempId,
+  id,
   title,
   key,
-  nextPageTempId,
-}: {
-  tempId: string;
+  nextPageId,
+}: PageOptions & {
   title: string;
   key?: 'page1' | 'form_end';
-  nextPageTempId?: string;
 }): FieldParams => ({
-  temp_id: tempId,
+  ...(id ? { id } : {}),
   input_type: 'page',
-  logic: nextPageTempId ? { next_page_id: nextPageTempId } : {},
+  logic: nextPageId ? { next: nextPageId } : {},
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -64,20 +74,64 @@ const pageField = ({
   include_in_printed_form: key !== 'form_end',
 });
 
-export const firstPage = (tempId: string, nextPageTempId?: string) =>
-  pageField({ tempId, title: 'Page one', key: 'page1', nextPageTempId });
+export const firstPage = (options: PageOptions = {}) =>
+  pageField({ ...options, title: 'Page one', key: 'page1' });
 
-export const page = (tempId: string, title: string, nextPageTempId?: string) =>
-  pageField({ tempId, title, nextPageTempId });
+export const page = (title: string, options: PageOptions = {}) =>
+  pageField({ ...options, title });
 
-export const endPage = (tempId: string) =>
+export const endPage = () =>
   pageField({
-    tempId,
     title: 'Thank you for sharing your input!',
     key: 'form_end',
   });
 
-const logicFor = (rules: RuleParams[]) => (rules.length > 0 ? { rules } : {});
+// A question's rules are stored as jumps on its page: see withJumps.
+const RULES = 'rulesForPage';
+
+const ruleCondition = (
+  field: string,
+  rule: RuleParams,
+  rules: RuleParams[]
+) => {
+  if (rule.if === 'no_answer') return { field, op: 'absent' };
+  if (rule.if === 'any_other_answer') {
+    const explicit = rules
+      .map((other) => other.if)
+      .filter((value) => value !== 'any_other_answer' && value !== 'no_answer');
+    return explicit.length > 0
+      ? { field, op: 'none_of', value: explicit }
+      : { field, op: 'present' };
+  }
+  if (typeof rule.if === 'number') return { field, op: 'eq', value: rule.if };
+  return { field, op: 'one_of', value: [rule.if] };
+};
+
+const withJumps = (fields: FieldParams[]): FieldParams[] => {
+  const result = fields.map(({ [RULES]: _, ...field }) => field);
+  let pageIndex = -1;
+  fields.forEach((field, index) => {
+    if (field.input_type === 'page') {
+      pageIndex = index;
+      return;
+    }
+    const rules = (field[RULES] ?? []) as RuleParams[];
+    if (rules.length === 0) return;
+    const page = result[pageIndex];
+    const logic = page.logic as SavedLogic;
+    page.logic = {
+      ...logic,
+      jumps: [
+        ...(logic.jumps ?? []),
+        ...rules.map((rule) => ({
+          when: ruleCondition(field.id as string, rule, rules),
+          goto: rule.goto,
+        })),
+      ],
+    };
+  });
+  return result;
+};
 
 export const selectQuestion = ({
   title,
@@ -85,17 +139,19 @@ export const selectQuestion = ({
   rules = [],
 }: {
   title: string;
-  options: { tempId: string; title: string }[];
+  options: { id: string; title: string }[];
   rules?: RuleParams[];
 }): FieldParams => ({
+  id: uuidv4(),
   input_type: 'select',
-  logic: logicFor(rules),
+  logic: {},
+  [RULES]: rules,
   required: false,
   enabled: true,
   title_multiloc: { en: title },
   description_multiloc: {},
   options: options.map((option) => ({
-    temp_id: option.tempId,
+    id: option.id,
     title_multiloc: { en: option.title },
     other: false,
   })),
@@ -105,12 +161,25 @@ export const selectQuestion = ({
   dropdown_layout: false,
 });
 
+export const multiselectQuestion = ({
+  title,
+  options,
+}: {
+  title: string;
+  options: { id: string; title: string }[];
+}): FieldParams => ({
+  ...selectQuestion({ title, options }),
+  input_type: 'multiselect',
+});
+
 const scaleQuestion = (
-  inputType: 'linear_scale' | 'rating',
+  inputType: 'linear_scale' | 'rating' | 'sentiment_linear_scale',
   { title, rules = [] }: { title: string; rules?: RuleParams[] }
 ): FieldParams => ({
+  id: uuidv4(),
   input_type: inputType,
-  logic: logicFor(rules),
+  logic: {},
+  [RULES]: rules,
   required: false,
   enabled: true,
   title_multiloc: { en: title },
@@ -128,7 +197,16 @@ export const ratingQuestion = (params: {
   rules?: RuleParams[];
 }) => scaleQuestion('rating', params);
 
+export const sentimentQuestion = (params: {
+  title: string;
+  rules?: RuleParams[];
+}) => ({
+  ...scaleQuestion('sentiment_linear_scale', params),
+  ask_follow_up: false,
+});
+
 export const textQuestion = (title: string): FieldParams => ({
+  id: uuidv4(),
   input_type: 'text',
   logic: {},
   required: false,
@@ -136,6 +214,46 @@ export const textQuestion = (title: string): FieldParams => ({
   title_multiloc: { en: title },
   description_multiloc: {},
 });
+
+export const numberQuestion = (title: string): FieldParams => ({
+  ...textQuestion(title),
+  input_type: 'number',
+});
+
+export const requiredTextQuestion = (title: string): FieldParams => ({
+  ...textQuestion(title),
+  required: true,
+});
+
+// Shows a question or page only when `source` matches `op` and `value`.
+export const shownWhen = (
+  field: FieldParams,
+  source: FieldParams,
+  op: string,
+  // A list of answers, or one number for a comparison.
+  value?: unknown
+): FieldParams => ({
+  ...field,
+  logic: {
+    ...(field.logic as SavedLogic),
+    display: {
+      field: source.id as string,
+      op,
+      ...(value === undefined ? {} : { value }),
+    },
+  },
+});
+
+// The id of the option of a select question built with selectQuestion.
+export const optionId = (question: FieldParams, title: string) => {
+  const options = question.options as {
+    id: string;
+    title_multiloc: Multiloc;
+  }[];
+  const option = options.find((option) => option.title_multiloc.en === title);
+  if (!option) throw new Error(`No option titled "${title}"`);
+  return option.id;
+};
 
 // onProjectCreated runs before the fields are saved, so a test can still
 // clean up the project when saving them fails.
@@ -147,16 +265,18 @@ export const createSurveyWithFields = (
     .createProjectWithNativeSurveyPhase()
     .then(({ projectId, projectSlug, phaseId }) => {
       onProjectCreated(projectId);
-      return setSurveyFields(cy, phaseId, fields).then((response) => {
-        const body: CustomFieldsResponse = response.body;
-        const survey: LogicSurvey = {
-          projectId,
-          projectSlug,
-          phaseId,
-          fields: body,
-        };
-        return survey;
-      });
+      return setSurveyFields(cy, phaseId, withJumps(fields)).then(
+        (response) => {
+          const body: CustomFieldsResponse = response.body;
+          const survey: LogicSurvey = {
+            projectId,
+            projectSlug,
+            phaseId,
+            fields: body,
+          };
+          return survey;
+        }
+      );
     });
 
 export const fieldByTitle = (fields: CustomFieldsResponse, title: string) => {
@@ -198,6 +318,20 @@ export const visitSurveyBuilder = (survey: LogicSurvey) => {
 
 export const pickOption = (title: string) => {
   cy.contains('[data-testid="radio-container"]', title).click();
+};
+
+// Ticks or unticks an option of a multiple choice question. The checkbox is
+// visually hidden and named after the option.
+export const toggleOption = (title: string) => {
+  cy.get(`input[type="checkbox"][aria-label="${title}"]`).click({
+    force: true,
+  });
+};
+
+// Picks, or unpicks when picked already, a point of a sentiment question. The
+// emoji is hidden from screen readers, so the button is named "3 out of 5".
+export const pickSentiment = (value: number) => {
+  cy.contains('button', `${value} out of 5`).click();
 };
 
 export const goToPreviousPage = () => {

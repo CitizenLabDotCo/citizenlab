@@ -14,7 +14,6 @@ export interface ICustomFieldOptionData {
     title_multiloc: Multiloc;
     ordering: number;
     other: boolean;
-    temp_id?: string;
     created_at: string;
     updated_at: string;
   };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
   Box,
@@ -7,13 +7,19 @@ import {
   stylingConsts,
   colors,
 } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
 
 import {
   ICustomFieldSettingsTab,
-  IFlatCustomFieldWithIndex,
+  IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
+import { hasLogic } from 'components/FormBuilder/edit/jumps';
+import {
+  FieldValidationErrors,
+  ServerFieldErrors,
+} from 'components/FormBuilder/edit/validation';
 import { getTranslatedStringKey } from 'components/FormBuilder/fieldLabels';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 import CloseIconButton from 'components/UI/CloseIconButton';
@@ -22,57 +28,78 @@ import { trackEventByName } from 'utils/analytics';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
+import ShowLogicButton from '../ShowLogicButton';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
+import { FieldChange, useFieldEditor } from './fieldEditor';
 import LogicSettings from './LogicSettings';
+import { supportsJumps } from './LogicSettings/supportsJumps';
 import PrintSupportTooltip from './PrintSupportTooltip';
 
 interface Props {
-  field: IFlatCustomFieldWithIndex;
+  field: IFlatCustomField;
+  // All of the builder's fields: logic targets depend on the other fields.
+  fields: IFlatCustomField[];
+  onChange: (id: string, change: FieldChange) => void;
+  // A question's logic is stored on its page.
+  onFieldsChange: (
+    update: (fields: IFlatCustomField[]) => IFlatCustomField[]
+  ) => void;
+  // With advanced logic the logic is edited in a modal instead of a tab.
+  onOpenLogic: () => void;
+  currentTab: ICustomFieldSettingsTab;
+  setCurrentTab: (tab: ICustomFieldSettingsTab) => void;
+  validationErrors?: FieldValidationErrors;
+  // Errors the server returned for this field on the last save.
+  serverErrors?: ServerFieldErrors;
+  // After a failed save, every validation error shows, not only those of
+  // inputs that were left.
+  showAllErrors: boolean;
   closeSettings: (triggerAutosave?: boolean) => void;
   builderConfig: ResolvedFormBuilderConfig;
 }
 
 const FormBuilderSettings = ({
   field,
+  fields,
+  onChange,
+  onFieldsChange,
+  onOpenLogic,
+  currentTab,
+  setCurrentTab,
+  validationErrors,
+  serverErrors,
+  showAllErrors,
   closeSettings,
   builderConfig,
 }: Props) => {
-  const [currentTab, setCurrentTab] = useState<ICustomFieldSettingsTab>(
-    field.defaultTab || 'content'
-  );
-  const { watch } = useFormContext();
+  const displayConditionsEnabled = useFeatureFlag({
+    name: 'advanced_survey_logic',
+  });
+  const editor = useFieldEditor({
+    field,
+    onChange,
+    validationErrors,
+    serverErrors,
+    showAllErrors,
+  });
 
-  const translatedStringKey = getTranslatedStringKey(
-    watch(`customFields.${field.index}.input_type`),
-    field.key
-  );
+  const fieldType = field.input_type;
+  const translatedStringKey = getTranslatedStringKey(fieldType, field.key);
   const tabNotActiveBorder = `1px solid ${colors.grey400}`;
   const tabActiveBorder = `4px solid ${colors.primary}`;
-  const fieldType = watch(`customFields.${field.index}.input_type`);
 
-  const getShowTabbedSettings = () => {
-    const isFieldWithLogicTab = [
-      'linear_scale',
-      'select',
-      'rating',
-      'page',
-    ].includes(fieldType);
-
-    // For backwards compatibility (pre-2026), we only show the logic tab for multiselect/multiselect_image if they already have logic.
-    const fieldHasLogic = field.logic.rules && field.logic.rules.length > 0;
-    const isMultiselectWithLogic =
-      ['multiselect', 'multiselect_image'].includes(fieldType) &&
-      fieldHasLogic &&
-      field.created_at < '2026-01-18';
-
-    const isFormEndPage = fieldType === 'page' && field.key === 'form_end';
-
-    return (isFieldWithLogicTab || isMultiselectWithLogic) && !isFormEndPage;
-  };
+  // With display conditions, every question and page has logic; otherwise only
+  // the fields that can jump do.
+  const getShowTabbedSettings = () =>
+    displayConditionsEnabled
+      ? !(fieldType === 'page' && field.key === 'form_end')
+      : supportsJumps(field, fields, { advancedLogic: false });
 
   const showTabbedSettings = getShowTabbedSettings();
+  const canHaveLogic = showTabbedSettings && builderConfig.isLogicEnabled;
+  const showTabs = canHaveLogic && !displayConditionsEnabled;
 
   return (
     <Box
@@ -115,7 +142,15 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {showTabbedSettings && builderConfig.isLogicEnabled && (
+      {canHaveLogic && displayConditionsEnabled && (
+        <Box display="flex" mb="24px">
+          <ShowLogicButton
+            hasLogic={hasLogic(fields, field)}
+            onClick={onOpenLogic}
+          />
+        </Box>
+      )}
+      {showTabs && (
         <Box display="flex" width="100%" mb="40px">
           <Box
             flexGrow={1}
@@ -148,16 +183,14 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {(!showTabbedSettings ||
-        !builderConfig.isLogicEnabled || // TODO: Fix this the next time the file is edited.
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        (showTabbedSettings && currentTab === 'content')) && (
-        <ContentSettings field={field} builderConfig={builderConfig} />
+      {(!showTabs || currentTab === 'content') && (
+        <ContentSettings editor={editor} builderConfig={builderConfig} />
       )}
-      {showTabbedSettings && currentTab === 'logic' && (
+      {showTabs && currentTab === 'logic' && (
         <LogicSettings
-          field={field}
-          key={field.index}
+          editor={editor}
+          fields={fields}
+          onFieldsChange={onFieldsChange}
           builderConfig={builderConfig}
         />
       )}

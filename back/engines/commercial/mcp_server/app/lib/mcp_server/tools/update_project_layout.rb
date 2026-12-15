@@ -47,16 +47,10 @@ class McpServer::Tools::UpdateProjectLayout < McpServer::BaseTool
 
   class Runner < McpServer::BaseTool::Runner
     include McpServer::LayoutPatchable
+    include McpServer::LayoutScaffoldGuards
 
-    # The fixed page-structure nodes; a patch may not add, edit or delete them.
-    SCAFFOLD_WIDGETS = ContentBuilder::ProjectPageLayoutService::SCAFFOLD_WIDGETS
-    # The scaffold node holding all page content; its `nodes` array is the top-level order.
-    BODY_WIDGET = ContentBuilder::ProjectPageLayoutService::BODY_WIDGET
     # Scaffold widgets rendered from the project record; changed via update_project instead.
     PROJECT_RECORD_WIDGETS = ContentBuilder::ProjectPageLayoutService::PROJECT_RECORD_WIDGETS
-
-    # Fully qualified: a relative constant would not resolve inside delegate's module_eval.
-    delegate :scaffold?, to: :'ContentBuilder::ProjectPageLayoutService', private: true
 
     def run
       project = Project.find(params[:project_id])
@@ -79,8 +73,10 @@ class McpServer::Tools::UpdateProjectLayout < McpServer::BaseTool
       authorize(layout, :update?)
 
       stored = layout.craftjs_json || {}
+      protect_project_record_widgets!(stored)
       protect_scaffold!(stored)
       protect_legacy_widgets!(stored)
+      protect_gated_widgets!(stored)
       pin_events_to_project!
       graph = patched_graph(stored)
       protect_content_placement!(graph)
@@ -111,53 +107,17 @@ class McpServer::Tools::UpdateProjectLayout < McpServer::BaseTool
     def widget_specs = ContentBuilder::Craftjs::WidgetSpecs::PROJECT_PAGE_SPECS
     def root_type = ContentBuilder::ProjectPageLayoutService::ROOT_TYPE
     def widget_reference(widgets) = McpServer::LayoutWidgets.reference_for(widgets)
+    def page_layout_service = ContentBuilder::ProjectPageLayoutService
 
-    # Scaffold nodes may not be deleted, added or edited. The one exception is the
-    # body node's `nodes` array, which is the page's top-level content.
-    def protect_scaffold!(stored)
-      deleted = delete_node_ids.find { |id| scaffold?(stored[id]) }
-      if deleted
-        raise PatchError, "node #{deleted}: #{resolved_name(stored[deleted])} is part of the fixed " \
-                          'page scaffold and cannot be deleted.'
-      end
-
+    # The project title and header image render from the project record, not from layout props.
+    def protect_project_record_widgets!(stored)
       patch_nodes.each do |id, node|
-        names = [stored[id], node].compact.map { |n| resolved_name(n) }.uniq
-        next unless names.intersect?(SCAFFOLD_WIDGETS)
+        names = [stored[id], node].compact.map { |n| resolved_name(n) }
+        next unless names.intersect?(PROJECT_RECORD_WIDGETS)
 
-        if names.intersect?(PROJECT_RECORD_WIDGETS)
-          raise PatchError, "node #{id}: the project title and header image are project attributes, " \
-                            'not layout content. Change them with the update_project tool ' \
-                            '(title_multiloc / remote_header_bg_url).'
-        end
-
-        unless stored.key?(id) && names == [BODY_WIDGET]
-          raise PatchError, "node #{id}: #{names.join('/')} is part of the fixed page scaffold and " \
-                            'cannot be added or edited. The only scaffold node a patch may send is ' \
-                            "the existing #{BODY_WIDGET} node, to update its `nodes`."
-        end
-
-        # Only the body's `nodes` array may change; every other key must come back unchanged.
-        changed = (stored[id].keys | node.keys).excluding('nodes').reject { |key| stored[id][key] == node[key] }
-        next if changed.none?
-
-        raise PatchError, "node #{id}: only the `nodes` array of the #{BODY_WIDGET} node may " \
-                          "change, but this patch also changes: #{changed.join(', ')}. Re-send the " \
-                          'node exactly as get_project_layout returned it, with only `nodes` edited.'
-      end
-    end
-
-    # Legacy node types may be edited or deleted where they already exist, but never
-    # created — also not by reusing the id of some other existing node.
-    def protect_legacy_widgets!(stored)
-      patch_nodes.each do |id, node|
-        widget = resolved_name(node)
-        alternative = McpServer::LayoutWidgets::LEGACY_ALTERNATIVES[widget]
-        next if alternative.nil?
-        next if stored[id] && resolved_name(stored[id]) == widget
-
-        raise PatchError, "node #{id}: #{widget} is a legacy node type kept only for pages that " \
-                          "already contain one; new ones cannot be created — #{alternative}."
+        raise PatchError, "node #{id}: the project title and header image are project attributes, " \
+                          'not layout content. Change them with the update_project tool ' \
+                          '(title_multiloc / remote_header_bg_url).'
       end
     end
 
@@ -177,24 +137,6 @@ class McpServer::Tools::UpdateProjectLayout < McpServer::BaseTool
 
         node['props'] = ContentBuilder::ProjectPageLayoutService::EVENTS_PROPS.deep_dup.merge(props)
       end
-    end
-
-    # Patched content must live inside the body subtree; the FE does not render
-    # children of the other scaffold nodes.
-    def protect_content_placement!(graph)
-      body_id = graph.keys.find { |id| resolved_name(graph[id]) == BODY_WIDGET }
-      if body_id.nil?
-        raise PatchError, "The stored layout is missing its #{BODY_WIDGET} node; " \
-                          'this needs fixing outside this tool.'
-      end
-
-      inside = ContentBuilder::Craftjs::Query.subtree_ids(graph, body_id)
-      outside = patch_nodes.keys.reject { |id| inside.include?(id) || scaffold?(graph[id]) }
-      return if outside.none?
-
-      raise PatchError, "nodes #{outside.join(', ')}: content must live inside the page body — " \
-                        "the parent chain must reach #{body_id} (#{BODY_WIDGET}). The rest of " \
-                        'the page is fixed scaffold.'
     end
   end
 end

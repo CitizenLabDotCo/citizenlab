@@ -1,6 +1,13 @@
 import React, { ReactNode, createContext, useContext, useState } from 'react';
 
+import useWindowSize from 'component-library/hooks/useWindowSize';
+
 import usePhases from 'api/phases/usePhases';
+import useProjectById from 'api/projects/useProjectById';
+
+// In windows up to this width the setup panel and the preview need the room,
+// unless the project is live.
+export const COLLAPSED_MAX_WIDTH = 1440;
 
 interface ParticipationPanel {
   pending: boolean;
@@ -21,15 +28,26 @@ interface Props {
 
 export const ParticipationPanelProvider = ({ projectId, children }: Props) => {
   const { data: phases, isPlaceholderData } = usePhases(projectId, 'all');
+  const { data: project } = useProjectById(projectId);
+  const { windowWidth } = useWindowSize();
   const [choice, setChoice] = useState<{
     projectId: string;
     collapsed: boolean;
   }>();
   const chosen = choice?.projectId === projectId ? choice : undefined;
 
+  // Until the admin toggles it, the panel stays closed while the project has
+  // no methods, and opens on its own once the first one is added. Spotlight
+  // surveys count as methods: the panel lists them too. A live project opens
+  // it at any width, since admins then come to follow participation; other
+  // projects keep it closed in windows up to 1440 px wide.
   // Placeholder data still belongs to the previous project.
-  const pending = !chosen && (isPlaceholderData || !phases);
-  const collapsed = chosen?.collapsed ?? false;
+  const pending = !chosen && (isPlaceholderData || !phases || !project);
+  const isLive = project?.data.attributes.publication_status === 'published';
+  const collapsed = chosen
+    ? chosen.collapsed
+    : phases?.data.length === 0 ||
+      (!isLive && windowWidth <= COLLAPSED_MAX_WIDTH);
 
   return (
     <ParticipationPanelContext.Provider
@@ -54,3 +72,7 @@ export const useParticipationPanel = () => {
   }
   return panel;
 };
+
+// For views that can also render outside the project workspace.
+export const useOptionalParticipationPanel = () =>
+  useContext(ParticipationPanelContext);

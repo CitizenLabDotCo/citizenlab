@@ -33,6 +33,23 @@ AdminApi::Engine.routes.draw do
   resources :ideas, only: %i[index show]
 
   post '/graphql', to: 'graphql#execute'
+
+  # For other Go Vocal services, with a service token (see AdminApi::V2::BaseController).
+  namespace :v2 do
+    resources :tenants, only: [:show] do
+      resource :community_monitor_survey, only: [:show], path: 'community_monitor/survey'
+      patch 'community_monitor/survey', to: 'community_monitor_surveys#update'
+      resources :community_monitor_scores, only: [:index], path: 'community_monitor/scores'
+      get 'community_monitor/health', to: 'community_monitor_health#show'
+    end
+
+    # A catch-all, so that each 404 of `/admin_api/v2` has `Cache-Control: no-store`.
+    not_found = lambda do |_env|
+      headers = { 'content-type' => 'application/json; charset=utf-8', 'cache-control' => 'no-store' }
+      [404, headers, ['{"error":{"code":"not_found"}}']]
+    end
+    match '(*path)', via: :all, to: not_found, as: :not_found
+  end
 end
 
 Rails.application.routes.draw do

@@ -59,7 +59,7 @@ const FormResultQuestionValue = ({
     case 'matrix_linear_scale':
       return <MatrixQuestion result={result} />;
     case 'sentiment_linear_scale':
-      return <SentimentQuestion result={result} />;
+      return <SentimentQuestion result={result} logicConfig={logicConfig} />;
     case 'multiselect':
       return (
         <>
@@ -88,7 +88,11 @@ const FormResultQuestionValue = ({
 
     case 'number': {
       return numberResponses ? (
-        <NumberQuestion numberResponses={numberResponses} />
+        <NumberQuestion
+          numberResponses={numberResponses}
+          result={result}
+          logicConfig={logicConfig}
+        />
       ) : null;
     }
     case 'point': {

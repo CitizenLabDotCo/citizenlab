@@ -16,7 +16,7 @@ RSpec.describe AppConfiguration::Settings do
     described_class.instance_variable_set(:@extension_features_hash, @initial_features_hash)
   end
 
-  # The combined schema adds this setting to the internal early access features.
+  # The combined schema adds this setting to the early access features.
   def without_early_access_upgrade(schema)
     schema.deep_dup.tap do |res|
       res['properties'].each_value { |feature| feature['properties'].delete('early_access_upgrade') }
@@ -123,7 +123,7 @@ RSpec.describe AppConfiguration::Settings do
         .to all(be_in(described_class::EARLY_ACCESS_TIERS))
     end
 
-    it 'lets Admin HQ upgrade only the internal features' do
+    it 'lets Admin HQ upgrade only the early access features' do
       properties = described_class.json_schema['properties']
 
       expect(properties.dig('project_backoffice_redesign', 'properties', 'early_access_upgrade')).to be_present
@@ -131,11 +131,24 @@ RSpec.describe AppConfiguration::Settings do
       expect(properties.dig('analysis', 'properties')).not_to have_key('early_access_upgrade')
     end
 
-    it 'rejects an upgrade on a feature that is not internal' do
+    it 'rejects an upgrade on a feature that is not early access' do
       config = AppConfiguration.instance
       config.settings['redirects'] = { 'allowed' => false, 'enabled' => false, 'early_access_upgrade' => true }
 
       expect(config).not_to be_valid
+    end
+
+    it 'offers the new project back office to every admin' do
+      expect(described_class.early_access_tiers['project_backoffice_redesign']).to eq 'general'
+    end
+
+    it 'keeps accepting an upgrade saved while a feature was internal' do
+      config = AppConfiguration.instance
+      config.settings['project_backoffice_redesign'] = {
+        'allowed' => false, 'enabled' => false, 'early_access_upgrade' => true
+      }
+
+      expect(config).to be_valid
     end
 
     it 'only marks features that need nothing else to work' do

@@ -38,12 +38,14 @@ module IdeaCustomFields
       else
         service.all_fields.select { |field| IdeaCustomFieldPolicy.new(pundit_user, field).show? }
       end
+      rendering_params = serializer_params(@custom_form)
+      rendering_params[:logic_question_ids] = fields.reject(&:page?).to_set(&:id) if params[:public_fields] == 'true'
       fields = fields.filter(&:supports_free_text_value?) if params[:support_free_text_value].present?
       fields = fields.filter { |field| params[:input_types].include?(field.input_type) } if params[:input_types].present?
 
       render json: ::WebApi::V1::CustomFieldSerializer.new(
         fields,
-        params: serializer_params(@custom_form),
+        params: rendering_params,
         include: include_in_index_response
       ).serializable_hash
     end
@@ -107,7 +109,6 @@ module IdeaCustomFields
     def update_all_params
       params.permit(:fields_last_updated_at, :form_opened_at, :form_save_type, custom_fields: [
         :id,
-        :temp_id,
         :code,
         :key,
         :input_type,
@@ -146,7 +147,6 @@ module IdeaCustomFields
           options: [
             :id,
             :key,
-            :temp_id,
             :image_id,
             :other,
             {
@@ -156,7 +156,6 @@ module IdeaCustomFields
           matrix_statements: [
             :id,
             :key,
-            :temp_id,
             { title_multiloc: CL2_SUPPORTED_LOCALES }
           ],
           logic: {} }

@@ -130,7 +130,7 @@ const FileSelectModal = ({
               <p className={styles.or}>{formatMessage(messages.or)}</p>
             </>
           )}
-          {children}
+          {/* Figma Attachments: the drop zone first, then the error and the files. */}
           <FileInput
             variant="panel"
             onAdd={handleFileOnAdd}
@@ -139,6 +139,7 @@ const FileSelectModal = ({
             maxSizeMb={maxSizeMb}
             dataCy={dataCy}
           />
+          {children}
         </div>
       </DesignSystemModal>
     );

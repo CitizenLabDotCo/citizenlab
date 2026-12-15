@@ -48,6 +48,10 @@ jest.mock('components/ProjectPageBuilder/TopBar', () => ({
     </>
   ),
 }));
+jest.mock('components/ProjectPageBuilder/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock('components/ProjectPageBuilder/Toolbox', () => ({
   __esModule: true,
   default: () => null,

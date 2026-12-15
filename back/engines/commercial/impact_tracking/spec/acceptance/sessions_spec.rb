@@ -62,6 +62,13 @@ resource 'Impact tracking session' do
       expect(user.pulse_checks.sole).to have_attributes(key: 'return_findability', status: 'pending')
     end
 
+    example 'Track the session start of a user agent over the parser size limit', document: false do
+      header 'User-Agent', "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 #{'x' * Browser.user_agent_size_limit}"
+      do_request
+      expect(response_status).to eq 200
+      expect(ImpactTracking::Session.first).to have_attributes(browser_name: 'Chrome', os_name: 'macOS')
+    end
+
     example 'Don\'t track the session start of a crawler', document: false do
       header 'User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
       do_request
@@ -145,6 +152,17 @@ resource 'Impact tracking session' do
       header_token_for(user)
       do_request
       expect(user.reload.last_active_at.to_i).to be > last_active_at.to_i
+    end
+
+    example 'Returns an empty not found when the visitor has no session', document: false do
+      header 'User-Agent', @user_agent
+      header 'X-Forwarded-For', '59.152.62.115'
+      header_token_for(create(:user))
+
+      do_request
+
+      expect(response_status).to eq 404
+      expect(response_body).to be_empty
     end
 
     example 'Returns unauthorized when the user is not signed in', document: false do

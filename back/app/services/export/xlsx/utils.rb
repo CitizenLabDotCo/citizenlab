@@ -27,16 +27,27 @@ module Export
       # Sanitize sheet names to comply with Excel naming restrictions.
       # See: https://support.microsoft.com/en-us/office/rename-a-worksheet-3f1f7148-ee83-404d-8ef0-9ff99fbad1f9
       def sanitize_sheetname(sheetname)
-        invalid_chars = '?*:[]/\\'
-        sanitized_name = sheetname.tr(invalid_chars, '')
-        sanitized_name = strip_char(sanitized_name, "'")
-        sanitized_name = sanitized_name[0..30]
+        sanitized_name = normalize_sheetname(sheetname)
 
-        if sanitized_name.empty? || sanitized_name == 'History'
+        if reserved_sheetname?(sanitized_name)
           raise InvalidSheetnameError.new(sheetname, sanitized_name)
         end
 
         sanitized_name
+      end
+
+      # Applies the naming rules without rejecting empty or reserved names, so
+      # callers can number those instead. Apostrophes are stripped again after
+      # truncating, as the cut can leave one at the end; normalizing a name
+      # twice then gives the same result.
+      def normalize_sheetname(sheetname)
+        invalid_chars = '?*:[]/\\'
+        name = strip_char(sheetname.tr(invalid_chars, ''), "'")
+        strip_char(name[0..30], "'")
+      end
+
+      def reserved_sheetname?(sheetname)
+        sheetname.empty? || sheetname == 'History'
       end
 
       # `HtmlToPlainText#convert_to_text` starts with `txt = html` and then rewrites it with

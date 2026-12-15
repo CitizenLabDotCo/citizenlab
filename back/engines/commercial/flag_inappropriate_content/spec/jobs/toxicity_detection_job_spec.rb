@@ -28,6 +28,7 @@ RSpec.describe ToxicityDetectionJob do
   end
 
   before do
+    allow(Analysis::LLM::ClaudeHaiku45).to receive(:configured?).and_return(true)
     allow(FlagInappropriateContent::ToxicityDetectionService)
       .to receive(:new)
       .and_return(service)

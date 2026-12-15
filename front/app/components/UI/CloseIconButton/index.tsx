@@ -54,6 +54,7 @@ const CloseIconButton = ({
       className={className ?? ''}
       iconName={fullScreen ? 'arrow-left' : 'close'}
       onClick={onClick}
+      buttonType="button"
       a11y_buttonActionMessage={formatMessage(
         a11y_buttonActionMessage
           ? a11y_buttonActionMessage

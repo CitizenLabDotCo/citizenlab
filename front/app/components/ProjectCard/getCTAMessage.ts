@@ -65,7 +65,7 @@ const getCTAMessage = ({
           option: messages.addYourOption,
           project: messages.submitYourProject,
           question: messages.joinDiscussion,
-          issue: messages.submitAnIssue,
+          issue: messages.submitAnIssue1,
           contribution: messages.contributeYourInput,
           initiative: messages.submitYourInitiative,
           proposal: messages.submitYourProposal,

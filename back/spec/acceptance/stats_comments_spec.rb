@@ -60,44 +60,6 @@ resource 'Stats - Comments' do
     create(:comment, publication_status: 'deleted')
   end
 
-  get 'web_api/v1/stats/comments_count' do
-    before do
-      travel_to(timezone.at(now - 1.month).beginning_of_month - 1.day) do
-        create_list(:comment, 2)
-      end
-
-      travel_to(timezone.at(now - 5.months).beginning_of_month + 1.day) do
-        create(:comment)
-      end
-    end
-
-    time_boundary_parameters self
-
-    context 'when admin' do
-      before { admin_header_token }
-
-      example_request 'Count all comments' do
-        assert_status 200
-        expect(json_response.dig(:data, :attributes, :count)).to eq 2
-      end
-    end
-
-    context 'as a moderator' do
-      before do
-        header_token_for create(:project_moderator)
-        create(:comment, idea: create(:idea, project: create(:private_admins_project)))
-      end
-
-      example 'Count all comments (as a moderator)', document: false do
-        do_request
-        assert_status 200
-        expect(json_response.dig(:data, :attributes, :count)).to eq 2
-      end
-    end
-
-    include_examples 'unauthorized requests'
-  end
-
   get 'web_api/v1/stats/comments_by_topic' do
     time_boundary_parameters self
     project_filter_parameter self
@@ -474,6 +436,22 @@ resource 'Stats - Comments' do
       end
     end
 
+    context 'as a moderator' do
+      let(:project) { create(:project) }
+
+      before do
+        header_token_for create(:project_moderator)
+        create_list(:comment, 2, idea: create(:idea, project: project))
+        create(:comment, idea: create(:idea, project: create(:private_admins_project)))
+      end
+
+      example 'Comments by project (as a moderator)', document: false do
+        do_request
+        assert_status 200
+        expect(json_response.dig(:data, :attributes, :series, :comments)).to eq({ project.id.to_sym => 2 })
+      end
+    end
+
     include_examples 'unauthorized requests'
   end
 
@@ -595,23 +573,6 @@ resource 'Stats - Comments' do
       create(:comment, idea: idea, author: create(:user), anonymous: true)
       create_admins_and_moderators(project: @project).each do |author|
         create(:comment, idea: idea, author: author)
-      end
-    end
-
-    get 'web_api/v1/stats/comments_count' do
-      time_boundary_parameters self
-
-      example 'Count all comments includes comments of admins and moderators by default', document: false do
-        do_request
-        assert_status 200
-        expect(json_response.dig(:data, :attributes, :count)).to eq 7
-      end
-
-      example 'Count all comments excluding admins and moderators' do
-        enable_exclude_admins_and_moderators_from_statistics
-        do_request
-        assert_status 200
-        expect(json_response.dig(:data, :attributes, :count)).to eq 2
       end
     end
 

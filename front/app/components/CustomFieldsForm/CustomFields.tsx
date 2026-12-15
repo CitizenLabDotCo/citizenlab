@@ -10,6 +10,7 @@ import useLocalize from 'hooks/useLocalize';
 import Input from 'components/HookForm/Input';
 import InputMultilocWithLocaleSwitcher from 'components/HookForm/InputMultilocWithLocaleSwitcher';
 import LocationInput from 'components/HookForm/LocationInput';
+import NumberInput from 'components/HookForm/NumberInput';
 import QuillMultilocWithLocaleSwitcher from 'components/HookForm/QuillMultilocWithLocaleSwitcher';
 import TextArea from 'components/HookForm/TextArea';
 import Topics from 'components/HookForm/Topics';
@@ -80,8 +81,16 @@ const renderField = ({
           minCharCount={question.min_characters}
         />
       );
-    case 'text':
     case 'number':
+      return (
+        <NumberInput
+          name={question.key}
+          scrollErrorIntoView={scrollErrorIntoView}
+          disabled={disabled}
+          required={question.required}
+        />
+      );
+    case 'text':
       return question.key === 'location_description' ? (
         <LocationInput
           name={question.key}
@@ -91,7 +100,7 @@ const renderField = ({
         />
       ) : (
         <Input
-          type={question.input_type === 'number' ? 'number' : 'text'}
+          type="text"
           name={question.key}
           maxCharCount={question.max_characters}
           scrollErrorIntoView={scrollErrorIntoView}

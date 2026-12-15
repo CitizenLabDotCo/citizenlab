@@ -44,6 +44,10 @@ export default defineMessages({
     id: 'app.components.admin.ActionForm.AccessSections.GroupsSection.customizeErrorMessage',
     defaultMessage: 'Customize error message',
   },
+  chooseGroups: {
+    id: 'app.components.admin.ActionForm.AccessSections.GroupsSection.chooseGroups',
+    defaultMessage: 'Choose groups',
+  },
   everyoneWhoSignsIn: {
     id: 'app.components.admin.ActionForm.everyoneWhoSignsIn',
     defaultMessage: 'Everyone who signs in',

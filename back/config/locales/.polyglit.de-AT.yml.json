@@ -324,6 +324,11 @@
     "verified_at": "2026-03-30T12:57:38.526133Z",
     "verified_by": "Edwin Kato"
   },
+  "custom_forms.categories.main_content.issue.title1": {
+    "state": "verified",
+    "verified_at": "2026-12-14T12:40:22.841358Z",
+    "verified_by": "Jelena"
+  },
   "custom_forms.categories.main_content.observation.title": {
     "state": "verified",
     "verified_at": "2026-06-30T10:24:50.591468Z",
@@ -552,6 +557,16 @@
   "form_builder.pdf_export.logic_if_answered_go_to": {
     "state": "verified",
     "verified_at": "2026-04-22T11:27:40.689210Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_not_answered_end": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:49:52.503751Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_not_answered_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-02T08:49:52.503751Z",
     "verified_by": "Jelena"
   },
   "form_builder.pdf_export.logic_no_further_questions": {
@@ -1548,6 +1563,26 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.526133Z",
     "verified_by": "Edwin Kato"
+  },
+  "xlsx_export.column_headers.participation_device_browser": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_hash": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_os": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
+  },
+  "xlsx_export.column_headers.participation_device_type": {
+    "state": "verified",
+    "verified_at": "2026-12-09T14:05:49.361325Z",
+    "verified_by": "Jelena"
   },
   "xlsx_export.column_headers.picks": {
     "state": "verified",

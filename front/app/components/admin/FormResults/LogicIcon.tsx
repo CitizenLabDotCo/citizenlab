@@ -12,7 +12,9 @@ interface LogicIconProps {
   logicConfig?: LogicConfig;
   logicFilterId: string | null;
   fieldLogic?: ResultLogic;
-  type: 'page' | 'option';
+  // A number question's jump is a rule on its answer, not an option.
+  type: 'page' | 'option' | 'rule';
+  ml?: string;
 }
 
 const LogicIcon = ({
@@ -20,6 +22,7 @@ const LogicIcon = ({
   logicFilterId,
   fieldLogic,
   type,
+  ml = '12px',
 }: LogicIconProps) => {
   const { formatMessage } = useIntl();
 
@@ -28,19 +31,22 @@ const LogicIcon = ({
   }
 
   // Note: 999 is a special number used for the survey end
-  const tooltipContent = formatMessage(
-    type === 'page'
-      ? fieldLogic.nextPageNumber === 999
-        ? messages.logicSkipTooltipPageSurveyEnd
-        : messages.logicSkipTooltipPage
-      : fieldLogic.nextPageNumber === 999
+  const toEnd = fieldLogic.nextPageNumber === 999;
+  const tooltipMessages = {
+    page: toEnd
+      ? messages.logicSkipTooltipPageSurveyEnd
+      : messages.logicSkipTooltipPage,
+    option: toEnd
       ? messages.logicSkipTooltipOptionSurveyEnd
       : messages.logicSkipTooltipOption,
-    {
-      pageNumber: fieldLogic.nextPageNumber,
-      numQuestionsSkipped: fieldLogic.numQuestionsSkipped || 0,
-    }
-  );
+    rule: toEnd
+      ? messages.logicSkipTooltipRuleSurveyEnd
+      : messages.logicSkipTooltipRule,
+  };
+  const tooltipContent = formatMessage(tooltipMessages[type], {
+    pageNumber: fieldLogic.nextPageNumber,
+    numQuestionsSkipped: fieldLogic.numQuestionsSkipped || 0,
+  });
 
   return (
     <Tooltip
@@ -52,7 +58,7 @@ const LogicIcon = ({
       <Button
         p="4px"
         m="0"
-        ml="12px"
+        ml={ml}
         icon="logic"
         bgColor={
           logicConfig.filterLogicIds.includes(logicFilterId)

@@ -1,9 +1,11 @@
+import phaseFilesKeys from 'api/phase_files/keys';
 import { phasesData } from 'api/phases/__mocks__/_mockServer';
 import { project1 } from 'api/projects/__mocks__/_mockServer';
 
+import { queryClient } from 'utils/cl-react-query/queryClient';
 import { getPageNumberFromUrl } from 'utils/paginationUtils';
 
-import { createPreviewFetch } from './runtime';
+import { createPreviewFetch, refreshPreviewQueries } from './runtime';
 import { PreviewSession } from './session';
 import { PreviewSnapshot } from './types';
 
@@ -122,6 +124,96 @@ it('hides submitted ideas and their counts until participation is shown', async 
   });
   expect(response.ok).toBe(true);
   expect(network).toHaveBeenCalledTimes(2);
+});
+
+it('lists the simulated input first on the unfiltered list and counts it', async () => {
+  // Answers counts and lists like the API, so both reads can be checked.
+  const network = jest.fn(async (input: RequestInfo | URL) => {
+    const path = new URL(String(input)).pathname;
+    const body = path.endsWith('/filter_counts')
+      ? { data: { type: 'filter_counts', attributes: { total: 1 } } }
+      : { data: [{ id: 'idea-1', type: 'idea' }] };
+    return new Response(JSON.stringify(body), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const session = new PreviewSession(snapshot);
+  const fetch = createPreviewFetch(session, network, origin, jest.fn());
+  const request = (path: string, method: string, body = {}) =>
+    fetch(`${origin}/web_api/v1${path}`, {
+      method,
+      body: method === 'GET' ? undefined : JSON.stringify(body),
+    });
+  const phase: PreviewSnapshot['phase'] = {
+    ...snapshot.phase,
+    attributes: {
+      ...snapshot.phase.attributes,
+      participation_method: 'ideation',
+    },
+  };
+  const open = { ...snapshot, phase, lifecycle: 'open' } as const;
+  session.updateSnapshot(open);
+  const read = async (path: string) => (await request(path, 'GET')).json();
+  const ids = async (path: string) =>
+    (await read(path)).data.map(({ id }: { id: string }) => id);
+  const listPath = `/ideas?phase=${phaseId}&page%5Bnumber%5D=1`;
+  const countsPath = `/ideas/filter_counts?phase=${phaseId}`;
+
+  expect(await ids(listPath)).toEqual(['idea-1']);
+
+  const response = await request(`/phases/${phaseId}/inputs`, 'POST', {
+    idea: { title_multiloc: { en: 'Simulated idea' } },
+  });
+  const inputId = (await response.json()).data.id;
+
+  expect(await ids(listPath)).toEqual([inputId, 'idea-1']);
+  expect((await read(countsPath)).data.attributes.total).toBe(2);
+
+  // It stays out of later pages, filtered lists and other phases.
+  expect(await ids(`/ideas?phase=${phaseId}&page%5Bnumber%5D=2`)).not.toContain(
+    inputId
+  );
+  expect(await ids(`/ideas?phase=${phaseId}&search=park`)).not.toContain(
+    inputId
+  );
+  expect(await ids('/ideas?phase=other-phase')).not.toContain(inputId);
+
+  // After the phase ends it is still there, as residents' ideas would be.
+  session.updateSnapshot({ ...open, lifecycle: 'ended' });
+  expect(await ids(listPath)).toContain(inputId);
+});
+
+it('opens the simulated input with empty lists for what belongs to it', async () => {
+  const { network, request, session } = setup();
+  session.updateSnapshot({ ...snapshot, lifecycle: 'open' });
+  const response = await request(`/phases/${phaseId}/inputs`, 'POST', {
+    idea: { title_multiloc: { en: 'Simulated idea' } },
+  });
+  const inputId = (await response.json()).data.id;
+  const read = async (path: string) => (await request(path, 'GET')).json();
+
+  expect((await read(`/ideas/${inputId}`)).data.id).toBe(inputId);
+  expect((await read('/ideas/by_slug/preview-input')).data.id).toBe(inputId);
+  for (const list of ['cosponsorships', 'official_feedback', 'comments']) {
+    expect((await read(`/ideas/${inputId}/${list}`)).data).toEqual([]);
+  }
+  const comments = await read(`/ideas/${inputId}/comments?page%5Bnumber%5D=1`);
+  expect(getPageNumberFromUrl(comments.links.self)).toBe(1);
+  expect(comments.links.next).toBeUndefined();
+  expect(network).not.toHaveBeenCalled();
+});
+
+it('finds no similar inputs instead of blocking the lookup', async () => {
+  const { blocked, network, request } = setup();
+
+  const response = await request(`/phases/${phaseId}/inputs/similar`, 'POST', {
+    idea: { title_multiloc: { en: 'A park' } },
+  });
+
+  expect(response.ok).toBe(true);
+  expect((await response.json()).data).toEqual([]);
+  expect(blocked).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
 });
 
 it('keeps voting options available before anyone has voted', async () => {
@@ -570,4 +662,104 @@ it('keeps the real common-ground progress when statements fail to load', async (
       attributes: { num_ideas: 3, num_reacted_ideas: 0 },
     },
   });
+});
+
+it('reads the phase attachments again only when the saved attachments change', () => {
+  const invalidate = jest
+    .spyOn(queryClient, 'invalidateQueries')
+    .mockResolvedValue(undefined);
+  const filesRefreshed = () =>
+    invalidate.mock.calls.some(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) ===
+        JSON.stringify(phaseFilesKeys.all())
+    );
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(false);
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a', 'b'] },
+    phaseId
+  );
+  expect(filesRefreshed()).toBe(true);
+
+  invalidate.mockRestore();
+});
+
+it('lists unsaved attachments as the phase files, and the saved ones otherwise', async () => {
+  const file = (id: string, name: string) => ({
+    data: {
+      id,
+      type: 'file',
+      attributes: {
+        name,
+        size: 26,
+        content: { url: `https://files.example/${name}` },
+        created_at: '2026-12-08T10:00:00Z',
+        updated_at: '2026-12-08T10:00:00Z',
+      },
+    },
+  });
+  const network = jest.fn(async (input: RequestInfo | URL) => {
+    const { pathname } = new URL(String(input));
+    const body =
+      pathname === '/web_api/v1/files/f1'
+        ? file('f1', 'notes.txt')
+        : pathname === '/web_api/v1/files/f2'
+        ? file('f2', 'map.pdf')
+        : { data: [{ id: 'saved', type: 'file' }] };
+    return new Response(JSON.stringify(body), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const session = new PreviewSession(snapshot);
+  const fetch = createPreviewFetch(session, network, origin, jest.fn());
+  const phaseFiles = async () =>
+    (await fetch(`${origin}/web_api/v1/phases/${phaseId}/files`)).json();
+
+  expect((await phaseFiles()).data).toEqual([{ id: 'saved', type: 'file' }]);
+
+  session.updateSnapshot({ ...snapshot, attachmentFileIds: ['f2', 'f1'] });
+  const { data } = await phaseFiles();
+  expect(data).toEqual([
+    expect.objectContaining({
+      id: 'f2',
+      attributes: expect.objectContaining({
+        name: 'map.pdf',
+        ordering: 0,
+        file: { url: 'https://files.example/map.pdf' },
+      }),
+    }),
+    expect.objectContaining({
+      id: 'f1',
+      attributes: expect.objectContaining({ name: 'notes.txt', ordering: 1 }),
+    }),
+  ]);
+});
+
+it('reads the phase attachments again when unsaved attachments change', () => {
+  const invalidate = jest
+    .spyOn(queryClient, 'invalidateQueries')
+    .mockResolvedValue(undefined);
+
+  refreshPreviewQueries(
+    { ...snapshot, attachmentIds: ['a'] },
+    { ...snapshot, attachmentIds: ['a'], attachmentFileIds: ['f1'] },
+    phaseId
+  );
+  expect(
+    invalidate.mock.calls.some(
+      ([filters]) =>
+        JSON.stringify(filters?.queryKey) ===
+        JSON.stringify(phaseFilesKeys.all())
+    )
+  ).toBe(true);
+
+  invalidate.mockRestore();
 });

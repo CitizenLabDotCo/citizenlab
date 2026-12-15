@@ -1,27 +1,38 @@
 module Analysis
   module LLM
     class RubyLLM < Base
-      def chat(prompt, **params)
-        text, file_paths = extract_text_and_files(prompt)
+      # Not using RubyLLM's `Provider.configured?` because it treats empty strings as set.
+      def self.configured?
+        llm = new
+        provider = ::RubyLLM::Provider.resolve(llm.chat_options.fetch(:provider))
 
-        chat = chat_context.chat(model:, **chat_options)
+        provider.configuration_requirements.all? do |req|
+          llm.chat_context.config.public_send(req).present?
+        end
+      end
+
+      def chat(prompt, **params)
+        # A Tempfile is deleted once its object is garbage collected, and the gem
+        # only reads the paths inside `ask`. So hold on to the objects until then.
+        text, tempfiles = extract_text_and_files(prompt)
+
+        chat = build_chat
 
         if params[:response_schema]
           chat = chat.with_schema(params[:response_schema])
         end
 
         ask_kwargs = {}
-        ask_kwargs[:with] = file_paths if file_paths.present?
+        ask_kwargs[:with] = tempfiles.map(&:path) if tempfiles.present?
 
         response = chat.ask(text, **ask_kwargs)
         response.content
       end
 
       def chat_async(prompt, **params)
-        chat = chat_context.chat(model:, **chat_options)
-
-        chat.ask(prompt, **params) do |chunk|
-          yield(chunk.content)
+        build_chat.ask(prompt, **params) do |chunk|
+          # Reasoning models stream their thinking first, in chunks without content.
+          yield(chunk.content) unless chunk.content.nil?
         end
       end
 
@@ -49,7 +60,17 @@ module Analysis
         {}
       end
 
+      # Override in subclass to send raw parameters with every request (e.g. `reasoning_effort`)
+      def chat_params
+        {}
+      end
+
       private
+
+      def build_chat
+        chat = chat_context.chat(model:, **chat_options)
+        chat_params.present? ? chat.with_params(**chat_params) : chat
+      end
 
       # RubyLLM's chat.ask() only accepts a string message + file paths (via `with:`).
       # When prompt is a Message object (e.g. text + PDF), we need to separate them.
@@ -58,24 +79,28 @@ module Analysis
 
         message = Message.wrap(prompt)
         texts = []
-        file_paths = []
+        tempfiles = []
 
         message.inputs.each do |input|
           case input
           when String
             texts << input
           when Files::File
-            file_paths << file_to_tempfile(input)
+            tempfiles << file_to_tempfile(input)
           else
             raise ArgumentError, "Unsupported content type: #{input.class}. Must be String or Files::File."
           end
         end
 
-        [texts.join("\n"), file_paths]
+        [texts.join("\n"), tempfiles]
+      rescue StandardError
+        # The caller never gets these tempfiles, so nothing else can delete them.
+        tempfiles&.each(&:close!)
+        raise
       end
 
       # RubyLLM's `with:` param expects local file paths, not Files::File objects.
-      # Writes the file content to a tempfile and returns its path.
+      # Writes the file content to a tempfile and returns the closed Tempfile.
       def file_to_tempfile(file)
         file_content = if file.text?
           # RubyLLM inlines text files in a <file> block, which is JSON-encoded as
@@ -96,7 +121,7 @@ module Analysis
         tempfile.binmode
         tempfile.write(file_content)
         tempfile.close
-        tempfile.path
+        tempfile
       end
 
       # Text files are regularly not UTF-8: Windows editors still write CP1252,

@@ -33,6 +33,7 @@ module ReportBuilder
       #   False for an errand the run ran on the side, such as a translation: it is
       #   worth keeping a record of, but it is not part of the conversation the model
       #   continues, and replaying it would send the whole report back as prose.
+      # @return [AIAssistant::Message, nil] the row written, if one was.
       def record(message, usage: nil, replayed: true)
         return if @run.nil?
 
@@ -43,6 +44,17 @@ module ReportBuilder
         end
       rescue StandardError => e
         ErrorReporter.report(e, extra: { run_id: @run.id })
+        nil
+      end
+
+      # @param outcome [Hash] { text:, error: } as the composer's tools return it.
+      def record_tool_result(tool_use_id, outcome)
+        @tool_calls[tool_use_id]&.update!(
+          status: outcome[:error] ? 'failed' : 'auto_executed',
+          result: outcome[:text]
+        )
+      rescue StandardError => e
+        ErrorReporter.report(e, extra: { run_id: @run&.id })
       end
 
       private
@@ -57,6 +69,11 @@ module ReportBuilder
           output_tokens: token_count(usage, :output_tokens)
         )
 
+        record_tool_calls(row, message)
+        row
+      end
+
+      def record_tool_calls(row, message)
         Messages.tool_calls(message).each do |call|
           @tool_calls[call[:id]] = row.tool_calls.create!(
             tool_use_id: call[:id],
@@ -74,14 +91,15 @@ module ReportBuilder
           result = block[:tool_result]
           next if result.nil?
 
-          @tool_calls[result[:tool_use_id]]&.update!(
-            status: result[:status] == 'error' ? 'failed' : 'auto_executed',
-            result: result[:content].filter_map { |part| part[:text] }.join("\n")
+          record_tool_result(
+            result[:tool_use_id],
+            error: result[:status] == 'error',
+            text: result[:content].filter_map { |part| part[:text] }.join("\n")
           )
         end
 
         text = message[:content].filter_map { |block| block[:text] }.join("\n")
-        append(role: 'user', content: text, displayed: false, replayed: replayed) if text.present?
+        text.present? ? append(role: 'user', content: text, displayed: false, replayed: replayed) : nil
       end
 
       def append(**attributes)

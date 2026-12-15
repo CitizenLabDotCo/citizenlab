@@ -8,6 +8,7 @@ import useCustomFields from 'api/custom_fields/useCustomFields';
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { notePopupClicked } from 'utils/ideaSource';
 
 import messages from '../messages';
 import tracks from '../tracks';
@@ -40,6 +41,7 @@ const QuestionPreview = ({
   const firstSentimentLinearScale = customFields?.find(
     (field) => field.input_type === 'sentiment_linear_scale'
   );
+  const fieldId = firstSentimentLinearScale?.id;
 
   // Extract the first sentiment question from the UI Schema
   const fieldValue = methods.watch(firstSentimentLinearScale?.key || '');
@@ -59,16 +61,20 @@ const QuestionPreview = ({
       // Track the popup interaction
       trackEventByName(tracks.communityMonitorPopupAnsweredAndRedirected);
 
+      const surveyPath = `/projects/${projectSlug}/surveys/new/${phaseId}`;
+      notePopupClicked(surveyPath);
+
       // Redirect to full survey page. Pass go_back so leaving the survey
       // returns the user here rather than to the (non-public) project page.
+      // The survey opens with the face clicked here already selected.
       clHistory.push(
-        `/projects/${projectSlug}/surveys/new/${phaseId}?go_back=true`
+        `${surveyPath}?go_back=true&answer_field_id=${fieldId}&answer_value=${fieldValue}`
       );
     };
     if (fieldValue && !hasRedirected.current) {
       redirectToFullSurvey();
     }
-  }, [fieldValue, onClose, projectSlug, phaseId]);
+  }, [fieldValue, fieldId, onClose, projectSlug, phaseId]);
 
   if (!customFields) {
     return <Spinner />;

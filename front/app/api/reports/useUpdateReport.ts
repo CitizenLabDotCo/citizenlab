@@ -36,10 +36,13 @@ const useUpdateReport = () => {
 
       const phaseId = data.data.relationships.phase?.data?.id;
 
+      // The report's visibility is also the phase's report_public, which
+      // phase lists show as well.
       if (phaseId) {
         queryClient.invalidateQueries({
           queryKey: phasesKeys.item({ phaseId }),
         });
+        queryClient.invalidateQueries({ queryKey: phasesKeys.lists() });
       }
     },
   });

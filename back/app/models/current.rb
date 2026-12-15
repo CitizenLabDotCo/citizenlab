@@ -3,8 +3,14 @@
 class Current < ActiveSupport::CurrentAttributes
   attribute :tenant, :app_configuration
   attribute :location_headers
+  # The request's IP and user agent, read by DeviceTrackableParticipation.
+  attribute :remote_ip, :user_agent
+  # Whether this runs in a web request, and its signed-in user. Read by
+  # ParticipationTrackingService.
+  attribute :web_request, :request_user_id
 
-  # Request origin ('mcp' or 'ai_assistant' during a tool run, else nil). Read by LogActivityJob.
+  # Request origin ('mcp' or 'ai_assistant' during a tool run, 'admin_api' during a call
+  # to /admin_api/v2, else nil). Read by LogActivityJob and ParticipationTrackingService.
   attribute :activity_channel
 
   # Per-request cache of the global 'visiting' permission, which every inherited

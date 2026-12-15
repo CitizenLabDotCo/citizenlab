@@ -105,14 +105,14 @@ module ContentBuilder
       create_missing_file_attachments(file_ids)
     end
 
-    private
-
     # A snapshot is served to anyone who can read the layout and asks its query, so one
     # whose block was removed, or was only ever a draft checked during a run, would keep
     # serving its data.
     def prune_query_snapshots
       query_snapshots.where.not(query_hash: placed_query_hashes).delete_all
     end
+
+    private
 
     # A version's queries and a snapshot's key are normalized by the same SQL sandbox
     # from the same string, so hashing the stored query gives the snapshot's key.

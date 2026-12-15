@@ -3,15 +3,16 @@
   "cases": [
     {
       "description": "gt above",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 4},
@@ -19,15 +20,16 @@
     },
     {
       "description": "gt equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3},
@@ -35,15 +37,16 @@
     },
     {
       "description": "gt below",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 2},
@@ -51,15 +54,16 @@
     },
     {
       "description": "gte above",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 4},
@@ -67,15 +71,16 @@
     },
     {
       "description": "gte equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3},
@@ -83,15 +88,16 @@
     },
     {
       "description": "gte below",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 2},
@@ -99,15 +105,16 @@
     },
     {
       "description": "lt above",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 4},
@@ -115,15 +122,16 @@
     },
     {
       "description": "lt equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3},
@@ -131,15 +139,16 @@
     },
     {
       "description": "lt below",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 2},
@@ -147,15 +156,16 @@
     },
     {
       "description": "lte above",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 4},
@@ -163,15 +173,16 @@
     },
     {
       "description": "lte equal",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3},
@@ -179,15 +190,16 @@
     },
     {
       "description": "lte below",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 2},
@@ -195,15 +207,16 @@
     },
     {
       "description": "floats compare as numbers",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 2.5}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 2.5}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3},
@@ -211,15 +224,16 @@
     },
     {
       "description": "floats compare as numbers below",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 2.5}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 2.5}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 2},
@@ -227,15 +241,16 @@
     },
     {
       "description": "zero is a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 1}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 1}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 0},
@@ -243,15 +258,16 @@
     },
     {
       "description": "negative numbers compare",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 0}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 0}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": -1},
@@ -259,15 +275,16 @@
     },
     {
       "description": "3.0 is equal to 3 for gte",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gte", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 3.0},
@@ -275,78 +292,67 @@
     },
     {
       "description": "a numeric string is not a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 3}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": "5"},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": "5"}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": "5"}}
     },
     {
       "description": "a boolean is not a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 0}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 0}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": true},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": true}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": true}}
     },
     {
       "description": "null is not a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 5}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 5}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": null},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": null}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": null}}
     },
     {
       "description": "a missing answer is not a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lt", "value": 5}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lt", "value": 5}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {},
@@ -354,36 +360,33 @@
     },
     {
       "description": "a list is not a number",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": 0}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": 0}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": [5]},
-      "expected": {
-        "path": ["p1", "p2", "p3"],
-        "visible_ids": ["q"],
-        "required_ids": [],
-        "answers": {"q": [5]}
-      }
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["q"], "required_ids": [], "answers": {"q": [5]}}
     },
     {
       "description": "a string value never compares",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "gt", "value": "3"}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt", "value": "3"}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 5},
@@ -391,11 +394,16 @@
     },
     {
       "description": "a missing value never compares",
-      "program": {
-        "pages": [
-          {"id": "p1", "fields": ["q"], "jumps": [{"when": {"field": "q", "op": "gt"}, "goto": "p3"}]},
-          {"id": "p2"},
-          {"id": "p3"}
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "gt"}, "goto": "p3"}]}
+          },
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 5},
@@ -403,15 +411,16 @@
     },
     {
       "description": "a null value never compares",
-      "program": {
-        "pages": [
+      "form": {
+        "fields": [
           {
             "id": "p1",
-            "fields": ["q"],
-            "jumps": [{"when": {"field": "q", "op": "lte", "value": null}, "goto": "p3"}]
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"field": "q", "op": "lte", "value": null}, "goto": "p3"}]}
           },
-          {"id": "p2"},
-          {"id": "p3"}
+          {"id": "q", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
         ]
       },
       "answers": {"q": 5},

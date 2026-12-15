@@ -16,6 +16,7 @@ class WebApi::V1::ProjectSerializer < WebApi::V1::BaseSerializer
     :header_bg_alt_text_multiloc,
     :listed,
     :track_participation_location,
+    :track_participation_device,
     :live_auto_input_topics_enabled,
     :space_id
   )
@@ -115,6 +116,10 @@ class WebApi::V1::ProjectSerializer < WebApi::V1::BaseSerializer
   # projects listing pays it.
   has_one :report, serializer: ReportBuilder::WebApi::V1::ReportSerializer, if: proc {
     AppConfiguration.instance.feature_activated?('llm_reporting')
+  }, &:report
+  # A project's reports are never published, so the list is not for residents.
+  has_many :reports, serializer: ReportBuilder::WebApi::V1::ReportSerializer, if: proc { |project, params|
+    AppConfiguration.instance.feature_activated?('llm_reporting') && can_moderate?(project, params)
   }
 
   has_one :highlighted_phase, serializer: WebApi::V1::PhaseSerializer, record_type: :phase do |project|

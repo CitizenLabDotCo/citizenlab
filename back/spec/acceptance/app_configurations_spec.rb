@@ -152,9 +152,10 @@ resource 'AppConfigurations' do
       before { header_token_for create(:super_admin) }
 
       where(:rejected, :settings) do
-        'an unsupported feature'            | { 'gibberish_feature' => { 'setting1' => 'fake' } }
-        'an unsupported setting'            | { 'core' => { 'fake_setting' => 'should_fail' } }
-        'a block style that does not exist' | { 'block_library' => { 'brand_style' => 'brutalist' } }
+        'an unsupported feature'             | { 'gibberish_feature' => { 'setting1' => 'fake' } }
+        'an unsupported setting'             | { 'core' => { 'fake_setting' => 'should_fail' } }
+        'a widget theme that does not exist' | { 'themed_widgets' => { 'widget_theme' => 'brutalist' } }
+        'a retired widget theme'             | { 'themed_widgets' => { 'widget_theme' => 'magazine' } }
       end
 
       with_them do
@@ -211,12 +212,12 @@ resource 'AppConfigurations' do
       end
     end
 
-    example 'An admin changes the block style', document: false do
-      SettingsService.new.activate_feature!('block_library')
-      do_request(app_configuration: { settings: { block_library: { brand_style: 'magazine' } } })
+    example 'An admin changes the widget theme', document: false do
+      SettingsService.new.activate_feature!('themed_widgets')
+      do_request(app_configuration: { settings: { themed_widgets: { widget_theme: 'calm' } } })
 
       assert_status 200
-      expect(AppConfiguration.instance.reload.settings('block_library', 'brand_style')).to eq 'magazine'
+      expect(AppConfiguration.instance.reload.settings('themed_widgets', 'widget_theme')).to eq 'calm'
     end
 
     example 'An admin saves a helper text with unsafe HTML', document: false do
@@ -253,6 +254,27 @@ resource 'AppConfigurations' do
         expect(configuration.reload.favicon_url).to be_present
         do_request app_configuration: { favicon: nil }
         expect(configuration.reload.favicon_url).to be_nil
+      end
+    end
+  end
+
+  # Declares only the image parameters, so the request carries no settings at all.
+  patch 'web_api/v1/app_configuration' do
+    with_options scope: :app_configuration do
+      parameter :logo, 'Base64 encoded logo'
+      parameter :favicon, 'Base64 encoded favicon'
+    end
+
+    describe 'uploading a single image' do
+      where(image: %w[favicon logo])
+
+      with_them do
+        example 'An admin uploads only this image', document: false do
+          do_request(app_configuration: { image => png_image_as_base64("#{image}.png") })
+
+          assert_status 200
+          expect(AppConfiguration.instance.reload.public_send(:"#{image}_url")).to be_present
+        end
       end
     end
   end

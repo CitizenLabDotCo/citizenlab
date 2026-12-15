@@ -62,11 +62,12 @@ const ids = (
   ).map((node) => node.id);
 
 describe('getAddableNodes', () => {
-  it('offers all root folders and projects (including projects inside root folders) to an admin', () => {
+  it('offers all root folders and root projects to an admin, but not projects inside a folder that is not in the space', () => {
+    // The backend rejects a project whose space differs from its folder's
+    // space, so such a project can never be added on its own.
     expect(ids([{ type: 'admin' }], 'admin')).toEqual([
       'root-folder',
       'root-project',
-      'project-in-folder',
     ]);
   });
 
@@ -80,7 +81,7 @@ describe('getAddableNodes', () => {
     ).toEqual([]);
   });
 
-  it('lets a folder moderator add their folder and pull the projects out of it', () => {
+  it('lets a folder moderator add their folder', () => {
     expect(
       ids(
         [
@@ -91,7 +92,21 @@ describe('getAddableNodes', () => {
         ],
         'project_folder_moderator'
       )
-    ).toEqual(['root-folder', 'project-in-folder']);
+    ).toContain('root-folder');
+  });
+
+  it('offers a folder moderator their folder but not the projects inside it', () => {
+    expect(
+      ids(
+        [
+          {
+            type: 'project_folder_moderator',
+            project_folder_id: 'root-folder',
+          },
+        ],
+        'project_folder_moderator'
+      )
+    ).toEqual(['root-folder']);
   });
 
   it('lets a project moderator add the project they moderate, even when it lives in a folder', () => {

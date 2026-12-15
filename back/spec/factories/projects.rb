@@ -383,7 +383,7 @@ FactoryBot.define do
         areas_count { 3 }
         phases_count { 3 }
         events_count { 3 }
-        images_count { 3 }
+        images_count { 1 } # a project has one card image
         files_count { 3 }
         groups_count { 3 }
       end

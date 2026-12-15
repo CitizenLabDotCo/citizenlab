@@ -1,39 +1,40 @@
 import React from 'react';
 
 import { Box, Label } from '@citizenlab/cl2-component-library';
-import { useFormContext } from 'react-hook-form';
-
-import Input from 'components/HookForm/Input';
 
 import { useIntl } from 'utils/cl-intl';
+
+import { SettingError } from '../fieldEditor';
+import SettingNumberInput from '../inputs/SettingNumberInput';
 
 import messages from './messages';
 
 type Props = {
-  minCharactersName: string;
-  maxCharactersName: string;
+  minCharacters: number | null | undefined;
+  maxCharacters: number | null | undefined;
+  onMinCharactersChange: (value: number | undefined) => void;
+  onMaxCharactersChange: (value: number | undefined) => void;
+  onMinCharactersBlur?: () => void;
+  onMaxCharactersBlur?: () => void;
+  minCharactersError?: SettingError;
+  maxCharactersError?: SettingError;
 };
 
 const CharacterLimitSettings = ({
-  minCharactersName,
-  maxCharactersName,
+  minCharacters,
+  maxCharacters,
+  onMinCharactersChange,
+  onMaxCharactersChange,
+  onMinCharactersBlur,
+  onMaxCharactersBlur,
+  minCharactersError,
+  maxCharactersError,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const { watch } = useFormContext();
-
-  const handleKeyDown = (event: React.KeyboardEvent<Element>) => {
-    // We want to prevent the form builder from being closed when enter is pressed
-    if (event.key === 'Enter') {
-      event.preventDefault();
-    }
-  };
-  // when changing the min characters, watch(minCharactersName) will return a string
-  // we need to convert it to a number to calculate the min value for the max characters input
-  // and then convert it again in a string to set the min value for the max characters input
-  const minChars = Number(watch(minCharactersName));
-  const maxMin = String(
-    Number.isFinite(minChars) && minChars > 0 ? minChars + 1 : 1
-  );
+  const lowestMax =
+    typeof minCharacters === 'number' && minCharacters > 0
+      ? minCharacters + 1
+      : 1;
 
   return (
     <Box mb="24px">
@@ -44,14 +45,14 @@ const CharacterLimitSettings = ({
               htmlFor="minCharactersInput"
               value={formatMessage(messages.minCharacters)}
             />
-            <Input
+            <SettingNumberInput
               id="minCharactersInput"
-              name={minCharactersName}
-              type="number"
-              min="0"
-              size="small"
-              onKeyDown={handleKeyDown}
+              value={minCharacters}
+              onChange={onMinCharactersChange}
+              onBlur={onMinCharactersBlur}
+              min={0}
               placeholder={formatMessage(messages.noLimit)}
+              error={minCharactersError}
             />
           </Box>
         </Box>
@@ -61,14 +62,14 @@ const CharacterLimitSettings = ({
               htmlFor="maxCharactersInput"
               value={formatMessage(messages.maxCharacters)}
             />
-            <Input
-              name={maxCharactersName}
+            <SettingNumberInput
               id="maxCharactersInput"
-              type="number"
-              size="small"
-              min={maxMin}
-              onKeyDown={handleKeyDown}
+              value={maxCharacters}
+              onChange={onMaxCharactersChange}
+              onBlur={onMaxCharactersBlur}
+              min={lowestMax}
               placeholder={formatMessage(messages.noLimit)}
+              error={maxCharactersError}
             />
           </Box>
         </Box>

@@ -8,9 +8,13 @@ import {
   DropdownListItem,
   Spinner,
 } from '@citizenlab/cl2-component-library';
+import { useQueryClient } from '@tanstack/react-query';
 import { stringify } from 'qs';
 
-import useAddAnalysis from 'api/analyses/useAddAnalysis';
+import { IAddAnalysis } from 'api/analyses/types';
+import useAddAnalysis, {
+  addAnalysisMutationKey,
+} from 'api/analyses/useAddAnalysis';
 import useAnalyses from 'api/analyses/useAnalyses';
 import useUpdateAnalysis from 'api/analyses/useUpdateAnalysis';
 import { IInputsFilterParams } from 'api/analysis_inputs/types';
@@ -23,6 +27,7 @@ import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { isObject } from 'utils/helperUtils';
 import { useParams, useSearch } from 'utils/router';
 
 import messages from '../../../messages';
@@ -42,6 +47,13 @@ import {
 // and threshold value, so all three stay in step.
 const AUTO_ANALYSIS_MIN_RESPONSES = 10;
 
+// The mutation cache types every mutation's variables as unknown.
+const isAddAnalysis = (variables: unknown): variables is IAddAnalysis =>
+  isObject(variables) &&
+  ['projectId', 'phaseId', 'mainCustomField'].every(
+    (key) => variables[key] === undefined || typeof variables[key] === 'string'
+  );
+
 type Props = {
   customFieldId: string;
   textResponsesCount: number;
@@ -60,6 +72,7 @@ const Analysis = ({
   const { data: appConfig } = useAppConfiguration();
   const [dropdownOpened, setDropdownOpened] = useState(false);
   const { formatMessage } = useIntl();
+  const queryClient = useQueryClient();
   const { mutate: addAnalysis, isPending: isAddAnalysisLoading } =
     useAddAnalysis();
   const { mutate: updateAnalysis, isPending } = useUpdateAnalysis();
@@ -152,16 +165,35 @@ const Analysis = ({
   // Create an analysis if there are no analyses yet
   useEffect(() => {
     if (
-      analyses &&
-      customFieldId &&
-      !relevantAnalysis &&
-      textResponsesCount > AUTO_ANALYSIS_MIN_RESPONSES
+      !analyses ||
+      !customFieldId ||
+      relevantAnalysis ||
+      textResponsesCount <= AUTO_ANALYSIS_MIN_RESPONSES
     ) {
-      addAnalysis({
-        projectId: phaseId ? undefined : projectId,
-        phaseId,
-        mainCustomField: customFieldId,
-      });
+      return;
+    }
+
+    const params: IAddAnalysis = {
+      projectId: phaseId ? undefined : projectId,
+      phaseId,
+      mainCustomField: customFieldId,
+    };
+
+    // The effect can run again before the first request answers (StrictMode
+    // re-runs it, and another box can show the same question), so check the
+    // mutation cache rather than this component's state.
+    const alreadyCreating =
+      queryClient.isMutating({
+        mutationKey: addAnalysisMutationKey,
+        predicate: ({ state: { variables } }) =>
+          isAddAnalysis(variables) &&
+          variables.mainCustomField === params.mainCustomField &&
+          variables.phaseId === params.phaseId &&
+          variables.projectId === params.projectId,
+      }) > 0;
+
+    if (!alreadyCreating) {
+      addAnalysis(params);
     }
   }, [
     customFieldId,
@@ -170,6 +202,7 @@ const Analysis = ({
     projectId,
     phaseId,
     addAnalysis,
+    queryClient,
     textResponsesCount,
   ]);
 

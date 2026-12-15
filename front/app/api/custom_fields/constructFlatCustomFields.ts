@@ -126,7 +126,6 @@ const convertOptions = (
       other: option.attributes.other || false,
       image_id,
       image: image_id ? imagesById[image_id] : undefined,
-      temp_id: option.attributes.temp_id,
     };
   });
 };
@@ -138,6 +137,5 @@ const convertStatements = (
     id: statement.id,
     key: statement.attributes.key,
     title_multiloc: statement.attributes.title_multiloc,
-    temp_id: statement.attributes.temp_id,
   }));
 };

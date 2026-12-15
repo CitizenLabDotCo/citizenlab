@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 
 import Quill from 'quill';
 import QuillToolbar from 'quill/modules/toolbar';
 
+import { IconName } from 'design-system/Icon';
 import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
 import RichTextToolbar, {
   RichTextToolbarButton,
@@ -24,7 +25,10 @@ interface Props {
   noLinks: boolean;
   noAlign: boolean;
   limitedTextFormatting: boolean;
+  compactToolbar: boolean;
   withCTAButton: boolean;
+  start?: ReactNode;
+  end?: ReactNode;
 }
 
 type Heading = 'title' | 'subtitle' | 'normal';
@@ -60,6 +64,13 @@ const ALIGN_VALUES: Record<Align, string | false> = {
   right: 'right',
 };
 
+// The alignment menu shows the icon of the alignment in use.
+const ALIGN_ICONS: Record<Align, IconName> = {
+  left: 'align-left-14',
+  center: 'align-center-14',
+  right: 'align-right-14',
+};
+
 const HEADINGS: Heading[] = ['title', 'subtitle', 'normal'];
 const ALIGNS: Align[] = ['left', 'center', 'right'];
 
@@ -88,7 +99,10 @@ const FormattingToolbar = ({
   noLinks,
   noAlign,
   limitedTextFormatting,
+  compactToolbar,
   withCTAButton,
+  start,
+  end,
 }: Props) => {
   const { formatMessage } = useIntl();
   const [active, setActive] = useState<ActiveFormats>(NO_FORMATS);
@@ -192,8 +206,13 @@ const FormattingToolbar = ({
   };
 
   return (
-    <RichTextToolbar aria-label={formatMessage(messages.formatting)}>
-      {!limitedTextFormatting && (
+    <RichTextToolbar
+      aria-label={formatMessage(messages.formatting)}
+      start={start}
+      end={end}
+      stacked={!compactToolbar && !limitedTextFormatting}
+    >
+      {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>
           <RichTextToolbarButton text={headingLabels[active.heading]} hasMenu />
           <Menu
@@ -231,15 +250,20 @@ const FormattingToolbar = ({
           }}
         />
       )}
-      {!noLinks && withCTAButton && (
+      {!compactToolbar && !noLinks && withCTAButton && (
         <RichTextToolbarButton
-          text={formatMessage(quillMessages.customLink)}
+          icon="rectangle-horizontal-14"
+          aria-label={formatMessage(quillMessages.customLink)}
           onPress={addCTAButton}
         />
       )}
-      {!limitedTextFormatting && !noAlign && (
+      {!compactToolbar && !limitedTextFormatting && !noAlign && (
         <MenuTrigger>
-          <RichTextToolbarButton text={alignLabels[active.align]} hasMenu />
+          <RichTextToolbarButton
+            icon={ALIGN_ICONS[active.align]}
+            aria-label={alignLabels[active.align]}
+            hasMenu
+          />
           <Menu
             selectionMode="single"
             selectedKeys={new Set([active.align])}
@@ -255,13 +279,14 @@ const FormattingToolbar = ({
       )}
       {!limitedTextFormatting && (
         <>
-          <RichTextToolbarButton
-            // No ordered-list icon is drawn yet.
-            text="1."
-            aria-label={formatMessage(quillMessages.orderedList)}
-            isSelected={active.list === 'ordered'}
-            onPress={() => toggleList('ordered')}
-          />
+          {!compactToolbar && (
+            <RichTextToolbarButton
+              icon="list-ordered-14"
+              aria-label={formatMessage(quillMessages.orderedList)}
+              isSelected={active.list === 'ordered'}
+              onPress={() => toggleList('ordered')}
+            />
+          )}
           <RichTextToolbarButton
             icon="list-14"
             aria-label={formatMessage(quillMessages.unorderedList)}
@@ -290,12 +315,13 @@ const FormattingToolbar = ({
           }}
         />
       )}
-      <RichTextToolbarButton
-        // No remove-formatting icon is drawn yet; Tx is the usual mark for it.
-        text="Tx"
-        aria-label={formatMessage(quillMessages.clean)}
-        onPress={() => callQuillHandler('clean')}
-      />
+      {!compactToolbar && (
+        <RichTextToolbarButton
+          icon="remove-formatting-14"
+          aria-label={formatMessage(quillMessages.clean)}
+          onPress={() => callQuillHandler('clean')}
+        />
+      )}
     </RichTextToolbar>
   );
 };

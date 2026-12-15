@@ -7,7 +7,7 @@ import phasesKeys from 'api/phases/keys';
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import customFieldsKeys from './keys';
-import { ICustomField, ICustomFieldResponse } from './types';
+import { ICustomFieldResponse, ICustomFields } from './types';
 
 type IUpdateCustomFieldProperties = {
   projectId: string;
@@ -34,7 +34,8 @@ const updateCustomField = async ({
   const apiEndpoint = phaseId
     ? `phases/${phaseId}/custom_fields/update_all`
     : `projects/${projectId}/custom_fields/update_all`;
-  return fetcher<ICustomField>({
+  // Responds with all of the form's fields, as the index does.
+  return fetcher<ICustomFields>({
     path: `/${apiEndpoint}`,
     action: 'patch',
     body: {
@@ -48,7 +49,7 @@ const updateCustomField = async ({
 
 const useUpdateCustomField = () => {
   const queryClient = useQueryClient();
-  return useMutation<ICustomField, CLErrors, IUpdateCustomFieldProperties>({
+  return useMutation<ICustomFields, CLErrors, IUpdateCustomFieldProperties>({
     mutationFn: updateCustomField,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: customFieldsKeys.lists() });

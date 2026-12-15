@@ -8,6 +8,7 @@ import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 import NewProjectModal from './NewProjectModal';
 
 let mockGroupIds: string[] = [];
+let mockContextStatus = 'ready';
 let mockFailingGroupIds: string[] = [];
 
 const mockAddProject = jest.fn(() =>
@@ -49,6 +50,16 @@ jest.mock(
       )
 );
 
+jest.mock(
+  'containers/Admin/projects/_shared/components/ProjectSetupForm/ProjectContextSection/useProjectContext',
+  () => ({
+    useProjectContextStatus: () => ({
+      status: mockContextStatus,
+      retry: jest.fn(),
+    }),
+  })
+);
+
 jest.mock('components/Outlet', () => () => null);
 
 const mockPush = jest.fn();
@@ -64,6 +75,7 @@ const submit = async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockFailingGroupIds = [];
+  mockContextStatus = 'ready';
 });
 
 describe('NewProjectModal', () => {
@@ -103,5 +115,21 @@ describe('NewProjectModal', () => {
     await waitFor(() => expect(mockAddProject).toHaveBeenCalled());
     expect(mockAddProjectGroup).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('waits for the spaces and folders before creating', () => {
+    mockContextStatus = 'loading';
+
+    render(<NewProjectModal mode="scratch" onClose={jest.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+  });
+
+  it('still creates when the spaces and folders fail to load', () => {
+    mockContextStatus = 'error';
+
+    render(<NewProjectModal mode="scratch" onClose={jest.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Create' })).not.toBeDisabled();
   });
 });

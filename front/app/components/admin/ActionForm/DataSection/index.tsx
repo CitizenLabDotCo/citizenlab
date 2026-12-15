@@ -48,6 +48,7 @@ const DataSection = ({ permission, phaseId, onChange }: Props) => {
     <Box>
       <SectionHeader
         icon="user-data"
+        panelIcon="file-16"
         title={formatMessage(messages.whatWeCollect)}
         tooltip={formatMessage(messages.whatWeCollectTooltip)}
       />

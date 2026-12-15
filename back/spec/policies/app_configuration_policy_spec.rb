@@ -16,8 +16,8 @@ describe AppConfigurationPolicy do
       :admin       | 'flag_inappropriate_content.enabled' | true
       :admin       | 'esri_integration.api_key'           | true
       :admin       | 'esri_integration.allowed'           | false
-      :admin       | 'block_library.brand_style'          | true
-      :admin       | 'block_library.enabled'              | false
+      :admin       | 'themed_widgets.widget_theme'        | true
+      :admin       | 'themed_widgets.enabled'             | false
       :admin       | 'core.maximum_admins_number'         | false
       :admin       | 'core.lifecycle_stage'               | false
       :admin       | 'id_config.id_methods'               | false

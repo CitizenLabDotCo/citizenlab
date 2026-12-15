@@ -49,10 +49,6 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         updated_at
       ], # join-table timestamps, not content
 
-      'CustomField' => %w[
-        logic
-      ], # Logic cannot be easily serialized
-
       'CustomForm' => %w[
         fields_last_updated_at
       ], # bookkeeping timestamp; the form's print settings are serialized
@@ -71,9 +67,12 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
         preview_token
       ], # setup checklist progress / admin reference / regenerated token
 
+      'ProjectImage' => %w[ordering], # a project has one card image, so there is nothing to order
+
       'User' => %w[
         confirmation_required
         early_access_opt_ins
+        early_access_prompts
         email_bounce_reason
         email_bounced_at
         email_confirmed_at
@@ -160,10 +159,12 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       tracking_and_caches: %w[
         Activity
         IdeaExposure
+        IdeaSource
         ImpactTracking::Pageview
         ImpactTracking::Salt
         ImpactTracking::Session
         MachineTranslations::MachineTranslation
+        ParticipationDevice
         ParticipationLocation
         ReportBuilder::PublishedGraphDataUnit
         Webhooks::Delivery
@@ -253,6 +254,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
 
       # Reports — tenant-wide reporting state, not project content.
       reports: %w[
+        ReportBuilder::Edit
         ReportBuilder::Report
       ],
 

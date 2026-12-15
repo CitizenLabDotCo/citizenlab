@@ -16,10 +16,14 @@ import {
   DeviceTypesProps,
   VisitorsLanguagesProps,
   InternalAdoptionProps,
+  InputStatusProps,
 } from './requestTypes';
 // Response types
 import { DemographicsResponse } from './responseTypes/DemographicsWidget';
 import { DeviceTypesResponse } from './responseTypes/DeviceTypesWidget';
+import { EmailDeliveriesResponse } from './responseTypes/EmailDeliveriesWidget';
+import { FirstSessionDateResponse } from './responseTypes/FirstSessionDateWidget';
+import { InputStatusResponse } from './responseTypes/InputStatusWidget';
 import { InternalAdoptionResponse } from './responseTypes/InternalAdoptionWidget';
 import { MethodsUsedResponse } from './responseTypes/MethodsUsedWidget';
 import { MostReactedIdeasResponse } from './responseTypes/MostReactedIdeasWidget';
@@ -294,4 +298,31 @@ export const useDeviceTypesLive = (props: DeviceTypesProps) => {
     resolved_name: 'DeviceTypesWidget',
     props,
   });
+};
+
+export const useFirstSessionDateLive = () => {
+  return useGraphDataUnitsLive<FirstSessionDateResponse>({
+    resolved_name: 'FirstSessionDateWidget',
+    props: {},
+  });
+};
+
+export const useInputStatusLive = (props: InputStatusProps) => {
+  return useGraphDataUnitsLive<InputStatusResponse>({
+    resolved_name: 'InputStatusWidget',
+    props,
+  });
+};
+
+export const useEmailDeliveriesLive = (
+  props: AnalyticsProps,
+  { onSuccess }: { onSuccess?: () => void }
+) => {
+  return useGraphDataUnitsLive<EmailDeliveriesResponse>(
+    {
+      resolved_name: 'EmailDeliveriesWidget',
+      props,
+    },
+    { onSuccess }
+  );
 };
