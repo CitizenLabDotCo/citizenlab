@@ -9394,6 +9394,11 @@
     "verified_at": "2026-12-15T12:19:32.017617Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleteFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:33:12.503033Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeletedDone": {
     "state": "verified",
     "verified_at": "2026-12-15T12:19:32.017617Z",
@@ -9402,6 +9407,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchDeleting": {
     "state": "verified",
     "verified_at": "2026-12-15T12:19:32.017617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostUpdateFailedKept": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:33:12.503033Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchPostingUpdate": {
@@ -9619,6 +9629,11 @@
     "verified_at": "2026-12-15T10:19:10.626613Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noTermsTitle3": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:33:12.503033Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdate": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:03.749333Z",
@@ -9787,6 +9802,16 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.tagsColumn": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.241589Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.capitalizedPlural2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:33:12.503033Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.capitalizedSingular2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:33:12.503033Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.term.count2": {
