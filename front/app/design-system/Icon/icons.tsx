@@ -1,7 +1,8 @@
 import React from 'react';
 
 // Generated from the Icons page of the Go Vocal Design System Figma file,
-// keeping only the icons the app uses.
+// keeping only the icons the app uses. The one exception, map-pin-16, is
+// map-pin-14 scaled up by hand; its entry says so.
 // Names are <icon>-<size in px>; components pick the size the design draws.
 type IconDefinition = {
   size: number;
@@ -875,6 +876,8 @@ export const icons = defineIcons({
       </>
     ),
   },
+  // Not in Figma: map-pin-14's path drawn at 16 px. Its stroke renders at
+  // 1.33 px, as user-16's does.
   'map-pin-16': {
     size: 16,
     height: 16,
