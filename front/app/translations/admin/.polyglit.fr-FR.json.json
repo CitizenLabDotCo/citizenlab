@@ -9394,6 +9394,11 @@
     "verified_at": "2026-12-15T10:23:53.605886Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTagAdding": {
+    "state": "verified",
+    "verified_at": "2026-12-15T12:14:32.659332Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.batchTags": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.241589Z",
