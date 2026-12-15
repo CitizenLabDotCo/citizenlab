@@ -146,6 +146,50 @@ describe McpServer::Tools::UpdateCustomPageLayout do
           end
         end
 
+        it "refuses a themed widget while 'themed_widgets' is off" do
+          divider = craftjs_node('ThemedDivider', parent: body)
+
+          response = patch(nodes: { body => body_with(%w[T1 DIV]), 'DIV' => divider })
+
+          expect(response).to be_error
+          expect(response.content.first[:text]).to include("DIV: ThemedDivider requires the 'themed_widgets' feature")
+        end
+
+        context 'importing a remote image' do
+          # CarrierWave's SSRF protection resolves the hostname via real DNS before
+          # WebMock intercepts the request, so the host must actually resolve.
+          let(:image_url) { 'https://example.com/cat.png' }
+          let(:image_patch) do
+            image = craftjs_node('ImageMultiloc', parent: body, props: { 'image' => { 'imageUrl' => image_url } })
+            { body => body_with(%w[T1 IMG]), 'IMG' => image }
+          end
+
+          it 'imports a new image from a public imageUrl' do
+            stub_request(:get, image_url).to_return(
+              status: 200,
+              body: Rails.root.join('spec/fixtures/logo.png').binread,
+              headers: { 'Content-Type' => 'image/png' }
+            )
+
+            response = patch(nodes: image_patch)
+
+            expect(response).not_to be_error
+            image_props = layout.reload.craftjs_json.dig('IMG', 'props', 'image')
+            expect(image_props['dataCode']).to be_present
+            expect(image_props).not_to have_key('imageUrl')
+          end
+
+          it 'returns an image import error and saves nothing when the download fails' do
+            stub_request(:get, image_url).to_return(status: 404)
+
+            response = patch(nodes: image_patch)
+
+            expect(response).to be_error
+            expect(response.content.first[:text]).to include('Image import failed')
+            expect(layout.reload.craftjs_json).to eq(initial_graph)
+          end
+        end
+
         it "refuses a project page's widget" do
           response = patch(nodes: { body => body_with(%w[T1 AB]), 'AB' => craftjs_node('AboutBox', parent: body) })
 
@@ -238,6 +282,15 @@ describe McpServer::Tools::UpdateCustomPageLayout do
 
       expect(response).to be_unauthorized_project
       expect(layout.reload.craftjs_json).to eq(initial_graph)
+    end
+
+    it 'refuses a page the user cannot see before creating its missing layout' do
+      layout.destroy!
+
+      response = patch(user: create(:user), nodes: {})
+
+      expect(response).to be_unauthorized
+      expect(layout_for(page)).to be_nil
     end
 
     describe 'who may edit it' do

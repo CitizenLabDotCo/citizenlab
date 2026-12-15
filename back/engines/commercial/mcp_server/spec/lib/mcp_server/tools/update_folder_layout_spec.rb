@@ -85,6 +85,27 @@ describe McpServer::Tools::UpdateFolderLayout do
     expect(layout.reload.craftjs_json).to eq(initial_graph)
   end
 
+  it "refuses a themed widget while 'themed_widgets' is off" do
+    response = patch(nodes: { 'ROOT' => root_with('DIV'), 'DIV' => craftjs_node('ThemedDivider', parent: 'ROOT') })
+
+    expect(response).to be_error
+    expect(response.content.first[:text]).to include("DIV: ThemedDivider requires the 'themed_widgets' feature")
+  end
+
+  it 'returns an image import error and saves nothing when the download fails' do
+    # CarrierWave's SSRF protection resolves the hostname via real DNS before WebMock intercepts
+    # the request, so the host must actually resolve.
+    image_url = 'https://example.com/cat.png'
+    stub_request(:get, image_url).to_return(status: 404)
+    image = craftjs_node('ImageMultiloc', parent: 'ROOT', props: { 'image' => { 'imageUrl' => image_url } })
+
+    response = patch(nodes: { 'ROOT' => root_with('IMG'), 'IMG' => image })
+
+    expect(response).to be_error
+    expect(response.content.first[:text]).to include('Image import failed')
+    expect(layout.reload.craftjs_json).to eq(initial_graph)
+  end
+
   describe 'who may edit it' do
     using RSpec::Parameterized::TableSyntax
 
