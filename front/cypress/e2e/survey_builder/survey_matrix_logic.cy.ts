@@ -52,6 +52,13 @@ describe('Survey logic on a matrix statement (respondent form)', () => {
       title_multiloc: { en: 'Your street' },
       description_multiloc: {},
       maximum: 5,
+      // The respondent form shows a column only for a labelled point, and
+      // the builder labels each one.
+      linear_scale_label_1_multiloc: { en: 'Very bad' },
+      linear_scale_label_2_multiloc: { en: 'Bad' },
+      linear_scale_label_3_multiloc: { en: 'Neutral' },
+      linear_scale_label_4_multiloc: { en: 'Good' },
+      linear_scale_label_5_multiloc: { en: 'Very good' },
       matrix_statements: [
         { id: safetyId, title_multiloc: { en: 'Safety' } },
         { id: cleanlinessId, title_multiloc: { en: 'Cleanliness' } },
