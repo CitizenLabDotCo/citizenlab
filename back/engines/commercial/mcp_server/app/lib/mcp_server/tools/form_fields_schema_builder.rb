@@ -204,8 +204,8 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           skipped with its questions, and its jumps and `next` don't count. The condition uses
           a question before the field (for a page, a question on an earlier page); the end page
           can't have one. It is only saved when the platform has the advanced survey logic
-          feature; otherwise it is dropped on save. One condition, in one of the forms the form
-          builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
+          feature; otherwise it is dropped on save. Each condition takes one of the forms the
+          form builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
           matches an unanswered question) with a list of option ids; multiselect
           and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
           none of these ticked) with a list of option ids;
@@ -231,12 +231,19 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           Older multiselect questions that
           already have jumps keep supporting them, with `contains_any` (one option) and
           `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
-          have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
+          have jumps. Other operators are refused.
+
+          Both a jump and `display` can instead combine 2 to 20 such conditions:
+          { "all": [<condition>, ...] } matches when every one does, { "any": [<condition>, ...] }
+          when at least one does. A jump's conditions all use questions on its page. Only one
+          level: a group inside a group, and `not`, are refused. Jumps with a group are only
+          saved with the advanced survey logic feature; otherwise they are dropped on save.
 
           A new page, option or statement is referenced by the id it's created with. Options and
           statements that no longer exist, values off the scale and a jump on `absent` for a required question are
           dropped on save, and so is a jump on a question that isn't on the jump's page (for
-          instance after the question moved to another page).
+          instance after the question moved to another page). When one condition of a group is
+          dropped, its whole jump or `display` is dropped.
         DESC
       },
 
