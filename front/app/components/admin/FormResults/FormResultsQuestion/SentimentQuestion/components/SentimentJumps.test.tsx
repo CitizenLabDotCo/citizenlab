@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ResultUngrouped } from 'api/survey_results/types';
+import { QuestionJump, ResultUngrouped } from 'api/survey_results/types';
 
 import { render, screen } from 'utils/testUtils/rtl';
 
@@ -30,23 +30,34 @@ const result = {
       2: { title_multiloc: { en: '2 - Bad' } },
     },
   },
-  logic: {
-    answer: {
-      1: { id: 'mood_1', nextPageNumber: 3, numQuestionsSkipped: 2 },
-      no_answer: { id: 'mood_no_answer', nextPageNumber: 999 },
-    },
-  },
 } as ResultUngrouped;
 
-const logicConfig = {
+const jumps: QuestionJump[] = [
+  {
+    when: { field: 'mood', op: 'eq', value: 1 },
+    goto: 'page-3',
+    nextPageNumber: 3,
+    numQuestionsSkipped: 2,
+    ref: 'page-1:0',
+  },
+  {
+    when: { field: 'mood', op: 'absent' },
+    goto: 'end',
+    numQuestionsSkipped: 4,
+    ref: 'page-1:1',
+  },
+];
+
+const logicConfig = (questionJumps: QuestionJump[]) => ({
   toggleLogicIds: jest.fn(),
   filterLogicIds: [],
   isLoading: false,
-};
+  questionJumps: () => questionJumps,
+});
 
 describe('SentimentJumps', () => {
   it('lists the answers that jump to another page', () => {
-    render(<SentimentJumps result={result} logicConfig={logicConfig} />);
+    render(<SentimentJumps result={result} logicConfig={logicConfig(jumps)} />);
 
     expect(screen.getByText('1 - Very bad')).toBeInTheDocument();
     expect(screen.getByText('No answer')).toBeInTheDocument();
@@ -54,12 +65,7 @@ describe('SentimentJumps', () => {
   });
 
   it('shows nothing when the question has no jumps', () => {
-    render(
-      <SentimentJumps
-        result={{ ...result, logic: {} }}
-        logicConfig={logicConfig}
-      />
-    );
+    render(<SentimentJumps result={result} logicConfig={logicConfig([])} />);
 
     expect(screen.queryByText('1 - Very bad')).not.toBeInTheDocument();
     expect(screen.queryByText('No answer')).not.toBeInTheDocument();

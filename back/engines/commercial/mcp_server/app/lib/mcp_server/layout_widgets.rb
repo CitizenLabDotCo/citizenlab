@@ -79,8 +79,8 @@ class McpServer::LayoutWidgets
     'PageLink' => <<~DOC,
       PageLink — link to one of the project's static pages, shown as a titled row. props: {"pageId":"<CustomPage id>"}
         custom: {"title":{"id":"app.containers.admin.ContentBuilder.projectPageLink","defaultMessage":"Project Page Link"},"noPointerEvents":true}
-        No tool here lists static pages, so only reuse a pageId already in this layout or one
-        the user gives you — never invent one. A pageId that resolves to nothing renders nothing.
+        Get the pageId from list_custom_pages with the project's project_id — never invent one.
+        A pageId that resolves to nothing renders nothing.
     DOC
     'TwoColumn' => <<~DOC,
       TwoColumn — two side-by-side columns. props: {"columnLayout":"1-1"|"2-1"|"1-2"}
@@ -98,6 +98,14 @@ class McpServer::LayoutWidgets
       HtmlBlockMultiloc — raw HTML block (sanitized server-side; scripts/forms are stripped). props: {"html":{"<locale>":"<full html>"}}
         custom: {"title":{"id":"app.containers.admin.content_builder.html_block.label","defaultMessage":"HTML block"}}
         Only for content the other widgets cannot express; prefer TextMultiloc for text.
+        The text can show live figures as {{gv:<name>}} (the whole platform),
+        {{gv:page.<name>}} (the project or folder whose page the block is on; nothing on other
+        pages) or {{gv:project:<id>.<name>}} (also folder:<id> and space:<id>), name one of:
+        participants, ideas, proposals, survey_responses, comments, online_votes,
+        offline_votes, events_held, event_registrations, projects_open, projects_finished,
+        inputs_with_official_response, inputs_accepted. They are filled in when the page is
+        shown, and show nothing when the platform has the 'impact_stats' feature off.
+        Prefer page. on a project's or folder's own page: a copied project keeps the ids.
     DOC
     'PhasesWidget' => <<~DOC,
       PhasesWidget — the project's phase timeline plus the input feed of the current phase.

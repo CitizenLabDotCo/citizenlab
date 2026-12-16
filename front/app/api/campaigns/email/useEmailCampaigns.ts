@@ -45,6 +45,9 @@ const useEmailCampaigns = (queryParams: EmailCampaignsQueryParameters) => {
     queryFn: ({ pageParam }) =>
       fetchEmailCampaigns({ ...queryParams, pageNumber: pageParam }),
     initialPageParam: 1,
+    // Overrides the app-wide staleTime of Infinity: open rates keep changing
+    // after a send, and a send that timed out can finish after the list loaded.
+    staleTime: 0,
     // Should still be needed for pagination in CustomEmails
     getNextPageParam: (lastPage) => {
       const hasNextPage = lastPage.links.next;

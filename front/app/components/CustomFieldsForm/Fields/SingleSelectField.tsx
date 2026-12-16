@@ -102,6 +102,7 @@ const SingleSelectField = ({
           type="text"
           placeholder={formatMessage(messages.typeYourAnswer)}
           disabled={disabled}
+          scrollErrorIntoView={scrollErrorIntoView}
         />
       )}
     </>

@@ -271,6 +271,53 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
     end
 
+    context 'with a matrix' do
+      let!(:matrix) { create(:custom_field_matrix_linear_scale, resource: form, key: 'matrix') }
+      let(:statement) { matrix.matrix_statements.first }
+      let(:other_statement) { matrix.matrix_statements.last }
+
+      it 'round-trips a condition on a statement' do
+        logic = [{ 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'eq', 'value' => 2 }, 'goto' => page3.id }]
+        write(logic)
+
+        expect(described_class.read(form)[page1.id]['jumps']).to eq(logic)
+      end
+
+      it 'drops a rule on a statement that is not in the form' do
+        write([{ 'when' => { 'field' => matrix.id, 'statement' => SecureRandom.uuid, 'op' => 'present' }, 'goto' => page3.id }])
+
+        expect(described_class.read(form)).to eq({})
+      end
+
+      it 'drops a rule that uses a deleted statement, and keeps the rules on the other statements' do
+        write([
+          { 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }, 'goto' => page3.id },
+          { 'when' => { 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }, 'goto' => page4.id }
+        ])
+
+        statement.destroy!
+
+        expect(described_class.read(form)[page1.id]['jumps']).to eq(
+          [{ 'when' => { 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }, 'goto' => page4.id }]
+        )
+      end
+
+      it 'drops the rules on its statements with the matrix' do
+        write([{ 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }, 'goto' => page3.id }])
+
+        matrix.destroy!
+
+        expect(described_class.read(form)).to eq({})
+      end
+
+      it 'refuses a statement of another question' do
+        condition = FormLogicCondition.new(source_field: often, source_statement: statement)
+
+        expect(condition).not_to be_valid
+        expect(condition.errors.details[:source_statement]).to eq([{ error: :invalid }])
+      end
+    end
+
     it 'ends the survey instead of jumping to a deleted page' do
       write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
 

@@ -79,6 +79,18 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.operator',
     defaultMessage: 'Condition',
   },
+  statement: {
+    id: 'app.components.formBuilder.logicModal.statement',
+    defaultMessage: 'Statement',
+  },
+  questionStatement: {
+    id: 'app.components.formBuilder.logicModal.questionStatement',
+    defaultMessage: '{question}: {statement}',
+  },
+  scaleValueWithLabel: {
+    id: 'app.components.formBuilder.logicModal.scaleValueWithLabel',
+    defaultMessage: '{number} - {label}',
+  },
   answer: {
     id: 'app.components.formBuilder.logicModal.answer',
     defaultMessage: 'Answer',

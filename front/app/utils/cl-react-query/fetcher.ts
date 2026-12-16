@@ -70,9 +70,19 @@ export class HttpError extends Error {
   }
 }
 
+const GATEWAY_TIMEOUT = 'Gateway timeout';
+const INVALID_JSON = 'Unsupported case. No valid JSON.';
+
 // The status and method are tags so the issue can be broken down by them.
-// The path goes in the context because it holds ids.
-const reportInvalidJson = (status: number, method: string, path: Path) => {
+// The path goes in the context because it holds ids. The fingerprint keeps
+// one issue per message: by default Sentry groups by stack trace, which
+// includes the caller, so every caller would get its own issue.
+const reportResponse = (
+  message: string,
+  status: number,
+  method: string,
+  path: Path
+) => {
   withScope((scope) => {
     scope.setTags({
       ...baseReportTags(),
@@ -80,9 +90,15 @@ const reportInvalidJson = (status: number, method: string, path: Path) => {
       http_method: method,
     });
     scope.setContext('api_request', { path });
-    captureMessage('Unsupported case. No valid JSON.');
+    scope.setFingerprint([message]);
+    captureMessage(message);
   });
 };
+
+// The fetcher reports a gateway timeout itself, so the error it throws
+// doesn't need reporting again when a caller leaves it unhandled.
+export const isGatewayTimeout = (error: unknown) =>
+  error instanceof HttpError && error.status === 504;
 
 function fetcher<TResponseData extends BaseResponseData | null>(
   args: FetcherArgs
@@ -162,8 +178,8 @@ async function fetcher({
     }
 
     if (response.status === 504) {
-      reportError('Gateway timeout');
-      throw new Error('Gateway timeout');
+      reportResponse(GATEWAY_TIMEOUT, 504, methodMap[action], path);
+      throw new HttpError(GATEWAY_TIMEOUT, 504);
     }
 
     if (path === '/users/me') {
@@ -182,9 +198,9 @@ async function fetcher({
     // A bodiless 401 or 404 is expected, mostly from crawlers.
     const isExpectedStatus = response.status === 401 || response.status === 404;
     if (isInvalidJson && !isExpectedStatus) {
-      reportInvalidJson(response.status, methodMap[action], path);
+      reportResponse(INVALID_JSON, response.status, methodMap[action], path);
     }
-    throw new HttpError('Unsupported case. No valid JSON.', response.status);
+    throw new HttpError(INVALID_JSON, response.status);
   }
 
   if (!response.ok) {

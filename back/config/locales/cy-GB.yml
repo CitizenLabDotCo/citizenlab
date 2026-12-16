@@ -202,6 +202,14 @@ cy-GB:
       logic_if_number_lte_go_to: Os oedd eich ateb i Gwestiwn %{question} yn <strong>%{value}</strong> neu lai, ewch i <strong>%{section}</strong> nesaf.
       logic_if_number_present_end: Os gwnaethoch ateb Cwestiwn %{question}, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
       logic_if_number_present_go_to: Os gwnaethoch ateb Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_statement_absent_end: Os na wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_statement_absent_go_to: Os na wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_statement_eq_end: Os gwnaethoch chi ateb <strong>%{value}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_statement_eq_go_to: Os gwnaethoch chi ateb <strong>%{value}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_statement_none_of_end: 'Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{values}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.'
+      logic_if_statement_none_of_go_to: 'Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{values}</strong>, ewch i <strong>%{section}</strong> nesaf.'
+      logic_if_statement_present_end: Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_statement_present_go_to: Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_no_further_questions: Yn seiliedig ar eich ymatebion, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_number_first_that_applies: "Ar gyfer Cwestiwn %{question}, dilynwch y cyntaf o'r cyfarwyddiadau hyn sy'n cyfateb i'ch ateb yn unig."
       logic_section: Adran %{letter}
@@ -218,6 +226,12 @@ cy-GB:
       logic_show_question_if_number_lte: Atebwch y cwestiwn hwn dim ond os oedd eich ateb i Gwestiwn %{question} yn <strong>%{value}</strong> neu'n llai.
       logic_show_question_if_one_of: 'Atebwch y cwestiwn hwn dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
       logic_show_question_if_present: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_question_if_statement_absent: Dim ond atebwch y cwestiwn hwn os <strong>na wnaethoch</strong> chi ateb “%{statement}” yng Nghwestiwn %{question}.
+      logic_show_question_if_statement_answered_option: Dim ond atebwch y cwestiwn hwn os gwnaethoch chi ateb <strong>%{option}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Dim ond atebwch y cwestiwn hwn os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Dim ond atebwch y cwestiwn hwn os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Dim ond atebwch y cwestiwn hwn os oedd eich ateb i “%{statement}” yng Nghwestiwn %{question} yn un o: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Dim ond atebwch y cwestiwn hwn os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}.
       logic_show_question_if_ticked_none_of: "Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb dicio'r un o: <strong>%{options}</strong>."
       logic_show_question_if_ticked_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
       logic_show_question_if_ticked_other_than_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>na wnaethoch</strong> dicio <strong>%{option}</strong>.
@@ -234,6 +248,12 @@ cy-GB:
       logic_show_section_if_number_lte: Llenwch yr adran hon dim ond os oedd eich ateb i Gwestiwn %{question} yn <strong>%{value}</strong> neu lai.
       logic_show_section_if_one_of: 'Llenwch yr adran hon dim ond os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>.'
       logic_show_section_if_present: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}.
+      logic_show_section_if_statement_absent: Dim ond llenwch yr adran hon os <strong>na wnaethoch</strong> chi ateb “%{statement}” yng Nghwestiwn %{question}.
+      logic_show_section_if_statement_answered_option: Dim ond llenwch yr adran hon os gwnaethoch chi ateb <strong>%{option}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Dim ond llenwch yr adran hon os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Dim ond llenwch yr adran hon os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Dim ond llenwch yr adran hon os oedd eich ateb i “%{statement}” yng Nghwestiwn %{question} yn un o: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Dim ond llenwch yr adran hon os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}.
       logic_show_section_if_ticked_none_of: "Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb dicio'r un o: <strong>%{options}</strong>."
       logic_show_section_if_ticked_option: Llenwch yr adran hon dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
       logic_show_section_if_ticked_other_than_option: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>na wnaethoch</strong> dicio <strong>%{option}</strong>.

@@ -13,8 +13,13 @@ export const supportsJumps = (
   if (['linear_scale', 'select', 'rating'].includes(field.input_type)) {
     return true;
   }
-  // Newer trigger types; number rules also need the logic modal's rule order.
-  if (['sentiment_linear_scale', 'number'].includes(field.input_type)) {
+  // Newer trigger types; number and matrix rules also need the logic modal's
+  // rule order and statement picker.
+  if (
+    ['sentiment_linear_scale', 'number', 'matrix_linear_scale'].includes(
+      field.input_type
+    )
+  ) {
     return advancedLogic;
   }
 

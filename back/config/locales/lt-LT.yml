@@ -200,6 +200,14 @@ lt-LT:
       logic_if_number_lte_go_to: Jei jūsų atsakymas į %{question} klausimą buvo <strong>%{value}</strong> arba mažesnis, toliau eikite į <strong>%{section}</strong>.
       logic_if_number_present_end: Jei atsakėte į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
       logic_if_number_present_go_to: Jei atsakėte į klausimą %{question}, toliau eikite į dalį <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Jei į %{question} klausimą neatsakėte „%{statement}“, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_statement_absent_go_to: Jei į %{question} klausimą neatsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{value}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_statement_eq_go_to: Jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{value}</strong>, toliau eikite į <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{values}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.'
+      logic_if_statement_none_of_go_to: 'Jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{values}</strong>, toliau eikite į <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Jei į %{question} klausimą atsakėte „%{statement}“, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_statement_present_go_to: Jei į %{question} klausimą atsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
       logic_no_further_questions: Atsižvelgiant į jūsų atsakymus, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_number_first_that_applies: Atsakydami į klausimą %{question}, vadovaukitės tik pirmąja iš šių instrukcijų, kuri atitinka jūsų atsakymą.
       logic_section: Skiltis %{letter}
@@ -216,6 +224,12 @@ lt-LT:
       logic_show_question_if_number_lte: Į šį klausimą atsakykite tik tuo atveju, jei jūsų atsakymas į klausimą %{question} buvo <strong>%{value}</strong> arba mažiau.
       logic_show_question_if_one_of: 'Atsakykite į šį klausimą tik tuo atveju, jei jūsų atsakymas į klausimą %{question} buvo vienas iš šių: <strong>%{options}</strong>.'
       logic_show_question_if_present: Atsakykite į šį klausimą tik tuo atveju, jei atsakėte į klausimą %{question}.
+      logic_show_question_if_statement_absent: Atsakykite į šį klausimą tik tuo atveju, jei į %{question} klausimą <strong>neatsakėte</strong> „%{statement}“.
+      logic_show_question_if_statement_answered_option: Atsakykite į šį klausimą tik tuo atveju, jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{option}</strong>.
+      logic_show_question_if_statement_answered_other_than_option: Atsakykite į šį klausimą tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“, bet <strong>nepasirinkote</strong> <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Atsakykite į šį klausimą tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Atsakykite į šį klausimą tik tuo atveju, jei jūsų atsakymas į %{question} klausimo dalį „%{statement}“ buvo vienas iš: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Atsakykite į šį klausimą tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“.
       logic_show_question_if_ticked_none_of: 'Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Atsakykite į šį klausimą tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
       logic_show_question_if_ticked_other_than_option: Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.
@@ -232,6 +246,12 @@ lt-LT:
       logic_show_section_if_number_lte: Šią skiltį pildykite tik tuo atveju, jei jūsų atsakymas į %{question} klausimą buvo <strong>%{value}</strong> arba mažesnis.
       logic_show_section_if_one_of: 'Užpildykite šią skiltį tik tuo atveju, jei jūsų atsakymas į klausimą %{question} buvo vienas iš šių: <strong>%{options}</strong>.'
       logic_show_section_if_present: Užpildykite šią skiltį tik tuo atveju, jei atsakėte į klausimą %{question}.
+      logic_show_section_if_statement_absent: Užpildykite šį skyrių tik tuo atveju, jei į %{question} klausimą <strong>neatsakėte</strong> „%{statement}“.
+      logic_show_section_if_statement_answered_option: Užpildykite šį skyrių tik tuo atveju, jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{option}</strong>.
+      logic_show_section_if_statement_answered_other_than_option: Užpildykite šį skyrių tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“, bet <strong>nepasirinkote</strong> <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Užpildykite šį skyrių tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Užpildykite šį skyrių tik tuo atveju, jei jūsų atsakymas į %{question} klausimo dalį „%{statement}“ buvo vienas iš: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Užpildykite šį skyrių tik tuo atveju, jei į %{question} klausimą atsakėte „%{statement}“.
       logic_show_section_if_ticked_none_of: 'Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Užpildykite šią skiltį tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
       logic_show_section_if_ticked_other_than_option: Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.

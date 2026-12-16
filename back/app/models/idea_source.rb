@@ -20,10 +20,10 @@
 #  fk_rails_...  (idea_id => ideas.id) ON DELETE => cascade
 #
 class IdeaSource < ApplicationRecord
-  # How the survey was opened: through one of the monitor's own invitations, from another
-  # page of the platform, or by a visit that started on the survey itself ('direct_link').
-  # 'unknown' means the front end sent no usable value.
-  ENTRY_POINTS = %w[popup_on_visit popup_after_action content_builder_widget platform direct_link unknown].freeze
+  # How the survey was opened: through one of the monitor's own invitations, from a widget on
+  # another website ('embedded_widget'), from another page of the platform, or by a visit that
+  # started on the survey itself ('direct_link'). 'unknown' means the front end sent no usable value.
+  ENTRY_POINTS = %w[popup_on_visit popup_after_action content_builder_widget embedded_widget platform direct_link unknown].freeze
 
   # A host name only: a full address can hold a path or a query with personal data.
   REFERRER_DOMAIN_MAX_LENGTH = 253

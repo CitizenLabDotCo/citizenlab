@@ -14,6 +14,7 @@ class PublicApi::V2::ProjectSerializer < PublicApi::V2::BaseSerializer
     :updated_at,
     :ideas_count,
     :comments_count,
+    :followers_count,
     :map_center_geojson
 
   attribute :publication_status do

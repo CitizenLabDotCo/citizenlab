@@ -198,6 +198,14 @@ el-GR:
       logic_if_number_lte_go_to: Εάν η απάντησή σας στην Ερώτηση %{question} ήταν <strong>%{value}</strong> ή λιγότερο, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
       logic_if_number_present_end: Εάν απαντήσατε στην Ερώτηση %{question}, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_number_present_go_to: Αν απαντήσατε στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
+      logic_if_statement_absent_end: Εάν δεν απαντήσατε «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
+      logic_if_statement_absent_go_to: Εάν δεν απαντήσατε «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Εάν απαντήσατε <strong>%{value}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
+      logic_if_statement_eq_go_to: Εάν απαντήσατε <strong>%{value}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής τιμές: <strong>%{values}</strong>, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.'
+      logic_if_statement_none_of_go_to: 'Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής τιμές: <strong>%{values}</strong>, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
+      logic_if_statement_present_go_to: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
       logic_no_further_questions: Με βάση τις απαντήσεις σας, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_number_first_that_applies: Για την Ερώτηση %{question}, ακολουθήστε μόνο την πρώτη από αυτές τις οδηγίες που αντιστοιχεί στην απάντησή σας.
       logic_section: Ενότητα %{letter}
@@ -214,6 +222,12 @@ el-GR:
       logic_show_question_if_number_lte: Απαντήστε σε αυτήν την ερώτηση μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν <strong>%{value}</strong> ή λιγότερο.
       logic_show_question_if_one_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν μία από τις: <strong>%{options}</strong>.'
       logic_show_question_if_present: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε στην Ερώτηση %{question}.
+      logic_show_question_if_statement_absent: Απαντήστε σε αυτή την ερώτηση μόνο εάν <strong>δεν</strong> απαντήσατε «%{statement}» στην Ερώτηση %{question}.
+      logic_show_question_if_statement_answered_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε <strong>%{option}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με την επιλογή <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής επιλογές: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν η απάντησή σας στη δήλωση «%{statement}» στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}.
       logic_show_question_if_ticked_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_question_if_ticked_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
@@ -230,6 +244,12 @@ el-GR:
       logic_show_section_if_number_lte: Συμπληρώστε αυτήν την ενότητα μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν <strong>%{value}</strong> ή λιγότερο.
       logic_show_section_if_one_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν η απάντησή σας στην Ερώτηση %{question} ήταν μία από τις: <strong>%{options}</strong>.'
       logic_show_section_if_present: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}.
+      logic_show_section_if_statement_absent: Συμπληρώστε αυτή την ενότητα μόνο εάν <strong>δεν</strong> απαντήσατε «%{statement}» στην Ερώτηση %{question}.
+      logic_show_section_if_statement_answered_option: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε <strong>%{option}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με την επιλογή <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής επιλογές: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν η απάντησή σας στη δήλωση «%{statement}» στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}.
       logic_show_section_if_ticked_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Συμπληρώστε αυτή την ενότητα μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_section_if_ticked_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.

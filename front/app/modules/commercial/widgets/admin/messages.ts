@@ -18,6 +18,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.widgets.tabProjects',
     defaultMessage: 'Projects',
   },
+  tabCommunityMonitor: {
+    id: 'app.containers.AdminPage.widgets.tabCommunityMonitor',
+    defaultMessage: 'Community Monitor',
+  },
   titleContent: {
     id: 'app.containers.AdminPage.widgets.titleContent',
     defaultMessage: 'Content',
@@ -162,6 +166,20 @@ export default defineMessages({
   projectSortPlatformOrder: {
     id: 'app.containers.AdminPage.widgets.projectSortPlatformOrder',
     defaultMessage: 'Platform order',
+  },
+  fieldQuestion: {
+    id: 'app.containers.AdminPage.widgets.fieldQuestion',
+    defaultMessage: 'Question',
+  },
+  surveyClosedNotice: {
+    id: 'app.containers.AdminPage.widgets.surveyClosedNotice',
+    defaultMessage:
+      'This survey is not open for responses. Visitors who click an answer are told so.',
+  },
+  surveyGroupsNotice: {
+    id: 'app.containers.AdminPage.widgets.surveyGroupsNotice',
+    defaultMessage:
+      'Only certain groups can answer this survey. Other visitors of your website are refused after they sign in.',
   },
   settingsTitle: {
     id: 'app.containers.AdminPage.widgets.settingsTitle',

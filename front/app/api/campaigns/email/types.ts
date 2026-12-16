@@ -1,4 +1,4 @@
-import { Multiloc, ILinks, IRelationship } from 'typings';
+import { CLErrorsWrapper, Multiloc, ILinks, IRelationship } from 'typings';
 
 import { IGroupData } from 'api/groups/types';
 
@@ -135,3 +135,8 @@ export interface IEmailCampaignAdd {
   reply_to?: string;
   group_ids?: string[];
 }
+
+// Failures without an API error body are an Error: an HttpError for a response
+// that isn't JSON (e.g. a gateway timeout), or a TypeError when the connection
+// drops.
+export type SendEmailCampaignError = CLErrorsWrapper | Error;

@@ -26,7 +26,6 @@ export const surveyResultsResponse: SurveyResultsType = {
           questionNumber: 1,
           pageNumber: 1,
           hidden: false,
-          logic: {},
           answers: [
             {
               answer: 'option1',
@@ -56,7 +55,6 @@ export const surveyResultsResponse: SurveyResultsType = {
           questionNumber: 1,
           pageNumber: 1,
           hidden: false,
-          logic: {},
           answers: [
             {
               answer: 'option_a',

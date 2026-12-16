@@ -23,6 +23,9 @@ module FormLogic
   #   contains_all          a list answer with every one of the list
   #   contains_other_than   a list answer with at least one value not in the list
   #   gt gte lt lte         a number answer compared with the value
+  #
+  # A condition on a matrix question names one of its statements (`statement`, its id) and checks
+  # the answer to that statement, a scale value: answers to a matrix are keyed by statement id.
   module Conditions
     OPERATORS = %w[present absent eq one_of none_of contains_any contains_all contains_other_than gt gte lt lte].freeze
     NUMERIC_OPERATORS = %w[gt gte lt lte].freeze
@@ -66,7 +69,14 @@ module FormLogic
       return condition['any'].any? { |c| match?(c, answers) } if condition.key?('any')
       return !match?(condition['not'], answers) if condition.key?('not')
 
-      leaf?(condition['op'], answers[condition['field']], condition['value'])
+      leaf?(condition['op'], answer_of(condition, answers), condition['value'])
+    end
+
+    def answer_of(leaf, answers)
+      answer = answers[leaf['field']]
+      return answer unless leaf.key?('statement')
+
+      answer.is_a?(Hash) ? answer[leaf['statement']] : nil
     end
 
     def present?(value)

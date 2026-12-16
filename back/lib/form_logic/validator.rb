@@ -8,7 +8,7 @@ module FormLogic
     PAGE_KEYS = %w[jumps next display].freeze
     QUESTION_KEYS = %w[display required_if].freeze
     JUMP_KEYS = %w[when goto].freeze
-    LEAF_KEYS = %w[field op value].freeze
+    LEAF_KEYS = %w[field statement op value].freeze
     GROUP_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS
     VALUELESS_OPERATORS = %w[present absent].freeze
@@ -114,6 +114,8 @@ module FormLogic
       return @errors << error(source_error, path, leaf['field']) if source_error
 
       source = @fields.find { |field| field.id == leaf['field'] }
+      code, value = statement_error(source, leaf)
+      return @errors << error(code, path, value) if code
       return @errors << error(:operator_not_supported, path, operator) unless source.logic_operators.include?(operator)
 
       code, value = value_error(source, operator, leaf['value'])
@@ -129,6 +131,15 @@ module FormLogic
       return :source_after_target if @position[field_id] > latest
 
       :source_not_on_page if earliest && @position[field_id] < earliest
+    end
+
+    # A condition on a matrix names one of its statements; no other condition names one.
+    # Returns [code, value] or nil.
+    def statement_error(source, leaf)
+      return (leaf.key?('statement') ? [:statement_not_allowed, leaf['statement']] : nil) unless source.matrix?
+      return %i[statement_missing none] unless leaf.key?('statement')
+
+      [:unknown_statement, leaf['statement']] unless source.statement_ids.include?(leaf['statement'])
     end
 
     # Returns [code, value] or nil.
@@ -153,8 +164,9 @@ module FormLogic
       invalid.nil? ? nil : [:invalid_value, invalid]
     end
 
+    # A matrix statement is answered with a scale value too.
     def scale?(source)
-      Conditions::SCALE_TYPES.include?(source.input_type)
+      Conditions::SCALE_TYPES.include?(source.input_type) || source.matrix?
     end
 
     def scale_value?(source, value)

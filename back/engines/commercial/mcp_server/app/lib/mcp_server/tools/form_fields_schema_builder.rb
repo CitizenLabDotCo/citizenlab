@@ -212,7 +212,9 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           linear_scale, rating and sentiment_linear_scale `one_of` or `none_of` with a list of
           numbers from 1 to `maximum`; number `eq`, `gt`, `gte`, `lt` or `lte` with a single
           number (decimals and negative numbers allowed); any question but a checkbox `present`
-          (answered) or `absent` (not answered), without a value.
+          (answered) or `absent` (not answered), without a value. A condition on a
+          matrix_linear_scale is on one of its statements: add "statement": "<statement_id>",
+          then it works like a linear_scale; the whole matrix can't be a condition.
 
           A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
           one of the forms the form builder shows. Select: `one_of` with a list of exactly one
@@ -222,15 +224,17 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           `none_of` with a list of such numbers (any other answer). Number: `eq`, `gt`, `gte`,
           `lt` or `lte` with a single number; these can overlap, and the first jump in the list
           that matches wins. Any of them: `present` (any answer) or `absent` (no answer), without
-          a value. Jumps on sentiment_linear_scale and number are only saved with the advanced
-          survey logic feature; otherwise they are dropped on save.
+          a value. Matrix_linear_scale: like a linear_scale, on one statement named by
+          "statement": "<statement_id>". Jumps on sentiment_linear_scale, number and
+          matrix_linear_scale are only saved with the advanced survey logic feature; otherwise
+          they are dropped on save.
           Older multiselect questions that
           already have jumps keep supporting them, with `contains_any` (one option) and
           `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
           have jumps. Groups (`all`, `any`, `not`) and other operators are refused.
 
-          A new page or option is referenced by the id it's created with. Options that no
-          longer exist, values off the scale and a jump on `absent` for a required question are
+          A new page, option or statement is referenced by the id it's created with. Options and
+          statements that no longer exist, values off the scale and a jump on `absent` for a required question are
           dropped on save, and so is a jump on a question that isn't on the jump's page (for
           instance after the question moved to another page).
         DESC

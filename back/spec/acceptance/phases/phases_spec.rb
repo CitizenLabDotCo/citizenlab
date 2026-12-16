@@ -547,7 +547,7 @@ resource 'Phases' do
     end
 
     get 'web_api/v1/phases/:id/survey_results' do
-      parameter :logic_ids, 'Array of page or option ids to filter the results by logic', required: false
+      parameter :filter_logic_ids, 'Array of jumps ("<page id>:<index>") and next pages ("<page id>:next") whose skipped questions are flagged as hidden', required: false
       parameter :year, 'First month to include in the survey results', required: false
       parameter :quarter, 'Last month to include in the survey results', required: false
 
@@ -608,7 +608,6 @@ resource 'Phases' do
             pageNumber: nil,
             questionNumber: 1,
             questionCategory: nil,
-            logic: {},
             totalResponseCount: 2,
             questionResponseCount: 2,
             totalPickCount: 3,

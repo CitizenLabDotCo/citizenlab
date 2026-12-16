@@ -48,10 +48,16 @@ jest.mock('utils/loggingUtils', () => ({
 const mockReportError = jest.mocked(reportError);
 
 const mockSetTags = jest.fn();
+const mockSetContext = jest.fn();
+const mockSetFingerprint = jest.fn();
 jest.mock('@sentry/react', () => ({
   captureMessage: jest.fn(),
   withScope: (callback: (scope: unknown) => void) =>
-    callback({ setTags: mockSetTags, setContext: jest.fn() }),
+    callback({
+      setTags: mockSetTags,
+      setContext: mockSetContext,
+      setFingerprint: mockSetFingerprint,
+    }),
 }));
 const mockCaptureMessage = jest.mocked(captureMessage);
 
@@ -59,6 +65,8 @@ beforeEach(() => {
   mockReportError.mockClear();
   mockCaptureMessage.mockClear();
   mockSetTags.mockClear();
+  mockSetContext.mockClear();
+  mockSetFingerprint.mockClear();
 });
 
 describe('fetcher', () => {
@@ -134,6 +142,42 @@ describe('fetcher', () => {
       await expect(request).rejects.toHaveProperty('status', 404);
     });
 
+    it('throws an HttpError with status 504 on a gateway timeout', async () => {
+      jest.mocked(global.fetch).mockResolvedValueOnce({
+        status: 504,
+        ok: false,
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      } as Response);
+
+      const request = fetcher({ path: '/path', action: 'post', body: {} });
+
+      await expect(request).rejects.toBeInstanceOf(HttpError);
+      await expect(request).rejects.toHaveProperty('status', 504);
+    });
+
+    it('reports a gateway timeout once, as one issue, with the request', async () => {
+      jest.mocked(global.fetch).mockResolvedValueOnce({
+        status: 504,
+        ok: false,
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      } as Response);
+
+      await expect(
+        fetcher({ path: '/path', action: 'post', body: {} })
+      ).rejects.toBeInstanceOf(HttpError);
+      expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
+      expect(mockCaptureMessage).toHaveBeenCalledWith('Gateway timeout');
+      expect(mockSetFingerprint).toHaveBeenCalledWith(['Gateway timeout']);
+      expect(mockSetTags).toHaveBeenCalledWith({
+        http_status: 504,
+        http_method: 'POST',
+      });
+      expect(mockSetContext).toHaveBeenCalledWith('api_request', {
+        path: '/path',
+      });
+      expect(mockReportError).not.toHaveBeenCalled();
+    });
+
     it('does not report a 404 for a missing record', async () => {
       const message = "Couldn't find Project with 'id'=\"1\"";
       jest.mocked(global.fetch).mockResolvedValueOnce({
@@ -194,6 +238,9 @@ describe('fetcher', () => {
         http_status: 413,
         http_method: 'GET',
       });
+      expect(mockSetFingerprint).toHaveBeenCalledWith([
+        'Unsupported case. No valid JSON.',
+      ]);
     });
 
     it('does not report a body that fails to arrive', async () => {

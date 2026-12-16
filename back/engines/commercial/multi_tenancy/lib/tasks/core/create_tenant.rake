@@ -81,6 +81,10 @@ namespace :cl2_back do
           enabled: true,
           allowed: true
         },
+        survey_widget: {
+          enabled: true,
+          allowed: true
+        },
         segment: {
           enabled: false,
           allowed: false

@@ -15,7 +15,13 @@ export type Operator =
   | 'lt'
   | 'lte';
 
-export type Leaf = { field: string; op: Operator; value?: unknown };
+// A condition on a matrix names one of its statements and checks that statement's answer.
+export type Leaf = {
+  field: string;
+  statement?: string;
+  op: Operator;
+  value?: unknown;
+};
 
 export type Condition =
   | { all: Condition[] }
@@ -44,6 +50,7 @@ export interface FormField {
   required?: unknown;
   enabled?: unknown;
   options?: { id?: string; key?: string }[];
+  matrix_statements?: { id: string; key: string }[];
   logic?: FieldLogic | null;
 }
 

@@ -429,6 +429,32 @@ RSpec.describe ContentBuilder::Craftjs::Validator do
       )
     end
 
+    describe 'list props' do
+      before do
+        widget_specs['Selection'] = { 'lists' => %w[ids] }
+        json['ROOT']['nodes'] = ['S']
+        json.delete('T')
+      end
+
+      it 'accepts a list, empty or not' do
+        json['S'] = craftjs_node('Selection', parent: 'ROOT', props: { 'ids' => [] })
+
+        expect(errors).to eq([])
+      end
+
+      it 'rejects a missing list prop' do
+        json['S'] = craftjs_node('Selection', parent: 'ROOT')
+
+        expect(errors).to eq(['node S: props.ids must be a list (use [] for none)'])
+      end
+
+      it 'rejects a list prop that is not a list' do
+        json['S'] = craftjs_node('Selection', parent: 'ROOT', props: { 'ids' => 'abc' })
+
+        expect(errors).to eq(['node S: props.ids must be a list (use [] for none)'])
+      end
+    end
+
     it 'rejects a ROOT whose type is not the expected root_type' do
       json['ROOT']['type'] = 'span'
 

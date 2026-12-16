@@ -5,6 +5,7 @@ import useLocalize from 'hooks/useLocalize';
 import {
   isNumber,
   isNumberQuestion,
+  leafStatement,
   sourceValues,
 } from 'components/FormBuilder/displayConditions';
 import { leafValues } from 'components/FormBuilder/edit/jumps';
@@ -31,6 +32,32 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
       : formatMessage(messages.untitledPage, { number });
   };
 
+  // An answer a condition can list: an option's title, or a scale value, with
+  // its label on a matrix.
+  const answerLabel = ({
+    value,
+    option,
+    scaleLabel,
+  }: ReturnType<typeof sourceValues>[number]) => {
+    if (option) return localize(option.title_multiloc);
+    const label = scaleLabel ? localize(scaleLabel) : '';
+    return label
+      ? formatMessage(messages.scaleValueWithLabel, { number: value, label })
+      : value.toString();
+  };
+
+  // The question of a condition, with the statement on a matrix.
+  const conditionQuestion = (leaf: Leaf, source: IFlatCustomField) => {
+    const question = localize(source.title_multiloc);
+    const statement = leafStatement(leaf, source);
+    return statement
+      ? formatMessage(messages.questionStatement, {
+          question,
+          statement: localize(statement.title_multiloc),
+        })
+      : question;
+  };
+
   const conditionSummary = (
     leaf: Leaf,
     sources: IFlatCustomField[],
@@ -43,10 +70,8 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
       ? picked.filter(isNumber).map((value) => formatNumber(value))
       : sourceValues(source)
           .filter(({ value }) => picked.includes(value))
-          .map(({ value, option }) =>
-            option ? localize(option.title_multiloc) : value.toString()
-          );
-    const question = localize(source.title_multiloc);
+          .map(answerLabel);
+    const question = conditionQuestion(leaf, source);
     const operator = operatorLabel(leaf.op, source);
     return answers.length > 0
       ? formatMessage(messages.summary, {
@@ -76,7 +101,7 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
     }
   };
 
-  return { pageLabel, conditionSummary, comparisonLabel };
+  return { pageLabel, conditionSummary, comparisonLabel, answerLabel };
 };
 
 export default useLogicLabels;
