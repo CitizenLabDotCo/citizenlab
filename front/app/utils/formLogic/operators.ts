@@ -12,8 +12,6 @@ const operators = (names: string[]) => names as Operator[];
 export const VALUELESS_OPERATORS = operators(definition.valueless);
 export const LIST_OPERATORS = operators(definition.lists);
 export const EXCLUDING_OPERATORS = operators(definition.excluding);
-export const BUILDER_OPERATORS = operators(definition.builder);
-export const BUILDER_NUMBER_OPERATORS = operators(definition.builder_number);
 
 const OPERATORS_BY_INPUT_TYPE = new Map<string, Operator[]>(
   definition.by_input_type.flatMap((group) =>
@@ -24,7 +22,7 @@ const OPERATORS_BY_INPUT_TYPE = new Map<string, Operator[]>(
 );
 
 // The operators a condition may use with a question of this input type as its
-// source.
+// source, as the form builder offers them, in its order.
 export const operatorsFor = (inputType: string): Operator[] =>
   OPERATORS_BY_INPUT_TYPE.get(inputType) ??
   operators(definition.other_input_types);

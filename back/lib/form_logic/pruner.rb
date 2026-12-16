@@ -48,7 +48,6 @@ module FormLogic
       return nil if source.matrix? && source.statement_ids.exclude?(condition['statement'])
       return nil if jump_page_id && @page_ids[source.id] != jump_page_id
       return nil if jump_page_id && condition['op'] == 'absent' && source.required
-      return prune_scale_value(condition, source) if scale?(source) && !condition['value'].is_a?(Array)
       return condition unless condition['value'].is_a?(Array) && Conditions::LIST_OPERATORS.include?(condition['op'])
 
       known = scale?(source) ? condition['value'].select { |value| scale_value?(source, value) } : condition['value'] & source.option_ids
@@ -66,12 +65,6 @@ module FormLogic
         page_id = field.id if field.page?
         result[field.id] = page_id if field.question?
       end
-    end
-
-    def prune_scale_value(condition, source)
-      return condition if condition['value'].nil? || scale_value?(source, condition['value'])
-
-      nil
     end
 
     # A matrix statement is answered with a scale value too.

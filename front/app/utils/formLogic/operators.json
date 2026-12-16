@@ -5,39 +5,63 @@
     "lists": "The operators that take a list of answers.",
     "excluding": "\"Any answer except these\": with nothing left to except, any answer (`present`) matches.",
     "comparisons": "The operators that compare a number answer with a number.",
-    "by_input_type": "The operators a condition may use with a question of these input types as its source. A condition on a matrix is on one of its statements, answered on its scale. An unticked checkbox is answered with false, so a checkbox has none.",
-    "other_input_types": "The operators of every input type not in by_input_type.",
-    "builder": "The operators the form builder offers, in jumps and display conditions alike, on the input types that support them. Saving accepts only these. The engine supports more (comparisons on scales).",
-    "builder_number": "The comparisons the form builder offers only on a number question, in the order it lists them."
+    "by_input_type": "The operators a condition may use with a question of these input types as its source, in jumps and display conditions alike, in the order the form builder offers them. Saving accepts only these. A condition on a matrix is on one of its statements, answered on its scale. An unticked checkbox is answered with false, so a checkbox has none.",
+    "other_input_types": "The operators of every input type not in by_input_type."
   },
-  "operators": ["present", "absent", "eq", "one_of", "none_of", "contains_any", "contains_all", "contains_other_than", "gt", "gte", "lt", "lte"],
+  "operators": [
+    "present",
+    "absent",
+    "eq",
+    "one_of",
+    "none_of",
+    "contains_any",
+    "contains_all",
+    "contains_other_than",
+    "gt",
+    "gte",
+    "lt",
+    "lte"
+  ],
   "valueless": ["present", "absent"],
-  "lists": ["one_of", "none_of", "contains_any", "contains_all", "contains_other_than"],
+  "lists": [
+    "one_of",
+    "none_of",
+    "contains_any",
+    "contains_all",
+    "contains_other_than"
+  ],
   "excluding": ["none_of", "contains_other_than"],
   "comparisons": ["gt", "gte", "lt", "lte"],
   "by_input_type": [
     {
-      "input_types": ["select"],
+      "input_types": [
+        "select",
+        "linear_scale",
+        "rating",
+        "sentiment_linear_scale",
+        "matrix_linear_scale"
+      ],
       "operators": ["one_of", "none_of", "present", "absent"]
     },
     {
       "input_types": ["multiselect", "multiselect_image"],
-      "operators": ["contains_any", "contains_all", "none_of", "contains_other_than", "present", "absent"]
-    },
-    {
-      "input_types": ["linear_scale", "rating", "sentiment_linear_scale", "matrix_linear_scale"],
-      "operators": ["eq", "one_of", "none_of", "gt", "gte", "lt", "lte", "present", "absent"]
+      "operators": [
+        "contains_any",
+        "contains_all",
+        "none_of",
+        "contains_other_than",
+        "present",
+        "absent"
+      ]
     },
     {
       "input_types": ["number"],
-      "operators": ["eq", "gt", "gte", "lt", "lte", "present", "absent"]
+      "operators": ["lt", "lte", "gt", "gte", "eq", "present", "absent"]
     },
     {
       "input_types": ["page", "checkbox"],
       "operators": []
     }
   ],
-  "other_input_types": ["present", "absent"],
-  "builder": ["one_of", "none_of", "contains_any", "contains_all", "contains_other_than", "present", "absent"],
-  "builder_number": ["lt", "lte", "gt", "gte", "eq"]
+  "other_input_types": ["present", "absent"]
 }

@@ -38,9 +38,9 @@ New options and statements get their id from the client, like new fields, so log
 the start and is never remapped on save.
 
 `operators.json` defines the operators once for the backend and the frontend: every operator,
-the ones each input type supports as a condition source (`InputTypeStrategy#logic_operators`,
-which the Validator uses), and the ones the form builder offers, which are the only ones saving
-accepts. `FormLogic::Conditions` reads it. The frontend keeps a copy in
+and the ones each input type supports as a condition source (`Conditions.operators_for`, which the
+Validator uses). These are the ones the form builder offers, in its order, and the only ones
+saving accepts. `FormLogic::Conditions` reads it. The frontend keeps a copy in
 `front/app/utils/formLogic/operators.json`: after changing this file, run
 `npm run sync-logic-operators` in `front/` (`operators.test.ts` fails until the two match).
 
@@ -148,4 +148,4 @@ Not done: `SubmissionGuard` on idea create and update.
   `spec/lib/form_logic/display_parity_spec.rb` and `displayConditions.parity.test.ts` run them.
   Change a rule on both sides and add a case here.
 - One spec per class in `spec/lib/form_logic/`, plus `spec/lib/form_logic_spec.rb` on real
-  records and `spec/lib/input_type_strategy/logic_operators_spec.rb`.
+  records and `spec/lib/form_logic/operators_spec.rb`.

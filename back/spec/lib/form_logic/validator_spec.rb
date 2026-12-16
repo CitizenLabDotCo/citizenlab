@@ -51,7 +51,7 @@ RSpec.describe FormLogic::Validator do
       'p1' => {
         'jumps' => [
           { 'when' => single('colour', 'one_of', %w[red-id]), 'goto' => 'p3' },
-          { 'when' => { 'all' => [condition('tags', 'contains_any', %w[a-id]), condition('score', 'gte', 4)] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [condition('tags', 'contains_any', %w[a-id]), condition('score', 'one_of', [4, 5])] }, 'goto' => 'end' },
           { 'when' => { 'any' => [condition('score', 'one_of', [1, 2]), condition('colour', 'absent')] }, 'goto' => 'the-end' }
         ],
         'next' => 'p3'
@@ -316,13 +316,13 @@ RSpec.describe FormLogic::Validator do
 
     it 'rejects scale values that are not whole numbers between 1 and the maximum' do
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => single('score', 'eq', 0), 'goto' => 'p3' },
-        { 'when' => single('score', 'gt', 6), 'goto' => 'p3' },
-        { 'when' => single('score', 'lt', 2.5), 'goto' => 'p3' },
-        { 'when' => single('score', 'gte', '3'), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [0]), 'goto' => 'p3' },
+        { 'when' => single('score', 'none_of', [6]), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [2.5]), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', ['3']), 'goto' => 'p3' },
         { 'when' => single('score', 'one_of', [1, 9]), 'goto' => 'p3' },
-        { 'when' => single('score', 'eq'), 'goto' => 'p3' },
-        { 'when' => single('score', 'lte', 5), 'goto' => 'p3' }
+        { 'when' => single('score', 'one_of'), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [5]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
@@ -335,10 +335,18 @@ RSpec.describe FormLogic::Validator do
       ])
     end
 
+    it 'refuses comparisons on a scale, which only a number question has' do
+      logic = { 'p1' => { 'jumps' => %w[eq gt gte lt lte].map { |op| { 'when' => single('score', op, 3), 'goto' => 'p3' } } } }
+
+      expect(errors_for(logic)['p1']).to eq(%w[eq gt gte lt lte].each_with_index.map do |op, index|
+        { error: :operator_not_supported, path: "jumps.#{index}.when.all.0", value: op }
+      end)
+    end
+
     it 'checks sentiment values against the maximum like other scales' do
       fields[3] = question('score', 'sentiment_linear_scale', maximum: 5)
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => single('score', 'eq', 5), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [5]), 'goto' => 'p3' },
         { 'when' => single('score', 'one_of', [1, 6]), 'goto' => 'p3' }
       ] } }
 
@@ -348,7 +356,7 @@ RSpec.describe FormLogic::Validator do
     it 'accepts any whole number for a scale without a maximum' do
       fields[3] = question('score', 'linear_scale')
 
-      expect(errors_for(page_jump(single('score', 'gt', 50)))).to eq({})
+      expect(errors_for(page_jump(single('score', 'one_of', [50])))).to eq({})
     end
 
     it 'accepts any number for a number question, and only a number' do
@@ -383,7 +391,7 @@ RSpec.describe FormLogic::Validator do
     end
 
     it 'accepts a condition on a statement with values on its scale' do
-      logic = page_jump(statement_single('eq', 5)).merge('later' => { 'display' => statement_single('one_of', [1, 2]) })
+      logic = page_jump(statement_single('one_of', [5])).merge('later' => { 'display' => statement_single('one_of', [1, 2]) })
 
       expect(errors_for(logic)).to eq({})
     end
@@ -405,7 +413,7 @@ RSpec.describe FormLogic::Validator do
     end
 
     it 'refuses values off the scale' do
-      expect(errors_for(page_jump(statement_single('eq', 6)))['p1']).to eq([{ error: :invalid_value, path: 'jumps.0.when.all.0', value: 6 }])
+      expect(errors_for(page_jump(statement_single('one_of', [6])))['p1']).to eq([{ error: :invalid_value, path: 'jumps.0.when.all.0', value: 6 }])
     end
   end
 end

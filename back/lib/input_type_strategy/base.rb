@@ -113,13 +113,6 @@ module InputTypeStrategy
       false
     end
 
-    # Operators a logic condition may use with this field as its source, from
-    # back/lib/form_logic/operators.json: the registry behind the Validator and the builder's
-    # pickers.
-    def logic_operators
-      FormLogic::Conditions.operators_for(self.class.name.demodulize.underscore)
-    end
-
     # The JSON schema for a single value, permissive by default.
     def json_schema
       {}

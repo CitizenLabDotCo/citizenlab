@@ -40,8 +40,6 @@ module FormLogic
     NUMERIC_OPERATORS = DEFINITION['comparisons'].freeze
     LIST_OPERATORS = DEFINITION['lists'].freeze
     EXCLUDING_OPERATORS = DEFINITION['excluding'].freeze
-    BUILDER_OPERATORS = DEFINITION['builder'].freeze
-    BUILDER_NUMBER_OPERATORS = DEFINITION['builder_number'].freeze
     OPERATORS_BY_INPUT_TYPE = DEFINITION['by_input_type'].each_with_object({}) do |group, by_type|
       group['input_types'].each { |input_type| by_type[input_type] = group['operators'].freeze }
     end.freeze
@@ -76,30 +74,19 @@ module FormLogic
       condition.except('value').merge('op' => 'present')
     end
 
-    # The operators a condition may use with a question of this input type as its source.
+    # The operators a condition may use with a question of this input type as its source, as the
+    # form builder offers them, in its order.
     def operators_for(input_type)
       OPERATORS_BY_INPUT_TYPE.fetch(input_type.to_s, DEFINITION['other_input_types'])
-    end
-
-    # The operators the builder offers on a question of this input type, in its order.
-    def builder_operators(input_type)
-      return BUILDER_NUMBER_OPERATORS + VALUELESS_OPERATORS if input_type.to_s == 'number'
-
-      operators_for(input_type) & BUILDER_OPERATORS
-    end
-
-    # Whether the builder offers the operator on a question of this input type, given that the
-    # type supports it (see operators_for).
-    def builder_operator?(operator, input_type)
-      BUILDER_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
     end
 
     def valueless?(operator)
       VALUELESS_OPERATORS.include?(operator)
     end
 
+    # Whether the condition compares a number question's answer with a number.
     def number_comparison?(operator, input_type)
-      input_type == 'number' && BUILDER_NUMBER_OPERATORS.include?(operator)
+      input_type == 'number' && operators_for(input_type).include?(operator) && !valueless?(operator)
     end
 
     def match?(rule, answers)

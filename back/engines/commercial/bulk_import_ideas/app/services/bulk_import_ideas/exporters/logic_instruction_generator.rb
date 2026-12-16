@@ -2,10 +2,9 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
-    # The jump conditions the form builder offers on a number question and on a matrix statement,
-    # each printed as a line.
-    NUMBER_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('number').freeze
-    STATEMENT_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('matrix_linear_scale').freeze
+    # The jump conditions on a number question and on a matrix statement, each printed as a line.
+    NUMBER_JUMP_OPERATORS = FormLogic::Conditions.operators_for('number').freeze
+    STATEMENT_JUMP_OPERATORS = FormLogic::Conditions.operators_for('matrix_linear_scale').freeze
 
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
@@ -172,7 +171,7 @@ module BulkImportIdeas::Exporters
       return unless source && question_num
       return statement_condition_sentence(source, condition, question_num) if condition.key?('statement')
       return logic_t("logic_condition_number_#{operator}", question: question_num, value: number_label(condition['value'])) if FormLogic::Conditions.number_comparison?(operator, source.input_type)
-      return unless FormLogic::Conditions.builder_operator?(operator, source.input_type)
+      return unless FormLogic::Conditions.operators_for(source.input_type).include?(operator)
       return logic_t("logic_condition_#{operator}", question: question_num) if FormLogic::Conditions.valueless?(operator)
 
       labels = Array(condition['value']).map { |value| value_label(source, value) }
@@ -327,7 +326,7 @@ module BulkImportIdeas::Exporters
 
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
-      return unless source && question_num && FormLogic::Conditions.builder_operator?(condition['op'], source.input_type)
+      return unless source && question_num && FormLogic::Conditions.operators_for(source.input_type).include?(condition['op'])
 
       return statement_display_instruction(subject, source, condition, question_num) if condition.key?('statement')
       return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if FormLogic::Conditions.valueless?(condition['op'])
@@ -353,7 +352,7 @@ module BulkImportIdeas::Exporters
 
     def builder_display_condition?(condition)
       source = FormLogic::Conditions.condition?(condition) && @questions[condition['field']]
-      source.present? && FormLogic::Conditions.builder_operator?(condition['op'], source.input_type)
+      source.present? && FormLogic::Conditions.operators_for(source.input_type).include?(condition['op'])
     end
 
     def statement_display_instruction(subject, source, condition, question_num)

@@ -6,8 +6,6 @@ import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearSc
 
 import { conditionsOf, ruleOf, matchOf } from 'utils/formLogic/conditions';
 import {
-  BUILDER_NUMBER_OPERATORS,
-  BUILDER_OPERATORS,
   EXCLUDING_OPERATORS,
   VALUELESS_OPERATORS,
   operatorsFor,
@@ -22,28 +20,21 @@ import { Condition, Rule, Operator } from 'utils/formLogic/types';
 // ({ field, op, value }; on a matrix, also the `statement` whose answer it
 // checks), also when it has a single condition.
 
-// The builder offers, in jumps and display conditions alike, the operators of
-// BUILDER_OPERATORS that the question type supports (operatorsFor), or on a
-// number question BUILDER_NUMBER_OPERATORS. All are defined once in
-// back/lib/form_logic/operators.json (copied to utils/formLogic), which saving
-// checks against too.
-
 export const isNumberQuestion = (field: IFlatCustomField) =>
   field.input_type === 'number';
 
-// The operators of the source's type that the builder offers.
+// The operators the builder offers on the source, in jumps and display
+// conditions alike, in its order. Defined once in
+// back/lib/form_logic/operators.json (copied to utils/formLogic), which saving
+// checks against too.
 export const builderOperators = (source: IFlatCustomField): Operator[] =>
-  isNumberQuestion(source)
-    ? [...BUILDER_NUMBER_OPERATORS, ...VALUELESS_OPERATORS]
-    : operatorsFor(source.input_type).filter((op) =>
-        BUILDER_OPERATORS.includes(op)
-      );
+  operatorsFor(source.input_type);
+
+export const takesValues = (op: Operator) => !VALUELESS_OPERATORS.includes(op);
 
 // Whether the condition compares a number question's answer with one number.
 export const comparesNumber = (op: Operator, source: IFlatCustomField) =>
-  isNumberQuestion(source) && BUILDER_NUMBER_OPERATORS.includes(op);
-
-export const takesValues = (op: Operator) => !VALUELESS_OPERATORS.includes(op);
+  isNumberQuestion(source) && takesValues(op);
 
 export const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -168,14 +159,8 @@ const pruneCondition = (
   // before statements.
   if (isMatrix(source) && !conditionStatement(condition, source)) return null;
 
+  if (!Array.isArray(condition.value)) return condition;
   const known = new Set(sourceValues(source).map(({ value }) => value));
-  if (!Array.isArray(condition.value)) {
-    const scaleValue =
-      (isScale(source) || isMatrix(source)) && condition.value !== undefined;
-    return scaleValue && !known.has(condition.value as number)
-      ? null
-      : condition;
-  }
   const values: unknown[] = condition.value;
   const kept = values.filter(
     (value): value is string | number =>
