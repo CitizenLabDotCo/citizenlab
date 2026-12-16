@@ -10669,6 +10669,46 @@
     "verified_at": "2026-11-16T23:03:53.387387Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.earlyAccess.introEnable": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introFocusedTabs": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introNewExperienceTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introNotNow": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introPreviewParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introSwitchAnytime": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.introTaskByTask": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewBuild": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.earlyAccess.previewContribution": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
@@ -10677,6 +10717,31 @@
   "app.containers.Admin.projects.project.earlyAccess.previewIdea": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewInputTermQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewInsights": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewManage": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewNewIdeas": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.earlyAccess.previewParticipants": {
@@ -10694,9 +10759,64 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.earlyAccess.previewWaitingForReply": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.previewWeekly": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.earlyAccess.profileSettingsLink": {
     "state": "verified",
     "verified_at": "2026-11-16T23:11:39.562832Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.switchLosesChanges": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOff": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOffBannerHint": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOffTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOn": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnBannerHint": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnBannerHintInternal": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.earlyAccess.turnOnNoticeDescription": {
@@ -10712,6 +10832,11 @@
   "app.containers.Admin.projects.project.earlyAccess.turnOnNoticeTitle": {
     "state": "verified",
     "verified_at": "2026-11-16T23:00:01.571386Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.earlyAccess.turnOnTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:37:35.565587Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.edit": {
