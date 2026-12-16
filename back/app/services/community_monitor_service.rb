@@ -23,6 +23,19 @@ class CommunityMonitorService
     @phase ||= Phase.find_by(project_id: project_id)
   end
 
+  # The questions a widget on another website may show. A click on an answer there opens the
+  # survey with that answer selected, so the question has to be on the first page and always shown.
+  def widget_questions
+    return [] if !phase
+
+    fields = IdeaCustomFieldsService.new(phase.pmethod.custom_form).enabled_fields
+    first_page = fields.slice_when { |_field, next_field| next_field.page? }.first || []
+
+    first_page.select do |field|
+      field.input_type == 'sentiment_linear_scale' && field.logic['display'].blank?
+    end
+  end
+
   def find_or_create_project(current_user)
     raise ActiveRecord::RecordNotFound unless enabled?
 
