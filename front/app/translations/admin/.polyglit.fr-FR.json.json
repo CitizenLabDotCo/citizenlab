@@ -9594,6 +9594,11 @@
     "verified_at": "2026-12-15T13:23:09.454940Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromForm2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:59:01.457108Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.335665Z",
@@ -9727,6 +9732,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noMatchingOptions": {
     "state": "verified",
     "verified_at": "2026-11-17T10:14:02.487195Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOfflineForm": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:59:01.457108Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.noOtherPhasesForTerms": {
