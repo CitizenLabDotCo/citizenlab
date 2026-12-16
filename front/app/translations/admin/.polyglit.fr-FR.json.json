@@ -9189,6 +9189,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.annotateSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.annotatingDocumentAction": {
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
@@ -10234,9 +10239,89 @@
     "verified_at": "2026-12-16T13:59:54.987233Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCountsPhaseDatesWithoutAdmins": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversInputsInManage": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversResponsesExcluded": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsCoversVotesInManage": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsEmpty": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsLeavesOutAdmins": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsNoActivity": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.insightsOnlyAdminActivity": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.listLoadFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmpty2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyLive": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageEmptyVoting": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.manageTabLink": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.noParticipationInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": {
     "state": "verified",
     "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.retryListLoad": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": {
@@ -11002,6 +11087,11 @@
   "app.containers.Admin.projects.project.goToProject": {
     "state": "verified",
     "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.goesLiveWithProject": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.groupsNotAdded2": {
@@ -12284,6 +12374,11 @@
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.notificationsOnSummary2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.observationFormTitle": {
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
@@ -12687,6 +12782,16 @@
   "app.containers.Admin.projects.project.paperFormsDescription": {
     "state": "verified",
     "verified_at": "2026-11-04T22:59:43.837681Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantCommunications": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantCommunicationsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.participantCount": {
@@ -13682,6 +13787,11 @@
   "app.containers.Admin.projects.project.showPanel": {
     "state": "verified",
     "verified_at": "2026-11-05T08:40:24.711457Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.signUpSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-16T14:36:18.085617Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.spotlight": {
