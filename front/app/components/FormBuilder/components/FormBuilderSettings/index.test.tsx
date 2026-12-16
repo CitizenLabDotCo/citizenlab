@@ -82,7 +82,9 @@ const withRule = (field: IFlatCustomField) => [
     logic: {
       jumps: [
         {
-          when: { field: field.id, op: 'contains_any', value: ['option-a'] },
+          when: {
+            all: [{ field: field.id, op: 'contains_any', value: ['option-a'] }],
+          },
           goto: 'page-2',
         },
       ],
@@ -201,7 +203,7 @@ describe('FormBuilderSettings logic with advanced survey logic', () => {
 
   it('shows the logic of a field that has some', () => {
     const page = makeField('page', {
-      logic: { display: { field: 'q0', op: 'present' } },
+      logic: { display: { all: [{ field: 'q0', op: 'present' }] } },
     });
     renderSettings(page, builderConfig, 'content', [page]);
 

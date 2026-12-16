@@ -1,19 +1,49 @@
-import { Condition, Leaf } from './types';
+import { Condition, Rule, Match } from './types';
 
-// A single condition, not a group.
-export const isLeaf = (condition: Condition | undefined): condition is Leaf =>
-  !!condition && 'field' in condition;
+// A rule has up to this many conditions, in the builder and on save
+// (IdeaCustomFields::UpdateAllService::MAX_CONDITIONS).
+export const MAX_CONDITIONS = 20;
 
-// The single conditions in a condition: just itself for a leaf.
-export const leaves = (condition: Condition): Leaf[] => {
-  if ('all' in condition) return condition.all.flatMap(leaves);
-  if ('any' in condition) return condition.any.flatMap(leaves);
-  if ('not' in condition) return leaves(condition.not);
-  return [condition];
+const MATCHES: string[] = ['all', 'any'];
+const CONDITION_KEYS = ['field', 'statement', 'op', 'value'];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Whether the value is a rule: `all` or `any` with a list, and nothing else.
+export const isRule = (value: unknown): value is Rule => {
+  if (!isRecord(value)) return false;
+  const keys = Object.keys(value);
+  return (
+    keys.length === 1 &&
+    MATCHES.includes(keys[0]) &&
+    Array.isArray(value[keys[0]])
+  );
 };
 
-// Whether the condition depends on this question and on no other.
-export const usesOnly = (condition: Condition, questionId: string) => {
-  const fields = leaves(condition).map((leaf) => leaf.field);
+// Whether the value has the shape of a single condition.
+export const isCondition = (value: unknown): value is Condition =>
+  isRecord(value) &&
+  'field' in value &&
+  Object.keys(value).every((key) => CONDITION_KEYS.includes(key));
+
+export const matchOf = (rule: Rule): Match => ('any' in rule ? 'any' : 'all');
+
+export const conditionsOf = (rule: Rule): Condition[] =>
+  'any' in rule ? rule.any : rule.all;
+
+export const ruleOf = (match: Match, conditions: Condition[]): Rule =>
+  match === 'any' ? { any: conditions } : { all: conditions };
+
+// The rule's condition when it has only one, as the per-question rules of the
+// form builder without advanced survey logic show it.
+export const singleCondition = (rule: Rule): Condition | undefined => {
+  const conditions = conditionsOf(rule);
+  return conditions.length === 1 ? conditions[0] : undefined;
+};
+
+// Whether the rule depends on this question and on no other.
+export const usesOnly = (rule: Rule, questionId: string) => {
+  const fields = conditionsOf(rule).map((condition) => condition.field);
   return fields.length > 0 && fields.every((id) => id === questionId);
 };

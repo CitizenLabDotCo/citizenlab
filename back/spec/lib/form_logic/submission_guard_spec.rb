@@ -17,7 +17,7 @@ RSpec.describe FormLogic::SubmissionGuard do
   # p1: colour (red skips p2); p2: why (required); p3: brand (only shown for blue), title
   let(:fields) do
     [
-      page('p1', 'logic' => { 'jumps' => [{ 'when' => { 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[red-id] }, 'goto' => 'p3-id' }] }),
+      page('p1', 'logic' => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[red-id] }] }, 'goto' => 'p3-id' }] }),
       question('colour', options: %w[red blue other], required: true),
       page('p2'),
       question('why', 'text', required: true),
@@ -30,7 +30,7 @@ RSpec.describe FormLogic::SubmissionGuard do
   let(:logic) do
     {
       'p1-id' => fields.first.logic,
-      'brand-id' => { 'display' => { 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[blue-id] } }
+      'brand-id' => { 'display' => { 'all' => [{ 'field' => 'colour-id', 'op' => 'one_of', 'value' => %w[blue-id] }] } }
     }
   end
 

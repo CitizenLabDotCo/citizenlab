@@ -34,14 +34,14 @@ const result = {
 
 const jumps: QuestionJump[] = [
   {
-    when: { field: 'mood', op: 'one_of', value: [1] },
+    when: { all: [{ field: 'mood', op: 'one_of', value: [1] }] },
     goto: 'page-3',
     nextPageNumber: 3,
     numQuestionsSkipped: 2,
     ref: 'page-1:0',
   },
   {
-    when: { field: 'mood', op: 'absent' },
+    when: { all: [{ field: 'mood', op: 'absent' }] },
     goto: 'end',
     numQuestionsSkipped: 4,
     ref: 'page-1:1',

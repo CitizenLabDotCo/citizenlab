@@ -47,7 +47,7 @@ describe('Survey logic on a number question (respondent form)', () => {
         logic: {
           jumps: [
             {
-              when: { field: age.id, op: 'lt', value: 18 },
+              when: { all: [{ field: age.id, op: 'lt', value: 18 }] },
               goto: kidsPageId,
             },
           ],

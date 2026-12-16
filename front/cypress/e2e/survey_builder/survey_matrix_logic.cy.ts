@@ -71,10 +71,14 @@ describe('Survey logic on a matrix statement (respondent form)', () => {
           jumps: [
             {
               when: {
-                field: matrixId,
-                statement: cleanlinessId,
-                op: 'one_of',
-                value: [1],
+                all: [
+                  {
+                    field: matrixId,
+                    statement: cleanlinessId,
+                    op: 'one_of',
+                    value: [1],
+                  },
+                ],
               },
               goto: cleaningPageId,
             },
@@ -86,10 +90,14 @@ describe('Survey logic on a matrix statement (respondent form)', () => {
         ...textQuestion('What makes it unsafe?'),
         logic: {
           display: {
-            field: matrixId,
-            statement: safetyId,
-            op: 'one_of',
-            value: [1],
+            all: [
+              {
+                field: matrixId,
+                statement: safetyId,
+                op: 'one_of',
+                value: [1],
+              },
+            ],
           },
         },
       },

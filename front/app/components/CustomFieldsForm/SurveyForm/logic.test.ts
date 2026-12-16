@@ -1,7 +1,7 @@
 // What the survey form does with the fields' logic: the semantics of the logic itself are
 // pinned by the walker fixtures (utils/formLogic/walkSurvey.test.ts).
 
-import { Condition, FieldLogic } from 'utils/formLogic/types';
+import { FieldLogic, Rule } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import { convertCustomFieldsToNestedPages } from '../util';
@@ -47,10 +47,8 @@ const pagesWith = (logic: Logic = {}, { userPage = true } = {}) =>
     page('form_end', logic),
   ]);
 
-const answerIs = (id: string, value: string): Condition => ({
-  field: `${id}-id`,
-  op: 'one_of',
-  value: [value],
+const answerIs = (id: string, value: string): Rule => ({
+  all: [{ field: `${id}-id`, op: 'one_of', value: [value] }],
 });
 
 const jumpTo = (goto: string): Logic => ({
@@ -154,7 +152,9 @@ describe('getHiddenQuestionKeys', () => {
         logic: {
           jumps: [
             {
-              when: { field: 'q1-id', op: 'one_of', value: ['yes-id'] },
+              when: {
+                all: [{ field: 'q1-id', op: 'one_of', value: ['yes-id'] }],
+              },
               goto: 'p3',
             },
           ],

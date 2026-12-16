@@ -36,27 +36,27 @@ module FormLogic
 
     # jump_page_id: the page whose jumps these are, nil for display and required_if.
     def prune(logic, jump_page_id: nil)
-      ReferenceWalker.rewrite(logic) do |condition|
-        ReferenceWalker.map_leaves(condition) { |leaf| prune_leaf(leaf, jump_page_id:) }
+      ReferenceWalker.rewrite(logic) do |rule|
+        ReferenceWalker.map_conditions(rule) { |condition| prune_condition(condition, jump_page_id:) }
       end
     end
 
-    def prune_leaf(leaf, jump_page_id:)
-      source = @questions[leaf['field']]
+    def prune_condition(condition, jump_page_id:)
+      source = @questions[condition['field']]
       return nil unless source
       # A deleted statement, or none: conditions on the whole matrix were possible before statements.
-      return nil if source.matrix? && source.statement_ids.exclude?(leaf['statement'])
+      return nil if source.matrix? && source.statement_ids.exclude?(condition['statement'])
       return nil if jump_page_id && @page_ids[source.id] != jump_page_id
-      return nil if jump_page_id && leaf['op'] == 'absent' && source.required
-      return prune_scale_value(leaf, source) if scale?(source) && !leaf['value'].is_a?(Array)
-      return leaf unless leaf['value'].is_a?(Array) && Conditions::LIST_OPERATORS.include?(leaf['op'])
+      return nil if jump_page_id && condition['op'] == 'absent' && source.required
+      return prune_scale_value(condition, source) if scale?(source) && !condition['value'].is_a?(Array)
+      return condition unless condition['value'].is_a?(Array) && Conditions::LIST_OPERATORS.include?(condition['op'])
 
-      known = scale?(source) ? leaf['value'].select { |value| scale_value?(source, value) } : leaf['value'] & source.option_ids
-      return leaf if known.size == leaf['value'].size
-      return nil if leaf['op'] == 'contains_all'
-      return leaf.merge('value' => known) if known.any?
+      known = scale?(source) ? condition['value'].select { |value| scale_value?(source, value) } : condition['value'] & source.option_ids
+      return condition if known.size == condition['value'].size
+      return nil if condition['op'] == 'contains_all'
+      return condition.merge('value' => known) if known.any?
 
-      Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
+      Conditions::EXCLUDING_OPERATORS.include?(condition['op']) ? Conditions.any_answer(condition) : nil
     end
 
     # The page each question is on: the last page before it.
@@ -68,8 +68,8 @@ module FormLogic
       end
     end
 
-    def prune_scale_value(leaf, source)
-      return leaf if leaf['value'].nil? || scale_value?(source, leaf['value'])
+    def prune_scale_value(condition, source)
+      return condition if condition['value'].nil? || scale_value?(source, condition['value'])
 
       nil
     end

@@ -1,10 +1,11 @@
+import { conditionsOf, isCondition, isRule, matchOf } from './conditions';
 import {
   Answers,
   Condition,
   FieldLogic,
   FormField,
+  Rule,
   Jump,
-  Leaf,
   PageTarget,
   Walk,
 } from './types';
@@ -52,7 +53,7 @@ const compare = (op: string, value: number, expected: number) => {
   }
 };
 
-const leafMatches = (op: string, value: unknown, expected: unknown) => {
+const operatorMatches = (op: string, value: unknown, expected: unknown) => {
   switch (op) {
     case 'present':
       return isPresent(value);
@@ -106,26 +107,25 @@ const leafMatches = (op: string, value: unknown, expected: unknown) => {
   }
 };
 
-export const matches = (condition: Condition, answers: Answers): boolean => {
-  if ('all' in condition) {
-    return condition.all.every((c) => matches(c, answers));
-  }
-  if ('any' in condition) {
-    return condition.any.some((c) => matches(c, answers));
-  }
-  if ('not' in condition) return !matches(condition.not, answers);
-  return leafMatches(
-    condition.op,
-    answerOf(condition, answers),
-    condition.value
-  );
+export const matches = (rule: Rule, answers: Answers): boolean => {
+  if (!isRule(rule)) throw new Error(`Not a rule: ${JSON.stringify(rule)}`);
+
+  const conditionMatches = (condition: Condition) =>
+    operatorMatches(
+      condition.op,
+      answerOf(condition, answers),
+      condition.value
+    );
+  return matchOf(rule) === 'all'
+    ? conditionsOf(rule).every(conditionMatches)
+    : conditionsOf(rule).some(conditionMatches);
 };
 
-const answerOf = (leaf: Leaf, answers: Answers) => {
-  const answer = own(answers, leaf.field);
-  if (leaf.statement === undefined) return answer;
+const answerOf = (condition: Condition, answers: Answers) => {
+  const answer = own(answers, condition.field);
+  if (condition.statement === undefined) return answer;
 
-  return isRecord(answer) ? own(answer, leaf.statement) : undefined;
+  return isRecord(answer) ? own(answer, condition.statement) : undefined;
 };
 
 const matrixAnswer = (question: FormField, answer: unknown) => {
@@ -146,7 +146,7 @@ interface WalkPage {
   questionIds: string[];
   jumps: Jump[];
   next: PageTarget | null;
-  display?: Condition;
+  display?: Rule;
 }
 
 type Target = PageTarget | null | undefined;
@@ -238,7 +238,7 @@ class SurveyWalker {
       isRecord(jump) && this.knownQuestions(jump.when)
         ? [
             {
-              when: jump.when as Condition,
+              when: jump.when as Rule,
               goto: this.jumpTarget(page, jump.goto as Target) as PageTarget,
             },
           ]
@@ -266,22 +266,13 @@ class SurveyWalker {
     );
   }
 
-  private knownQuestions(condition: unknown): boolean {
-    if (!isRecord(condition)) return false;
-
-    for (const group of ['all', 'any']) {
-      if (group in condition) {
-        const parts = condition[group];
-        return (
-          Array.isArray(parts) &&
-          parts.every((part) => this.knownQuestions(part))
-        );
-      }
-    }
-    if ('not' in condition) return this.knownQuestions(condition.not);
-
+  private knownQuestions(rule: unknown): boolean {
     return (
-      typeof condition.field === 'string' && this.questions.has(condition.field)
+      isRule(rule) &&
+      conditionsOf(rule).every(
+        (condition: unknown) =>
+          isCondition(condition) && this.questions.has(condition.field)
+      )
     );
   }
 
@@ -310,7 +301,7 @@ class SurveyWalker {
   }
 
   private displayed(condition: unknown, seen: Answers) {
-    return !this.applies(condition) || matches(condition as Condition, seen);
+    return !this.applies(condition) || matches(condition as Rule, seen);
   }
 
   private visitQuestion(
@@ -331,7 +322,7 @@ class SurveyWalker {
     if (
       question?.required === true ||
       (this.applies(logic.required_if) &&
-        matches(logic.required_if as Condition, seen))
+        matches(logic.required_if as Rule, seen))
     ) {
       walk.requiredIds.push(id);
     }

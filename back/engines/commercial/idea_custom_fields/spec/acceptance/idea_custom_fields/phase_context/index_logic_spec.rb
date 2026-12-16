@@ -155,14 +155,14 @@ resource 'Idea Custom Fields' do
         copied_select_id = new_ids[select_field.id]
         copied_scale_id = new_ids[scale_field.id]
         expect(response_data[0].dig(:attributes, :logic).deep_stringify_keys).to eq({ 'jumps' => [
-          { 'when' => { 'field' => copied_select_id, 'op' => 'none_of', 'value' => [copied_cat_id] }, 'goto' => 'end' },
-          { 'when' => { 'field' => copied_scale_id, 'op' => 'one_of', 'value' => [2] }, 'goto' => 'end' },
-          { 'when' => { 'field' => copied_select_id, 'op' => 'one_of', 'value' => [copied_cat_id] }, 'goto' => new_ids[page3.id] },
-          { 'when' => { 'field' => copied_scale_id, 'op' => 'absent' }, 'goto' => new_ids[page3.id] },
-          { 'when' => { 'field' => copied_select_id, 'op' => 'absent' }, 'goto' => new_ids[page2.id] }
+          { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'none_of', 'value' => [copied_cat_id] }] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [{ 'field' => copied_scale_id, 'op' => 'one_of', 'value' => [2] }] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'one_of', 'value' => [copied_cat_id] }] }, 'goto' => new_ids[page3.id] },
+          { 'when' => { 'all' => [{ 'field' => copied_scale_id, 'op' => 'absent' }] }, 'goto' => new_ids[page3.id] },
+          { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'absent' }] }, 'goto' => new_ids[page2.id] }
         ] })
         expect(response_data[3].dig(:attributes, :logic).deep_stringify_keys['next']).to eq 'end'
-        expect(page1.reload.logic['jumps'].second['when']['value']).to eq [2]
+        expect(page1.reload.logic['jumps'].second['when']['all'].sole['value']).to eq [2]
       end
     end
   end

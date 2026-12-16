@@ -9,15 +9,15 @@
           "id": "p2",
           "input_type": "page",
           "logic": {
-            "display": {"field": "topic", "op": "one_of", "value": ["park"]},
-            "jumps": [{"when": {"field": "park_q", "op": "eq", "value": 5}, "goto": "end"}]
+            "display": {"all": [{"field": "topic", "op": "one_of", "value": ["park"]}]},
+            "jumps": [{"when": {"all": [{"field": "park_q", "op": "eq", "value": 5}]}, "goto": "end"}]
           }
         },
         {"id": "park_q", "input_type": "text", "required": true},
         {
           "id": "p3",
           "input_type": "page",
-          "logic": {"display": {"field": "topic", "op": "one_of", "value": ["road"]}, "next": "p5"}
+          "logic": {"display": {"all": [{"field": "topic", "op": "one_of", "value": ["road"]}]}, "next": "p5"}
         },
         {"id": "road_q", "input_type": "text", "required": true},
         {"id": "p4", "input_type": "page"},
@@ -30,11 +30,11 @@
       "fields": [
         {"id": "p1", "input_type": "page"},
         {"id": "a", "input_type": "text"},
-        {"id": "p2", "input_type": "page", "logic": {"display": {"field": "a", "op": "present"}}},
+        {"id": "p2", "input_type": "page", "logic": {"display": {"all": [{"field": "a", "op": "present"}]}}},
         {"id": "b", "input_type": "text"},
-        {"id": "p3", "input_type": "page", "logic": {"display": {"field": "b", "op": "present"}}},
+        {"id": "p3", "input_type": "page", "logic": {"display": {"all": [{"field": "b", "op": "present"}]}}},
         {"id": "c", "input_type": "text"},
-        {"id": "p4", "input_type": "page", "logic": {"display": {"field": "b", "op": "absent"}}},
+        {"id": "p4", "input_type": "page", "logic": {"display": {"all": [{"field": "b", "op": "absent"}]}}},
         {"id": "d", "input_type": "text"}
       ]
     },
@@ -43,7 +43,7 @@
         {
           "id": "p1",
           "input_type": "page",
-          "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 1}, "goto": "p3"}]}
+          "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": 1}]}, "goto": "p3"}]}
         },
         {"id": "q", "input_type": "text"},
         {"id": "p2", "input_type": "page"},
@@ -51,7 +51,7 @@
         {
           "id": "p3",
           "input_type": "page",
-          "logic": {"display": {"field": "q", "op": "eq", "value": 2}}
+          "logic": {"display": {"all": [{"field": "q", "op": "eq", "value": 2}]}}
         },
         {"id": "y", "input_type": "text"},
         {"id": "p4", "input_type": "page"},
@@ -65,7 +65,7 @@
         {
           "id": "p2",
           "input_type": "page",
-          "logic": {"display": {"field": "q", "op": "eq", "value": 1}}
+          "logic": {"display": {"all": [{"field": "q", "op": "eq", "value": 1}]}}
         },
         {"id": "x", "input_type": "text"}
       ]
@@ -74,7 +74,7 @@
       "fields": [
         {"id": "p1", "input_type": "page"},
         {"id": "q", "input_type": "text"},
-        {"id": "p2", "input_type": "page", "logic": {"display": {"field": "r", "op": "present"}}},
+        {"id": "p2", "input_type": "page", "logic": {"display": {"all": [{"field": "r", "op": "present"}]}}},
         {"id": "r", "input_type": "text"}
       ]
     }

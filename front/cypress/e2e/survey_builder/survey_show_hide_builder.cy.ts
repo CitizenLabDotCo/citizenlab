@@ -118,9 +118,13 @@ describe('Survey builder: show/hide conditions', () => {
 
       save(survey);
       savedDisplay(survey, 'Why red?').should('deep.equal', {
-        field: colour.id,
-        op: 'one_of',
-        value: [optionByTitle(survey.fields, 'Red').id],
+        all: [
+          {
+            field: colour.id,
+            op: 'one_of',
+            value: [optionByTitle(survey.fields, 'Red').id],
+          },
+        ],
       });
 
       visitSurvey(survey);
@@ -147,9 +151,13 @@ describe('Survey builder: show/hide conditions', () => {
 
       save(survey);
       savedDisplay(survey, 'Second page').should('deep.equal', {
-        field: colour.id,
-        op: 'none_of',
-        value: [optionByTitle(survey.fields, 'Red').id],
+        all: [
+          {
+            field: colour.id,
+            op: 'none_of',
+            value: [optionByTitle(survey.fields, 'Red').id],
+          },
+        ],
       });
 
       // "Is answered, but not with Red": Red ends the survey on page 1.
@@ -200,11 +208,15 @@ describe('Survey builder: show/hide conditions', () => {
 
       save(survey);
       savedDisplay(survey, 'Anything else?').should('deep.equal', {
-        field: toppingsField.id,
-        op: 'none_of',
-        value: [
-          optionByTitle(survey.fields, 'Cheese').id,
-          optionByTitle(survey.fields, 'Olives').id,
+        all: [
+          {
+            field: toppingsField.id,
+            op: 'none_of',
+            value: [
+              optionByTitle(survey.fields, 'Cheese').id,
+              optionByTitle(survey.fields, 'Olives').id,
+            ],
+          },
         ],
       });
 
@@ -245,9 +257,13 @@ describe('Survey builder: show/hide conditions', () => {
 
       save(survey);
       savedDisplay(survey, 'What went wrong?').should('deep.equal', {
-        field: visit.id,
-        op: 'one_of',
-        value: [1, 2],
+        all: [
+          {
+            field: visit.id,
+            op: 'one_of',
+            value: [1, 2],
+          },
+        ],
       });
 
       visitSurvey(survey);

@@ -26,7 +26,7 @@ RSpec.describe InputTypeStrategy::Base do
 
       expect(used.uniq - FormLogic::Conditions::OPERATORS).to be_empty
       FormLogic::Conditions::OPERATORS.each do |operator|
-        expect { FormLogic::Conditions.leaf?(operator, nil, nil) }.not_to raise_error
+        expect { FormLogic::Conditions.operator_match?(operator, nil, nil) }.not_to raise_error
       end
     end
   end

@@ -26,7 +26,7 @@ const surveyWithDisplayConditions = () => {
   });
   const [red, blue] = colour.options as { id: string }[];
   const shownFor = (option: { id: string }) => ({
-    display: { field: colour.id, op: 'one_of', value: [option.id] },
+    display: { all: [{ field: colour.id, op: 'one_of', value: [option.id] }] },
   });
   return [
     firstPage(),
@@ -56,14 +56,22 @@ const expectDisplayConditionsCopied = (
   const copiedColour = fieldByTitle(copy, 'Colour').id;
   expect(copiedColour).not.to.equal(fieldByTitle(source, 'Colour').id);
   expect(displayOf(copy, 'Why red?')).to.deep.equal({
-    field: copiedColour,
-    op: 'one_of',
-    value: [optionByTitle(copy, 'Red').id],
+    all: [
+      {
+        field: copiedColour,
+        op: 'one_of',
+        value: [optionByTitle(copy, 'Red').id],
+      },
+    ],
   });
   expect(displayOf(copy, 'Blue page')).to.deep.equal({
-    field: copiedColour,
-    op: 'one_of',
-    value: [optionByTitle(copy, 'Blue').id],
+    all: [
+      {
+        field: copiedColour,
+        op: 'one_of',
+        value: [optionByTitle(copy, 'Blue').id],
+      },
+    ],
   });
 };
 

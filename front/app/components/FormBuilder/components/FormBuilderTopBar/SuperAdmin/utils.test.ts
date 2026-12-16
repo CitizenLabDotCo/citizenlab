@@ -5,7 +5,9 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import { replaceIdsWithNewUuids, replaceUuidsInText } from './utils';
 
 const optionJump = {
-  when: { field: 'select-q', op: 'one_of' as const, value: ['option-a'] },
+  when: {
+    all: [{ field: 'select-q', op: 'one_of' as const, value: ['option-a'] }],
+  },
   goto: 'page-2',
 };
 const pageOne = makeCustomField({
@@ -15,10 +17,12 @@ const pageOne = makeCustomField({
     jumps: [
       optionJump,
       {
-        when: { field: 'select-q', op: 'none_of', value: ['option-a'] },
+        when: {
+          all: [{ field: 'select-q', op: 'none_of', value: ['option-a'] }],
+        },
         goto: 'page-3',
       },
-      { when: { field: 'select-q', op: 'absent' }, goto: 'end' },
+      { when: { all: [{ field: 'select-q', op: 'absent' }] }, goto: 'end' },
     ],
     next: 'page-3',
   },
@@ -37,7 +41,7 @@ const pageTwo = makeCustomField({
   logic: {
     jumps: [
       {
-        when: { field: 'scale-q', op: 'one_of', value: [3] },
+        when: { all: [{ field: 'scale-q', op: 'one_of', value: [3] }] },
         goto: 'page-end',
       },
     ],
@@ -79,14 +83,18 @@ describe('replaceIdsWithNewUuids', () => {
     expect(result[0].logic).toEqual({
       jumps: [
         {
-          when: { field: newSelect, op: 'one_of', value: [newOptionA] },
+          when: {
+            all: [{ field: newSelect, op: 'one_of', value: [newOptionA] }],
+          },
           goto: idAt(result, 2),
         },
         {
-          when: { field: newSelect, op: 'none_of', value: [newOptionA] },
+          when: {
+            all: [{ field: newSelect, op: 'none_of', value: [newOptionA] }],
+          },
           goto: idAt(result, 4),
         },
-        { when: { field: newSelect, op: 'absent' }, goto: 'end' },
+        { when: { all: [{ field: newSelect, op: 'absent' }] }, goto: 'end' },
       ],
       next: idAt(result, 4),
     });
@@ -98,7 +106,7 @@ describe('replaceIdsWithNewUuids', () => {
     expect(result[2].logic).toEqual({
       jumps: [
         {
-          when: { field: idAt(result, 3), op: 'one_of', value: [3] },
+          when: { all: [{ field: idAt(result, 3), op: 'one_of', value: [3] }] },
           goto: idAt(result, 5),
         },
       ],
@@ -112,7 +120,9 @@ describe('replaceIdsWithNewUuids', () => {
       logic: {
         jumps: [
           {
-            when: { field: 'q', op: 'one_of', value: ['unknown-option'] },
+            when: {
+              all: [{ field: 'q', op: 'one_of', value: ['unknown-option'] }],
+            },
             goto: 'unknown-page',
           },
         ],

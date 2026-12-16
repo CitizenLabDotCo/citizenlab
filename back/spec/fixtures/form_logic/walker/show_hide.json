@@ -9,15 +9,15 @@
           "id": "brand",
           "input_type": "text",
           "required": true,
-          "logic": {"display": {"field": "owns_car", "op": "one_of", "value": ["yes"]}}
+          "logic": {"display": {"all": [{"field": "owns_car", "op": "one_of", "value": ["yes"]}]}}
         },
-        {"id": "km", "input_type": "text", "logic": {"display": {"field": "brand", "op": "present"}}},
+        {"id": "km", "input_type": "text", "logic": {"display": {"all": [{"field": "brand", "op": "present"}]}}},
         {"id": "p2", "input_type": "page"},
         {
           "id": "why",
           "input_type": "text",
           "required": true,
-          "logic": {"display": {"field": "owns_car", "op": "one_of", "value": ["no"]}}
+          "logic": {"display": {"all": [{"field": "owns_car", "op": "one_of", "value": ["no"]}]}}
         }
       ]
     }
@@ -78,7 +78,7 @@
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text", "logic": {"display": {"field": "b", "op": "present"}}},
+          {"id": "a", "input_type": "text", "logic": {"display": {"all": [{"field": "b", "op": "present"}]}}},
           {"id": "b", "input_type": "text"}
         ]
       },
@@ -92,7 +92,7 @@
           {"id": "p1", "input_type": "page"},
           {"id": "a", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
-          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}}
+          {"id": "b", "input_type": "text", "logic": {"display": {"all": [{"field": "a", "op": "eq", "value": 1}]}}}
         ]
       },
       "answers": {"a": 1, "b": "x"},
@@ -103,23 +103,11 @@
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text", "logic": {"display": {"field": "a", "op": "present"}}}
+          {"id": "a", "input_type": "text", "logic": {"display": {"all": [{"field": "a", "op": "present"}]}}}
         ]
       },
       "answers": {"a": 1},
       "expected": {"path": ["p1"], "visible_ids": [], "required_ids": [], "answers": {}}
-    },
-    {
-      "description": "a display condition with not shows the question when the answer is missing",
-      "form": {
-        "fields": [
-          {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text"},
-          {"id": "b", "input_type": "text", "logic": {"display": {"not": {"field": "a", "op": "present"}}}}
-        ]
-      },
-      "answers": {"b": 2},
-      "expected": {"path": ["p1"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 2}}
     },
     {
       "description": "a display condition on a question from a skipped page hides the question",
@@ -130,7 +118,7 @@
           {"id": "p2", "input_type": "page"},
           {"id": "b", "input_type": "text"},
           {"id": "p3", "input_type": "page"},
-          {"id": "c", "input_type": "text", "logic": {"display": {"field": "b", "op": "eq", "value": "x"}}}
+          {"id": "c", "input_type": "text", "logic": {"display": {"all": [{"field": "b", "op": "eq", "value": "x"}]}}}
         ]
       },
       "answers": {"b": "x", "c": 1},
@@ -143,10 +131,10 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "b", "op": "eq", "value": "x"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "b", "op": "eq", "value": "x"}]}, "goto": "p3"}]}
           },
           {"id": "a", "input_type": "text"},
-          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}},
+          {"id": "b", "input_type": "text", "logic": {"display": {"all": [{"field": "a", "op": "eq", "value": 1}]}}},
           {"id": "p2", "input_type": "page"},
           {"id": "p3", "input_type": "page"}
         ]
@@ -161,10 +149,10 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "b", "op": "absent"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "b", "op": "absent"}]}, "goto": "p3"}]}
           },
           {"id": "a", "input_type": "text"},
-          {"id": "b", "input_type": "text", "logic": {"display": {"field": "a", "op": "eq", "value": 1}}},
+          {"id": "b", "input_type": "text", "logic": {"display": {"all": [{"field": "a", "op": "eq", "value": 1}]}}},
           {"id": "p2", "input_type": "page"},
           {"id": "p3", "input_type": "page"}
         ]
@@ -208,10 +196,10 @@
         "fields": [
           {"id": "p1", "input_type": "page"},
           {"id": "x", "input_type": "text"},
-          {"id": "q", "input_type": "text", "logic": {"display": {"field": "y", "op": "present"}}},
+          {"id": "q", "input_type": "text", "logic": {"display": {"all": [{"field": "y", "op": "present"}]}}},
           {"id": "p2", "input_type": "page"},
           {"id": "y", "input_type": "text"},
-          {"id": "q", "input_type": "text", "logic": {"display": {"field": "y", "op": "present"}}}
+          {"id": "q", "input_type": "text", "logic": {"display": {"all": [{"field": "y", "op": "present"}]}}}
         ]
       },
       "answers": {"y": 1, "q": 2},

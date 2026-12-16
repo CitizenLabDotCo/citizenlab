@@ -48,10 +48,19 @@ describe('questionRules', () => {
   it('shows the jumps of a question as rules, the end as the end page', () => {
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
-        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p2' },
-        { when: { field: 'q1', op: 'absent' }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'none_of', value: ['q1-a'] }] },
+          goto: 'end',
+        },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
+        {
+          when: { all: [{ field: 'scale', op: 'one_of', value: [2] }] },
+          goto: 'p2',
+        },
+        { when: { all: [{ field: 'q1', op: 'absent' }] }, goto: 'p2' },
       ],
     });
 
@@ -76,7 +85,9 @@ describe('questionRules', () => {
           goto: 'p3',
         },
         {
-          when: { field: 'q1', op: 'one_of', value: ['q1-a', 'q1-b'] },
+          when: {
+            all: [{ field: 'q1', op: 'one_of', value: ['q1-a', 'q1-b'] }],
+          },
           goto: 'p3',
         },
       ],
@@ -88,8 +99,14 @@ describe('questionRules', () => {
   it('keeps only the first jump of an answer, the one that matches', () => {
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
       ],
     });
 
@@ -107,9 +124,15 @@ describe('setQuestionRules', () => {
 
     expect(logicOf(result, 'p1')).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
-        { when: { field: 'q1', op: 'absent' }, goto: 'p3' },
-        { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
+        { when: { all: [{ field: 'q1', op: 'absent' }] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'none_of', value: ['q1-a'] }] },
+          goto: 'end',
+        },
       ],
     });
     expect(questionRules(result, 'q1')).toEqual([
@@ -121,12 +144,15 @@ describe('setQuestionRules', () => {
 
   it("puts the rules where the question's first rule was", () => {
     const scaleJump = {
-      when: { field: 'scale', op: 'one_of' as const, value: [2] },
+      when: { all: [{ field: 'scale', op: 'one_of' as const, value: [2] }] },
       goto: 'p3',
     };
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
         scaleJump,
       ],
     });
@@ -137,7 +163,10 @@ describe('setQuestionRules', () => {
 
     expect(logicOf(result, 'p1')).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-b'] }, goto: 'end' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-b'] }] },
+          goto: 'end',
+        },
         scaleJump,
       ],
     });
@@ -149,7 +178,7 @@ describe('setQuestionRules', () => {
     ]);
 
     expect(logicOf(result, 'p1')).toEqual({
-      jumps: [{ when: { field: 'q1', op: 'present' }, goto: 'p3' }],
+      jumps: [{ when: { all: [{ field: 'q1', op: 'present' }] }, goto: 'p3' }],
     });
   });
 
@@ -171,26 +200,38 @@ describe('setQuestionRules', () => {
     ]);
 
     expect(logicOf(result, 'p1')?.jumps?.map((jump) => jump.when)).toEqual([
-      { field: 'multi', op: 'contains_any', value: ['multi-a'] },
-      { field: 'multi', op: 'contains_other_than', value: ['multi-a'] },
-      { field: 'scale', op: 'one_of', value: [3] },
-      { field: 'scale', op: 'none_of', value: [3] },
+      { all: [{ field: 'multi', op: 'contains_any', value: ['multi-a'] }] },
+      {
+        all: [
+          { field: 'multi', op: 'contains_other_than', value: ['multi-a'] },
+        ],
+      },
+      { all: [{ field: 'scale', op: 'one_of', value: [3] }] },
+      { all: [{ field: 'scale', op: 'none_of', value: [3] }] },
     ]);
   });
 
   it('keeps the jumps of other questions and those it cannot show', () => {
     const combined = {
-      when: { any: [{ field: 'q1', op: 'absent' as const }] },
+      when: {
+        any: [
+          { field: 'q1', op: 'absent' as const },
+          { field: 'scale', op: 'absent' as const },
+        ],
+      },
       goto: 'p2',
     };
     const scaleJump = {
-      when: { field: 'scale', op: 'one_of' as const, value: [1] },
+      when: { all: [{ field: 'scale', op: 'one_of' as const, value: [1] }] },
       goto: 'p3',
     };
     const fields = form({
       jumps: [
         combined,
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
         scaleJump,
       ],
       next: 'p3',
@@ -224,7 +265,10 @@ describe('pruneJumps', () => {
   it('returns the same fields when nothing is dropped, so nothing re-renders', () => {
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
       ],
     });
 
@@ -233,7 +277,9 @@ describe('pruneJumps', () => {
 
   it('drops the jumps key when no jump is left', () => {
     const fields = form({
-      jumps: [{ when: { field: 'gone', op: 'present' }, goto: 'p3' }],
+      jumps: [
+        { when: { all: [{ field: 'gone', op: 'present' }] }, goto: 'p3' },
+      ],
       next: 'p3',
     });
 
@@ -245,17 +291,29 @@ describe('sortJumpsFarthestFirst', () => {
   it("orders each page's rules farthest target first", () => {
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
-        { when: { field: 'q1', op: 'absent' }, goto: 'end' },
-        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
+        { when: { all: [{ field: 'q1', op: 'absent' }] }, goto: 'end' },
+        {
+          when: { all: [{ field: 'scale', op: 'one_of', value: [2] }] },
+          goto: 'p3',
+        },
       ],
     });
 
     expect(logicOf(sortJumpsFarthestFirst(fields), 'p1')).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'absent' }, goto: 'end' },
-        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p3' },
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        { when: { all: [{ field: 'q1', op: 'absent' }] }, goto: 'end' },
+        {
+          when: { all: [{ field: 'scale', op: 'one_of', value: [2] }] },
+          goto: 'p3',
+        },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
       ],
     });
   });
@@ -278,12 +336,15 @@ describe('followNewQuestionId', () => {
 
   it('drops the rules of a question that becomes multiple choice', () => {
     const scaleJump = {
-      when: { field: 'scale', op: 'one_of' as const, value: [2] },
+      when: { all: [{ field: 'scale', op: 'one_of' as const, value: [2] }] },
       goto: 'p2',
     };
     const fields = form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
         scaleJump,
       ],
     });
@@ -304,21 +365,27 @@ describe('tidyLogic', () => {
     expect(logicOf(result, 'p1')).toEqual({});
     expect(logicOf(result, 'p2')).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
       ],
     });
   });
 
   it('moves all rules of a number question that moved, in their order', () => {
     const under18: Jump = {
-      when: { field: 'age', op: 'lt', value: 18 },
+      when: { all: [{ field: 'age', op: 'lt', value: 18 }] },
       goto: 'p3',
     };
     const answered: Jump = {
-      when: { field: 'age', op: 'present' },
+      when: { all: [{ field: 'age', op: 'present' }] },
       goto: 'end',
     };
-    const other: Jump = { when: { field: 'q2', op: 'absent' }, goto: 'p3' };
+    const other: Jump = {
+      when: { all: [{ field: 'q2', op: 'absent' }] },
+      goto: 'p3',
+    };
     const [p1, q1, scale, p2, q2, ...rest] = form({
       jumps: [under18, answered],
     });
@@ -344,7 +411,7 @@ describe('tidyLogic', () => {
       goto: 'p3',
     };
     const answered: Jump = {
-      when: { field: 'q1', op: 'present' },
+      when: { all: [{ field: 'q1', op: 'present' }] },
       goto: 'end',
     };
     const both: Jump = {
@@ -368,11 +435,19 @@ describe('tidyLogic', () => {
 
   it('moves the rules of a matrix that moved with their statements, in their order', () => {
     const safety: Jump = {
-      when: { field: 'matrix', statement: 'safety', op: 'one_of', value: [1] },
+      when: {
+        all: [
+          { field: 'matrix', statement: 'safety', op: 'one_of', value: [1] },
+        ],
+      },
       goto: 'p3',
     };
     const clean: Jump = {
-      when: { field: 'matrix', statement: 'clean', op: 'one_of', value: [1] },
+      when: {
+        all: [
+          { field: 'matrix', statement: 'clean', op: 'one_of', value: [1] },
+        ],
+      },
       goto: 'end',
     };
     const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [safety, clean] });
@@ -412,8 +487,14 @@ describe('logic targeting a page', () => {
   const makeFields = () =>
     form({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
-        { when: { field: 'q1', op: 'one_of', value: ['q1-b'] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-b'] }] },
+          goto: 'p3',
+        },
       ],
       next: 'p3',
     });
@@ -433,7 +514,10 @@ describe('logic targeting a page', () => {
 
     expect(result[0].logic).toEqual({
       jumps: [
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p2',
+        },
       ],
     });
     expect(hasLogicTargeting(result, result[5])).toBe(false);

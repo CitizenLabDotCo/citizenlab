@@ -7,17 +7,14 @@ import {
   isMultipleChoice,
   isNumber,
   isNumberQuestion,
-  leafStatement,
+  conditionStatement,
   sourceValues,
 } from 'components/FormBuilder/displayConditions';
-import {
-  ruleConditions,
-  ruleMatch,
-} from 'components/FormBuilder/edit/conditionGroups';
-import { leafValues } from 'components/FormBuilder/edit/jumps';
+import { conditionValues } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition, Leaf, Operator } from 'utils/formLogic/types';
+import { conditionsOf, matchOf } from 'utils/formLogic/conditions';
+import { Condition, Rule, Operator } from 'utils/formLogic/types';
 
 import { getFieldNumbers } from '../utils';
 
@@ -53,9 +50,12 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
   };
 
   // The question of a condition, with the statement on a matrix.
-  const conditionQuestion = (leaf: Leaf, source: IFlatCustomField) => {
+  const conditionQuestion = (
+    condition: Condition,
+    source: IFlatCustomField
+  ) => {
     const question = localize(source.title_multiloc);
-    const statement = leafStatement(leaf, source);
+    const statement = conditionStatement(condition, source);
     return statement
       ? formatMessage(messages.questionStatement, {
           question,
@@ -109,37 +109,41 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
     }
   };
 
-  const conditionSummary = (leaf: Leaf, sources: IFlatCustomField[]) => {
-    const source = sources.find(({ id }) => id === leaf.field);
+  const conditionSummary = (
+    condition: Condition,
+    sources: IFlatCustomField[]
+  ) => {
+    const source = sources.find(({ id }) => id === condition.field);
     if (!source) return undefined;
-    const picked = leafValues(leaf);
+    const picked = conditionValues(condition);
     const answers = isNumberQuestion(source)
       ? picked.filter(isNumber).map((value) => formatNumber(value))
       : sourceValues(source)
           .filter(({ value }) => picked.includes(value))
           .map(answerLabel);
-    const question = conditionQuestion(leaf, source);
-    const operator = operatorLabel(leaf.op, source);
+    const question = conditionQuestion(condition, source);
+    const operator = operatorLabel(condition.op, source);
     return answers.length > 0
       ? formatMessage(messages.summary, {
           question,
           operator,
           answers: formatList(answers, {
-            type: leaf.op === 'contains_all' ? 'conjunction' : 'disjunction',
+            type:
+              condition.op === 'contains_all' ? 'conjunction' : 'disjunction',
           }),
         })
       : formatMessage(messages.summaryWithoutAnswers, { question, operator });
   };
 
   // A rule's first condition, and how many more it has.
-  const ruleSummary = (condition: Condition, sources: IFlatCustomField[]) => {
-    const conditions = ruleConditions(condition);
-    const first = conditions?.at(0);
-    if (!conditions || !first) return undefined;
+  const ruleSummary = (rule: Rule, sources: IFlatCustomField[]) => {
+    const conditions = conditionsOf(rule);
+    const first = conditions.at(0);
+    if (!first) return undefined;
     const summary = conditionSummary(first, sources);
     if (!summary || conditions.length === 1) return summary;
     return formatMessage(
-      ruleMatch(condition) === 'all'
+      matchOf(rule) === 'all'
         ? messages.summaryAndMore
         : messages.summaryOrMore,
       { condition: summary, count: conditions.length - 1 }

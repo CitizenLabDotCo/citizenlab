@@ -11,20 +11,28 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "q",
-                  "op": "none_of",
-                  "value": [
-                    "q-a"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "none_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p2"
@@ -59,20 +67,28 @@
         "p1": [
           {
             "when": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             },
             "goto": "p3"
           },
           {
             "when": {
-              "field": "q",
-              "op": "none_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             },
             "goto": "p2"
@@ -90,10 +106,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-gone"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-gone"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -138,11 +158,15 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a",
-                    "q-gone"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a",
+                        "q-gone"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -177,10 +201,14 @@
         "p1": [
           {
             "when": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             },
             "goto": "p3"
@@ -198,10 +226,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "none_of",
-                  "value": [
-                    "q-gone"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "none_of",
+                      "value": [
+                        "q-gone"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -236,8 +268,12 @@
         "p1": [
           {
             "when": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             },
             "goto": "p3"
           }
@@ -254,10 +290,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "m",
-                  "op": "contains_other_than",
-                  "value": [
-                    "m-gone"
+                  "all": [
+                    {
+                      "field": "m",
+                      "op": "contains_other_than",
+                      "value": [
+                        "m-gone"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -292,8 +332,12 @@
         "p1": [
           {
             "when": {
-              "field": "m",
-              "op": "present"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "present"
+                }
+              ]
             },
             "goto": "p3"
           }
@@ -310,11 +354,15 @@
             "jumps": [
               {
                 "when": {
-                  "field": "m",
-                  "op": "contains_all",
-                  "value": [
-                    "m-a",
-                    "m-gone"
+                  "all": [
+                    {
+                      "field": "m",
+                      "op": "contains_all",
+                      "value": [
+                        "m-a",
+                        "m-gone"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -359,17 +407,25 @@
             "jumps": [
               {
                 "when": {
-                  "field": "s",
-                  "op": "eq",
-                  "value": 5
+                  "all": [
+                    {
+                      "field": "s",
+                      "op": "eq",
+                      "value": 5
+                    }
+                  ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "s",
-                  "op": "eq",
-                  "value": 3
+                  "all": [
+                    {
+                      "field": "s",
+                      "op": "eq",
+                      "value": 3
+                    }
+                  ]
                 },
                 "goto": "p2"
               }
@@ -394,9 +450,13 @@
         "p1": [
           {
             "when": {
-              "field": "s",
-              "op": "eq",
-              "value": 3
+              "all": [
+                {
+                  "field": "s",
+                  "op": "eq",
+                  "value": 3
+                }
+              ]
             },
             "goto": "p2"
           }
@@ -413,11 +473,15 @@
             "jumps": [
               {
                 "when": {
-                  "field": "s",
-                  "op": "none_of",
-                  "value": [
-                    2,
-                    5
+                  "all": [
+                    {
+                      "field": "s",
+                      "op": "none_of",
+                      "value": [
+                        2,
+                        5
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -443,10 +507,14 @@
         "p1": [
           {
             "when": {
-              "field": "s",
-              "op": "none_of",
-              "value": [
-                2
+              "all": [
+                {
+                  "field": "s",
+                  "op": "none_of",
+                  "value": [
+                    2
+                  ]
+                }
               ]
             },
             "goto": "p3"
@@ -464,9 +532,13 @@
             "jumps": [
               {
                 "when": {
-                  "field": "s",
-                  "op": "eq",
-                  "value": 6
+                  "all": [
+                    {
+                      "field": "s",
+                      "op": "eq",
+                      "value": 6
+                    }
+                  ]
                 },
                 "goto": "p3"
               }
@@ -501,17 +573,25 @@
             "jumps": [
               {
                 "when": {
-                  "field": "n",
-                  "op": "gt",
-                  "value": 100
+                  "all": [
+                    {
+                      "field": "n",
+                      "op": "gt",
+                      "value": 100
+                    }
+                  ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "n",
-                  "op": "eq",
-                  "value": 7
+                  "all": [
+                    {
+                      "field": "n",
+                      "op": "eq",
+                      "value": 7
+                    }
+                  ]
                 },
                 "goto": "p2"
               }
@@ -535,17 +615,25 @@
         "p1": [
           {
             "when": {
-              "field": "n",
-              "op": "gt",
-              "value": 100
+              "all": [
+                {
+                  "field": "n",
+                  "op": "gt",
+                  "value": 100
+                }
+              ]
             },
             "goto": "p3"
           },
           {
             "when": {
-              "field": "n",
-              "op": "eq",
-              "value": 7
+              "all": [
+                {
+                  "field": "n",
+                  "op": "eq",
+                  "value": 7
+                }
+              ]
             },
             "goto": "p2"
           }
@@ -562,16 +650,24 @@
             "jumps": [
               {
                 "when": {
-                  "field": "gone",
-                  "op": "gt",
-                  "value": 100
+                  "all": [
+                    {
+                      "field": "gone",
+                      "op": "gt",
+                      "value": 100
+                    }
+                  ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "n",
-                  "op": "present"
+                  "all": [
+                    {
+                      "field": "n",
+                      "op": "present"
+                    }
+                  ]
                 },
                 "goto": "p2"
               }
@@ -595,8 +691,12 @@
         "p1": [
           {
             "when": {
-              "field": "n",
-              "op": "present"
+              "all": [
+                {
+                  "field": "n",
+                  "op": "present"
+                }
+              ]
             },
             "goto": "p2"
           }
@@ -613,8 +713,12 @@
             "jumps": [
               {
                 "when": {
-                  "field": "p2",
-                  "op": "present"
+                  "all": [
+                    {
+                      "field": "p2",
+                      "op": "present"
+                    }
+                  ]
                 },
                 "goto": "p3"
               }
@@ -658,10 +762,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "x",
-                  "statement": "x-1",
-                  "op": "eq",
-                  "value": 1
+                  "all": [
+                    {
+                      "field": "x",
+                      "statement": "x-1",
+                      "op": "eq",
+                      "value": 1
+                    }
+                  ]
                 },
                 "goto": "p3"
               }
@@ -696,10 +804,14 @@
         "p1": [
           {
             "when": {
-              "field": "x",
-              "statement": "x-1",
-              "op": "eq",
-              "value": 1
+              "all": [
+                {
+                  "field": "x",
+                  "statement": "x-1",
+                  "op": "eq",
+                  "value": 1
+                }
+              ]
             },
             "goto": "p3"
           }
@@ -716,18 +828,26 @@
             "jumps": [
               {
                 "when": {
-                  "field": "x",
-                  "statement": "x-gone",
-                  "op": "eq",
-                  "value": 1
+                  "all": [
+                    {
+                      "field": "x",
+                      "statement": "x-gone",
+                      "op": "eq",
+                      "value": 1
+                    }
+                  ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "x",
-                  "statement": "x-2",
-                  "op": "absent"
+                  "all": [
+                    {
+                      "field": "x",
+                      "statement": "x-2",
+                      "op": "absent"
+                    }
+                  ]
                 },
                 "goto": "p2"
               }
@@ -762,9 +882,13 @@
         "p1": [
           {
             "when": {
-              "field": "x",
-              "statement": "x-2",
-              "op": "absent"
+              "all": [
+                {
+                  "field": "x",
+                  "statement": "x-2",
+                  "op": "absent"
+                }
+              ]
             },
             "goto": "p2"
           }
@@ -781,8 +905,12 @@
             "jumps": [
               {
                 "when": {
-                  "field": "x",
-                  "op": "present"
+                  "all": [
+                    {
+                      "field": "x",
+                      "op": "present"
+                    }
+                  ]
                 },
                 "goto": "p3"
               }
@@ -827,21 +955,29 @@
             "jumps": [
               {
                 "when": {
-                  "field": "x",
-                  "statement": "x-1",
-                  "op": "eq",
-                  "value": 6
+                  "all": [
+                    {
+                      "field": "x",
+                      "statement": "x-1",
+                      "op": "eq",
+                      "value": 6
+                    }
+                  ]
                 },
                 "goto": "p3"
               },
               {
                 "when": {
-                  "field": "x",
-                  "statement": "x-1",
-                  "op": "one_of",
-                  "value": [
-                    5,
-                    6
+                  "all": [
+                    {
+                      "field": "x",
+                      "statement": "x-1",
+                      "op": "one_of",
+                      "value": [
+                        5,
+                        6
+                      ]
+                    }
                   ]
                 },
                 "goto": "p2"
@@ -877,11 +1013,15 @@
         "p1": [
           {
             "when": {
-              "field": "x",
-              "statement": "x-1",
-              "op": "one_of",
-              "value": [
-                5
+              "all": [
+                {
+                  "field": "x",
+                  "statement": "x-1",
+                  "op": "one_of",
+                  "value": [
+                    5
+                  ]
+                }
               ]
             },
             "goto": "p2"
@@ -890,7 +1030,7 @@
       }
     },
     {
-      "description": "drops a whole group when one of its parts goes",
+      "description": "drops a whole rule when one of its conditions goes",
       "fields": [
         {
           "id": "p1",
@@ -955,10 +1095,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -994,10 +1138,14 @@
         "p1": [
           {
             "when": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             },
             "goto": "p3"
@@ -1006,7 +1154,7 @@
       }
     },
     {
-      "description": "drops a whole any group when one of its parts uses a deleted option",
+      "description": "drops a whole any rule when one of its conditions uses a deleted option",
       "fields": [
         {
           "id": "p1",
@@ -1081,10 +1229,14 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    }
                   ]
                 },
                 "goto": "p3"
@@ -1122,10 +1274,14 @@
         "p1": [
           {
             "when": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             },
             "goto": "p3"
@@ -1143,8 +1299,12 @@
             "jumps": [
               {
                 "when": {
-                  "field": "q",
-                  "op": "absent"
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "absent"
+                    }
+                  ]
                 },
                 "goto": "p3"
               }
@@ -1180,7 +1340,7 @@
       }
     },
     {
-      "description": "drops a group using questions on different pages right away, as no page can hold it",
+      "description": "drops a rule using questions on different pages right away, as no page can hold it",
       "fields": [
         {
           "id": "p1",
@@ -1246,7 +1406,7 @@
       }
     },
     {
-      "description": "drops a group on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
+      "description": "drops a rule on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
       "fields": [
         {
           "id": "p1",
@@ -1324,7 +1484,7 @@
       }
     },
     {
-      "description": "drops a whole group with no answer on a required question",
+      "description": "drops a whole rule with no answer on a required question",
       "fields": [
         {
           "id": "p1",

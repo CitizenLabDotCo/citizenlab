@@ -97,24 +97,36 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
                   jumps: [
                     {
                       when: {
-                        field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
-                        op: 'one_of',
-                        value: ['77a32dd4-3eb7-4e91-9983-8a224d797f86'],
+                        all: [
+                          {
+                            field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
+                            op: 'one_of',
+                            value: ['77a32dd4-3eb7-4e91-9983-8a224d797f86'],
+                          },
+                        ],
                       },
                       goto: '1dac0123-3bd6-454a-b12f-4c4e59945b4c',
                     },
                     {
                       when: {
-                        field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
-                        op: 'absent',
+                        all: [
+                          {
+                            field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
+                            op: 'absent',
+                          },
+                        ],
                       },
                       goto: '1dac0123-3bd6-454a-b12f-4c4e59945b4c',
                     },
                     {
                       when: {
-                        field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
-                        op: 'one_of',
-                        value: ['dc68d260-730e-4fd7-994e-3cea20709608'],
+                        all: [
+                          {
+                            field: 'e774c58b-6738-43ea-a977-6703c6b6fc58',
+                            op: 'one_of',
+                            value: ['dc68d260-730e-4fd7-994e-3cea20709608'],
+                          },
+                        ],
                       },
                       goto: '7e39d151-59c5-4a78-9b88-30cabbd200ca',
                     },
@@ -177,24 +189,36 @@ describe('Bug: ambiguity around missing values in survey logic', () => {
                   jumps: [
                     {
                       when: {
-                        field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
-                        op: 'none_of',
-                        value: ['1b09aea8-6943-409c-9581-83f6b51a3d47'],
+                        all: [
+                          {
+                            field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
+                            op: 'none_of',
+                            value: ['1b09aea8-6943-409c-9581-83f6b51a3d47'],
+                          },
+                        ],
                       },
                       goto: '47e3750c-29ef-4d00-ac12-33f6ee58960b',
                     },
                     {
                       when: {
-                        field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
-                        op: 'absent',
+                        all: [
+                          {
+                            field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
+                            op: 'absent',
+                          },
+                        ],
                       },
                       goto: 'c5e6be59-54dd-4a24-851a-ee8dad15ac5a',
                     },
                     {
                       when: {
-                        field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
-                        op: 'one_of',
-                        value: ['1b09aea8-6943-409c-9581-83f6b51a3d47'],
+                        all: [
+                          {
+                            field: 'ea9a7e74-87c5-444f-9518-7587b5e1bda7',
+                            op: 'one_of',
+                            value: ['1b09aea8-6943-409c-9581-83f6b51a3d47'],
+                          },
+                        ],
                       },
                       goto: '1dac0123-3bd6-454a-b12f-4c4e59945b4c',
                     },

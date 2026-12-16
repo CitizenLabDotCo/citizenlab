@@ -191,18 +191,23 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           other logic, or `{}`, loses its own.
 
           Shape on pages:
-          { "display": <condition>, "jumps": [{ "when": <condition>, "goto": "<page_id>|end" }],
-          "next": "<page_id>|end" }. Shape on questions: { "display": <condition> }. Every key
+          { "display": <rule>, "jumps": [{ "when": <rule>, "goto": "<page_id>|end" }],
+          "next": "<page_id>|end" }. Shape on questions: { "display": <rule> }. Every key
           is optional.
 
-          The jumps run in order and the first one whose condition matches decides the next page;
+          A rule is { "all": [<condition>, ...] }, which matches when every condition does, or
+          { "any": [<condition>, ...] }, which matches when at least one does, with 1 to 20
+          conditions. A single condition is also a rule: { "all": [<condition>] }. A bare
+          condition, a rule inside a rule and `not` are refused.
+
+          The jumps run in order and the first one whose rule matches decides the next page;
           if none matches, `next` does; without `next`, the following page comes next. A jump
           starts from a question on the page itself, to a later page.
 
           `display` shows the question or page only to respondents whose answers match it.
           A hidden question is never required and its answer isn't saved; a hidden page is
-          skipped with its questions, and its jumps and `next` don't count. The condition uses
-          a question before the field (for a page, a question on an earlier page); the end page
+          skipped with its questions, and its jumps and `next` don't count. Its conditions use
+          questions before the field (for a page, a question on an earlier page); the end page
           can't have one. It is only saved when the platform has the advanced survey logic
           feature; otherwise it is dropped on save.
 
@@ -226,18 +231,14 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           they are dropped on save. Older multiselect questions that already have jumps keep
           supporting them; other multiselects can't have jumps.
 
-          Both a jump and `display` can instead combine 2 to 20 such conditions:
-          { "all": [<condition>, ...] } matches when every one does, { "any": [<condition>, ...] }
-          when at least one does. Only one level: a group inside a group, and `not`, are refused.
-
-          Without the advanced survey logic feature, a jump is only saved when it is a single
+          Without the advanced survey logic feature, a jump is only saved when it has a single
           condition with `one_of` or `contains_any` on one answer, `none_of`,
           `contains_other_than`, `present` or `absent`; other jumps are dropped on save.
 
           A new page, option or statement is referenced by the id it's created with. Options and
           statements that no longer exist, values off the scale and a jump on `absent` for a required question are
           dropped on save, and so is a jump on a question that isn't on the jump's page (for
-          instance after the question moved to another page). When one condition of a group is
+          instance after the question moved to another page). When one condition of a rule is
           dropped, its whole jump or `display` is dropped.
         DESC
       },

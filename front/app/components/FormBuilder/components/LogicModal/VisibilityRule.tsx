@@ -8,12 +8,12 @@ import useLocalize from 'hooks/useLocalize';
 
 import {
   builderOperators,
-  displayLeafError,
+  conditionError,
   displaySources,
 } from 'components/FormBuilder/displayConditions';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition } from 'utils/formLogic/types';
+import { Rule } from 'utils/formLogic/types';
 
 import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
@@ -28,7 +28,7 @@ type Props = {
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   isHighlighted: boolean;
-  onChange: (display: Condition) => void;
+  onChange: (display: Rule) => void;
   onDelete: () => void;
 };
 
@@ -74,12 +74,12 @@ const VisibilityRule = ({
     >
       {display && (
         <ConditionList
-          condition={display}
+          rule={display}
           sources={sources}
           operators={builderOperators}
           onChange={onChange}
-          errorsFor={(leaf) => {
-            const error = displayLeafError(leaf, sources);
+          errorsFor={(condition) => {
+            const error = conditionError(condition, sources);
             return {
               questionError:
                 error === 'source'
