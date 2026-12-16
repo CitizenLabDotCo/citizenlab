@@ -2,8 +2,8 @@
 
 module FormLogic
   # The engine's logic as rows, so that every page, question and option it refers to is a
-  # foreign key: a page's jumps are FormLogicJumps, the display of a page or question and the
-  # required_if of a question are FormLogicFieldRules. Both have FormLogicConditions, with their
+  # foreign key: a page's jumps are FormLogicJumps, the display of a page or question is a
+  # FormLogicFieldRule. Both have FormLogicConditions, with their
   # options in FormLogicConditionOptions.
   #
   # Rows are flat: a jump or field rule has a list of conditions combined with `match` (all or
@@ -138,7 +138,7 @@ module FormLogic
           next unless owner
 
           write_page(owner, owner_logic) if owner.page?
-          write_field_rules(owner, owner_logic)
+          write_display(owner, owner_logic)
         end
       end
 
@@ -160,18 +160,14 @@ module FormLogic
         end
       end
 
-      # The display rule of a page or question, and the required_if rule of a question.
-      def write_field_rules(owner, logic)
-        actions = owner.page? ? %w[display] : %w[display required_if]
-        actions.each do |action|
-          next unless logic[action]
+      def write_display(owner, logic)
+        return unless logic['display']
 
-          stored = storable(logic[action])
-          next unless stored
+        stored = storable(logic['display'])
+        return unless stored
 
-          rule = FormLogicFieldRule.create!(form_id: @form.id, field_id: owner.id, action: action, match: stored.first)
-          write_conditions(rule, stored.last)
-        end
+        rule = FormLogicFieldRule.create!(form_id: @form.id, field_id: owner.id, action: 'display', match: stored.first)
+        write_conditions(rule, stored.last)
       end
 
       # [match, conditions] for a rule; nil when a condition can't be stored (its question, its

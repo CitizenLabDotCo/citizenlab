@@ -27,7 +27,7 @@ RSpec.describe FormLogic::ReferenceWalker do
     }
   end
   let(:question_logic) do
-    { 'display' => { 'any' => [condition('colour', 'one_of', %w[red]), condition('tags', 'contains_any', %w[b])] }, 'required_if' => single('score', 'absent') }
+    { 'display' => { 'any' => [condition('colour', 'one_of', %w[red]), condition('tags', 'contains_any', %w[b]), condition('score', 'absent')] } }
   end
 
   describe '.references' do
@@ -88,7 +88,7 @@ RSpec.describe FormLogic::ReferenceWalker do
 
     it 'remaps question logic' do
       expect(described_class.remap(question_logic, { 'red' => 'r', 'score' => 's' })).to eq(
-        'display' => { 'any' => [condition('colour', 'one_of', %w[r]), condition('tags', 'contains_any', %w[b])] }, 'required_if' => single('s', 'absent')
+        'display' => { 'any' => [condition('colour', 'one_of', %w[r]), condition('tags', 'contains_any', %w[b]), condition('s', 'absent')] }
       )
     end
   end

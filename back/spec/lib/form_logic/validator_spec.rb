@@ -57,7 +57,7 @@ RSpec.describe FormLogic::Validator do
         'next' => 'p3'
       },
       'p2' => { 'next' => 'end' },
-      'later' => { 'display' => single('colour', 'none_of', %w[blue-id]), 'required_if' => single('score', 'absent') }
+      'later' => { 'display' => single('colour', 'none_of', %w[blue-id]) }
     }
 
     expect(errors_for(logic)).to eq({})
@@ -83,8 +83,8 @@ RSpec.describe FormLogic::Validator do
     end
 
     it 'rejects keys that do not belong to a question' do
-      expect(errors_for('later' => { 'jumps' => [], 'next' => 'p3' })).to eq(
-        'later' => [{ error: :unknown_key, path: 'jumps' }, { error: :unknown_key, path: 'next' }]
+      expect(errors_for('later' => { 'jumps' => [], 'next' => 'p3', 'required_if' => single('colour', 'present') })).to eq(
+        'later' => [{ error: :unknown_key, path: 'jumps' }, { error: :unknown_key, path: 'next' }, { error: :unknown_key, path: 'required_if' }]
       )
     end
 
@@ -230,10 +230,10 @@ RSpec.describe FormLogic::Validator do
     it 'rejects a display condition on the question itself or on a later question on the same page' do
       fields.insert(2, question('why', 'text'))
 
-      expect(errors_for('why' => { 'display' => single('why', 'present'), 'required_if' => single('tags', 'present') })).to eq(
+      expect(errors_for('why' => { 'display' => { 'all' => [condition('why', 'present'), condition('tags', 'present')] } })).to eq(
         'why' => [
           { error: :source_after_target, path: 'display.all.0', value: 'why' },
-          { error: :source_after_target, path: 'required_if.all.0', value: 'tags' }
+          { error: :source_after_target, path: 'display.all.1', value: 'tags' }
         ]
       )
     end

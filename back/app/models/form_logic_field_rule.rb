@@ -23,10 +23,10 @@
 #  fk_rails_...  (form_id => custom_forms.id) ON DELETE => cascade
 #
 
-# When a question or page is shown (`display`), or when a question is required (`required_if`).
-# Read and written by FormLogic::Store. A field has at most one rule per action.
+# When a question or page is shown (`display`). Read and written by FormLogic::Store. A field has
+# at most one rule per action.
 class FormLogicFieldRule < ApplicationRecord
-  ACTIONS = %w[display required_if].freeze
+  ACTIONS = %w[display].freeze
   MATCHES = %w[all any].freeze
 
   belongs_to :form, class_name: 'CustomForm'

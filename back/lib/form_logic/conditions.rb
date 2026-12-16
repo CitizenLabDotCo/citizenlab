@@ -5,7 +5,7 @@ module FormLogic
   # Mirrored by front/app/utils/formLogic/walkSurvey.ts (`matches`); both are pinned by the shared
   # fixtures in back/spec/fixtures/form_logic/walker.
   #
-  # A rule (a jump's `when`, `display`, `required_if`) is `{ "all": [condition, ...] }` or
+  # A rule (a jump's `when` or a `display`) is `{ "all": [condition, ...] }` or
   # `{ "any": [condition, ...] }`, where a condition is `{ field, statement?, op, value? }`, also
   # when it has only one.
   #

@@ -411,7 +411,6 @@ describe('transformFieldForSubmission', () => {
       input_type: 'select',
       logic: {
         display: { all: [{ field: 'other', op: 'present' }] },
-        required_if: { all: [{ field: 'other', op: 'absent' }] },
       },
     });
 

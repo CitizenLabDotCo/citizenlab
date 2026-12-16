@@ -6,11 +6,11 @@ module FormLogic
   # fixed places (a condition's `field` and `statement`, the option ids in a list `value`, a
   # jump's `goto`, a page's `next`), so one walker serves all of them. Never changes its input.
   #
-  # A rule (a jump, `display` or `required_if`) that loses one of its conditions is dropped as a
+  # A rule (a jump or a `display`) that loses one of its conditions is dropped as a
   # whole, rather than reinterpreted: removing a condition from an `all` would make it broader, and
   # removing one from an `any` would change what it means.
   module ReferenceWalker
-    RULE_KEYS = %w[display required_if].freeze
+    RULE_KEYS = %w[display].freeze
 
     module_function
 

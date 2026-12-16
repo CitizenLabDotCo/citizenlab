@@ -108,7 +108,6 @@ class GenerateWalkerParity
         logic['display'] = rule(questions) if rand < 0.25
       else
         logic['display'] = rule(questions) if rand < 0.3
-        logic['required_if'] = rule(questions) if rand < 0.2
       end
       field['logic'] = logic if logic.any?
     end

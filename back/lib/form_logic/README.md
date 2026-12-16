@@ -52,7 +52,7 @@ foreign key (`FormLogic::Store`):
 | Table | Holds |
 |---|---|
 | `form_logic_jumps` | A jump of a page: `page_id`, `position`, `match` (all/any), `target_page_id` or `target_end` |
-| `form_logic_field_rules` | The `display` of a page or question, or the `required_if` of a question: `field_id`, `action`, `match` (all/any). One per field and action |
+| `form_logic_field_rules` | The `display` of a page or question: `field_id`, `action`, `match` (all/any). One per field and action |
 | `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `source_statement_id` (matrix only), `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
@@ -81,7 +81,7 @@ Project copies and tenant templates copy the rows.
 // page
 { "display": Rule, "jumps": [{ "when": Rule, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
 // question
-{ "display": Rule, "required_if": Rule }
+{ "display": Rule }
 // Rule: every condition matches, or at least one; also with a single condition
 { "all": [Condition, ...] } | { "any": [Condition, ...] }
 // Condition

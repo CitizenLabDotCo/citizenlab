@@ -12,7 +12,7 @@ module FormLogic
   # A dropped answer leaves its list, as with a deleted option (Store.forget_option!); a condition
   # left without anything to match drops its rule.
   class Pruner
-    LOGIC_KEYS = %w[jumps next display required_if].freeze
+    LOGIC_KEYS = %w[jumps next display].freeze
 
     # fields: in form order.
     def initialize(fields)
@@ -34,7 +34,7 @@ module FormLogic
 
     private
 
-    # jump_page_id: the page whose jumps these are, nil for display and required_if.
+    # jump_page_id: the page whose jumps these are, nil for display.
     def prune(logic, jump_page_id: nil)
       ReferenceWalker.rewrite(logic) do |rule|
         ReferenceWalker.map_conditions(rule) { |condition| prune_condition(condition, jump_page_id:) }

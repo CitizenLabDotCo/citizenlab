@@ -6,7 +6,7 @@ module FormLogic
   # the field's logic, e.g. "jumps.0.when.all.1". Each condition gets at most one error.
   class Validator
     PAGE_KEYS = %w[jumps next display].freeze
-    QUESTION_KEYS = %w[display required_if].freeze
+    QUESTION_KEYS = %w[display].freeze
     JUMP_KEYS = %w[when goto].freeze
     UNSUPPORTED_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS

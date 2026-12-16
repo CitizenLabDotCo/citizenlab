@@ -3012,7 +3012,7 @@ CREATE TABLE public.form_logic_field_rules (
     match character varying DEFAULT 'all'::character varying NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT form_logic_field_rules_action CHECK (((action)::text = ANY ((ARRAY['display'::character varying, 'required_if'::character varying])::text[]))),
+    CONSTRAINT form_logic_field_rules_action CHECK (((action)::text = 'display'::text)),
     CONSTRAINT form_logic_field_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[])))
 );
 
@@ -11210,6 +11210,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216130000'),
 ('20261216120000'),
 ('20261215150000'),
 ('20261215120000'),

@@ -409,7 +409,7 @@ module IdeaCustomFields
         field = fields_by_id[field_id]
         next unless field && field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
+        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : []
         field_errors += display_errors(field_logic, fields_by_id)
         (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
       end
