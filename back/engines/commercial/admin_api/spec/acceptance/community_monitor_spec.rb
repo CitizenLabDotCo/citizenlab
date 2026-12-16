@@ -49,13 +49,14 @@ resource 'Community monitor', admin_api: true do
       expect(json_parse(response_body).dig(:question, :id)).to eq first_question.id
     end
 
-    example 'Get the path but no question from a monitor that takes no responses' do
+    # The survey page is where a resident learns that the monitor is closed.
+    example 'Get the question of a monitor that takes no responses too' do
       phase.update!(submission_enabled: false)
       do_request
 
-      expect(json_parse(response_body)).to eq(
+      expect(json_parse(response_body)).to include(
         survey_path: "/projects/community-monitor/surveys/new/#{phase.id}",
-        question: nil
+        question: include(id: first_question.id)
       )
     end
 

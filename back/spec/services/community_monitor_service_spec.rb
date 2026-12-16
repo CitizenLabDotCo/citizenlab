@@ -207,30 +207,4 @@ describe CommunityMonitorService do
       expect(service.widget_questions).to eq []
     end
   end
-
-  describe '#open_to_visitors?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:phase) { project.phases.first }
-    let(:permission) { phase.permissions.find_by(action: 'posting_idea') }
-
-    where(:situation, :change, :open) do
-      'everyone may answer'                    | -> {}                                                                    | true
-      'an account is needed'                   | -> { permission.update!(permitted_by: 'users') }                         | true
-      'only certain groups may answer'         | -> { permission.update!(permitted_by: 'users', groups: [create(:group)]) } | true
-      'only admins may answer'                 | -> { permission.update!(permitted_by: 'admins_moderators') }             | false
-      'the monitor takes no responses'         | -> { phase.update!(submission_enabled: false) }                          | false
-      'the project is archived'                | -> { project.admin_publication.update!(publication_status: 'archived') } | false
-      'the project is not visible to visitors' | -> { project.update!(visible_to: 'admins') }                             | false
-      'the monitor is switched off'            | -> { SettingsService.new.deactivate_feature! 'community_monitor' }       | false
-    end
-
-    with_them do
-      it "is #{params[:open]} when #{params[:situation]}" do
-        instance_exec(&change)
-
-        expect(service.open_to_visitors?).to be open
-      end
-    end
-  end
 end

@@ -18,9 +18,9 @@ export default defineMessages({
     id: 'app.containers.AdminPage.widgets.tabProjects',
     defaultMessage: 'Projects',
   },
-  tabSurvey: {
-    id: 'app.containers.AdminPage.widgets.tabSurvey',
-    defaultMessage: 'Survey',
+  tabCommunityMonitor: {
+    id: 'app.containers.AdminPage.widgets.tabCommunityMonitor',
+    defaultMessage: 'Community Monitor',
   },
   titleContent: {
     id: 'app.containers.AdminPage.widgets.titleContent',
@@ -174,7 +174,7 @@ export default defineMessages({
   surveyClosedNotice: {
     id: 'app.containers.AdminPage.widgets.surveyClosedNotice',
     defaultMessage:
-      'This survey is not open for responses. Until it is, the widget shows no question.',
+      'This survey is not open for responses. Visitors who click an answer are told so.',
   },
   surveyGroupsNotice: {
     id: 'app.containers.AdminPage.widgets.surveyGroupsNotice',

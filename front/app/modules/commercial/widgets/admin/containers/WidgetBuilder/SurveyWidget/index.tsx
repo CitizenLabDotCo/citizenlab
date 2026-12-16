@@ -42,10 +42,6 @@ const SurveyWidget = () => {
 
   const core = appConfig?.data.attributes.settings.core;
   const questions = getWidgetQuestions(customFields);
-  const surveyPath = `/projects/${project.data.attributes.slug}/surveys/new/${phase.data.id}`;
-  const surveyTitle = localize(
-    phase.data.attributes.native_survey_title_multiloc
-  );
 
   const defaultValues = {
     ...getSharedDefaultValues(formatMessage, {
@@ -53,8 +49,9 @@ const SurveyWidget = () => {
       textColor: core?.color_text,
     }),
     height: 300,
-    relativeLink: surveyPath,
-    headerText: surveyTitle,
+    // The widget's header and button always lead to the survey.
+    relativeLink: `/projects/${project.data.attributes.slug}/surveys/new/${phase.data.id}`,
+    headerText: localize(phase.data.attributes.native_survey_title_multiloc),
     buttonText: localize(phase.data.attributes.native_survey_button_multiloc),
     question: questions.at(0)?.id,
   };
@@ -68,11 +65,7 @@ const SurveyWidget = () => {
         defaultValues={defaultValues}
         trackEventName={tracks.clickAdminExportHTML}
       >
-        <Form
-          questions={questions}
-          surveyPath={surveyPath}
-          surveyTitle={surveyTitle}
-        />
+        <Form questions={questions} />
       </WidgetBuilder>
     </>
   );

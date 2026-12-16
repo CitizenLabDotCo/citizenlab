@@ -50,7 +50,7 @@ const AdminSettingsWidgets = () => {
       ? [
           {
             name: 'survey',
-            label: formatMessage(messages.tabSurvey),
+            label: formatMessage(messages.tabCommunityMonitor),
             className: 'intercom-admin-widget-tab-survey',
           },
         ]
