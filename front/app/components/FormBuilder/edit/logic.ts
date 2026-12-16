@@ -3,7 +3,7 @@ import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 import { pruneCondition } from 'components/FormBuilder/displayConditions';
 
 import { isLeaf, leaves, usesOnly } from 'utils/formLogic/conditions';
-import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
+import { Condition, Jump, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -268,15 +268,9 @@ export const setQuestionRules = (
   });
 };
 
-const SINGLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
-  contains_any: 'one_of',
-  contains_other_than: 'none_of',
-};
-
 // A type switch gives the question a new id. Its jumps follow it, in their
 // place, unless it became multiple choice: a new multiple choice question
-// can't have jumps. A multiple choice question that becomes single choice
-// keeps its answers with the single choice operators.
+// can't have jumps.
 export const followNewQuestionId = (
   fields: IFlatCustomField[],
   oldId: string,
@@ -294,8 +288,7 @@ export const followNewQuestionId = (
     const followed = jumps.flatMap((jump): Jump[] => {
       if (!isLeafOn(jump, oldId)) return [jump];
       if (dropped || !isLeaf(jump.when)) return [];
-      const op = SINGLE_CHOICE_OPERATORS[jump.when.op] ?? jump.when.op;
-      return [{ ...jump, when: { ...jump.when, field: newId, op } }];
+      return [{ ...jump, when: { ...jump.when, field: newId } }];
     });
     return { ...field, logic: withJumps(field.logic, followed) };
   });

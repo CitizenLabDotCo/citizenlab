@@ -276,40 +276,6 @@ describe('followNewQuestionId', () => {
       newId
     );
 
-  it('rebuilds the rules of a multiple choice question that becomes single choice', () => {
-    const fields = form({
-      jumps: [
-        {
-          when: { field: 'q1', op: 'contains_any', value: ['q1-a'] },
-          goto: 'p3',
-        },
-        {
-          when: { field: 'q1', op: 'contains_other_than', value: ['q1-a'] },
-          goto: 'p2',
-        },
-      ],
-    }).map((field) =>
-      field.id === 'q1'
-        ? { ...field, input_type: 'multiselect' as const }
-        : field
-    );
-
-    const result = switchType(fields, 'q1', 'new-q1', 'select');
-
-    expect(logicOf(result, 'p1')).toEqual({
-      jumps: [
-        {
-          when: { field: 'new-q1', op: 'one_of', value: ['q1-a'] },
-          goto: 'p3',
-        },
-        {
-          when: { field: 'new-q1', op: 'none_of', value: ['q1-a'] },
-          goto: 'p2',
-        },
-      ],
-    });
-  });
-
   it('drops the rules of a question that becomes multiple choice', () => {
     const scaleJump = {
       when: { field: 'scale', op: 'one_of' as const, value: [2] },
