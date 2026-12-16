@@ -10204,6 +10204,51 @@
     "verified_at": "2026-12-15T13:27:24.423072Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportFirst": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": {
     "state": "verified",
     "verified_at": "2026-12-14T10:42:25.975806Z",
@@ -12973,6 +13018,11 @@
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.phaseAddReport": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.phaseDateRange": {
     "state": "verified",
