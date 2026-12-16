@@ -9374,9 +9374,29 @@
     "verified_at": "2026-12-16T13:04:05.797249Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.externalRegistrations": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.manageView": {
     "state": "verified",
     "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noMatchingRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noRegistrantsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.registered": {
@@ -9402,6 +9422,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsLoadError": {
     "state": "verified",
     "verified_at": "2026-12-16T13:11:02.526144Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.retryRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.searchRegistrants": {
