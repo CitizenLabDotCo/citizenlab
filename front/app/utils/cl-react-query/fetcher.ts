@@ -163,7 +163,7 @@ async function fetcher({
 
     if (response.status === 504) {
       reportError('Gateway timeout');
-      throw new Error('Gateway timeout');
+      throw new HttpError('Gateway timeout', 504);
     }
 
     if (path === '/users/me') {

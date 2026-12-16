@@ -309,6 +309,21 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.Admin.Campaigns.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.Admin.Campaigns.sendStillRunning": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.Admin.Campaigns.sendUnconfirmed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
   "app.components.Admin.Campaigns.sent": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",

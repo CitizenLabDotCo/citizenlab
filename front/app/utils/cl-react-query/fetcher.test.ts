@@ -134,6 +134,19 @@ describe('fetcher', () => {
       await expect(request).rejects.toHaveProperty('status', 404);
     });
 
+    it('throws an HttpError with status 504 on a gateway timeout', async () => {
+      jest.mocked(global.fetch).mockResolvedValueOnce({
+        status: 504,
+        ok: false,
+        json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+      } as Response);
+
+      const request = fetcher({ path: '/path', action: 'post', body: {} });
+
+      await expect(request).rejects.toBeInstanceOf(HttpError);
+      await expect(request).rejects.toHaveProperty('status', 504);
+    });
+
     it('does not report a 404 for a missing record', async () => {
       const message = "Couldn't find Project with 'id'=\"1\"";
       jest.mocked(global.fetch).mockResolvedValueOnce({
