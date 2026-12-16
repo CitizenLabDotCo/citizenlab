@@ -16,31 +16,11 @@ export const setEmbeddedVideoTitle = (title: string) => {
 };
 
 export const configureQuill = () => {
-  // Pre-register imageAlign and iframeAlign formats so they exist in the
-  // registry when Quill validates the "formats" whitelist during construction.
-  // BlotFormatter2 registers its own (richer) versions in its constructor,
-  // overwriting these placeholders, but Quill needs them in the registry
-  // *before* modules are instantiated.
-  const Parchment = Quill.import('parchment');
-  const ImageAlign = new Parchment.ClassAttributor(
-    'imageAlign',
-    'ql-image-align',
-    { scope: Parchment.Scope.INLINE, whitelist: ['left', 'center', 'right'] }
-  );
-  const IframeAlign = new Parchment.ClassAttributor(
-    'iframeAlign',
-    'ql-iframe-align',
-    { scope: Parchment.Scope.BLOCK, whitelist: ['left', 'center', 'right'] }
-  );
-  Quill.register(
-    {
-      'formats/imageAlign': ImageAlign,
-      'attributors/class/imageAlign': ImageAlign,
-      'formats/iframeAlign': IframeAlign,
-      'attributors/class/iframeAlign': IframeAlign,
-    },
-    true
-  );
+  // Quill checks the "formats" whitelist while it is being constructed, so the
+  // align formats must be registered before any editor exists. Registering
+  // BlotFormatter's own formats here (rather than placeholders) also lets it
+  // keep a reference to them, which its align and alt-text actions rely on.
+  BlotFormatter.registerFormats(Quill);
 
   Quill.register('modules/blotFormatter', BlotFormatter);
 
