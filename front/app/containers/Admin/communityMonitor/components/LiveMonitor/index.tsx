@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Box, Title } from '@citizenlab/cl2-component-library';
+import { Box, Button, Title } from '@citizenlab/cl2-component-library';
 
 import useCommunityMonitorProject from 'api/community_monitor/useCommunityMonitorProject';
 
 import { useIntl } from 'utils/cl-intl';
+import clHistory from 'utils/cl-router/history';
 
 import messages from '../../messages';
 import ViewSurveyButton from '../ViewSurveyButton';
@@ -39,6 +40,17 @@ const LiveMonitor = () => {
 
         <Box display="flex" gap="16px">
           <QuarterlyDatePicker />
+          {/* PROTOTYPE */}
+          <Button
+            buttonStyle="secondary-outlined"
+            icon="link"
+            iconSize="20px"
+            py="4px"
+            px="8px"
+            onClick={() => clHistory.push('/admin/community-monitor/share')}
+          >
+            Share
+          </Button>
           <ViewSurveyButton buttonStyle="admin-dark" py="4px" px="8px" />
         </Box>
       </Box>

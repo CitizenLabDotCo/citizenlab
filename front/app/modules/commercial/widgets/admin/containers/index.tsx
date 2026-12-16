@@ -14,16 +14,23 @@ import messages from '../messages';
 
 import IdeasWidget from './WidgetBuilder/IdeasWidget';
 import ProjectsWidget from './WidgetBuilder/ProjectsWidget';
+import SurveyWidget from './WidgetBuilder/SurveyWidget';
 
 const StyledTabs = styled(Tabs)`
   margin-bottom: 20px;
 `;
 
-type WidgetTab = 'ideas' | 'projects';
+type WidgetTab = 'ideas' | 'projects' | 'survey';
+
+// PROTOTYPE: the Share tab of the Community Monitor links here with ?tab=survey.
+const initialTab = (): WidgetTab =>
+  new URLSearchParams(window.location.search).get('tab') === 'survey'
+    ? 'survey'
+    : 'ideas';
 
 const AdminSettingsWidgets = () => {
   const { formatMessage } = useIntl();
-  const [selectedTab, setSelectedTab] = useState<WidgetTab>('ideas');
+  const [selectedTab, setSelectedTab] = useState<WidgetTab>(initialTab);
 
   const goBack = () => {
     clHistory.goBack();
@@ -39,6 +46,11 @@ const AdminSettingsWidgets = () => {
       name: 'projects',
       label: formatMessage(messages.tabProjects),
       className: 'intercom-admin-widget-tab-projects',
+    },
+    // PROTOTYPE
+    {
+      name: 'survey',
+      label: 'Survey',
     },
   ];
 
@@ -61,6 +73,7 @@ const AdminSettingsWidgets = () => {
       <Box background={colors.white} p="40px">
         {selectedTab === 'ideas' && <IdeasWidget />}
         {selectedTab === 'projects' && <ProjectsWidget />}
+        {selectedTab === 'survey' && <SurveyWidget />}
       </Box>
     </>
   );
