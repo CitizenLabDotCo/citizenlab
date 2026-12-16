@@ -59,9 +59,10 @@ module FormLogic
       forget_answer!(FormLogicCondition.where(source_statement_id: statement.id))
     end
 
-    # Before an option is deleted, with the semantics of ReferenceWalker.drop_option: the option
-    # leaves the list, and an excluding list that is left empty matches any answer. A rule with a
-    # `contains_all` condition on it, or a condition whose list is left empty, is dropped.
+    # Before an option is deleted: the option leaves the list. An answer for a deleted option counts
+    # as any other answer, so an excluding list (`none_of`, `contains_other_than`) that is left
+    # empty matches any answer. A rule with a `contains_all` condition on it, or with another
+    # condition whose list is left empty, is dropped.
     def forget_option!(option)
       links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options jump field_rule])
       dead = links.select do |link|

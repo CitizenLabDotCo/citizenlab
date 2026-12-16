@@ -61,7 +61,7 @@ conditions is the page default. "Any other answer" is stored as what the engine 
 `contains_other_than` with the options or values that have their own rule.
 
 Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
-leaves its list, with the semantics of `ReferenceWalker.drop_option`; a jump to a deleted page ends
+leaves its list (an excluding list left empty matches any answer); a jump to a deleted page ends
 the survey. A rule with a condition that uses a deleted question or statement, or that can no
 longer match because of a deleted option, is dropped as a whole, `all` and `any` alike, as the
 `Pruner` and the form builder do.
@@ -103,14 +103,14 @@ walk goes on with the page after it.
 
 | File | Role |
 |---|---|
-| `form_logic.rb` | `FormLogic.walker`, `.walk`; take records or `Field`s |
+| `form_logic.rb` | `FormLogic.walker`; takes records or `Field`s |
 | `field.rb` | The attributes of a custom field the engine needs (`Field.from_custom_field`, `.from_h`) |
 | `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
 | `conditions.rb` | Evaluates a rule and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
 | `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
 | `validator.rb` | In-memory validation, errors with a path into the logic |
-| `reference_walker.rb` | `references`, `remap`, `drop_option`, `drop_field` |
+| `reference_walker.rb` | `references`, `remap`, `keep_questions`; rewriting rules for the `Pruner` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |
 | `store.rb` | Engine logic to rows and back; what happens to rows when a field or option is deleted |
 | `front/app/utils/formLogic/{types,walkSurvey}.ts` | The TS walker |
@@ -127,7 +127,7 @@ walk goes on with the page after it.
 | C1 Copy form | `idea_custom_fields_service.rb` | `ReferenceWalker.remap` |
 | C4 User fields page | `user_fields_in_form_service.rb` | The walkers send "end" to that page; no rewrite |
 | C3 Project copy, templates | `project_copy_service.rb`, template serializers | Copy the rows |
-| C5 Option deletion | `custom_field_option.rb` | `Store.forget_option!`, with the semantics of `ReferenceWalker.drop_option` |
+| C5 Option deletion | `custom_field_option.rb` | `Store.forget_option!` |
 | E6 Builder save | `update_all_service.rb` | `Pruner`, `Validator` |
 
 The builder keeps today's per-question view ("if this answer, go to that page"): it reads and

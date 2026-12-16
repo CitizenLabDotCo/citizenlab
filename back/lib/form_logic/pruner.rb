@@ -9,8 +9,8 @@ module FormLogic
   # A display condition keeps "no answer" on a required question: a hidden or skipped required
   # question is unanswered.
   #
-  # A dropped answer leaves its list, as with a deleted option (ReferenceWalker.drop_option);
-  # a condition left without anything to match drops its rule.
+  # A dropped answer leaves its list, as with a deleted option (Store.forget_option!); a condition
+  # left without anything to match drops its rule.
   class Pruner
     LOGIC_KEYS = %w[jumps next display required_if].freeze
 

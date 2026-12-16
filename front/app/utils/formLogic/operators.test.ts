@@ -4,10 +4,10 @@ import path from 'path';
 import {
   BUILDER_NUMBER_OPERATORS,
   BUILDER_OPERATORS,
-  OPERATORS,
   operatorsFor,
 } from './operators';
 import definition from './operators.json';
+import { Operator } from './types';
 import { matches } from './walkSurvey';
 
 describe('operators.json', () => {
@@ -30,10 +30,8 @@ describe('operators.json', () => {
       ...definition.other_input_types,
       ...definition.by_input_type.flatMap(({ operators }) => operators),
     ];
-    expect(
-      used.filter((op) => !OPERATORS.some((known) => known === op))
-    ).toEqual([]);
-    OPERATORS.forEach((op) => {
+    expect(used.filter((op) => !definition.operators.includes(op))).toEqual([]);
+    (definition.operators as Operator[]).forEach((op) => {
       expect(() => matches({ all: [{ field: 'q', op }] }, {})).not.toThrow();
     });
   });

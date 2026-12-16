@@ -9,7 +9,6 @@ import { Operator } from './types';
 // file only uses known operators.
 const operators = (names: string[]) => names as Operator[];
 
-export const OPERATORS = operators(definition.operators);
 export const VALUELESS_OPERATORS = operators(definition.valueless);
 export const LIST_OPERATORS = operators(definition.lists);
 export const EXCLUDING_OPERATORS = operators(definition.excluding);
