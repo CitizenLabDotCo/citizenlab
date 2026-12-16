@@ -4,7 +4,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { jumpsOf } from 'components/FormBuilder/edit/jumps';
 
-import { Condition, Group, Jump } from 'utils/formLogic/types';
+import { Condition, Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, within } from 'utils/testUtils/rtl';
 
@@ -347,7 +347,7 @@ describe('LogicModal', () => {
   });
 
   describe('Show and hide', () => {
-    const shownWhenCarIsYes: Group = { all: [carIsYes] };
+    const shownWhenCarIsYes: Rule = { all: [carIsYes] };
     const shownWhenCar = (fields: IFlatCustomField[]) =>
       fields.map((field) =>
         field.id === 'bike'

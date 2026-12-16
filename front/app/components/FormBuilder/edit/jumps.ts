@@ -16,7 +16,7 @@ import { LIST_OPERATORS } from 'utils/formLogic/operators';
 import {
   Answers,
   Condition,
-  Group,
+  Rule,
   Jump,
   Operator,
 } from 'utils/formLogic/types';
@@ -223,10 +223,10 @@ const canAllMatch = (fields: IFlatCustomField[], conditions: Condition[]) => {
 
 // The ways a rule can match, each a list of conditions that must all match:
 // one for "all", one per condition for "any".
-const alternatives = (group: Group): Condition[][] =>
-  matchOf(group) === 'all'
-    ? [conditionsOf(group)]
-    : conditionsOf(group).map((condition) => [condition]);
+const alternatives = (rule: Rule): Condition[][] =>
+  matchOf(rule) === 'all'
+    ? [conditionsOf(rule)]
+    : conditionsOf(rule).map((condition) => [condition]);
 
 // For each rule, the earlier rules that also match some respondents it
 // matches and send them elsewhere: those run first for them.

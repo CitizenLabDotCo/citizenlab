@@ -34,7 +34,7 @@ module FormLogic
       jumps.group_by(&:page_id).each { |page_id, jumps_of_page| logic[page_id] = read_page(jumps_of_page, end_page_id) }
       # A page can have a display rule next to its jumps.
       field_rules.group_by(&:field_id).each do |field_id, rules|
-        (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_group(rule)] })
+        (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_rule(rule)] })
       end
       logic
     end
@@ -97,12 +97,12 @@ module FormLogic
           result['next'] = target
           break
         end
-        (result['jumps'] ||= []) << { 'when' => read_group(jump), 'goto' => target }
+        (result['jumps'] ||= []) << { 'when' => read_rule(jump), 'goto' => target }
       end
       result
     end
 
-    def read_group(rule)
+    def read_rule(rule)
       { rule.match => rule.conditions.sort_by(&:position).map { |condition| read_condition(condition) } }
     end
 
@@ -147,9 +147,9 @@ module FormLogic
         jumps = Array(logic['jumps']).map { |jump| [jump['when'], jump['goto']] }
         jumps << [nil, logic['next']] if logic.key?('next')
         position = 0
-        jumps.each do |group, goto|
-          stored = group && storable(group)
-          next if group && !stored
+        jumps.each do |rule, goto|
+          stored = rule && storable(rule)
+          next if rule && !stored
 
           jump = FormLogicJump.create!(
             form_id: @form.id, page_id: page.id, position: position, match: stored&.first || 'all', **target(page, goto)
@@ -173,14 +173,14 @@ module FormLogic
         end
       end
 
-      # [match, conditions] for a group; nil when a condition can't be stored (its question, its
+      # [match, conditions] for a rule; nil when a condition can't be stored (its question, its
       # statement or all its options are not in the form), which drops the rule.
-      def storable(group)
-        conditions = Conditions.group?(group) ? Conditions.conditions_of(group) : []
-        raise UnsupportedLogic, "can't store #{group.inspect}" if conditions.empty? || conditions.any? { |condition| !Conditions.condition?(condition) || !condition.key?('op') }
+      def storable(rule)
+        conditions = Conditions.rule?(rule) ? Conditions.conditions_of(rule) : []
+        raise UnsupportedLogic, "can't store #{rule.inspect}" if conditions.empty? || conditions.any? { |condition| !Conditions.condition?(condition) || !condition.key?('op') }
 
         stored = conditions.map { |condition| storable_condition(condition) }
-        stored.all? ? [Conditions.match_of(group), stored] : nil
+        stored.all? ? [Conditions.match_of(rule), stored] : nil
       end
 
       def storable_condition(condition)

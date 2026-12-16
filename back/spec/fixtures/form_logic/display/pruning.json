@@ -582,7 +582,7 @@
       }
     },
     {
-      "description": "drops a whole group when one of its parts goes",
+      "description": "drops a whole rule when one of its conditions goes",
       "fields": [
         {
           "id": "p1",
@@ -630,7 +630,7 @@
       }
     },
     {
-      "description": "keeps a group whose parts all stay, narrowing its lists",
+      "description": "keeps a rule whose conditions all stay, narrowing its lists",
       "fields": [
         {
           "id": "p1",
@@ -1060,7 +1060,7 @@
       }
     },
     {
-      "description": "drops a whole all group when an includes-all-of part loses an answer",
+      "description": "drops a whole all rule when an includes-all-of condition loses an answer",
       "fields": [
         {
           "id": "p1",
@@ -1122,7 +1122,7 @@
       }
     },
     {
-      "description": "keeps a group whose is-answered-but-not-with part loses all its answers, as is-answered",
+      "description": "keeps a rule whose is-answered-but-not-with condition loses all its answers, as is-answered",
       "fields": [
         {
           "id": "p1",

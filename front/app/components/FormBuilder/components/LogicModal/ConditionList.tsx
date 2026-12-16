@@ -12,21 +12,21 @@ import { useIntl } from 'utils/cl-intl';
 import {
   MAX_CONDITIONS,
   conditionsOf,
-  groupOf,
+  ruleOf,
   matchOf,
 } from 'utils/formLogic/conditions';
-import { Condition, Group, Match, Operator } from 'utils/formLogic/types';
+import { Condition, Rule, Match, Operator } from 'utils/formLogic/types';
 
 import ConditionFields from './ConditionFields';
 import styles from './LogicModal.module.css';
 import messages from './messages';
 
 type Props = {
-  group: Group;
+  rule: Rule;
   // The questions the conditions can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  onChange: (group: Group) => void;
+  onChange: (rule: Rule) => void;
   errorsFor: (condition: Condition) => {
     questionError?: string;
     answersError?: string;
@@ -36,18 +36,18 @@ type Props = {
 // The conditions of a rule: one, or several that must all be true, or of
 // which at least one must be true. Each row says If, And or Or.
 const ConditionList = ({
-  group,
+  rule,
   sources,
   operators,
   onChange,
   errorsFor,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const conditions = conditionsOf(group);
-  const match = matchOf(group);
+  const conditions = conditionsOf(rule);
+  const match = matchOf(rule);
   // A single condition is always stored with `all`, whatever the list had.
   const update = (next: Condition[], nextMatch: Match = match) =>
-    onChange(groupOf(next.length === 1 ? 'all' : nextMatch, next));
+    onChange(ruleOf(next.length === 1 ? 'all' : nextMatch, next));
 
   const add = () => {
     const source = sources.at(0);

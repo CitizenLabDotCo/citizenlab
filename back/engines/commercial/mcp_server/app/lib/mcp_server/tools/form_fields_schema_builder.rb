@@ -191,16 +191,16 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           other logic, or `{}`, loses its own.
 
           Shape on pages:
-          { "display": <group>, "jumps": [{ "when": <group>, "goto": "<page_id>|end" }],
-          "next": "<page_id>|end" }. Shape on questions: { "display": <group> }. Every key
+          { "display": <rule>, "jumps": [{ "when": <rule>, "goto": "<page_id>|end" }],
+          "next": "<page_id>|end" }. Shape on questions: { "display": <rule> }. Every key
           is optional.
 
-          A group is { "all": [<condition>, ...] }, which matches when every condition does, or
+          A rule is { "all": [<condition>, ...] }, which matches when every condition does, or
           { "any": [<condition>, ...] }, which matches when at least one does, with 1 to 20
-          conditions. A single condition is a group of one: { "all": [<condition>] }. A bare
-          condition, a group inside a group and `not` are refused.
+          conditions. A single condition is also a rule: { "all": [<condition>] }. A bare
+          condition, a rule inside a rule and `not` are refused.
 
-          The jumps run in order and the first one whose group matches decides the next page;
+          The jumps run in order and the first one whose rule matches decides the next page;
           if none matches, `next` does; without `next`, the following page comes next. A jump
           starts from a question on the page itself, to a later page.
 
@@ -238,7 +238,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           A new page, option or statement is referenced by the id it's created with. Options and
           statements that no longer exist, values off the scale and a jump on `absent` for a required question are
           dropped on save, and so is a jump on a question that isn't on the jump's page (for
-          instance after the question moved to another page). When one condition of a group is
+          instance after the question moved to another page). When one condition of a rule is
           dropped, its whole jump or `display` is dropped.
         DESC
       },

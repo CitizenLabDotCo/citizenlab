@@ -134,7 +134,7 @@ RSpec.describe FormLogic::Validator do
       ])
     end
 
-    # A rule with a single condition is a group of one, like the rows that store it.
+    # A rule with a single condition still has `all` or `any`, like the rows that store it.
     it 'refuses a bare condition, in jumps and display conditions' do
       logic = {
         'p1' => { 'jumps' => [{ 'when' => condition('colour', 'present'), 'goto' => 'p3' }] },
@@ -142,21 +142,21 @@ RSpec.describe FormLogic::Validator do
       }
 
       expect(errors_for(logic)).to eq(
-        'p1' => [{ error: :not_a_group, path: 'jumps.0.when' }],
-        'later' => [{ error: :not_a_group, path: 'display' }]
+        'p1' => [{ error: :bare_condition, path: 'jumps.0.when' }],
+        'later' => [{ error: :bare_condition, path: 'display' }]
       )
     end
 
-    it 'points into a group' do
-      group = { 'any' => [condition('colour', 'present'), condition('nope', 'present')] }
+    it 'points into a rule' do
+      rule = { 'any' => [condition('colour', 'present'), condition('nope', 'present')] }
 
-      expect(errors_for(page_jump(group))).to eq(
+      expect(errors_for(page_jump(rule))).to eq(
         'p1' => [{ error: :unknown_field, path: 'jumps.0.when.any.1', value: 'nope' }]
       )
     end
 
     # Storage holds one list of conditions per rule.
-    it 'never accepts a negated condition or a group in a group, in jumps or display conditions' do
+    it 'never accepts a negated condition or a rule in a rule, in jumps or display conditions' do
       nested = { 'all' => [condition('colour', 'present'), { 'any' => [condition('colour', 'present'), condition('score', 'absent')] }] }
       negated = { 'not' => single('colour', 'present') }
       logic = {

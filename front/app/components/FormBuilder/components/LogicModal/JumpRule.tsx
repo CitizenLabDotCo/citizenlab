@@ -104,10 +104,10 @@ const JumpRule = ({
       data-cy="e2e-logic-jump-rule"
     >
       <ConditionList
-        group={when}
+        rule={when}
         sources={sources}
         operators={jumpOperators}
-        onChange={(group) => onChange({ ...jump, when: group })}
+        onChange={(rule) => onChange({ ...jump, when: rule })}
         errorsFor={(condition) => ({
           answersError: lacksAnswers(condition)
             ? formatMessage(messages.answersError)

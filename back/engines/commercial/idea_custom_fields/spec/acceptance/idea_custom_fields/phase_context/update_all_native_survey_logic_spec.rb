@@ -694,7 +694,7 @@ resource 'Idea Custom Fields' do
       let(:cat_condition) { logic_condition(select_field, :one_of, [cat.id]) }
       let(:cat_jump) { jump(select_field, :one_of, [cat.id], goto: page3) }
 
-      example '[error] Rejects a group with a condition the builder cannot show', document: false do
+      example '[error] Rejects a rule with a condition the builder cannot show', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
         conditions = [logic_condition(scale_field, :one_of, [3]), logic_condition(scale_field, :gte, 3)]
         do_request form_params(page2 => { logic: { jumps: [{ 'when' => { 'any' => conditions }, 'goto' => page3.id }] } })
@@ -704,7 +704,7 @@ resource 'Idea Custom Fields' do
         expect(page2.reload.logic).to eq({})
       end
 
-      example '[error] Rejects a group of more than 20 conditions', document: false do
+      example '[error] Rejects a rule of more than 20 conditions', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
         do_request form_params(page3 => { logic: { display: { 'all' => Array.new(21) { cat_condition } } } })
 
@@ -719,14 +719,14 @@ resource 'Idea Custom Fields' do
         expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
       end
 
-      example '[error] Rejects a condition outside a group', document: false do
+      example '[error] Rejects a condition outside a rule', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
         do_request form_params(page1 => { logic: { jumps: [{ 'when' => cat_condition, 'goto' => page3.id }] } }, page3 => { logic: { display: cat_condition } })
 
         assert_status 422
         expect(logic_errors).to eq({
-          '0': [{ error: 'not_a_group', path: 'jumps.0.when' }],
-          '4': [{ error: 'not_a_group', path: 'display' }]
+          '0': [{ error: 'bare_condition', path: 'jumps.0.when' }],
+          '4': [{ error: 'bare_condition', path: 'display' }]
         })
         expect(logic_rows(custom_form)).to be_empty
       end
@@ -803,8 +803,8 @@ resource 'Idea Custom Fields' do
       end
 
       example 'Drops a jump on several conditions without advanced survey logic', document: false do
-        group = { 'when' => { 'all' => [cat_condition, logic_condition(select_field, :present)] }, 'goto' => page3.id }
-        do_request form_params(page1 => { logic: { jumps: [group, cat_jump] } })
+        two_conditions = { 'when' => { 'all' => [cat_condition, logic_condition(select_field, :present)] }, 'goto' => page3.id }
+        do_request form_params(page1 => { logic: { jumps: [two_conditions, cat_jump] } })
 
         assert_status 200
         expect(page1.reload.logic).to eq({ 'jumps' => [cat_jump] })

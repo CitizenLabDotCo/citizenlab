@@ -80,24 +80,23 @@ Project copies and tenant templates copy the rows.
 
 ```jsonc
 // page
-{ "display": Group, "jumps": [{ "when": Group, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
+{ "display": Rule, "jumps": [{ "when": Rule, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
 // question
-{ "display": Group, "required_if": Group }
-// Group: every condition matches, or at least one; a single condition is a group of one
+{ "display": Rule, "required_if": Rule }
+// Rule: every condition matches, or at least one; also with a single condition
 { "all": [Condition, ...] } | { "any": [Condition, ...] }
 // Condition
 { "field": "<question id>", "statement": "<statement id>"?, "op": "<operator>", "value": [<option ids>] | <number> }
 ```
 
-A rule is always a group, mirroring the stored rows (a rule with `match` and a list of
-conditions). The `Validator` refuses anything else for every caller (builder, API, MCP): a bare
-condition, `not` and a group in a group. Saving also limits a group to 20 conditions, as the form
-builder does.
+A rule always has `match` (`all` or `any`) and a list of conditions, as the stored rows do. The
+`Validator` refuses anything else for every caller (builder, API, MCP): a bare condition, `not`
+and a rule in a rule. Saving also limits a rule to 20 conditions, as the form builder does.
 
 A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
 question that is on another page (`Pruner`), for instance after the question moved.
 
-`display` shows a question or a page only when its group matches; its source must come
+`display` shows a question or a page only when its rule matches; its source must come
 before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
 walk goes on with the page after it.
 
@@ -108,7 +107,7 @@ walk goes on with the page after it.
 | `form_logic.rb` | `FormLogic.walker`, `.walk`; take records or `Field`s |
 | `field.rb` | The attributes of a custom field the engine needs (`Field.from_custom_field`, `.from_h`) |
 | `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
-| `conditions.rb` | Evaluates a group and its operators; wrong types give false, never an error |
+| `conditions.rb` | Evaluates a rule and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
 | `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
 | `validator.rb` | In-memory validation, errors with a path into the logic |

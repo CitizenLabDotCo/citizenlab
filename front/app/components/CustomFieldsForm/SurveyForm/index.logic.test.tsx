@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Group, Jump } from 'utils/formLogic/types';
+import { Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
@@ -123,7 +123,7 @@ const choiceQuestion = () =>
   });
 
 // Conditions list option ids; answers hold option keys.
-const choiceIs = (...keys: string[]): Group => ({
+const choiceIs = (...keys: string[]): Rule => ({
   all: [
     { field: 'choice', op: 'one_of', value: keys.map((key) => `id-${key}`) },
   ],

@@ -1,10 +1,10 @@
-import { conditionsOf, isCondition, isGroup, matchOf } from './conditions';
+import { conditionsOf, isCondition, isRule, matchOf } from './conditions';
 import {
   Answers,
   Condition,
   FieldLogic,
   FormField,
-  Group,
+  Rule,
   Jump,
   PageTarget,
   Walk,
@@ -107,8 +107,8 @@ const operatorMatches = (op: string, value: unknown, expected: unknown) => {
   }
 };
 
-export const matches = (group: Group, answers: Answers): boolean => {
-  if (!isGroup(group)) throw new Error(`Not a group: ${JSON.stringify(group)}`);
+export const matches = (rule: Rule, answers: Answers): boolean => {
+  if (!isRule(rule)) throw new Error(`Not a rule: ${JSON.stringify(rule)}`);
 
   const conditionMatches = (condition: Condition) =>
     operatorMatches(
@@ -116,9 +116,9 @@ export const matches = (group: Group, answers: Answers): boolean => {
       answerOf(condition, answers),
       condition.value
     );
-  return matchOf(group) === 'all'
-    ? conditionsOf(group).every(conditionMatches)
-    : conditionsOf(group).some(conditionMatches);
+  return matchOf(rule) === 'all'
+    ? conditionsOf(rule).every(conditionMatches)
+    : conditionsOf(rule).some(conditionMatches);
 };
 
 const answerOf = (condition: Condition, answers: Answers) => {
@@ -146,7 +146,7 @@ interface WalkPage {
   questionIds: string[];
   jumps: Jump[];
   next: PageTarget | null;
-  display?: Group;
+  display?: Rule;
 }
 
 type Target = PageTarget | null | undefined;
@@ -238,7 +238,7 @@ class SurveyWalker {
       isRecord(jump) && this.knownQuestions(jump.when)
         ? [
             {
-              when: jump.when as Group,
+              when: jump.when as Rule,
               goto: this.jumpTarget(page, jump.goto as Target) as PageTarget,
             },
           ]
@@ -266,10 +266,10 @@ class SurveyWalker {
     );
   }
 
-  private knownQuestions(group: unknown): boolean {
+  private knownQuestions(rule: unknown): boolean {
     return (
-      isGroup(group) &&
-      conditionsOf(group).every(
+      isRule(rule) &&
+      conditionsOf(rule).every(
         (condition: unknown) =>
           isCondition(condition) && this.questions.has(condition.field)
       )
@@ -301,7 +301,7 @@ class SurveyWalker {
   }
 
   private displayed(condition: unknown, seen: Answers) {
-    return !this.applies(condition) || matches(condition as Group, seen);
+    return !this.applies(condition) || matches(condition as Rule, seen);
   }
 
   private visitQuestion(
@@ -322,7 +322,7 @@ class SurveyWalker {
     if (
       question?.required === true ||
       (this.applies(logic.required_if) &&
-        matches(logic.required_if as Group, seen))
+        matches(logic.required_if as Rule, seen))
     ) {
       walk.requiredIds.push(id);
     }

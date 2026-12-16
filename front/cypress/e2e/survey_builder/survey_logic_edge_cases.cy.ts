@@ -9,7 +9,7 @@ import {
   goToPreviousPage,
   page,
   pickOption,
-  SavedGroup,
+  SavedRule,
   selectQuestion,
   textQuestion,
   visitSurvey,
@@ -23,7 +23,7 @@ type SurveyResult = {
   // Only on pages: their jumps in the engine format, with where each leads.
   logic?: {
     jumps: {
-      when: SavedGroup;
+      when: SavedRule;
       nextPageNumber?: number;
       numQuestionsSkipped?: number;
     }[];

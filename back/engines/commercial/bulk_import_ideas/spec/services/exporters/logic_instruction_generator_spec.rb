@@ -539,9 +539,9 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
 
-    # A single condition is stored as a group of one.
+    # A single condition is stored as a rule of one condition.
     def display_instruction(field, condition, locale: 'en')
-      store_field_logic(field, { 'display' => FormLogic::Conditions.group?(condition) ? condition : { 'all' => [condition] } })
+      store_field_logic(field, { 'display' => FormLogic::Conditions.rule?(condition) ? condition : { 'all' => [condition] } })
       fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
       described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, locale).attach_display_instructions(fields)
       fields.find { |f| f[:id] == field.id }[:display_instruction]
@@ -650,7 +650,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       ] })).to be_nil
     end
 
-    it 'lists the conditions of a group under a line saying whether all or one of them must apply' do
+    it 'lists the conditions of a rule under a line saying whether all or one of them must apply' do
       multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
       multiselect.insert_at(2)
       matrix = create(:custom_field_matrix_linear_scale, resource: custom_form)

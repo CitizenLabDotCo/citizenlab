@@ -13,7 +13,7 @@ import {
 } from 'components/FormBuilder/displayConditions';
 
 import { useIntl } from 'utils/cl-intl';
-import { Group } from 'utils/formLogic/types';
+import { Rule } from 'utils/formLogic/types';
 
 import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
@@ -28,7 +28,7 @@ type Props = {
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   isHighlighted: boolean;
-  onChange: (display: Group) => void;
+  onChange: (display: Rule) => void;
   onDelete: () => void;
 };
 
@@ -74,7 +74,7 @@ const VisibilityRule = ({
     >
       {display && (
         <ConditionList
-          group={display}
+          rule={display}
           sources={sources}
           operators={builderOperators}
           onChange={onChange}

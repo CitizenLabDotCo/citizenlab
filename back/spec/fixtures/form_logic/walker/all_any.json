@@ -1,5 +1,5 @@
 {
-  "description": "AND/OR groups: every rule is a group of conditions.",
+  "description": "AND/OR: a rule matches when all or any of its conditions do.",
   "cases": [
     {
       "description": "all: every part holds",
@@ -220,7 +220,7 @@
       "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 10}}
     },
     {
-      "description": "a group may mix questions",
+      "description": "a rule may mix questions",
       "form": {
         "fields": [
           {
@@ -245,7 +245,7 @@
       "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes"}}
     },
     {
-      "description": "an unknown operator inside a group that stops early is not evaluated",
+      "description": "an unknown operator in a rule that stops early is not evaluated",
       "form": {
         "fields": [
           {
@@ -270,7 +270,7 @@
       "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes"}}
     },
     {
-      "description": "an unknown operator inside a group that does not stop early raises",
+      "description": "an unknown operator in a rule that does not stop early raises",
       "form": {
         "fields": [
           {

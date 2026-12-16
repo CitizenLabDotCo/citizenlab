@@ -99,7 +99,7 @@ RSpec.describe FormLogic::ReferenceWalker do
       expect(described_class.drop_option(page_logic, 'b')['jumps'].pluck('goto')).to eq(%w[p3 p4])
     end
 
-    it 'drops the whole rule, not just the part, when a part of a group becomes empty' do
+    it 'drops the whole rule, not just the condition, when one of its conditions becomes empty' do
       expect(described_class.drop_option(question_logic, 'b')).to eq('required_if' => single('score', 'absent'))
     end
 
@@ -122,13 +122,13 @@ RSpec.describe FormLogic::ReferenceWalker do
       expect(described_class.drop_option(page_logic, 'a')['jumps'].pluck('goto')).to eq(%w[p3 p4])
     end
 
-    it 'drops a group rule entirely when any part becomes empty' do
+    it 'drops an any rule entirely when any condition becomes empty' do
       result = described_class.drop_option(question_logic, 'red')
 
       expect(result).to eq('required_if' => single('score', 'absent'))
     end
 
-    it 'leaves what is not a group of conditions as it is, for the Validator to refuse' do
+    it 'leaves what is not a rule of conditions as it is, for the Validator to refuse' do
       bare = { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red] }
       negated = { 'not' => single('colour', 'one_of', %w[red]) }
 

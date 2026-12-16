@@ -3,7 +3,7 @@ import { ImageSizes, Multiloc } from 'typings';
 import { ICustomFieldInputType } from 'api/custom_fields/types';
 
 import { Keys } from 'utils/cl-react-query/types';
-import { Group } from 'utils/formLogic/types';
+import { Rule } from 'utils/formLogic/types';
 import { END } from 'utils/formLogic/walkSurvey';
 
 import surveyResultsKeys from './keys';
@@ -74,7 +74,7 @@ export type ResultTarget = { numQuestionsSkipped: number } & (
   | { goto: string; nextPageNumber: number }
 );
 
-export type ResultJump = ResultTarget & { when: Group };
+export type ResultJump = ResultTarget & { when: Rule };
 
 // A page's jumps and next page, in the engine's format (as the form builder
 // has them), with where each leads.

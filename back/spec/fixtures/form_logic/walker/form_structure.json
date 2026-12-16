@@ -244,7 +244,7 @@
       }
     },
     {
-      "description": "never matches a jump on a disabled, unknown or page field, also inside groups",
+      "description": "never matches a jump on a disabled, unknown or page field, also inside rules of several conditions",
       "form": {
         "fields": [
           {

@@ -4,7 +4,7 @@ import {
   ResultUngrouped,
 } from 'api/survey_results/types';
 
-import { Condition, Group } from 'utils/formLogic/types';
+import { Condition, Rule } from 'utils/formLogic/types';
 
 import {
   conditionAnswer,
@@ -33,12 +33,12 @@ const result = (
     ...extra,
   } as ResultUngrouped);
 
-// A single condition is a group of one.
-const groupOf = (when: Condition | Group): Group =>
+// A single condition becomes a rule of one condition.
+const asRule = (when: Condition | Rule): Rule =>
   'field' in when ? { all: [when] } : when;
 
-const jumpTo = (goto: string, when: Condition | Group): ResultJump => ({
-  when: groupOf(when),
+const jumpTo = (goto: string, when: Condition | Rule): ResultJump => ({
+  when: asRule(when),
   goto,
   nextPageNumber: 2,
   numQuestionsSkipped: 0,
@@ -130,8 +130,8 @@ describe('conditionAnswer', () => {
 });
 
 describe('jumpForAnswer', () => {
-  const jump = (index: number, when: Condition | Group): QuestionJump => ({
-    when: groupOf(when),
+  const jump = (index: number, when: Condition | Rule): QuestionJump => ({
+    when: asRule(when),
     goto: `page-${index}`,
     nextPageNumber: index,
     numQuestionsSkipped: 0,

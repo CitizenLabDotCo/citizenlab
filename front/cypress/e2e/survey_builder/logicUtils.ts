@@ -16,13 +16,13 @@ export type SavedCondition = {
   op: string;
   value?: unknown;
 };
-// A rule's conditions; a single condition is a group of one.
-export type SavedGroup = { all: SavedCondition[] } | { any: SavedCondition[] };
-export type SavedJump = { when: SavedGroup; goto: string };
+// A rule: all or any of its conditions, also when it has a single one.
+export type SavedRule = { all: SavedCondition[] } | { any: SavedCondition[] };
+export type SavedJump = { when: SavedRule; goto: string };
 export type SavedLogic = {
   jumps?: SavedJump[];
   next?: string;
-  display?: SavedGroup;
+  display?: SavedRule;
 };
 
 export type CustomFieldResource = {

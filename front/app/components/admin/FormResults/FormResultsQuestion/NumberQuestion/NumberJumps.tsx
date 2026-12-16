@@ -9,7 +9,7 @@ import surveyBarsMessages from 'components/admin/Graphs/SurveyBars/messages';
 
 import { useIntl } from 'utils/cl-intl';
 import { singleCondition } from 'utils/formLogic/conditions';
-import { Group, Operator } from 'utils/formLogic/types';
+import { Rule, Operator } from 'utils/formLogic/types';
 
 import messages from './messages';
 
@@ -35,8 +35,8 @@ const NumberJumps = ({ result, logicConfig, ...props }: Props & BoxProps) => {
   const { formatMessage, formatNumber } = useIntl();
 
   // Only jumps with a single condition, on this question, get a label.
-  const label = (group: Group) => {
-    const condition = singleCondition(group);
+  const label = (rule: Rule) => {
+    const condition = singleCondition(rule);
     if (!condition) return undefined;
     const { op, value } = condition;
     if (op === 'present') return formatMessage(messages.anyAnswer);

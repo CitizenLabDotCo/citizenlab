@@ -60,7 +60,7 @@ class GenerateWalkerParity
     end
   end
 
-  def group(questions)
+  def rule(questions)
     { %w[all any].sample => Array.new(rand < 0.6 ? 1 : rand(0..3)) { condition(questions) } }
   end
 
@@ -103,12 +103,12 @@ class GenerateWalkerParity
     fields.each do |field|
       logic = {}
       if field['input_type'] == 'page'
-        logic['jumps'] = Array.new(rand(0..3)) { { 'when' => group(questions), 'goto' => targets.sample } } if rand < 0.7
+        logic['jumps'] = Array.new(rand(0..3)) { { 'when' => rule(questions), 'goto' => targets.sample } } if rand < 0.7
         logic['next'] = targets.sample if rand < 0.4
-        logic['display'] = group(questions) if rand < 0.25
+        logic['display'] = rule(questions) if rand < 0.25
       else
-        logic['display'] = group(questions) if rand < 0.3
-        logic['required_if'] = group(questions) if rand < 0.2
+        logic['display'] = rule(questions) if rand < 0.3
+        logic['required_if'] = rule(questions) if rand < 0.2
       end
       field['logic'] = logic if logic.any?
     end

@@ -5,9 +5,9 @@ module FormLogic
   # Mirrored by front/app/utils/formLogic/walkSurvey.ts (`matches`); both are pinned by the shared
   # fixtures in back/spec/fixtures/form_logic/walker.
   #
-  # A rule (a jump's `when`, `display`, `required_if`) holds a group: `{ "all": [condition, ...] }`
-  # or `{ "any": [condition, ...] }`, where a condition is `{ field, statement?, op, value? }`.
-  # A rule with a single condition is a group of one.
+  # A rule (a jump's `when`, `display`, `required_if`) is `{ "all": [condition, ...] }` or
+  # `{ "any": [condition, ...] }`, where a condition is `{ field, statement?, op, value? }`, also
+  # when it has only one.
   #
   # Every operator returns false (never raises) for answers or values of the wrong type, so
   # Ruby and JavaScript cannot disagree on comparisons that one of them would coerce.
@@ -53,20 +53,20 @@ module FormLogic
 
     module_function
 
-    # Whether the value is a group: `all` or `any` with a list, and nothing else.
-    def group?(value)
+    # Whether the value is a rule: `all` or `any` with a list, and nothing else.
+    def rule?(value)
       value.is_a?(Hash) && value.size == 1 && MATCHES.include?(value.keys.first) && value.values.first.is_a?(Array)
     end
 
-    def match_of(group)
-      group.keys.first
+    def match_of(rule)
+      rule.keys.first
     end
 
-    def conditions_of(group)
-      group.values.first
+    def conditions_of(rule)
+      rule.values.first
     end
 
-    # Whether the value has the shape of a single condition (not a group, not a `not`).
+    # Whether the value has the shape of a single condition (not a rule, not a `not`).
     def condition?(value)
       value.is_a?(Hash) && value.key?('field') && (value.keys - CONDITION_KEYS).empty?
     end
@@ -102,10 +102,10 @@ module FormLogic
       input_type == 'number' && BUILDER_NUMBER_OPERATORS.include?(operator)
     end
 
-    def match?(group, answers)
-      raise InvalidProgram, "Not a group: #{group.inspect}" unless group?(group)
+    def match?(rule, answers)
+      raise InvalidProgram, "Not a rule: #{rule.inspect}" unless rule?(rule)
 
-      conditions_of(group).public_send(match_of(group) == 'all' ? :all? : :any?) do |condition|
+      conditions_of(rule).public_send(match_of(rule) == 'all' ? :all? : :any?) do |condition|
         operator_match?(condition['op'], answer_of(condition, answers), condition['value'])
       end
     end

@@ -122,7 +122,7 @@
       "expected": {"path": ["p1"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 1}}
     },
     {
-      "description": "required_if with a group",
+      "description": "required_if with several conditions",
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},

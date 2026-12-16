@@ -1,10 +1,10 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { pruneGroup } from 'components/FormBuilder/displayConditions';
+import { pruneRule } from 'components/FormBuilder/displayConditions';
 
 import {
   conditionsOf,
-  groupOf,
+  ruleOf,
   matchOf,
   singleCondition,
   usesOnly,
@@ -228,7 +228,7 @@ export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
     const pruned = jumps.flatMap((jump): Jump[] => {
       if (usesQuestionsOffPage(fields, field.id, jump)) return [];
       if (needsNoAnswerToRequired(fieldsById, jump)) return [];
-      const when = pruneGroup(jump.when, fieldsById);
+      const when = pruneRule(jump.when, fieldsById);
       if (when === null) return [];
       return [when === jump.when ? jump : { ...jump, when }];
     });
@@ -303,7 +303,7 @@ export const followNewQuestionId = (
       if (condition?.field !== oldId) return [jump];
       if (dropped) return [];
       const onNewId = { ...condition, field: newId };
-      return [{ ...jump, when: groupOf(matchOf(jump.when), [onNewId]) }];
+      return [{ ...jump, when: ruleOf(matchOf(jump.when), [onNewId]) }];
     });
     return { ...field, logic: withJumps(field.logic, followed) };
   });

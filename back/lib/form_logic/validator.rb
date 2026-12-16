@@ -55,21 +55,21 @@ module FormLogic
 
         (jump.keys - JUMP_KEYS).each { |key| @errors << error(:unknown_key, "#{path}.#{key}") }
         # A page's jumps only use the questions on that page.
-        validate_condition(jump['when'], "#{path}.when", last_position_on(page), earliest: @position[page.id] + 1)
+        validate_rule(jump['when'], "#{path}.when", last_position_on(page), earliest: @position[page.id] + 1)
         validate_target(page, jump['goto'], "#{path}.goto")
       end
     end
 
     # The user fields page is not part of the stored form, and can't be skipped.
-    def validate_page_display(page, condition)
+    def validate_page_display(page, rule)
       return @errors << error(:display_not_allowed, 'display') if page.user_page?
 
-      validate_condition(condition, 'display', @position[page.id] - 1)
+      validate_rule(rule, 'display', @position[page.id] - 1)
     end
 
     def validate_question(question, logic)
       QUESTION_KEYS.each do |key|
-        validate_condition(logic[key], key, @position[question.id] - 1) unless logic[key].nil?
+        validate_rule(logic[key], key, @position[question.id] - 1) unless logic[key].nil?
       end
     end
 
@@ -80,26 +80,26 @@ module FormLogic
       @errors << error(:target_not_forward, path, target) if @page_position[target] <= @page_position[page.id]
     end
 
-    # A rule holds a group: `all` or `any` with a list of conditions, also for a single one.
+    # A rule is `all` or `any` with a list of conditions, also for a single one.
     # latest: the last form position a source may have; earliest: the first one, for a jump.
-    # Not supported: `not` and a group in a group. The engine can't evaluate them and a stored rule
+    # Not supported: `not` and a rule in a rule. The engine can't evaluate them and a stored rule
     # can't hold them; what the builder can create and what saving accepts must always match.
-    def validate_condition(group, path, latest, earliest: nil)
-      return @errors << error(:not_a_group, path) if Conditions.condition?(group)
-      return @errors << error(:unsupported_condition, path) if group.is_a?(Hash) && group.key?('not')
-      return @errors << error(:invalid_condition, path) unless group.is_a?(Hash) && group.size == 1 && Conditions::MATCHES.include?(group.keys.first)
+    def validate_rule(rule, path, latest, earliest: nil)
+      return @errors << error(:bare_condition, path) if Conditions.condition?(rule)
+      return @errors << error(:unsupported_condition, path) if rule.is_a?(Hash) && rule.key?('not')
+      return @errors << error(:invalid_condition, path) unless rule.is_a?(Hash) && rule.size == 1 && Conditions::MATCHES.include?(rule.keys.first)
 
-      match = Conditions.match_of(group)
-      conditions = Conditions.conditions_of(group)
+      match = Conditions.match_of(rule)
+      conditions = Conditions.conditions_of(rule)
       return @errors << error(:invalid_condition, "#{path}.#{match}") unless conditions.is_a?(Array)
       return @errors << error(:empty_group, "#{path}.#{match}") if conditions.empty?
 
       conditions.each_with_index do |condition, index|
-        validate_single_condition(condition, "#{path}.#{match}.#{index}", latest, earliest)
+        validate_condition(condition, "#{path}.#{match}.#{index}", latest, earliest)
       end
     end
 
-    def validate_single_condition(condition, path, latest, earliest)
+    def validate_condition(condition, path, latest, earliest)
       return @errors << error(:unsupported_condition, path) if condition.is_a?(Hash) && condition.keys.intersect?(UNSUPPORTED_KEYS)
       return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash) && (condition.keys - Conditions::CONDITION_KEYS).empty?
 

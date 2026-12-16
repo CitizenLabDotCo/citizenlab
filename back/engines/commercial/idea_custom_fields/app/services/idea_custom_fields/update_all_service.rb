@@ -8,10 +8,10 @@ module IdeaCustomFields
     # Saving accepts exactly the logic the form builder can show and edit, also from the API and
     # MCP, so admins never get logic they can't see or change: the operators of
     # FormLogic::Conditions.builder_operator?, the same in jumps and display conditions. The
-    # engine can run more (nested groups, `not`, gt/gte/lt/lte on scales); none of it is
+    # engine can run more (gt/gte/lt/lte on scales); none of it is
     # supported for now. To support one, add it to the builder and allow it here in the same
     # change, so the two always match.
-    # A rule is a single condition, or `all` or `any` of at most this many.
+    # A rule has at most this many conditions.
     MAX_CONDITIONS = 20
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
@@ -383,10 +383,10 @@ module IdeaCustomFields
     # condition, or a condition on several answers or on all of them ticked. Without it, the
     # builder shows a jump as a rule of its question on one answer, any other answer or no answer
     # (parseRule in front/app/components/FormBuilder/edit/logic.ts).
-    def advanced_jump?(group)
-      return false unless FormLogic::Conditions.group?(group)
+    def advanced_jump?(rule)
+      return false unless FormLogic::Conditions.rule?(rule)
 
-      conditions = FormLogic::Conditions.conditions_of(group)
+      conditions = FormLogic::Conditions.conditions_of(rule)
       return true if conditions.size > 1
 
       condition = conditions.first
@@ -424,21 +424,21 @@ module IdeaCustomFields
       page_logic['jumps'].each_with_index.flat_map do |jump, index|
         next [] unless jump.is_a?(Hash)
 
-        group_errors(jump['when'], "jumps.#{index}.when", fields_by_id)
+        rule_errors(jump['when'], "jumps.#{index}.when", fields_by_id)
       end
     end
 
     # A display rule must be one the builder's "Show this question/page when" control can show.
     def display_errors(field_logic, fields_by_id)
-      group_errors(field_logic['display'], 'display', fields_by_id)
+      rule_errors(field_logic['display'], 'display', fields_by_id)
     end
 
     # Errors as { error:, path:, value: }.
-    def group_errors(group, path, fields_by_id)
-      return [] unless FormLogic::Conditions.group?(group)
+    def rule_errors(rule, path, fields_by_id)
+      return [] unless FormLogic::Conditions.rule?(rule)
 
-      match = FormLogic::Conditions.match_of(group)
-      conditions = FormLogic::Conditions.conditions_of(group)
+      match = FormLogic::Conditions.match_of(rule)
+      conditions = FormLogic::Conditions.conditions_of(rule)
       errors = conditions.each_with_index.filter_map do |condition, index|
         next unless FormLogic::Conditions.condition?(condition)
 

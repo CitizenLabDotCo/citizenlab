@@ -124,8 +124,8 @@ module BulkImportIdeas::Exporters
     # Listing which single answer jumps where can't show several conditions, or a condition that
     # depends on several options ticked together: all of them ticked, or none of them ticked on a
     # multiple choice question (ticking one of them as well stops the jump).
-    def needs_rule_lines?(group)
-      condition = single_condition(group)
+    def needs_rule_lines?(rule)
+      condition = single_condition(rule)
       return true if condition.nil?
       return Array(condition['value']).size > 1 if condition['op'] == 'contains_all'
 
@@ -143,11 +143,11 @@ module BulkImportIdeas::Exporters
     end
 
     def rule_logic_instruction(jump, field_hashes)
-      group = jump['when']
-      return unless FormLogic::Conditions.group?(group)
+      rule = jump['when']
+      return unless FormLogic::Conditions.rule?(rule)
 
-      match = single_condition(group) ? nil : FormLogic::Conditions.match_of(group)
-      conditions = condition_lines(FormLogic::Conditions.conditions_of(group), field_hashes)
+      match = single_condition(rule) ? nil : FormLogic::Conditions.match_of(rule)
+      conditions = condition_lines(FormLogic::Conditions.conditions_of(rule), field_hashes)
       return unless conditions
 
       lead = { 'all' => 'if_all_apply', 'any' => 'if_any_apply', nil => 'if_this_applies' }.fetch(match)
@@ -196,10 +196,10 @@ module BulkImportIdeas::Exporters
 
     # The rule's condition when it has only one, which prints like the per-question rules of the
     # form builder without advanced survey logic.
-    def single_condition(group)
-      return unless FormLogic::Conditions.group?(group)
+    def single_condition(rule)
+      return unless FormLogic::Conditions.rule?(rule)
 
-      conditions = FormLogic::Conditions.conditions_of(group)
+      conditions = FormLogic::Conditions.conditions_of(rule)
       conditions.first if conditions.one? && FormLogic::Conditions.condition?(conditions.first)
     end
 
@@ -318,12 +318,12 @@ module BulkImportIdeas::Exporters
     end
 
     def display_instruction(field, field_hashes)
-      group = @walker.display_condition(field[:id])
-      return unless FormLogic::Conditions.group?(group)
+      rule = @walker.display_condition(field[:id])
+      return unless FormLogic::Conditions.rule?(rule)
 
       subject = field[:input_type] == 'page' ? 'section' : 'question'
-      condition = single_condition(group)
-      return group_display_instruction(subject, group, field_hashes) unless condition
+      condition = single_condition(rule)
+      return rule_display_instruction(subject, rule, field_hashes) unless condition
 
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
@@ -342,9 +342,9 @@ module BulkImportIdeas::Exporters
       "<em>#{logic_t(key, question: question_num, option: labels.first, options: labels.join(', '))}</em>"
     end
 
-    def group_display_instruction(subject, group, field_hashes)
-      match = FormLogic::Conditions.match_of(group)
-      conditions = FormLogic::Conditions.conditions_of(group)
+    def rule_display_instruction(subject, rule, field_hashes)
+      match = FormLogic::Conditions.match_of(rule)
+      conditions = FormLogic::Conditions.conditions_of(rule)
       return unless conditions.all? { |condition| builder_display_condition?(condition) }
 
       lines = condition_lines(conditions, field_hashes)

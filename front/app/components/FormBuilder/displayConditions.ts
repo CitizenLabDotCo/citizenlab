@@ -4,7 +4,7 @@ import { IFlatCustomField, IOptionsType } from 'api/custom_fields/types';
 
 import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
 
-import { conditionsOf, groupOf, matchOf } from 'utils/formLogic/conditions';
+import { conditionsOf, ruleOf, matchOf } from 'utils/formLogic/conditions';
 import {
   BUILDER_NUMBER_OPERATORS,
   BUILDER_OPERATORS,
@@ -12,15 +12,15 @@ import {
   VALUELESS_OPERATORS,
   operatorsFor,
 } from 'utils/formLogic/operators';
-import { Condition, Group, Operator } from 'utils/formLogic/types';
+import { Condition, Rule, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to
 // earlier questions. It's stored in the engine's format (see
 // back/lib/form_logic/README.md), with option ids.
 //
-// A rule is a group: `all` or `any` of a list of conditions, each on one
-// question ({ field, op, value }; on a matrix, also the `statement` whose
-// answer it checks). A rule with a single condition is a group of one.
+// A rule is `all` or `any` of a list of conditions, each on one question
+// ({ field, op, value }; on a matrix, also the `statement` whose answer it
+// checks), also when it has a single condition.
 
 // The builder offers, in jumps and display conditions alike, the operators of
 // BUILDER_OPERATORS that the question type supports (operatorsFor), or on a
@@ -192,26 +192,26 @@ const pruneCondition = (
 
 // Prunes each condition; the rule goes as a whole when one of its conditions
 // can't match anymore, like ReferenceWalker.map_conditions on the backend.
-export const pruneGroup = (
-  group: Group,
+export const pruneRule = (
+  rule: Rule,
   fieldsById: Map<string, IFlatCustomField>
-): Group | null => {
-  const conditions = conditionsOf(group);
+): Rule | null => {
+  const conditions = conditionsOf(rule);
   const pruned = conditions
     .map((condition) => pruneCondition(condition, fieldsById))
     .filter((condition): condition is Condition => condition !== null);
   if (pruned.length < conditions.length) return null;
   if (pruned.every((condition, i) => condition === conditions[i])) {
-    return group;
+    return rule;
   }
-  return groupOf(matchOf(group), pruned);
+  return ruleOf(matchOf(rule), pruned);
 };
 
 // "Is answered" and "is not answered" mean the same for every type.
-const followSource = (group: Group, oldId: string, newId: string): Group =>
-  groupOf(
-    matchOf(group),
-    conditionsOf(group).map((condition) =>
+const followSource = (rule: Rule, oldId: string, newId: string): Rule =>
+  ruleOf(
+    matchOf(rule),
+    conditionsOf(rule).map((condition) =>
       condition.field === oldId && VALUELESS_OPERATORS.includes(condition.op)
         ? { ...condition, field: newId }
         : condition
@@ -250,7 +250,7 @@ export const pruneDisplayConditions = (
     const { display, ...logic } = field.logic;
     if (!display) return field;
 
-    const pruned = pruneGroup(display, fieldsById);
+    const pruned = pruneRule(display, fieldsById);
     if (pruned === display) return field;
     return { ...field, logic: pruned ? { ...logic, display: pruned } : logic };
   });

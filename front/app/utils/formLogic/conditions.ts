@@ -1,4 +1,4 @@
-import { Condition, Group, Match } from './types';
+import { Condition, Rule, Match } from './types';
 
 // A rule has up to this many conditions, in the builder and on save
 // (IdeaCustomFields::UpdateAllService::MAX_CONDITIONS).
@@ -10,8 +10,8 @@ const CONDITION_KEYS = ['field', 'statement', 'op', 'value'];
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-// Whether the value is a group: `all` or `any` with a list, and nothing else.
-export const isGroup = (value: unknown): value is Group => {
+// Whether the value is a rule: `all` or `any` with a list, and nothing else.
+export const isRule = (value: unknown): value is Rule => {
   if (!isRecord(value)) return false;
   const keys = Object.keys(value);
   return (
@@ -27,24 +27,23 @@ export const isCondition = (value: unknown): value is Condition =>
   'field' in value &&
   Object.keys(value).every((key) => CONDITION_KEYS.includes(key));
 
-export const matchOf = (group: Group): Match =>
-  'any' in group ? 'any' : 'all';
+export const matchOf = (rule: Rule): Match => ('any' in rule ? 'any' : 'all');
 
-export const conditionsOf = (group: Group): Condition[] =>
-  'any' in group ? group.any : group.all;
+export const conditionsOf = (rule: Rule): Condition[] =>
+  'any' in rule ? rule.any : rule.all;
 
-export const groupOf = (match: Match, conditions: Condition[]): Group =>
+export const ruleOf = (match: Match, conditions: Condition[]): Rule =>
   match === 'any' ? { any: conditions } : { all: conditions };
 
 // The rule's condition when it has only one, as the per-question rules of the
 // form builder without advanced survey logic show it.
-export const singleCondition = (group: Group): Condition | undefined => {
-  const conditions = conditionsOf(group);
+export const singleCondition = (rule: Rule): Condition | undefined => {
+  const conditions = conditionsOf(rule);
   return conditions.length === 1 ? conditions[0] : undefined;
 };
 
 // Whether the rule depends on this question and on no other.
-export const usesOnly = (group: Group, questionId: string) => {
-  const fields = conditionsOf(group).map((condition) => condition.field);
+export const usesOnly = (rule: Rule, questionId: string) => {
+  const fields = conditionsOf(rule).map((condition) => condition.field);
   return fields.length > 0 && fields.every((id) => id === questionId);
 };

@@ -2,7 +2,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { builderOperators } from 'components/FormBuilder/displayConditions';
 
-import { Condition, Group, Jump } from 'utils/formLogic/types';
+import { Condition, Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
@@ -55,8 +55,8 @@ const form = (jumps: Jump[] = []) => [
   page('the-end', { key: 'form_end' }),
 ];
 
-// A single condition is a group of one.
-const jump = (when: Condition | Group, goto: string): Jump => ({
+// A single condition becomes a rule of one condition.
+const jump = (when: Condition | Rule, goto: string): Jump => ({
   when: 'field' in when ? { all: [when] } : when,
   goto,
 });
@@ -524,7 +524,7 @@ describe('hasLogic', () => {
   });
 
   it('is true for a page that goes to another page and for a condition', () => {
-    const q1Answered: Group = { all: [{ field: 'q1', op: 'present' }] };
+    const q1Answered: Rule = { all: [{ field: 'q1', op: 'present' }] };
     const fields = form().map((f) => {
       if (f.id === 'p2') return { ...f, logic: { next: 'end' } };
       if (f.id === 'q2') {

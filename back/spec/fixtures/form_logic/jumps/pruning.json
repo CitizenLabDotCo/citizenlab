@@ -1030,7 +1030,7 @@
       }
     },
     {
-      "description": "drops a whole group when one of its parts goes",
+      "description": "drops a whole rule when one of its conditions goes",
       "fields": [
         {
           "id": "p1",
@@ -1154,7 +1154,7 @@
       }
     },
     {
-      "description": "drops a whole any group when one of its parts uses a deleted option",
+      "description": "drops a whole any rule when one of its conditions uses a deleted option",
       "fields": [
         {
           "id": "p1",
@@ -1340,7 +1340,7 @@
       }
     },
     {
-      "description": "drops a group using questions on different pages right away, as no page can hold it",
+      "description": "drops a rule using questions on different pages right away, as no page can hold it",
       "fields": [
         {
           "id": "p1",
@@ -1406,7 +1406,7 @@
       }
     },
     {
-      "description": "drops a group on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
+      "description": "drops a rule on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
       "fields": [
         {
           "id": "p1",
@@ -1484,7 +1484,7 @@
       }
     },
     {
-      "description": "drops a whole group with no answer on a required question",
+      "description": "drops a whole rule with no answer on a required question",
       "fields": [
         {
           "id": "p1",

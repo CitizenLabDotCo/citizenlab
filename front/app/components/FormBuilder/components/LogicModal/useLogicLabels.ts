@@ -14,7 +14,7 @@ import { conditionValues } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
 import { conditionsOf, matchOf } from 'utils/formLogic/conditions';
-import { Condition, Group, Operator } from 'utils/formLogic/types';
+import { Condition, Rule, Operator } from 'utils/formLogic/types';
 
 import { getFieldNumbers } from '../utils';
 
@@ -136,14 +136,14 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
   };
 
   // A rule's first condition, and how many more it has.
-  const ruleSummary = (group: Group, sources: IFlatCustomField[]) => {
-    const conditions = conditionsOf(group);
+  const ruleSummary = (rule: Rule, sources: IFlatCustomField[]) => {
+    const conditions = conditionsOf(rule);
     const first = conditions.at(0);
     if (!first) return undefined;
     const summary = conditionSummary(first, sources);
     if (!summary || conditions.length === 1) return summary;
     return formatMessage(
-      matchOf(group) === 'all'
+      matchOf(rule) === 'all'
         ? messages.summaryAndMore
         : messages.summaryOrMore,
       { condition: summary, count: conditions.length - 1 }

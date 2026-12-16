@@ -1,6 +1,6 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { Condition, Group } from 'utils/formLogic/types';
+import { Condition, Rule } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
@@ -37,10 +37,10 @@ const checkbox = makeCustomField({
   logic: {},
 });
 
-// A single condition is a group of one.
+// A single condition becomes a rule of one condition.
 const withDisplay = (
   field: IFlatCustomField,
-  display: Condition | Group
+  display: Condition | Rule
 ): IFlatCustomField => ({
   ...field,
   logic: {

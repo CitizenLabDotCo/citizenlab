@@ -144,7 +144,7 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)).to eq(logic)
     end
 
-    it 'refuses a group in a group, which one rule per action cannot hold' do
+    it 'refuses a rule in a rule, which one rule per action cannot hold' do
       logic = {
         satisfied.id => {
           'display' => { 'any' => [
@@ -195,7 +195,7 @@ RSpec.describe FormLogic::Store do
       expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)
     end
 
-    it 'refuses a condition outside a group' do
+    it 'refuses a condition outside a rule' do
       logic = { satisfied.id => { 'display' => { 'field' => often.id, 'op' => 'absent' } } }
 
       expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)

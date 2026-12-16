@@ -483,7 +483,7 @@
       "expected": "source"
     },
     {
-      "description": "rejects a group with one wrong part",
+      "description": "rejects a rule with one wrong condition",
       "fields": [
         {
           "id": "p1",

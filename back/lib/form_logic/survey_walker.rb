@@ -121,8 +121,8 @@ module FormLogic
       !condition.nil? && known_questions?(condition)
     end
 
-    def known_questions?(group)
-      Conditions.group?(group) && Conditions.conditions_of(group).all? do |condition|
+    def known_questions?(rule)
+      Conditions.rule?(rule) && Conditions.conditions_of(rule).all? do |condition|
         Conditions.condition?(condition) && @questions.key?(condition['field'])
       end
     end

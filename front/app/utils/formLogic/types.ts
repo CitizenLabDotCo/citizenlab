@@ -25,21 +25,21 @@ export type Condition = {
 
 export type Match = 'all' | 'any';
 
-// A rule (a jump's `when`, `display`, `required_if`) holds a group: all or any
-// of its conditions match. A rule with a single condition is a group of one.
-export type Group = { all: Condition[] } | { any: Condition[] };
+// A rule (a jump's `when`, `display`, `required_if`): all or any of its
+// conditions match, also when it has a single condition.
+export type Rule = { all: Condition[] } | { any: Condition[] };
 
 // A page id, or 'end'.
 export type PageTarget = string;
 
-export type Jump = { when: Group; goto: PageTarget };
+export type Jump = { when: Rule; goto: PageTarget };
 
 // A page has jumps, a next page and display; a question can have display and required_if.
 export interface FieldLogic {
   jumps?: Jump[];
   next?: PageTarget | null;
-  display?: Group;
-  required_if?: Group;
+  display?: Rule;
+  required_if?: Rule;
 }
 
 // The attributes of a custom field the walker needs.

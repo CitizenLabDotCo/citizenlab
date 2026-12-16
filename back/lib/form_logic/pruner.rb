@@ -36,8 +36,8 @@ module FormLogic
 
     # jump_page_id: the page whose jumps these are, nil for display and required_if.
     def prune(logic, jump_page_id: nil)
-      ReferenceWalker.rewrite(logic) do |group|
-        ReferenceWalker.map_conditions(group) { |condition| prune_condition(condition, jump_page_id:) }
+      ReferenceWalker.rewrite(logic) do |rule|
+        ReferenceWalker.map_conditions(rule) { |condition| prune_condition(condition, jump_page_id:) }
       end
     end
 
