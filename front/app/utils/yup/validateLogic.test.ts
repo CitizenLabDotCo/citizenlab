@@ -67,7 +67,7 @@ describe('validateLogic rules', () => {
 
   it('rejects a linear scale rule that targets an earlier page', async () => {
     const jump: Jump = {
-      when: { all: [{ field: 'q', op: 'eq', value: 3 }] },
+      when: { all: [{ field: 'q', op: 'one_of', value: [3] }] },
       goto: 'page-1',
     };
 

@@ -25,7 +25,8 @@ import { Condition, Group, Operator } from 'utils/formLogic/types';
 // The builder offers, in jumps and display conditions alike, the operators of
 // BUILDER_OPERATORS that the question type supports (operatorsFor), or on a
 // number question BUILDER_NUMBER_OPERATORS. All are defined once in
-// back/lib/form_logic/operators.json, which saving checks against too.
+// back/lib/form_logic/operators.json (copied to utils/formLogic), which saving
+// checks against too.
 
 export const isNumberQuestion = (field: IFlatCustomField) =>
   field.input_type === 'number';

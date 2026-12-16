@@ -52,7 +52,7 @@ describe('jumpsByQuestion', () => {
       logic: {
         jumps: [
           jumpTo('page-3', { field: 'select', op: 'one_of', value: ['cat'] }),
-          jumpTo('page-2', { field: 'scale', op: 'eq', value: 1 }),
+          jumpTo('page-2', { field: 'scale', op: 'one_of', value: [1] }),
           jumpTo('end', {
             any: [
               { field: 'select', op: 'one_of', value: ['dog'] },
@@ -62,7 +62,7 @@ describe('jumpsByQuestion', () => {
           jumpTo('end', {
             all: [
               { field: 'select', op: 'one_of', value: ['dog'] },
-              { field: 'scale', op: 'eq', value: 2 },
+              { field: 'scale', op: 'one_of', value: [2] },
             ],
           }),
         ],

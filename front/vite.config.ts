@@ -3,7 +3,7 @@ import path from 'path';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import react from '@vitejs/plugin-react';
 import dotenv from 'dotenv';
-import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { defineConfig } from 'vite';
 import checker from 'vite-plugin-checker';
 import commonjs from 'vite-plugin-commonjs';
 import mkcert from 'vite-plugin-mkcert';
@@ -55,14 +55,6 @@ export default defineConfig(({ mode }) => {
       port: USE_HTTPS ? 443 : Number(process.env.PORT) || 3000,
       host: '0.0.0.0',
       allowedHosts: true,
-      fs: {
-        // The survey logic operators are defined once for the front and back
-        // end, in the back end (utils/formLogic/operators.ts).
-        allow: [
-          searchForWorkspaceRoot(process.cwd()),
-          path.resolve(__dirname, '../back/lib/form_logic/operators.json'),
-        ],
-      },
       watch: {
         usePolling: true,
         ignored: ['**/public/twemoji/**'],

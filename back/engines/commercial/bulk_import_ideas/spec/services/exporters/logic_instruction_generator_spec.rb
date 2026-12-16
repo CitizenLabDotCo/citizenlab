@@ -405,7 +405,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
-    context 'a jump on ticking several options' do
+    context 'a jump on several options ticked together' do
       let!(:multiselect) do
         create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|
           field.insert_at(select_field.ordering + 1)
@@ -423,6 +423,20 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
           '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
           '&bull; <em>You ticked all of these for Question 2: <strong>A, B</strong>.</em>'
+        ]
+      end
+
+      it 'describes a jump on none of the options as a rule, since ticking one of them as well stops it' do
+        option = multiselect.options.order(:ordering).first
+        store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :none_of, [option.id], goto: page2)] })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You answered Question 2, but <strong>did not</strong> tick <strong>A</strong>.</em>'
         ]
       end
     end

@@ -1,5 +1,7 @@
 app/assets/
 app/translations/
+# A copy of back/lib/form_logic/operators.json (npm run sync-logic-operators)
+app/utils/formLogic/operators.json
 docs
 package.json
 package-lock.json

@@ -122,10 +122,14 @@ module BulkImportIdeas::Exporters
     end
 
     # Listing which single answer jumps where can't show several conditions, or a condition that
-    # needs several options ticked.
+    # depends on several options ticked together: all of them ticked, or none of them ticked on a
+    # multiple choice question (ticking one of them as well stops the jump).
     def needs_rule_lines?(group)
       condition = single_condition(group)
-      condition.nil? || (condition['op'] == 'contains_all' && Array(condition['value']).size > 1)
+      return true if condition.nil?
+      return Array(condition['value']).size > 1 if condition['op'] == 'contains_all'
+
+      condition['op'] == 'none_of' && @questions[condition['field']]&.supports_multiple_selection?
     end
 
     # The answers to several questions can't be listed, so on a page with a rule on several

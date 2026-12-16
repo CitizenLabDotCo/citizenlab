@@ -33,7 +33,7 @@ resource 'Idea Custom Fields' do
     let(:page1_jumps) do
       [
         jump(select_field, :none_of, [cat.id], goto: 'end'),
-        jump(scale_field, :eq, 2, goto: 'end'),
+        jump(scale_field, :one_of, [2], goto: 'end'),
         jump(select_field, :one_of, [cat.id], goto: page3),
         jump(scale_field, :absent, goto: page3),
         jump(select_field, :absent, goto: page2)
@@ -79,7 +79,7 @@ resource 'Idea Custom Fields' do
       example 'Returns the logic of a rating question', document: false do
         rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5)
         rating_field.insert_at(2)
-        rating_jumps = [jump(rating_field, :none_of, [4], goto: 'end'), jump(rating_field, :eq, 4, goto: page3)]
+        rating_jumps = [jump(rating_field, :none_of, [4], goto: 'end'), jump(rating_field, :one_of, [4], goto: page3)]
         store_field_logic(page1, { 'jumps' => rating_jumps })
         do_request(public_fields: true)
 
@@ -156,13 +156,13 @@ resource 'Idea Custom Fields' do
         copied_scale_id = new_ids[scale_field.id]
         expect(response_data[0].dig(:attributes, :logic).deep_stringify_keys).to eq({ 'jumps' => [
           { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'none_of', 'value' => [copied_cat_id] }] }, 'goto' => 'end' },
-          { 'when' => { 'all' => [{ 'field' => copied_scale_id, 'op' => 'eq', 'value' => 2 }] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [{ 'field' => copied_scale_id, 'op' => 'one_of', 'value' => [2] }] }, 'goto' => 'end' },
           { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'one_of', 'value' => [copied_cat_id] }] }, 'goto' => new_ids[page3.id] },
           { 'when' => { 'all' => [{ 'field' => copied_scale_id, 'op' => 'absent' }] }, 'goto' => new_ids[page3.id] },
           { 'when' => { 'all' => [{ 'field' => copied_select_id, 'op' => 'absent' }] }, 'goto' => new_ids[page2.id] }
         ] })
         expect(response_data[3].dig(:attributes, :logic).deep_stringify_keys['next']).to eq 'end'
-        expect(page1.reload.logic['jumps'].second['when']['all'].sole['value']).to eq 2
+        expect(page1.reload.logic['jumps'].second['when']['all'].sole['value']).to eq [2]
       end
     end
   end

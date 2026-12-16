@@ -9,7 +9,7 @@ import {
   singleCondition,
   usesOnly,
 } from 'utils/formLogic/conditions';
-import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
+import { Condition, Jump, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -278,15 +278,9 @@ export const setQuestionRules = (
   });
 };
 
-const SINGLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
-  contains_any: 'one_of',
-  contains_other_than: 'none_of',
-};
-
 // A type switch gives the question a new id. Its jumps follow it, in their
 // place, unless it became multiple choice: a new multiple choice question
-// can't have jumps. A multiple choice question that becomes single choice
-// keeps its answers with the single choice operators.
+// can't have jumps.
 export const followNewQuestionId = (
   fields: IFlatCustomField[],
   oldId: string,
@@ -308,8 +302,7 @@ export const followNewQuestionId = (
       const condition = singleCondition(jump.when);
       if (condition?.field !== oldId) return [jump];
       if (dropped) return [];
-      const op = SINGLE_CHOICE_OPERATORS[condition.op] ?? condition.op;
-      const onNewId = { ...condition, field: newId, op };
+      const onNewId = { ...condition, field: newId };
       return [{ ...jump, when: groupOf(matchOf(jump.when), [onNewId]) }];
     });
     return { ...field, logic: withJumps(field.logic, followed) };

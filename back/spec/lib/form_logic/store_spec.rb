@@ -56,9 +56,9 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'stores scale values as literals' do
-      described_class.write!(form, fields, page2.id => { 'jumps' => [jump(satisfied, :eq, 1, goto: page4)] })
+      described_class.write!(form, fields, page2.id => { 'jumps' => [jump(satisfied, :one_of, [1], goto: page4)] })
 
-      expect(rows).to eq([{ owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] }])
+      expect(rows).to eq([{ owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'one_of', [1], []]] }])
     end
 
     it 'stores the end page, and a target the walk cannot go to, as the end, and a missing target as the next page' do
@@ -159,7 +159,7 @@ RSpec.describe FormLogic::Store do
 
     it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
       logic = {
-        page2.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'eq', 'value' => 5 }] }, 'goto' => page4.id }] },
+        page2.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'one_of', 'value' => [5] }] }, 'goto' => page4.id }] },
         page3.id => {
           'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => satisfied.id, 'op' => 'lte', 'value' => 2 }] },
           'next' => FormLogic::END_TARGET
@@ -289,7 +289,7 @@ RSpec.describe FormLogic::Store do
       let(:other_statement) { matrix.matrix_statements.last }
 
       it 'round-trips a condition on a statement' do
-        logic = [{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => statement.id, 'op' => 'eq', 'value' => 2 }] }, 'goto' => page3.id }]
+        logic = [{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => statement.id, 'op' => 'one_of', 'value' => [2] }] }, 'goto' => page3.id }]
         write(logic)
 
         expect(described_class.read(form)[page1.id]['jumps']).to eq(logic)

@@ -322,7 +322,7 @@ describe('parseQuestionResult logic', () => {
   });
 
   const toPage3: QuestionJump = {
-    when: { all: [{ field: 'field-1', op: 'eq', value: 1 }] },
+    when: { all: [{ field: 'field-1', op: 'one_of', value: [1] }] },
     goto: 'page-3',
     nextPageNumber: 3,
     numQuestionsSkipped: 2,

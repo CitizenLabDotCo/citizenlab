@@ -41,8 +41,9 @@ the start and is never remapped on save.
 `operators.json` defines the operators once for the backend and the frontend: every operator,
 the ones each input type supports as a condition source (`InputTypeStrategy#logic_operators`,
 which the Validator uses), and the ones the form builder offers, which are the only ones saving
-accepts. `FormLogic::Conditions` reads it, and `front/app/utils/formLogic/operators.ts`
-imports it.
+accepts. `FormLogic::Conditions` reads it. The frontend keeps a copy in
+`front/app/utils/formLogic/operators.json`: after changing this file, run
+`npm run sync-logic-operators` in `front/` (`operators.test.ts` fails until the two match).
 
 ## Storage: rows
 
@@ -106,7 +107,7 @@ walk goes on with the page after it.
 |---|---|
 | `form_logic.rb` | `FormLogic.walker`, `.walk`; take records or `Field`s |
 | `field.rb` | The attributes of a custom field the engine needs (`Field.from_custom_field`, `.from_h`) |
-| `operators.json` | The operators, per input type and as the builder offers them; shared with the frontend |
+| `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
 | `conditions.rb` | Evaluates a group and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
 | `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
