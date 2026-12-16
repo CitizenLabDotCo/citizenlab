@@ -1,4 +1,5 @@
-import definition from '../../../../back/lib/form_logic/operators.json';
+import fs from 'fs';
+import path from 'path';
 
 import {
   BUILDER_NUMBER_OPERATORS,
@@ -6,9 +7,18 @@ import {
   OPERATORS,
   operatorsFor,
 } from './operators';
+import definition from './operators.json';
 import { matches } from './walkSurvey';
 
 describe('operators.json', () => {
+  it("is the same as the backend's (npm run sync-logic-operators)", () => {
+    const backend = path.resolve(
+      __dirname,
+      '../../../../back/lib/form_logic/operators.json'
+    );
+    expect(JSON.parse(fs.readFileSync(backend, 'utf8'))).toEqual(definition);
+  });
+
   it('only uses operators the walker evaluates', () => {
     const used = [
       ...BUILDER_OPERATORS,

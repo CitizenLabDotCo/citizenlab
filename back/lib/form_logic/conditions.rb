@@ -28,7 +28,8 @@ module FormLogic
   # the answer to that statement, a scale value: answers to a matrix are keyed by statement id.
   module Conditions
     # The operators, and which input types and the form builder use them, are defined once in
-    # operators.json, which the frontend imports too.
+    # operators.json. The frontend has a copy (front/app/utils/formLogic/operators.json, from
+    # `npm run sync-logic-operators`), which its tests check against this one.
     DEFINITION = JSON.parse(File.read(File.join(__dir__, 'operators.json'))).freeze
     OPERATORS = DEFINITION['operators'].freeze
     VALUELESS_OPERATORS = DEFINITION['valueless'].freeze

@@ -1,8 +1,8 @@
-// The operators, and which input types and the form builder use them, are
-// defined once in back/lib/form_logic/operators.json, which the backend reads
-// too (FormLogic::Conditions).
-import definition from '../../../../back/lib/form_logic/operators.json';
-
+// The operators, and which input types and the form builder use them. The
+// backend's back/lib/form_logic/operators.json is the source; operators.json
+// here is a copy (npm run sync-logic-operators), which operators.test.ts
+// checks.
+import definition from './operators.json';
 import { Operator } from './types';
 
 // JSON imports are typed as plain strings; operators.test.ts checks that the

@@ -20,8 +20,5 @@ RUN npm install
 
 ADD front/. .
 
-# The survey logic operators, shared with the back end (utils/formLogic/operators.ts)
-ADD back/lib/form_logic/operators.json /back/lib/form_logic/operators.json
-
 # Define the command to start your application
 CMD ["npm", "start"]
