@@ -41,12 +41,16 @@ jest.mock('api/projects/useProjectBySlug', () =>
 
 let mockParticipationMethod: ParticipationMethod = 'native_survey';
 let mockPhaseProjectId = 'project-id';
+let mockSurveyDisabledReason: string | null = null;
 
 // Phases with no submission action report posting_not_supported, since no
 // Permission record exists for it (see Permission::ACTIONS in the back-end).
 const postingDescriptor = () =>
   mockParticipationMethod === 'native_survey'
-    ? { enabled: true, disabled_reason: null }
+    ? {
+        enabled: !mockSurveyDisabledReason,
+        disabled_reason: mockSurveyDisabledReason,
+      }
     : { enabled: false, disabled_reason: 'posting_not_supported' };
 
 jest.mock('api/phases/usePhase', () =>
@@ -72,6 +76,7 @@ describe('IdeasNewSurveyPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPhaseProjectId = 'project-id';
+    mockSurveyDisabledReason = null;
   });
 
   it('renders the survey form for a native survey phase', () => {
@@ -87,6 +92,21 @@ describe('IdeasNewSurveyPage', () => {
   // authentication flow here.
   it('shows the not-active notice for a phase that is not a survey', () => {
     mockParticipationMethod = 'information';
+
+    render(<IdeasNewSurveyPage />);
+
+    expect(screen.queryByTestId('surveyForm')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('This survey is not currently active.')
+    ).toBeInTheDocument();
+    expect(mockTriggerAuthenticationFlow).not.toHaveBeenCalled();
+  });
+
+  // Signing in does not open a survey that takes no responses, so the visitor
+  // is told that it is closed and is not sent to the authentication flow.
+  it('shows the not-active notice for a survey that takes no responses', () => {
+    mockParticipationMethod = 'native_survey';
+    mockSurveyDisabledReason = 'posting_disabled';
 
     render(<IdeasNewSurveyPage />);
 

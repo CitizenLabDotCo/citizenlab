@@ -31,9 +31,11 @@ import PageEsriDivider from '../Map/PageEsriDivider';
 import PageEsriMap from '../Map/PageEsriMap';
 import useEsriMapPage from '../Map/useEsriMapPage';
 import messages from '../messages';
+import goToQuestion from '../Page/goToQuestion';
 import PageFooter from '../Page/PageFooter';
 import PageTitle from '../Page/PageTitle';
 import { FormValues } from '../Page/types';
+import useGoToFirstError from '../Page/useGoToFirstError';
 import usePageForm from '../Page/usePageForm';
 import PostParticipationBox from '../PostParticipationBox';
 import {
@@ -131,6 +133,9 @@ const SurveyPage = ({
   const { methods, setShowFormFeedback, showFormFeedback } = usePageForm({
     pageQuestions,
     defaultValues,
+    // Its focus would scroll the page to the first field that takes focus,
+    // away from the first error, which goToFirstError handles.
+    shouldFocusError: false,
     getVisibleQuestions: visibleQuestionsFor,
   });
   const formData = methods.watch();
@@ -283,6 +288,8 @@ const SurveyPage = ({
       // otherwise we rely on the field validation errors
       setShowFormFeedback(true);
       handleHookFormSubmissionError(error, methods.setError);
+      // The feedback is at the top of the page.
+      pageRef.current?.scrollTo(0, 0);
     }
   };
 
@@ -300,13 +307,13 @@ const SurveyPage = ({
     userIsEditing: false,
   });
 
+  const goToFirstError = useGoToFirstError(visibleQuestions);
+
   const handleNextAndSubmit = () => {
-    pageRef.current?.scrollTo(0, 0);
-    methods.handleSubmit((e) => onFormSubmit(e))();
+    methods.handleSubmit((e) => onFormSubmit(e), goToFirstError)();
   };
 
   const handleEnterKeySubmit = () => {
-    pageRef.current?.scrollTo(0, 0);
     if (showSubmitConfirmation) setShowSubmitConfirmation(false);
     methods.handleSubmit((formValues) => {
       if (
@@ -317,7 +324,7 @@ const SurveyPage = ({
         return;
       }
       return onFormSubmit(formValues);
-    })();
+    }, goToFirstError)();
   };
 
   const handleContinueEditing = () => {
@@ -330,16 +337,7 @@ const SurveyPage = ({
 
     // Focus the user back to the first unanswered question on the page
     if (firstUnanswered) {
-      const questionEl = document.querySelector(
-        `[data-question-id="${firstUnanswered.id}"]`
-      );
-      if (questionEl) {
-        const focusable = questionEl.querySelector<HTMLElement>(
-          'input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        focusable?.focus();
-        questionEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      goToQuestion({ questionId: firstUnanswered.id });
     }
   };
 
@@ -362,7 +360,6 @@ const SurveyPage = ({
   };
 
   const handlePrevious = () => {
-    pageRef.current?.scrollTo(0, 0);
     setShowSubmitConfirmation(false);
     // Persist whatever the user has entered on this page so it survives the
     // remount that the page transition triggers.
@@ -440,6 +437,7 @@ const SurveyPage = ({
                         ideaId={ideaId}
                         phase={phase}
                         participationMethod={participationMethod}
+                        scrollErrorIntoView={false}
                       />
                       <ScreenReaderOnly role="status" aria-live="polite">
                         {visibilityAnnouncement}

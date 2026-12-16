@@ -131,8 +131,8 @@ export default defineMessages({
     id: 'app.components.ProjectCard.joinDiscussion',
     defaultMessage: 'Join the discussion',
   },
-  submitAnIssue: {
-    id: 'app.components.ProjectCard.submitAnIssue',
+  submitAnIssue1: {
+    id: 'app.components.ProjectCard.submitAnIssue1',
     defaultMessage: 'Submit an issue',
   },
   contributeYourInput: {

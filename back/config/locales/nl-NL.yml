@@ -116,6 +116,7 @@ nl-NL:
           title: Waar is jouw initiatief?
         issue:
           title: Wat is je reactie?
+          title1: Wat is je probleem?
         observation:
           title: Wat is je observatie?
         option:
@@ -197,6 +198,14 @@ nl-NL:
       logic_if_number_lte_go_to: Als je antwoord op vraag %{question} <strong>%{value}</strong> of minder was, ga dan naar <strong>%{section}</strong>.
       logic_if_number_present_end: Als je vraag %{question} hebt beantwoord, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_number_present_go_to: Als je Vraag %{question} hebt beantwoord, ga dan naar <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Als je “%{statement}” niet hebt geantwoord bij Vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_statement_absent_go_to: Als je “%{statement}” niet hebt geantwoord bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Als je <strong>%{value}</strong> hebt geantwoord op “%{statement}” bij Vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_statement_eq_go_to: Als je <strong>%{value}</strong> hebt geantwoord op “%{statement}” bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{values}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.'
+      logic_if_statement_none_of_go_to: 'Als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{values}</strong>, ga dan door naar <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Als je “%{statement}” hebt geantwoord bij Vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_statement_present_go_to: Als je “%{statement}” hebt geantwoord bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
       logic_no_further_questions: Op basis van uw antwoorden hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_number_first_that_applies: Volg voor Vraag %{question} alleen de eerste van deze instructies die overeenkomt met je antwoord.
       logic_section: Sectie %{letter}
@@ -213,6 +222,12 @@ nl-NL:
       logic_show_question_if_number_lte: Beantwoord deze vraag alleen als je antwoord op Vraag %{question} <strong>%{value}</strong> of minder was.
       logic_show_question_if_one_of: 'Beantwoord deze vraag alleen als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
       logic_show_question_if_present: Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord.
+      logic_show_question_if_statement_absent: Beantwoord deze vraag alleen als je “%{statement}” <strong>niet</strong> hebt geantwoord bij Vraag %{question}.
+      logic_show_question_if_statement_answered_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt geantwoord op “%{statement}” bij Vraag %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Beantwoord deze vraag alleen als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Beantwoord deze vraag alleen als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Beantwoord deze vraag alleen als je antwoord op “%{statement}” bij Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Beantwoord deze vraag alleen als je “%{statement}” hebt geantwoord bij Vraag %{question}.
       logic_show_question_if_ticked_none_of: 'Beantwoord deze vraag alleen als je vraag %{question} hebt beantwoord, maar geen van de volgende opties hebt aangevinkt: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
       logic_show_question_if_ticked_other_than_option: Beantwoord deze vraag alleen als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt.
@@ -229,6 +244,12 @@ nl-NL:
       logic_show_section_if_number_lte: Vul dit onderdeel alleen in als je antwoord op vraag %{question} <strong>%{value}</strong> of minder was.
       logic_show_section_if_one_of: 'Vul dit gedeelte alleen in als je antwoord op Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
       logic_show_section_if_present: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord.
+      logic_show_section_if_statement_absent: Vul dit onderdeel alleen in als je “%{statement}” <strong>niet</strong> hebt geantwoord bij Vraag %{question}.
+      logic_show_section_if_statement_answered_option: Vul dit onderdeel alleen in als je <strong>%{option}</strong> hebt geantwoord op “%{statement}” bij Vraag %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Vul dit onderdeel alleen in als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Vul dit onderdeel alleen in als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Vul dit onderdeel alleen in als je antwoord op “%{statement}” bij Vraag %{question} een van de volgende was: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Vul dit onderdeel alleen in als je “%{statement}” hebt geantwoord bij Vraag %{question}.
       logic_show_section_if_ticked_none_of: 'Vul dit gedeelte alleen in als je vraag %{question} hebt beantwoord, maar geen van de volgende opties hebt aangevinkt: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
       logic_show_section_if_ticked_other_than_option: Vul dit gedeelte alleen in als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt.

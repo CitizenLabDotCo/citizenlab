@@ -25,6 +25,7 @@ import LanguageProvider from 'containers/LanguageProvider';
 import OutletsProvider from 'containers/OutletsProvider';
 import 'utils/locale';
 
+import { isGatewayTimeout } from 'utils/cl-react-query/fetcher';
 import { queryClient } from 'utils/cl-react-query/queryClient';
 import { captureLanding } from 'utils/ideaSource';
 import {
@@ -63,7 +64,10 @@ Sentry.init({
     // Sentry matches the frame that threw, so our own errors still get through.
     /^iabjs:\/\//,
   ],
-  beforeSend: (event) => (isReloadingForNewBuild() ? null : event),
+  beforeSend: (event, hint) =>
+    isReloadingForNewBuild() || isGatewayTimeout(hint.originalException)
+      ? null
+      : event,
 });
 
 const Root = () => {

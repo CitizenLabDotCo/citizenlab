@@ -8,10 +8,7 @@ import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import {
-  comparesNumber,
-  isLeaf,
-} from 'components/FormBuilder/displayConditions';
+import { comparesNumber } from 'components/FormBuilder/displayConditions';
 import {
   jumpError,
   jumpOperators,
@@ -22,6 +19,7 @@ import {
 import { storedTarget } from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
+import { isLeaf } from 'utils/formLogic/conditions';
 import { Jump, Operator } from 'utils/formLogic/types';
 
 import ConditionFields from './ConditionFields';

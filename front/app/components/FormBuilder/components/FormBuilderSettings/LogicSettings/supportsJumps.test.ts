@@ -63,11 +63,12 @@ describe('supportsJumps', () => {
     'text',
     'sentiment_linear_scale',
     'number',
+    'matrix_linear_scale',
   ] as const)('is false for a %s field', (inputType) => {
     expect(supports(field(inputType))).toBe(false);
   });
 
-  it.each(['sentiment_linear_scale', 'number'] as const)(
+  it.each(['sentiment_linear_scale', 'number', 'matrix_linear_scale'] as const)(
     'is true for a %s field with advanced survey logic',
     (inputType) => {
       expect(supports(field(inputType), false, true)).toBe(true);

@@ -116,6 +116,7 @@ pt-BR:
           title: Qual é a iniciativa de vocês?
         issue:
           title: Qual é o seu problema?
+          title1: Qual é o seu problema?
         observation:
           title: Qual é a sua observação?
         option:
@@ -197,6 +198,14 @@ pt-BR:
       logic_if_number_lte_go_to: Se a sua resposta à Pergunta %{question} foi <strong>%{value}</strong> ou menos, vá para <strong>%{section}</strong> a seguir.
       logic_if_number_present_end: Se você respondeu à Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_if_number_present_go_to: Se você respondeu à Pergunta %{question}, vá para a <strong>%{section}</strong> a seguir.
+      logic_if_statement_absent_end: Se você não respondeu “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_statement_absent_go_to: Se você não respondeu “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
+      logic_if_statement_eq_end: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_statement_eq_go_to: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
+      logic_if_statement_none_of_end: 'Se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhum de: <strong>%{values}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.'
+      logic_if_statement_none_of_go_to: 'Se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhum de: <strong>%{values}</strong>, vá para <strong>%{section}</strong> a seguir.'
+      logic_if_statement_present_end: Se você respondeu “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_statement_present_go_to: Se você respondeu “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
       logic_no_further_questions: Com base em suas respostas, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_number_first_that_applies: Para a Pergunta %{question}, siga apenas a primeira destas instruções que corresponda à sua resposta.
       logic_section: Seção %{letter}
@@ -213,6 +222,12 @@ pt-BR:
       logic_show_question_if_number_lte: Responda a esta pergunta apenas se a sua resposta para a Pergunta %{question} foi <strong>%{value}</strong> ou menos.
       logic_show_question_if_one_of: 'Responda a esta pergunta apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
       logic_show_question_if_present: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}.
+      logic_show_question_if_statement_absent: Responda a esta pergunta apenas se você <strong>não</strong> respondeu “%{statement}” na Pergunta %{question}.
+      logic_show_question_if_statement_answered_option: Responda a esta pergunta apenas se você respondeu <strong>%{option}</strong> para “%{statement}” na Pergunta %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Responda a esta pergunta apenas se você respondeu “%{statement}” na Pergunta %{question}, mas <strong>não</strong> com <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Responda a esta pergunta apenas se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhuma de: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Responda a esta pergunta apenas se a sua resposta para “%{statement}” na Pergunta %{question} foi uma de: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Responda a esta pergunta apenas se você respondeu “%{statement}” na Pergunta %{question}.
       logic_show_question_if_ticked_none_of: 'Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Responda a esta pergunta apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
       logic_show_question_if_ticked_other_than_option: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> selecionou <strong>%{option}</strong>.
@@ -229,6 +244,12 @@ pt-BR:
       logic_show_section_if_number_lte: Preencha esta seção apenas se a sua resposta à Pergunta %{question} tiver sido <strong>%{value}</strong> ou menos.
       logic_show_section_if_one_of: 'Preencha esta seção apenas se a sua resposta para a Pergunta %{question} foi uma destas: <strong>%{options}</strong>.'
       logic_show_section_if_present: Preencha esta seção apenas se você respondeu à Pergunta %{question}.
+      logic_show_section_if_statement_absent: Preencha esta seção apenas se você <strong>não</strong> respondeu “%{statement}” na Pergunta %{question}.
+      logic_show_section_if_statement_answered_option: Preencha esta seção apenas se você respondeu <strong>%{option}</strong> para “%{statement}” na Pergunta %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Preencha esta seção apenas se você respondeu “%{statement}” na Pergunta %{question}, mas <strong>não</strong> com <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Preencha esta seção apenas se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhuma de: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Preencha esta seção apenas se a sua resposta para “%{statement}” na Pergunta %{question} foi uma de: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Preencha esta seção apenas se você respondeu “%{statement}” na Pergunta %{question}.
       logic_show_section_if_ticked_none_of: 'Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Preencha esta seção apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
       logic_show_section_if_ticked_other_than_option: Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> selecionou <strong>%{option}</strong>.

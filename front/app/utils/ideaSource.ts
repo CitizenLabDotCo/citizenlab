@@ -4,6 +4,7 @@ type PopupEntryPoint = 'popup_on_visit' | 'popup_after_action';
 type EntryPoint =
   | PopupEntryPoint
   | 'content_builder_widget'
+  | 'embedded_widget'
   | 'platform'
   | 'direct_link';
 
@@ -13,7 +14,8 @@ export interface IIdeaSource {
 }
 
 // Kept in memory only, so nothing about the visit is stored on the device.
-let landingPath: string | undefined;
+// `landing` is the address the visit started on.
+let landing: URL | undefined;
 let popupEntryPoint: PopupEntryPoint | undefined;
 let invitation: { entryPoint: EntryPoint; surveyPath: string } | undefined;
 
@@ -22,7 +24,7 @@ const normalizePath = (pathname: string) =>
 
 // Must run when the app starts, before the router moves away from the first page.
 export const captureLanding = () => {
-  landingPath = normalizePath(window.location.pathname);
+  landing = new URL(window.location.href);
 };
 
 export const notePopupShown = (entryPoint: PopupEntryPoint) => {
@@ -71,10 +73,18 @@ export const getIdeaSource = (pathname: string): IIdeaSource => {
     };
   }
 
+  const landedHere = !!landing && normalizePath(landing.pathname) === path;
+  // The links of a widget on another website carry this tag.
+  const fromWidget = landing?.searchParams.get('utm_source') === 'widget';
+
+  if (!landedHere) {
+    return { entry_point: 'platform', referrer_domain: referrerDomain };
+  }
+
   return {
     // A survey opened in a new tab from a page of the platform also counts as a
     // direct link: our pages send no referrer, so it cannot be told apart.
-    entry_point: landingPath === path ? 'direct_link' : 'platform',
+    entry_point: fromWidget ? 'embedded_widget' : 'direct_link',
     referrer_domain: referrerDomain,
   };
 };

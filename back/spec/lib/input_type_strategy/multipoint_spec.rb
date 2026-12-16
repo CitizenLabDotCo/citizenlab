@@ -45,6 +45,39 @@ RSpec.describe InputTypeStrategy::Multipoint do
       )
     end
 
+    context 'when given a single Point' do
+      where(:value) do
+        [
+          'POINT (4.35 50.85)',
+          { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }
+        ]
+      end
+
+      with_them do
+        it 'stores it as a MultiPoint' do
+          expect(input_type_strategy.normalize_value(value)).to eq(
+            'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85]]
+          )
+        end
+      end
+    end
+
+    context 'when given a Point without a valid position' do
+      where(:value) do
+        [
+          { 'type' => 'Point' },
+          { 'type' => 'Point', 'coordinates' => nil },
+          { 'type' => 'Point', 'coordinates' => [4.35] }
+        ]
+      end
+
+      with_them do
+        it 'leaves it unchanged' do
+          expect(input_type_strategy.normalize_value(value)).to eq value
+        end
+      end
+    end
+
     it 'leaves other values unchanged' do
       geojson = { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85]] }
       expect(input_type_strategy.normalize_value(geojson)).to eq(geojson)

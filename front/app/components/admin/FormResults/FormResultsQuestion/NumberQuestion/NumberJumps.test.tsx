@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ResultUngrouped } from 'api/survey_results/types';
+import { QuestionJump, ResultUngrouped } from 'api/survey_results/types';
 
 import { render, screen } from 'utils/testUtils/rtl';
 
@@ -20,24 +20,41 @@ const result = {
   pageNumber: 1,
   questionNumber: 1,
   numberResponses: [{ answer: 12 }, { answer: 70 }],
-  logic: {
-    answer: {
-      0: { id: 'age_rule_0', op: 'lt', value: 18, nextPageNumber: 3 },
-      1: { id: 'age_rule_1', op: 'gte', value: 64.5, nextPageNumber: 999 },
-      2: { id: 'age_rule_2', op: 'absent', nextPageNumber: 4 },
-    },
-  },
 } as ResultUngrouped;
 
-const logicConfig = {
+const jumps: QuestionJump[] = [
+  {
+    when: { field: 'age', op: 'lt', value: 18 },
+    goto: 'page-3',
+    nextPageNumber: 3,
+    numQuestionsSkipped: 1,
+    ref: 'page-1:0',
+  },
+  {
+    when: { field: 'age', op: 'gte', value: 64.5 },
+    goto: 'end',
+    numQuestionsSkipped: 4,
+    ref: 'page-1:1',
+  },
+  {
+    when: { field: 'age', op: 'absent' },
+    goto: 'page-4',
+    nextPageNumber: 4,
+    numQuestionsSkipped: 1,
+    ref: 'page-1:2',
+  },
+];
+
+const logicConfig = (questionJumps: QuestionJump[]) => ({
   toggleLogicIds: jest.fn(),
   filterLogicIds: [],
   isLoading: false,
-};
+  questionJumps: () => questionJumps,
+});
 
 describe('NumberJumps', () => {
   it('lists each rule of the question in order', () => {
-    render(<NumberJumps result={result} logicConfig={logicConfig} />);
+    render(<NumberJumps result={result} logicConfig={logicConfig(jumps)} />);
 
     expect(
       screen
@@ -47,12 +64,7 @@ describe('NumberJumps', () => {
   });
 
   it('shows nothing when the question has no jumps', () => {
-    render(
-      <NumberJumps
-        result={{ ...result, logic: {} }}
-        logicConfig={logicConfig}
-      />
-    );
+    render(<NumberJumps result={result} logicConfig={logicConfig([])} />);
 
     expect(screen.queryByText('Less than 18')).not.toBeInTheDocument();
   });

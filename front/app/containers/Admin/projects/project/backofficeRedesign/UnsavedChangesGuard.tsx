@@ -1,22 +1,13 @@
 import React from 'react';
 
-import alertDialogMessages from 'design-system/AlertDialog/messages';
-import Button from 'design-system/Button';
-import Modal from 'design-system/Modal';
-import Text from 'design-system/Text';
-
-import phaseSetupMessages from 'containers/Admin/projects/project/phaseSetup/messages';
-
 import { usePageSave } from 'components/admin/PageSaveContext';
+import UnsavedChangesModal from 'components/admin/UnsavedChangesModal';
 
-import { useIntl } from 'utils/cl-intl';
 import { useBlocker } from 'utils/router';
 
 import useReturnToPhaseAfterSave from './_shared/useReturnToPhaseAfterSave';
-import messages from './messages';
 
 const UnsavedChangesGuard = () => {
-  const { formatMessage } = useIntl();
   const pageSave = usePageSave();
   const returnToPhaseAfterSave = useReturnToPhaseAfterSave();
   const dirty = !!pageSave?.dirty;
@@ -48,40 +39,15 @@ const UnsavedChangesGuard = () => {
   };
 
   return (
-    <Modal
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen && !pageSave.saving) blocker.reset();
+    <UnsavedChangesModal
+      isSaving={pageSave.saving}
+      onDiscard={() => {
+        pageSave.discardAll();
+        proceed();
       }}
-      isCloseDisabled={pageSave.saving}
-      size={560}
-      title={formatMessage(messages.unsavedChangesTitle)}
-      leadingAction={
-        <Button
-          variant="quiet"
-          isDisabled={pageSave.saving}
-          onPress={() => {
-            pageSave.discardAll();
-            proceed();
-          }}
-        >
-          {formatMessage(messages.discardChanges)}
-        </Button>
-      }
-      secondaryAction={{
-        label: formatMessage(alertDialogMessages.cancel),
-        isDisabled: pageSave.saving,
-      }}
-      primaryAction={{
-        label: formatMessage(phaseSetupMessages.saveChangesLabel),
-        isPending: pageSave.saving,
-        onPress: handleSave,
-      }}
-    >
-      <Text variant="ui" tone="secondary">
-        {formatMessage(messages.unsavedChangesDescription2)}
-      </Text>
-    </Modal>
+      onCancel={blocker.reset}
+      onSave={handleSave}
+    />
   );
 };
 

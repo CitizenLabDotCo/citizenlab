@@ -29,16 +29,4 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.publishRestoreToDraft',
     defaultMessage: 'Restore to draft',
   },
-  unsavedChangesTitle: {
-    id: 'app.containers.Admin.projects.project.unsavedChangesTitle',
-    defaultMessage: 'Unsaved changes',
-  },
-  unsavedChangesDescription2: {
-    id: 'app.containers.Admin.projects.project.unsavedChangesDescription2',
-    defaultMessage: 'You have unsaved changes. Leaving now discards them.',
-  },
-  discardChanges: {
-    id: 'app.containers.Admin.projects.project.discardChanges',
-    defaultMessage: 'Discard changes',
-  },
 });

@@ -50,10 +50,13 @@ module FormLogic
     # on it that needs an answer leaves an `any` rule; any other rule that uses it is dropped as a
     # whole, rather than reinterpreted. A jump to it ends the survey, as it did before.
     def forget_field!(field)
-      FormLogicCondition.where(source_field_id: field.id).includes(:jump, :field_rule).group_by(&:rule).each do |rule, conditions|
-        forget_conditions!(rule, conditions, always_match: conditions.any? { |condition| condition.operator == 'absent' })
-      end
+      forget_answer!(FormLogicCondition.where(source_field_id: field.id))
       FormLogicJump.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
+    end
+
+    # Before a matrix statement is deleted, like a deleted question.
+    def forget_statement!(statement)
+      forget_answer!(FormLogicCondition.where(source_statement_id: statement.id))
     end
 
     # Before an option is deleted, with the semantics of ReferenceWalker.drop_option: the option
@@ -72,6 +75,12 @@ module FormLogic
         false
       end
       dead.map(&:condition).group_by(&:rule).each { |rule, conditions| forget_conditions!(rule, conditions, always_match: false) }
+    end
+
+    def forget_answer!(conditions)
+      conditions.includes(:jump, :field_rule).group_by(&:rule).each do |rule, rule_conditions|
+        forget_conditions!(rule, rule_conditions, always_match: rule_conditions.any? { |condition| condition.operator == 'absent' })
+      end
     end
 
     # Conditions that can never match again are no-ops in an `any` rule that has other conditions.
@@ -109,7 +118,9 @@ module FormLogic
     end
 
     def read_leaf(condition)
-      leaf = { 'field' => condition.source_field_id, 'op' => condition.operator }
+      leaf = { 'field' => condition.source_field_id }
+      leaf['statement'] = condition.source_statement_id if condition.source_statement_id
+      leaf['op'] = condition.operator
       if condition.condition_options.any?
         leaf['value'] = condition.condition_options.map(&:option).sort_by(&:ordering).map(&:id)
       elsif !condition.value.nil?
@@ -174,7 +185,7 @@ module FormLogic
       end
 
       # [match, leaves] for a leaf or a group of leaves; nil when a leaf can't be stored (its
-      # question or all its options are not in the form), which drops the rule.
+      # question, its statement or all its options are not in the form), which drops the rule.
       def flatten(condition)
         match, leaves = if group?(condition)
           key = condition.key?('all') ? 'all' : 'any'
@@ -199,6 +210,7 @@ module FormLogic
       def storable_leaf(leaf)
         source = @fields_by_id[leaf['field']]
         return nil unless source&.question?
+        return nil if leaf.key?('statement') && source.statement_ids.exclude?(leaf['statement'])
         return leaf unless leaf['value'].is_a?(Array) && source.options.any?
 
         option_ids = leaf['value'] & source.option_ids
@@ -213,7 +225,7 @@ module FormLogic
           option_values = leaf['value'].is_a?(Array) && source.options.any?
           condition = rule.conditions.create!(
             position: position, operator: leaf['op'], source_field_id: source.id,
-            value: option_values ? nil : leaf['value']
+            source_statement_id: leaf['statement'], value: option_values ? nil : leaf['value']
           )
           next unless option_values
 

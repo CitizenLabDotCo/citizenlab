@@ -58,7 +58,8 @@
   align-items: center;
   gap: var(--gv-space-2);
   min-height: var(--gv-size-36);
-  padding: 0 var(--gv-space-8);
+  /* 4 above and below a 28 tool is the 36 row; a tool that wraps keeps the same air. */
+  padding: var(--gv-space-4) var(--gv-space-8);
 }
 
 .tools {
@@ -79,7 +80,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--gv-size-32);
+  width: var(--gv-size-28);
   height: var(--gv-size-28);
   border-radius: var(--gv-radius-6);
   cursor: pointer;
@@ -87,11 +88,11 @@
     var(--gv-motion-easing-standard);
 }
 
-/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 32 stays the minimum. */
+/* A text button (no icon drawn yet, or a menu trigger) grows with its text; 28 stays the minimum. */
 .withText {
   gap: var(--gv-space-2);
   width: auto;
-  min-width: var(--gv-size-32);
+  min-width: var(--gv-size-28);
   padding: 0 var(--gv-space-6);
 }
 

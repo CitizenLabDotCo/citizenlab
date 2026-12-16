@@ -91,9 +91,7 @@ describe('Redesigned phase Insights', () => {
       visitInsights();
       cy.get('aside[aria-label="Recommended actions"]').within(() => {
         cy.contains('button', 'Add a report').should('be.visible');
-        cy.contains('button', 'Get an AI analysis summary').should(
-          'be.visible'
-        );
+        cy.contains('button', 'AI analysis').should('be.visible');
         cy.contains('button', 'Export').click();
       });
       cy.contains('Results summary (PDF)').should('be.visible');
@@ -161,7 +159,7 @@ describe('Redesigned phase Insights', () => {
         .and('contain.text', '8');
       cy.contains('No activity counted in this phase').should('not.exist');
       cy.get('aside[aria-label="Recommended actions"]').should('be.visible');
-      cy.contains('button', 'Get an AI analysis summary').should('not.exist');
+      cy.contains('button', 'AI analysis').should('not.exist');
     });
   });
 

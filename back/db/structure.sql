@@ -143,6 +143,7 @@ ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS fk_rails_636c77bdd1;
 ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS fk_rails_617a7ea994;
 ALTER TABLE IF EXISTS ONLY public.analysis_taggings DROP CONSTRAINT IF EXISTS fk_rails_604cfbcd8d;
+ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS fk_rails_6029dce8f3;
 ALTER TABLE IF EXISTS ONLY public.idea_imports DROP CONSTRAINT IF EXISTS fk_rails_5ea1f11fd5;
 ALTER TABLE IF EXISTS ONLY public.ai_assistant_messages DROP CONSTRAINT IF EXISTS fk_rails_5ce890a954;
 ALTER TABLE IF EXISTS ONLY public.form_logic_condition_options DROP CONSTRAINT IF EXISTS fk_rails_5b48015e2a;
@@ -413,6 +414,7 @@ DROP INDEX IF EXISTS public.index_form_logic_jumps_on_page_id_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_jumps_on_form_id;
 DROP INDEX IF EXISTS public.index_form_logic_field_rules_on_form_id;
 DROP INDEX IF EXISTS public.index_form_logic_field_rules_on_field_id_and_action;
+DROP INDEX IF EXISTS public.index_form_logic_conditions_on_source_statement_id;
 DROP INDEX IF EXISTS public.index_form_logic_conditions_on_source_field_id;
 DROP INDEX IF EXISTS public.index_form_logic_conditions_on_jump_id_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_conditions_on_field_rule_id_and_position;
@@ -2992,6 +2994,7 @@ CREATE TABLE public.form_logic_conditions (
     updated_at timestamp(6) without time zone NOT NULL,
     jump_id uuid,
     field_rule_id uuid,
+    source_statement_id uuid,
     CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY (ARRAY[('present'::character varying)::text, ('absent'::character varying)::text, ('eq'::character varying)::text, ('one_of'::character varying)::text, ('none_of'::character varying)::text, ('contains_any'::character varying)::text, ('contains_all'::character varying)::text, ('contains_other_than'::character varying)::text, ('gt'::character varying)::text, ('gte'::character varying)::text, ('lt'::character varying)::text, ('lte'::character varying)::text]))),
     CONSTRAINT form_logic_conditions_parent CHECK (((jump_id IS NULL) <> (field_rule_id IS NULL)))
 );
@@ -8169,6 +8172,13 @@ CREATE INDEX index_form_logic_conditions_on_source_field_id ON public.form_logic
 
 
 --
+-- Name: index_form_logic_conditions_on_source_statement_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_conditions_on_source_statement_id ON public.form_logic_conditions USING btree (source_statement_id);
+
+
+--
 -- Name: index_form_logic_field_rules_on_field_id_and_action; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9131,7 +9141,7 @@ CREATE INDEX index_project_folders_images_on_project_folder_id ON public.project
 -- Name: index_project_images_on_project_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_project_images_on_project_id ON public.project_images USING btree (project_id);
+CREATE UNIQUE INDEX index_project_images_on_project_id ON public.project_images USING btree (project_id);
 
 
 --
@@ -10111,6 +10121,14 @@ ALTER TABLE ONLY public.ai_assistant_messages
 
 ALTER TABLE ONLY public.idea_imports
     ADD CONSTRAINT fk_rails_5ea1f11fd5 FOREIGN KEY (import_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: form_logic_conditions fk_rails_6029dce8f3; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_conditions
+    ADD CONSTRAINT fk_rails_6029dce8f3 FOREIGN KEY (source_statement_id) REFERENCES public.custom_field_matrix_statements(id) ON DELETE RESTRICT;
 
 
 --
@@ -11192,6 +11210,8 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215150000'),
+('20261215120000'),
 ('20261211120000'),
 ('20261210120000'),
 ('20261209160000'),

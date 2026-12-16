@@ -358,9 +358,7 @@ module Surveys
       field_key = additional_text_question_key || field.key
       CustomFieldAnswer.where(custom_field: field, key: field_key)
         .where(answerable_id: inputs(field))
-        # Remove all sequences of one or more whitespace characters (including spaces, newlines, tabs),
-        # then check the result is not empty. TRIM would not handle newlines correctly.
-        .where("regexp_replace(value #>> '{}', '[[:space:]]+', '', 'g') != ''")
+        .with_text
         .pluck(:value)
         .map { { answer: it.to_s } }
         .sort_by { |a| a[:answer] }

@@ -139,7 +139,7 @@ class WebApi::V1::PhasesController < ApplicationController
         exclude_admins_and_moderators: StatisticsRoleExclusion.new.exclude_admins_and_moderators?
       ).generate_results
     else
-      logic_ids = params[:filter_logic_ids].presence || [] # Array of page and option IDs
+      logic_ids = params[:filter_logic_ids].presence || [] # "<page id>:<index>" and "<page id>:next"
       Surveys::ResultsWithLogicGenerator.new(@phase).generate_results(logic_ids:)
     end
 

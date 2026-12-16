@@ -30,6 +30,17 @@ module CraftjsNodeHelpers
     scaffold.merge(content)
   end
 
+  # A custom page graph in its persisted shape: ROOT, the body and the page title (as derived by
+  # ContentBuilder::CustomPageLayoutService for a page with no content) plus the given content
+  # nodes. Content nodes whose parent is the body are listed after the title.
+  def custom_page_craftjs(content = {})
+    scaffold = ContentBuilder::CustomPageLayoutService.new.craftjs_json_for_body({})
+    body_id = ContentBuilder::CustomPageLayoutService::BODY_ID
+    top_level = content.select { |_id, node| node['parent'] == body_id }.keys
+    scaffold[body_id] = scaffold[body_id].merge('nodes' => scaffold[body_id]['nodes'] + top_level)
+    scaffold.merge(content)
+  end
+
   # A homepage graph in its persisted shape: ROOT (a plain `div` canvas) holding the two
   # fixed widgets (HomepageBanner, Projects, marked custom.noDelete) plus any given content
   # nodes. Content nodes whose parent is ROOT are appended to ROOT's `nodes`.

@@ -53,7 +53,6 @@ const ungroupedData: ResultUngrouped = {
   questionNumber: 1,
   pageNumber: 1,
   hidden: false,
-  logic: {},
   answers: [
     {
       answer: 'multiselect_option_1_s2e',
@@ -106,7 +105,6 @@ const groupedData: ResultGrouped = {
   questionNumber: 1,
   pageNumber: 1,
   hidden: false,
-  logic: {},
   answers: [
     {
       answer: 'multiselect_option_1_s2e',

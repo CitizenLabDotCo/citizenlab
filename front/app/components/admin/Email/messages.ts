@@ -111,4 +111,18 @@ export default defineMessages({
     id: 'app.components.Admin.Campaigns.cancel',
     defaultMessage: 'Cancel',
   },
+  sendStillRunning: {
+    id: 'app.components.Admin.Campaigns.sendStillRunning',
+    defaultMessage:
+      'Sending is taking longer than expected, and the email may still be on its way. This page will update when it has been sent. Please check back in a few minutes before trying again.',
+  },
+  sendUnconfirmed: {
+    id: 'app.components.Admin.Campaigns.sendUnconfirmed',
+    defaultMessage:
+      "We couldn't confirm that the email was sent. Reload the page to check before trying again.",
+  },
+  sendFailed: {
+    id: 'app.components.Admin.Campaigns.sendFailed',
+    defaultMessage: 'The email could not be sent. Please try again.',
+  },
 });

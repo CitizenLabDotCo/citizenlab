@@ -309,6 +309,21 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.components.Admin.Campaigns.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.Admin.Campaigns.sendStillRunning": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
+  "app.components.Admin.Campaigns.sendUnconfirmed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:04:50.034563Z",
+    "verified_by": "Jelena"
+  },
   "app.components.Admin.Campaigns.sent": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
@@ -2873,6 +2888,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.components.admin.UnsavedChangesModal.saveChanges": {
+    "state": "verified",
+    "verified_at": "2026-12-15T09:09:40.602946Z",
+    "verified_by": "Jelena"
   },
   "app.components.admin.commonGroundInputManager.title": {
     "state": "verified",
@@ -15094,6 +15114,11 @@
     "verified_at": "2026-10-28T09:59:35.685131Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.resetDataModalDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:05:17.982787Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.resetDataModalTitle": {
     "state": "verified",
     "verified_at": "2026-10-28T09:59:35.685131Z",
@@ -19348,6 +19373,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.AdminPage.Project.confirmation.description2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:05:17.982787Z",
+    "verified_by": "Jelena"
   },
   "app.containers.AdminPage.Project.confirmation.no": {
     "state": "verified",
@@ -27287,6 +27317,166 @@
   "app.containers.admin.content_builder.html_block.label": {
     "state": "verified",
     "verified_at": "2026-06-23T08:26:39.396500Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_comments": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_event_registrations": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_events_held": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_ideas": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_inputs_accepted": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_inputs_with_official_response": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_offline_votes": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_online_votes": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_participants": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_projects_finished": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_projects_open": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_proposals": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variable_survey_responses": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_figures_intro": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_figures_title": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_hint_2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_intro": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_link": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_freshness": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_off": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_text_only": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_typo": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_visible": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_off": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_folder": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_page": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_platform": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_project": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_space": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scopes_intro_2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scopes_title": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
+    "verified_by": "Jelena"
+  },
+  "app.containers.admin.content_builder.html_block.variables_title": {
+    "state": "verified",
+    "verified_at": "2026-12-15T10:33:02.867270Z",
     "verified_by": "Jelena"
   },
   "app.containers.admin.ideaStatuses.all.addIdeaStatus": {

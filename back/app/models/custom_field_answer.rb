@@ -33,6 +33,10 @@ class CustomFieldAnswer < ApplicationRecord
   # companions, which also reference the field.
   scope :main_for, ->(field) { where(custom_field: field, key: field.key) }
 
+  # Answers with text in them. Every run of whitespace is removed before the check:
+  # TRIM would keep an answer of only newlines or tabs.
+  scope :with_text, -> { where("regexp_replace(custom_field_answers.value #>> '{}', '[[:space:]]+', '', 'g') != ''") }
+
   # One row per chosen option, for single and multiple choice answers alike.
   scope :per_selection, lambda {
     joins(<<~SQL.squish)

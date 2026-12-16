@@ -9,7 +9,7 @@ type RuleParams = { if: string | number; goto: string };
 type FieldParams = Record<string, unknown>;
 
 export type SavedJump = {
-  when: { field: string; op: string; value?: unknown };
+  when: { field: string; statement?: string; op: string; value?: unknown };
   goto: string;
 };
 export type SavedLogic = {

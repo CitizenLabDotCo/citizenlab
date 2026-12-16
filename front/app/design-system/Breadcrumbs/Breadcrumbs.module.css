@@ -25,8 +25,11 @@
   max-width: 100%;
 }
 
+/* 60% of the bar the breadcrumbs sit in (the nearest inline-size container),
+   not of the list: the list is only as wide as its names, so a short parent
+   name would cut a current name that fits. */
 .breadcrumb[data-current]:not(:first-child) {
-  max-width: 60%;
+  max-width: 60cqi;
 }
 
 .text,

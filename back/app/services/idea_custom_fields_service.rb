@@ -133,10 +133,11 @@ class IdeaCustomFieldsService
       end
       copied_field.options = copied_options
 
-      # Duplicate statements
+      # Duplicate statements with a new id, which the copied logic points to
       copied_field.matrix_statements = field.matrix_statements.map do |statement|
         copied_statement = statement.dup
         copied_statement.id = SecureRandom.uuid
+        logic_id_map[statement.id] = copied_statement.id
         copied_statement
       end
 

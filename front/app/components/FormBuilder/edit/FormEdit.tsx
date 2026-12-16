@@ -60,6 +60,7 @@ import { ResolvedFormBuilderConfig } from '../utils';
 import {
   followNewQuestionId,
   pageOf,
+  pruneJumps,
   removeLogicTargeting,
   sortJumpsFarthestFirst,
   tidyLogic,
@@ -97,6 +98,10 @@ import {
 } from './validation';
 
 const VALIDATION_DELAY_MS = 300;
+
+// Drops what the logic uses that is no longer in the form, after every change.
+const pruneLogic = (fields: IFlatCustomField[]) =>
+  pruneJumps(pruneDisplayConditions(fields));
 
 type FormEditProps = {
   initialFields: IFlatCustomField[];
@@ -324,10 +329,10 @@ const FormEdit = ({
         ...field,
         ...(typeof change === 'function' ? change(field) : change),
       }));
-      // A changed type gives a question a new id, and options can be deleted:
-      // display conditions that use them go too, except those that still mean
-      // the same for the new type (followNewDisplaySource).
-      return pruneDisplayConditions(
+      // A changed type gives a question a new id, and options and statements
+      // can be deleted: logic that uses them goes too, except what still means
+      // the same for the new type (followNewQuestionId, followNewDisplaySource).
+      return pruneLogic(
         idChanged
           ? followNewDisplaySource(
               followNewQuestionId(updated, id, newId),
@@ -348,14 +353,14 @@ const FormEdit = ({
     () => ({
       onEdit: select,
       onDelete: (id) => {
-        setFields((fields) => pruneDisplayConditions(deleteField(fields, id)));
+        setFields((fields) => pruneLogic(deleteField(fields, id)));
         setPanel((current) => closeIfSelected(current, id));
       },
       onDeletePageAndLogic: (id) => {
         setFields((fields) => {
           const page = fields.find((field) => field.id === id);
           if (!page) return fields;
-          return pruneDisplayConditions(
+          return pruneLogic(
             deleteField(removeLogicTargeting(fields, page), id)
           );
         });

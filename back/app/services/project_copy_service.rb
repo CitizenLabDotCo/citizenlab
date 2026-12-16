@@ -286,7 +286,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   def yml_custom_field_statements(shift_timestamps: 0)
     custom_form_ids = ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
     CustomFieldMatrixStatement.where(custom_field: CustomField.where(resource: custom_form_ids)).map do |statement|
-      {
+      yml_statement = {
         'custom_field_ref' => lookup_ref(statement.custom_field_id, :custom_field),
         'title_multiloc' => statement.title_multiloc,
         'key' => statement.key,
@@ -294,6 +294,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'created_at' => shift_timestamp(statement.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(statement.updated_at, shift_timestamps)&.iso8601
       }
+      store_ref yml_statement, statement.id, :custom_field_matrix_statement
+      yml_statement
     end
   end
 
@@ -350,6 +352,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'position' => condition.position,
         'operator' => condition.operator,
         'source_field_ref' => lookup_ref(condition.source_field_id, :custom_field),
+        'source_statement_ref' => lookup_ref(condition.source_statement_id, :custom_field_matrix_statement),
         'value' => condition.value,
         'created_at' => shift_timestamp(condition.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(condition.updated_at, shift_timestamps)&.iso8601
@@ -414,6 +417,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     [yml_project]
   end
 
+  # Exports the project's card image, if its file is still there.
   def yml_project_images(shift_timestamps: 0)
     @project.project_images.filter_map do |p|
       image_url = exportable_image_url(p.image)
@@ -424,7 +428,6 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'project_ref' => lookup_ref(p.project_id, :project),
         'remote_image_url' => image_url,
         'alt_text_multiloc' => p.alt_text_multiloc,
-        'ordering' => p.ordering,
         'created_at' => shift_timestamp(p.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(p.updated_at, shift_timestamps)&.iso8601
       }

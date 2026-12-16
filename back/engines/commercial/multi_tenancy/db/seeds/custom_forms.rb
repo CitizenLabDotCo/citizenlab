@@ -33,7 +33,9 @@ module MultiTenancy
 
         CustomField.create!(
           resource: custom_form,
-          input_type: 'point',
+          input_type: 'multipoint',
+          select_count_enabled: true,
+          maximum_select_count: 1,
           title_multiloc: { 'en' => 'Where do you want a new bike park?' },
           description_multiloc: { 'en' => 'Click on the map to indicate your preferred location' },
           required: false

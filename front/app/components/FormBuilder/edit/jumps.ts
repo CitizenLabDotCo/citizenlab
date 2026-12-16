@@ -3,7 +3,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
 import {
   NUMBER_OPERATORS,
-  isLeaf,
+  isMatrix,
   isMultipleChoice,
   isNumber,
   isNumberQuestion,
@@ -12,6 +12,7 @@ import {
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 
+import { isLeaf, usesOnly } from 'utils/formLogic/conditions';
 import { Answers, Jump, Leaf, Operator } from 'utils/formLogic/types';
 import { matches } from 'utils/formLogic/walkSurvey';
 
@@ -69,7 +70,10 @@ export const jumpOperators = (source: IFlatCustomField): Operator[] => {
   if (isMultipleChoice(source)) {
     return ['contains_any', 'contains_other_than', ...answered];
   }
-  if (isScale(source)) return ['eq', 'none_of', ...answered];
+  // A required matrix needs every statement answered.
+  if (isScale(source) || isMatrix(source)) {
+    return ['eq', 'none_of', ...answered];
+  }
   // Number rules can overlap; the first matching rule wins, and an "is
   // answered" rule after them covers any other answer.
   if (isNumberQuestion(source)) return [...NUMBER_OPERATORS, ...answered];
@@ -82,14 +86,22 @@ export const takesSeveralValues = (op: Operator) =>
 
 // The condition for a question and operator, with the first answer when the
 // operator needs answers, so it is complete right away. A comparison on a
-// number question starts without a number: there is no sensible default.
-export const leafFor = (source: IFlatCustomField, op: Operator): Leaf => {
-  if (!takesValues(op) || isNumberQuestion(source)) {
-    return { field: source.id, op };
+// number question starts without a number: there is no sensible default. A
+// condition on a matrix is on the given statement, or its first.
+export const leafFor = (
+  source: IFlatCustomField,
+  op: Operator,
+  statement?: string
+): Leaf => {
+  const leaf: Leaf = { field: source.id, op };
+  if (isMatrix(source)) {
+    leaf.statement = statement ?? source.matrix_statements?.at(0)?.id;
   }
+  if (!takesValues(op) || isNumberQuestion(source)) return leaf;
+
   const first = sourceValues(source).at(0)?.value;
-  if (first === undefined) return { field: source.id, op, value: [] };
-  return { field: source.id, op, value: op === 'eq' ? first : [first] };
+  if (first === undefined) return { ...leaf, value: [] };
+  return { ...leaf, value: op === 'eq' ? first : [first] };
 };
 
 // The answers of a condition, as a list.
@@ -149,7 +161,7 @@ export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
   shownTarget(fields, jump.goto);
 
 export const usesQuestion = (jump: Jump, questionId: string) =>
-  isLeaf(jump.when) && jump.when.field === questionId;
+  usesOnly(jump.when, questionId);
 
 // Numbers that tell whether two number conditions can both match: if any
 // number matches both, so does one of these. The answers matching a
@@ -179,13 +191,16 @@ const possibleAnswers = (
 };
 
 // Whether one respondent can match both conditions. Conditions on different
-// questions always can.
+// questions, or different statements of a matrix, always can.
 const overlap = (fields: IFlatCustomField[], a: Leaf, b: Leaf) => {
-  if (a.field !== b.field) return true;
+  if (a.field !== b.field || a.statement !== b.statement) return true;
   const source = fields.find((field) => field.id === a.field);
   if (!source) return false;
+  const { statement } = a;
   return possibleAnswers(source, [a, b]).some((answer) => {
-    const answers: Answers = { [a.field]: answer };
+    const answers: Answers = {
+      [a.field]: statement === undefined ? answer : { [statement]: answer },
+    };
     return matches(a, answers) && matches(b, answers);
   });
 };

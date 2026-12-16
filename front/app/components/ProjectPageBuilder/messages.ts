@@ -22,4 +22,14 @@ export default defineMessages({
     id: 'app.containers.ProjectPageBuilder.editableContent',
     defaultMessage: 'Editable content',
   },
+  cannotSaveWithErrors: {
+    id: 'app.containers.ProjectPageBuilder.cannotSaveWithErrors',
+    defaultMessage:
+      "This page has errors, so your changes can't be saved. Fix the errors first, or discard your changes.",
+  },
+  cannotSaveWhileUploading: {
+    id: 'app.containers.ProjectPageBuilder.cannotSaveWhileUploading',
+    defaultMessage:
+      "An image is still uploading, so your changes can't be saved yet. Wait for the upload to finish, or discard your changes.",
+  },
 });

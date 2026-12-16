@@ -1,6 +1,6 @@
 import { ImageSizes } from 'typings';
 
-import { OptionLogic } from 'api/survey_results/types';
+import { ResultTarget } from 'api/survey_results/types';
 
 export type Answer = {
   label: string;
@@ -9,7 +9,7 @@ export type Answer = {
   percentage: number;
   bars: Bar[];
   logicFilterId: string | null;
-  logic?: OptionLogic;
+  logic?: ResultTarget;
 };
 
 export type Bar = {
