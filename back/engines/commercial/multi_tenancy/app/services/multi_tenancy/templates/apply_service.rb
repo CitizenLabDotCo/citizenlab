@@ -9,7 +9,7 @@ module MultiTenancy
         internal_template_dir: Rails.root.join('config/tenant_templates'),
         tenant_bucket: ENV.fetch('AWS_S3_BUCKET', nil),
         template_bucket: ENV.fetch('TEMPLATE_BUCKET', nil),
-        tenant_s3_client: Aws::S3::Client.new,
+        tenant_s3_client: nil,
         template_s3_client: MultiTenancy::Templates::Utils.s3_client
       )
         @internal_template_dir = internal_template_dir
@@ -54,6 +54,11 @@ module MultiTenancy
 
       private
 
+      # Only needed to copy the uploads of external templates, so it is built on demand.
+      def tenant_s3_client
+        @tenant_s3_client ||= Aws::S3::Client.new
+      end
+
       def s3_utils
         @s3_utils ||= Aws::S3::Utils.new
       end
@@ -73,7 +78,7 @@ module MultiTenancy
           template_bucket,
           @template_s3_client,
           tenant_bucket,
-          dest_s3_client: @tenant_s3_client,
+          dest_s3_client: tenant_s3_client,
           prefix: uploads_prefix,
           copy_args: { acl: 'public-read' },
           num_threads: num_threads

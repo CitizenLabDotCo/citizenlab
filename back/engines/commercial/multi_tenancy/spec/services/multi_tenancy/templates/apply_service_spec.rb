@@ -28,6 +28,27 @@ describe MultiTenancy::Templates::ApplyService do
         end
       end
     end
+
+    MultiTenancy::Templates::Utils.new.internal_template_names.map do |template_name|
+      it "does not report content decoding errors to Sentry when applying '#{template_name}' template" do
+        template_utils = MultiTenancy::Templates::Utils.new
+        locales = template_utils.required_locales(template_name)
+        locales = ['en'] if locales.blank?
+
+        tenant_name = template_name.tr('._', '-')
+        tenant = create(:tenant, name: tenant_name, host: "#{tenant_name}.localhost", locales: locales, lifecycle: 'active')
+
+        reported_errors = []
+        allow(Sentry).to receive(:capture_exception) do |error, *|
+          reported_errors << "#{error.class}: #{error.message} #{error.try(:parse_errors)&.map(&:to_s)}"
+        end
+
+        internal_service = described_class.new(tenant_s3_client: nil, template_s3_client: nil)
+        tenant.switch { internal_service.apply(template_name) }
+
+        expect(reported_errors).to be_empty
+      end
+    end
   end
 
   describe '#apply_internal_template' do
