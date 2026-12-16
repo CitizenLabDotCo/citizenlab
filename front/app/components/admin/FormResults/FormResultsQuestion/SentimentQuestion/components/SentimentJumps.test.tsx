@@ -34,7 +34,7 @@ const result = {
 
 const jumps: QuestionJump[] = [
   {
-    when: { field: 'mood', op: 'eq', value: 1 },
+    when: { field: 'mood', op: 'one_of', value: [1] },
     goto: 'page-3',
     nextPageNumber: 3,
     numQuestionsSkipped: 2,

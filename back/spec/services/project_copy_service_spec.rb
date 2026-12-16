@@ -170,14 +170,14 @@ describe ProjectCopyService do
       matrix = create(:custom_field_matrix_linear_scale, resource: form)
       create(:custom_field_page, resource: form)
       create(:custom_field_form_end_page, resource: form)
-      store_field_logic(page1, { 'jumps' => [statement_jump(matrix.matrix_statements.last, :eq, 2, goto: 'end')] })
+      store_field_logic(page1, { 'jumps' => [statement_jump(matrix.matrix_statements.last, :one_of, [2], goto: 'end')] })
 
       copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
 
       copied_page1, copied_matrix = copied_project.phases.first.custom_form.custom_fields.to_a
       copied_statement = copied_matrix.matrix_statements.find_by!(key: matrix.matrix_statements.last.key)
       expect(copied_statement.id).not_to eq matrix.matrix_statements.last.id
-      expect(copied_page1.logic).to eq({ 'jumps' => [statement_jump(copied_statement, :eq, 2, goto: 'end')] })
+      expect(copied_page1.logic).to eq({ 'jumps' => [statement_jump(copied_statement, :one_of, [2], goto: 'end')] })
     end
 
     describe 'point fields' do

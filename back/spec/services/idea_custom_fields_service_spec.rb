@@ -401,7 +401,7 @@ describe IdeaCustomFieldsService do
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
       store_field_logic(page1, { 'jumps' => [
-        jump(scale_field, :eq, 2, goto: page2),
+        jump(scale_field, :one_of, [2], goto: page2),
         jump(scale_field, :present, goto: page2),
         jump(scale_field, :absent, goto: page2)
       ] })
@@ -409,11 +409,11 @@ describe IdeaCustomFieldsService do
       fields = service.duplicate_all_fields
 
       expect(fields[0].logic).to eq({ 'jumps' => [
-        jump(fields[1], :eq, 2, goto: fields[2]),
+        jump(fields[1], :one_of, [2], goto: fields[2]),
         jump(fields[1], :present, goto: fields[2]),
         jump(fields[1], :absent, goto: fields[2])
       ] })
-      expect(page1.reload.logic['jumps'].first['when']['value']).to eq 2
+      expect(page1.reload.logic['jumps'].first['when']['value']).to eq [2]
     end
 
     it 'keeps jumps to the end' do

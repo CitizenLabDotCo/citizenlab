@@ -33,7 +33,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'gives questions no logic of their own' do
-      store_field_logic(page_field, { 'jumps' => [jump(linear_scale_field, :eq, 2, goto: mid_page_field2)] })
+      store_field_logic(page_field, { 'jumps' => [jump(linear_scale_field, :one_of, [2], goto: mid_page_field2)] })
 
       results = generator.generate_results[:results]
 
@@ -95,7 +95,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       it 'gives the jumps of a page in order, with their conditions and where they lead' do
         store_field_logic(mid_page_field1, { 'next' => last_page_field.id })
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
+          jump(linear_scale_field, :one_of, [2], goto: mid_page_field2),
           jump(linear_scale_field, :absent, goto: last_page_field)
         ] })
 
@@ -104,7 +104,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(results[result_index(page_field)][:logic]).to eq({
           jumps: [
             {
-              when: { 'field' => linear_scale_field.id, 'op' => 'eq', 'value' => 2 },
+              when: { 'field' => linear_scale_field.id, 'op' => 'one_of', 'value' => [2] },
               goto: mid_page_field2.id, nextPageNumber: 3, numQuestionsSkipped: 3
             },
             {
@@ -125,8 +125,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
       it 'counts the responses that saw each question' do
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 3, goto: mid_page_field2),
-          jump(linear_scale_field, :eq, 4, goto: last_page_field)
+          jump(linear_scale_field, :one_of, [3], goto: mid_page_field2),
+          jump(linear_scale_field, :one_of, [4], goto: last_page_field)
         ] })
 
         results = generator.generate_results[:results]
@@ -165,8 +165,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
       it 'hides what a jump skips when it is filtered on' do
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 2, goto: last_page_field),
-          jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
+          jump(linear_scale_field, :one_of, [2], goto: last_page_field),
+          jump(linear_scale_field, :one_of, [3], goto: mid_page_field2)
         ] })
 
         results = generator.generate_results(logic_ids: ["#{page_field.id}:1"])[:results]
@@ -288,7 +288,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     it 'identifies which fields were seen per response when there is linear scale logic' do
       store_field_logic(page2, { 'jumps' => [
-        jump(page2_linear_scale, :eq, 1, goto: page4)
+        jump(page2_linear_scale, :one_of, [1], goto: page4)
       ] })
 
       responses = generator.send(:seen_field_responses)

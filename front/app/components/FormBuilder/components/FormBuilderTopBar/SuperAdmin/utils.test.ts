@@ -36,7 +36,10 @@ const pageTwo = makeCustomField({
   input_type: 'page',
   logic: {
     jumps: [
-      { when: { field: 'scale-q', op: 'eq', value: 3 }, goto: 'page-end' },
+      {
+        when: { field: 'scale-q', op: 'one_of', value: [3] },
+        goto: 'page-end',
+      },
     ],
   },
 });
@@ -95,7 +98,7 @@ describe('replaceIdsWithNewUuids', () => {
     expect(result[2].logic).toEqual({
       jumps: [
         {
-          when: { field: idAt(result, 3), op: 'eq', value: 3 },
+          when: { field: idAt(result, 3), op: 'one_of', value: [3] },
           goto: idAt(result, 5),
         },
       ],
