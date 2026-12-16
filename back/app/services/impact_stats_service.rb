@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# The figures the Impact stats widget shows to any visitor. FIGURES is the full list of
-# what may be shown: only counts, and only over the projects any visitor may see, so
-# adding a figure here makes it public on every platform with themed widgets on.
+# The figures that widgets and the HTML block variables show to any visitor.
+# FIGURES is the full list of what may be shown: only counts, and only over the projects
+# any visitor may see, so adding a figure here makes it public on every platform that has
+# not switched impact_stats off (it is on by default).
 #
 # A scope is the whole platform, or one project, folder or space. The cached answers of a
 # scope serve every caller, so the service takes no user. A project or folder a visitor
