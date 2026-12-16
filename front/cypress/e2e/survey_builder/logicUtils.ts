@@ -337,3 +337,47 @@ export const pickSentiment = (value: number) => {
 export const goToPreviousPage = () => {
   cy.dataCy('e2e-previous-page').click();
 };
+
+// Drags a question into the middle of a page of the builder. A late
+// custom_fields refetch can make the form builder drop the drag (see
+// addSurveyField in utils.ts), so it is tried again until the question is on
+// the page.
+export const moveQuestionToPage = (
+  survey: LogicSurvey,
+  question: string,
+  pageTitle: string
+) => {
+  const questionId = fieldByTitle(survey.fields, question).id;
+  const pageKey = fieldByTitle(survey.fields, pageTitle).attributes.key;
+  const target = `[data-cy="e2e-page-drop-${pageKey}"]`;
+  const attemptDrag = (attemptsLeft: number) => {
+    cy.dragToolboxItemTo(`[data-rfd-draggable-id="${questionId}"]`, target);
+    cy.wait(500);
+    cy.get(target).then(($page) => {
+      if ($page.find(`[data-rfd-draggable-id="${questionId}"]`).length === 0) {
+        expect(
+          attemptsLeft,
+          'drag attempts before the question moved'
+        ).to.be.greaterThan(0);
+        attemptDrag(attemptsLeft - 1);
+      }
+    });
+  };
+  attemptDrag(4);
+};
+
+export const saveSurveyBuilder = (survey: LogicSurvey) => {
+  cy.intercept(
+    'PATCH',
+    `/web_api/v1/phases/${survey.phaseId}/custom_fields/update_all`
+  ).as('saveFields');
+  cy.get('form').submit();
+  cy.wait('@saveFields').its('response.statusCode').should('eq', 200);
+};
+
+// The survey's fields as saved now.
+export const savedFields = (survey: LogicSurvey) =>
+  adminRequest<CustomFieldsResponse>({
+    method: 'GET',
+    url: `web_api/v1/phases/${survey.phaseId}/custom_fields`,
+  }).then((response) => response.body);
