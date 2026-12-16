@@ -11,7 +11,6 @@ module FormLogic
     LEAF_KEYS = %w[field statement op value].freeze
     GROUP_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS
-    VALUELESS_OPERATORS = %w[present absent].freeze
 
     def initialize(fields, logic)
       @all_fields = fields.map { |field| Field.wrap(field) }
@@ -144,7 +143,7 @@ module FormLogic
 
     # Returns [code, value] or nil.
     def value_error(source, operator, value)
-      return value.nil? ? nil : [:invalid_value, value] if VALUELESS_OPERATORS.include?(operator)
+      return value.nil? ? nil : [:invalid_value, value] if Conditions.valueless?(operator)
       return list_error(source, value) if OPTION_OPERATORS.include?(operator)
       # Any number a respondent can type: negative, zero or with decimals.
       return Conditions.number?(value) ? nil : [:invalid_value, value] if source.input_type == 'number'

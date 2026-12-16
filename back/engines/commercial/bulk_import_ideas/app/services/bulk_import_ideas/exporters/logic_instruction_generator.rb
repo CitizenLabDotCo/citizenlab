@@ -2,10 +2,10 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
-    # The jump conditions the form builder offers on a number question, each printed as a line.
-    NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
-    # The jump conditions the form builder offers on a matrix statement, each printed as a line.
-    STATEMENT_JUMP_OPERATORS = %w[one_of none_of present absent].freeze
+    # The jump conditions the form builder offers on a number question and on a matrix statement,
+    # each printed as a line.
+    NUMBER_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('number').freeze
+    STATEMENT_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('matrix_linear_scale').freeze
 
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
@@ -166,7 +166,7 @@ module BulkImportIdeas::Exporters
       return statement_condition_sentence(source, leaf, question_num) if leaf.key?('statement')
       return logic_t("logic_condition_number_#{operator}", question: question_num, value: number_label(leaf['value'])) if FormLogic::Conditions.number_comparison?(operator, source.input_type)
       return unless FormLogic::Conditions.builder_operator?(operator, source.input_type)
-      return logic_t("logic_condition_#{operator}", question: question_num) if %w[present absent].include?(operator)
+      return logic_t("logic_condition_#{operator}", question: question_num) if FormLogic::Conditions.valueless?(operator)
 
       labels = Array(leaf['value']).map { |value| value_label(source, value) }
       return if labels.empty? || labels.any?(&:nil?)
@@ -178,7 +178,7 @@ module BulkImportIdeas::Exporters
       statement = statement_title(source, leaf['statement'])
       operator = leaf['op']
       return unless statement && STATEMENT_JUMP_OPERATORS.include?(operator)
-      return logic_t("logic_condition_statement_#{operator}", question: question_num, statement: statement) if %w[present absent].include?(operator)
+      return logic_t("logic_condition_statement_#{operator}", question: question_num, statement: statement) if FormLogic::Conditions.valueless?(operator)
 
       labels = Array(leaf['value']).map { |value| scale_label(source, value) }
       return if labels.empty?
@@ -321,7 +321,7 @@ module BulkImportIdeas::Exporters
       return unless source && question_num && FormLogic::Conditions.builder_operator?(condition['op'], source.input_type)
 
       return statement_display_instruction(subject, source, condition, question_num) if condition.key?('statement')
-      return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
+      return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if FormLogic::Conditions.valueless?(condition['op'])
       if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
         return "<em>#{logic_t("logic_show_#{subject}_if_number_#{condition['op']}", question: question_num, value: number_label(condition['value']))}</em>"
       end
@@ -352,7 +352,7 @@ module BulkImportIdeas::Exporters
       return unless statement
 
       labels = Array(condition['value']).map { |value| scale_label(source, value) }
-      valueless = %w[present absent].include?(condition['op'])
+      valueless = FormLogic::Conditions.valueless?(condition['op'])
       return if labels.empty? && !valueless
 
       variant = valueless ? condition['op'] : display_variant(condition['op'], labels.size, source)

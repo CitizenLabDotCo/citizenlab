@@ -12,6 +12,7 @@ import {
 } from 'components/FormBuilder/displayConditions';
 
 import { isLeaf, leaves } from 'utils/formLogic/conditions';
+import { LIST_OPERATORS } from 'utils/formLogic/operators';
 import {
   Answers,
   Condition,
@@ -106,13 +107,10 @@ export const leafValues = (leaf: Leaf): (string | number)[] => {
   );
 };
 
-// Operators that compare the answer with a single value rather than a list.
-const SINGLE_VALUE_OPERATORS: Operator[] = ['eq', 'gt', 'gte', 'lt', 'lte'];
-
 export const withValues = (leaf: Leaf, values: (string | number)[]): Leaf =>
-  SINGLE_VALUE_OPERATORS.includes(leaf.op)
-    ? { ...leaf, value: values.at(0) }
-    : { ...leaf, value: values };
+  LIST_OPERATORS.includes(leaf.op)
+    ? { ...leaf, value: values }
+    : { ...leaf, value: values.at(0) };
 
 // The pages a jump from the page can go to: the pages after it, the end page
 // last.

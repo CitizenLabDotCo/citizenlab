@@ -4,32 +4,30 @@ require 'rails_helper'
 
 RSpec.describe InputTypeStrategy::Base do
   describe '#logic_operators' do
-    choice = %w[one_of none_of present absent]
-    multiple_choice = %w[contains_any contains_all none_of contains_other_than present absent]
-    scale = %w[eq one_of none_of gt gte lt lte present absent]
-    expected = {
-      'select' => choice,
-      'multiselect' => multiple_choice,
-      'multiselect_image' => multiple_choice,
-      'linear_scale' => scale,
-      'rating' => scale,
-      'sentiment_linear_scale' => scale,
-      'matrix_linear_scale' => scale,
-      'number' => %w[eq gt gte lt lte present absent],
-      'page' => [],
-      'checkbox' => []
-    }
+    definition = FormLogic::Conditions::DEFINITION
+    input_types = Rails.root.glob('lib/input_type_strategy/*.rb').map { |file| File.basename(file, '.rb') }.excluding('base')
 
-    Rails.root.glob('lib/input_type_strategy/*.rb').map { |file| File.basename(file, '.rb') }.excluding('base').each do |input_type|
-      it "is #{expected.fetch(input_type, %w[present absent]).inspect} for #{input_type}" do
-        strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(nil)
-
-        expect(strategy.logic_operators).to eq(expected.fetch(input_type, %w[present absent]))
-      end
+    it "reads the operators of the strategy's input type from operators.json" do
+      expect(InputTypeStrategy::Select.new(nil).logic_operators).to eq(%w[one_of none_of present absent])
+      expect(InputTypeStrategy::Page.new(nil).logic_operators).to eq([])
+      expect(InputTypeStrategy::Text.new(nil).logic_operators).to eq(definition['other_input_types'])
     end
 
-    it 'only uses operators the walker knows' do
-      expect(expected.values.flatten.uniq - FormLogic::Conditions::OPERATORS).to be_empty
+    it 'names only input types that have a strategy, each once' do
+      listed = definition['by_input_type'].flat_map { |group| group['input_types'] }
+
+      expect(listed - input_types).to be_empty
+      expect(listed).to eq(listed.uniq)
+    end
+
+    it 'uses only operators the engine evaluates' do
+      lists = definition.except('description', 'operators', 'by_input_type').values
+      used = (lists + definition['by_input_type'].pluck('operators')).flatten
+
+      expect(used.uniq - FormLogic::Conditions::OPERATORS).to be_empty
+      FormLogic::Conditions::OPERATORS.each do |operator|
+        expect { FormLogic::Conditions.leaf?(operator, nil, nil) }.not_to raise_error
+      end
     end
   end
 end

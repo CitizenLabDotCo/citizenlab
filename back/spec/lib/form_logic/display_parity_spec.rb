@@ -11,30 +11,6 @@ RSpec.describe FormLogic do
   fields_of = ->(test_case) { test_case['fields'].map { |field| FormLogic::Field.from_h(field) } }
   logic_of = ->(test_case) { test_case['fields'].to_h { |field| [field['id'], field['logic'] || {}] } }
 
-  describe 'display/operators.json' do
-    operators = fixture.call('display/operators')['operators']
-    input_types = Rails.root.glob('lib/input_type_strategy/*.rb').map { |file| File.basename(file, '.rb') }.excluding('base')
-
-    it 'lists every input type' do
-      expect(operators.keys).to match_array(input_types)
-    end
-
-    it 'lets saving accept exactly the operators the builder offers' do
-      expect(FormLogic::Conditions::BUILDER_OPERATORS).to match_array(fixture.call('display/operators')['builder_operators'])
-    end
-
-    it 'lets saving accept exactly the number comparisons the builder offers' do
-      expect(FormLogic::Conditions::BUILDER_NUMBER_OPERATORS).to match_array(fixture.call('display/operators')['builder_number_operators'])
-    end
-
-    operators.each do |input_type, expected|
-      it "#{input_type} supports #{expected.inspect}" do
-        strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(nil)
-        expect(strategy.logic_operators).to eq(expected)
-      end
-    end
-  end
-
   describe 'display/pruning.json' do
     fixture.call('display/pruning')['cases'].each do |test_case|
       it test_case['description'] do

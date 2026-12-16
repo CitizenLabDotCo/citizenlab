@@ -387,8 +387,11 @@ module IdeaCustomFields
       return true if group?(condition)
       return false unless condition.is_a?(Hash)
 
-      condition['op'] == 'contains_all' ||
-        (%w[one_of contains_any].include?(condition['op']) && condition['value'].is_a?(Array) && condition['value'].size > 1)
+      operator = condition['op']
+      return false unless FormLogic::Conditions::LIST_OPERATORS.include?(operator)
+      return false if FormLogic::Conditions::EXCLUDING_OPERATORS.include?(operator)
+
+      operator == 'contains_all' || (condition['value'].is_a?(Array) && condition['value'].size > 1)
     end
 
     # { field id => [{ error:, path:, value: }] }
