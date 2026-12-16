@@ -9,6 +9,10 @@
 # from a GeoJSON Point into a MultiPoint holding that one position. Nothing else in the widget
 # changes, so readers see the same map.
 #
+# Run this only after single_use:migrate_point_questions_to_multipoint. Saving a report republishes
+# it from its questions as they are, so a question still of the point type would bring the point
+# results back.
+#
 # A widget whose answers are not all Points with a valid position is left as it is and reported.
 # Only the data is written: the widget keeps the date it was published. The report holds counts
 # only: answer coordinates are personal data.
@@ -58,7 +62,8 @@ def rake_20261216_rewrite_unit(tenant, unit, script)
   end
   script.reporter.add_change('point', 'multipoint', context: context.merge(responses: responses.size))
 rescue StandardError => e
-  script.reporter.add_error("#{e.class}: #{e.message}", context: context)
+  # The class only: some database errors quote the whole row, answer coordinates included.
+  script.reporter.add_error(e.class.name, context: context)
 end
 
 # A GeoJSON Point with a position: longitude, latitude and an optional altitude. The same rule as
