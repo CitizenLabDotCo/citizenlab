@@ -76,4 +76,35 @@ describe Insights::VisitsService do
       end
     end
   end
+
+  describe '#visits_by_project_and_referrer_type' do
+    let(:project) { create(:project) }
+    let(:other_project) { create(:project) }
+    let(:google_session) { create(:session, user_id: nil, monthly_user_hash: 'hash_1', referrer: 'https://www.google.com/') }
+    let(:direct_session) { create(:session, user_id: nil, monthly_user_hash: 'hash_2', referrer: nil) }
+
+    before do
+      create(:pageview, session: google_session, project_id: project.id, created_at: '2025-10-10')
+      create(:pageview, session: google_session, project_id: project.id, created_at: '2025-10-11')
+      create(:pageview, session: google_session, project_id: other_project.id, created_at: '2025-10-11')
+      create(:pageview, session: direct_session, project_id: project.id, created_at: '2025-11-05')
+    end
+
+    it 'counts each session once per project, period and referrer type' do
+      service = described_class.new(nil, start_at: '2025-10-01', end_at: '2025-11-30')
+      expect(service.visits_by_project_and_referrer_type('month')).to contain_exactly(
+        { project_id: project.id, date_group: Date.new(2025, 10), referrer_type: 'search_engine', visits: 1, visitors: 1 },
+        { project_id: other_project.id, date_group: Date.new(2025, 10), referrer_type: 'search_engine', visits: 1, visitors: 1 },
+        { project_id: project.id, date_group: Date.new(2025, 11), referrer_type: 'direct_entry', visits: 1, visitors: 1 }
+      )
+    end
+
+    it 'returns rows without a period for resolution all' do
+      service = described_class.new(project.id, start_at: '2025-10-01', end_at: '2025-11-30')
+      expect(service.visits_by_project_and_referrer_type('all')).to contain_exactly(
+        { project_id: project.id, date_group: nil, referrer_type: 'search_engine', visits: 1, visitors: 1 },
+        { project_id: project.id, date_group: nil, referrer_type: 'direct_entry', visits: 1, visitors: 1 }
+      )
+    end
+  end
 end
