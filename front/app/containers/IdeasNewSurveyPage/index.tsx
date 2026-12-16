@@ -95,7 +95,8 @@ const IdeasNewSurveyPage = () => {
 
     if (
       disabledReason === 'inactive_phase' ||
-      disabledReason === 'project_inactive'
+      disabledReason === 'project_inactive' ||
+      disabledReason === 'posting_disabled'
     ) {
       return <SurveyNotActiveNotice project={project.data} />;
     }
