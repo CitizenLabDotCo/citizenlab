@@ -83,7 +83,7 @@ module BulkImportIdeas::Exporters
       return if page.nil?
 
       # The page default goes last: respondents follow it only when no question rule applies.
-      lines = if page.jumps.any? { |jump| group?(jump['when']) || needs_every_option?(jump['when']) }
+      lines = if page.jumps.any? { |jump| group?(jump['when']) || unlisted_by_answer?(jump['when']) }
         rule_logic_instructions(page, field_hashes)
       else
         page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
@@ -121,10 +121,14 @@ module BulkImportIdeas::Exporters
       end
     end
 
-    # Listing which single answer jumps where can't show a condition that needs several options
-    # ticked.
-    def needs_every_option?(leaf)
-      leaf.is_a?(Hash) && leaf['op'] == 'contains_all' && Array(leaf['value']).size > 1
+    # Listing which single answer jumps where can't show a condition that depends on several
+    # options ticked together: all of them ticked, or none of them ticked on a multiple choice
+    # question (ticking one of them as well stops the jump).
+    def unlisted_by_answer?(leaf)
+      return false unless leaf.is_a?(Hash)
+      return Array(leaf['value']).size > 1 if leaf['op'] == 'contains_all'
+
+      leaf['op'] == 'none_of' && @questions[leaf['field']]&.supports_multiple_selection?
     end
 
     # The answers to several questions can't be listed, so on a page with a rule on several
