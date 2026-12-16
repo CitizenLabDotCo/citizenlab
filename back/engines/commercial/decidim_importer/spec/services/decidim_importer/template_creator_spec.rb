@@ -2,6 +2,7 @@
 
 require 'rails_helper'
 require_relative '../../fixtures/decidim_export_fixture'
+require_relative '../../fixtures/sample_data'
 
 RSpec.describe DecidimImporter::TemplateCreator do
   let(:export_root) { DecidimImporter::DecidimExportFixture.csv_root }
@@ -625,6 +626,53 @@ RSpec.describe DecidimImporter::TemplateCreator do
         expect(attachment['attachable_ref']).to be(event)
         expect(template['files/files_project'].find { |fp| fp['file_ref'].equal?(file) }).to be_present
       end
+    end
+  end
+
+  describe '#import (decidim-awesome proposal custom fields)' do
+    let(:process_uid) { DecidimImporter::SampleData.projects.first['uid'] }
+    let(:rows) do
+      fields = ->(*pairs) { pairs.map { |title, value| { 'title' => title, 'value' => value } } }
+      DecidimImporter::SampleData.all.merge(
+        components: [{ 'uid' => 'decidim-component-1', 'type' => 'proposals', 'name' => '{"fr":"Propositions"}',
+                       'decidim_participatory_process' => process_uid, 'published_at' => '2021-01-10',
+                       'previously_published' => 'true' }],
+        proposals: [{
+          'uid' => 'decidim-proposal-1', 'decidim_participatory_process' => process_uid,
+          'decidim_component' => 'decidim-component-1', 'authors' => '["decidim-user-2"]',
+          'title' => '{"fr":"Un banc"}', 'state_token' => 'accepted', 'published_at' => '2021-02-01',
+          'body' => '{"fr":"<strong>Quartier</strong><br/>Centre<br/><br/>"}',
+          'body_custom_fields' => { 'fr' => fields.call(%w[Quartier Centre]) }.to_json,
+          'private_body' => '<strong>Téléphone</strong><br/>0600000000<br/><br/>',
+          'private_body_custom_fields' => fields.call(%w[Téléphone 0600000000]).to_json
+        }]
+      )
+    end
+
+    def import(**options)
+      described_class.new(rows, import_uploads: false, **options).import
+      Idea.find_by!("title_multiloc->>'fr-FR' = ?", 'Un banc')
+    end
+
+    it 'imports the fields as input-form questions answered by the idea, private ones for moderators only' do
+      idea = import
+      form = idea.project.custom_form
+      questions = form.custom_fields.where(input_type: 'multiline_text').order(:ordering)
+
+      expect(questions.map { |q| [q.title_multiloc['fr-FR'], q.answers_visible_to] })
+        .to eq([%w[Quartier public], %w[Téléphone moderators]])
+      expect(form.custom_fields.pluck(:code)).to include('title_multiloc', 'body_multiloc')
+      expect(idea.answer_values_by_key).to include(questions[0].key => 'Centre', questions[1].key => '0600000000')
+      expect(idea.body_multiloc['fr-FR']).to include('Centre')
+      expect(idea.body_multiloc['fr-FR']).not_to include('0600000000')
+    end
+
+    it 'leaves the private fields out when asked to' do
+      idea = import(private_proposal_fields: false)
+
+      expect(idea.project.custom_form.custom_fields.where(input_type: 'multiline_text').pluck(:answers_visible_to))
+        .to eq(['public'])
+      expect(idea.answer_values_by_key.values).not_to include('0600000000')
     end
   end
 

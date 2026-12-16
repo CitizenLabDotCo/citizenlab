@@ -9349,6 +9349,111 @@
     "verified_at": "2026-12-14T14:10:18.293914Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.buildView": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.earlier": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.email": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.eventView": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.exportAllRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.exportRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.externalRegistrations": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.manageView": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noMatchingRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.noRegistrantsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registered": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrant": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantCount": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsExportError": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:11:02.526144Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsLoadError": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:11:02.526144Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.retryRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:21:17.410685Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.searchRegistrants": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.spotsLeft": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.spotsTotal": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.thisWeek": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:04:05.797249Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.acceptedTile": {
     "state": "verified",
     "verified_at": "2026-11-17T10:36:16.750145Z",
@@ -10099,6 +10204,51 @@
     "verified_at": "2026-12-15T13:27:24.423072Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportButton": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportFirst": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.addReportTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.buildFromPastPhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.reportTemplatePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratch": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Phase.startFromScratchDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.VolunteerManager.cause": {
     "state": "verified",
     "verified_at": "2026-12-14T10:42:25.975806Z",
@@ -10469,6 +10619,11 @@
     "verified_at": "2026-10-29T22:16:00.496875Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.event.addDescriptionInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.event.addEndDate": {
     "state": "verified",
     "verified_at": "2026-10-29T22:16:00.496875Z",
@@ -10477,6 +10632,11 @@
   "app.containers.Admin.projects.project.event.addEventName": {
     "state": "verified",
     "verified_at": "2026-10-29T22:16:00.496875Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.event.addEventNameInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.event.address": {
@@ -10547,6 +10707,11 @@
   "app.containers.Admin.projects.project.event.eventSetup": {
     "state": "verified",
     "verified_at": "2026-10-29T22:16:00.496875Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.event.eventTimes": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.event.fromProject": {
@@ -10833,6 +10998,11 @@
     "state": "verified",
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.goToProject": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.groupsNotAdded2": {
     "state": "verified",
@@ -12849,6 +13019,11 @@
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.phaseAddReport": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:59:54.987233Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.phaseDateRange": {
     "state": "verified",
     "verified_at": "2026-11-05T08:40:24.711457Z",
@@ -13288,6 +13463,11 @@
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.saveDemographics": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.saveProjectSetup": {
     "state": "verified",
@@ -19481,8 +19661,8 @@
   },
   "app.containers.AdminPage.ProjectEvents.eventDates": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectEvents.eventImage": {
     "state": "verified",
@@ -19496,8 +19676,8 @@
   },
   "app.containers.AdminPage.ProjectEvents.eventLocation": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-16T13:37:51.597968Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectEvents.exportRegistrants": {
     "state": "verified",

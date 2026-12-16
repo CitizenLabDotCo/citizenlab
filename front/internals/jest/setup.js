@@ -135,7 +135,16 @@ HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
 HTMLCanvasElement.prototype.toDataURL = jest.fn(() => 'data:image/png;base64,');
 
 jest.mock('polished');
-jest.mock('@enzedonline/quill-blot-formatter2');
+// The module itself needs a real browser, but its format registration doesn't.
+// Keep that real so tests get the same align formats as the app.
+jest.mock('@enzedonline/quill-blot-formatter2', () => {
+  const actual = jest.requireActual('@enzedonline/quill-blot-formatter2');
+  const mocked = jest.createMockFromModule(
+    '@enzedonline/quill-blot-formatter2'
+  );
+  mocked.default.registerFormats = actual.default.registerFormats;
+  return mocked;
+});
 jest.mock('history', () => ({
   createBrowserHistory: () => ({
     replace: jest.fn(),
