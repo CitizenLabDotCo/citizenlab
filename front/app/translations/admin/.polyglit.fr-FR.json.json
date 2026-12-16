@@ -9659,6 +9659,11 @@
     "verified_at": "2026-12-15T13:27:24.423072Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:47:36.930883Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputColumn": {
     "state": "verified",
     "verified_at": "2026-10-28T14:54:05.642161Z",

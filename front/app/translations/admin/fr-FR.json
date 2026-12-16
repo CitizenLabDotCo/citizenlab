@@ -1960,7 +1960,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterStatus": "Statut",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.filterTags": "Étiquettes",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importOptions": "Importer des options",
-  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm": "Importer un formulaire papier",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.importPaperForm": "Importer des formulaires",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.inputDisplay": "Mode d'affichage",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.is": "est",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.isAnyOf": "est parmi",
