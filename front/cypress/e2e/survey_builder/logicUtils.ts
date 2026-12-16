@@ -348,8 +348,8 @@ export const moveQuestionToPage = (
   pageTitle: string
 ) => {
   const questionId = fieldByTitle(survey.fields, question).id;
-  const pageKey = fieldByTitle(survey.fields, pageTitle).attributes.key;
-  const target = `[data-cy="e2e-page-drop-${pageKey}"]`;
+  const page = fieldByTitle(survey.fields, pageTitle);
+  const target = `[data-cy="e2e-page-drop-${page.attributes.key || page.id}"]`;
   const attemptDrag = (attemptsLeft: number) => {
     cy.dragToolboxItemTo(`[data-rfd-draggable-id="${questionId}"]`, target);
     cy.wait(500);
