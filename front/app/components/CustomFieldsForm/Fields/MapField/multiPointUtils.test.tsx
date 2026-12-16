@@ -190,7 +190,6 @@ describe('input type predicates', () => {
     expect(isMultiPointInput('multipoint')).toBe(true);
     expect(isMultiPointInput('line')).toBe(true);
     expect(isMultiPointInput('polygon')).toBe(true);
-    expect(isMultiPointInput('point')).toBe(false);
   });
 
   it('does not treat multipoint as a shape, so no line connects its pins', () => {

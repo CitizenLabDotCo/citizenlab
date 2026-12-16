@@ -158,7 +158,6 @@ export function getAdditionalSettings(
           locales={locales}
         />
       );
-    case 'point':
     case 'line':
     case 'polygon':
       return <PointSettings editor={editor} />;

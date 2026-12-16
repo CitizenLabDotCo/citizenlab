@@ -77,8 +77,6 @@ export const getCustomFieldBadgeLabel = (
       return messages.shapefileUpload;
     case 'file_upload':
       return messages.fileUpload;
-    case 'point':
-      return messages.dropPin;
     case 'line':
       return messages.drawRoute;
     case 'polygon':

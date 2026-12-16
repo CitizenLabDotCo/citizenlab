@@ -43,7 +43,7 @@ const MapField = ({
   scrollErrorIntoView,
 }: {
   question: IFlatCustomField & {
-    input_type: 'point' | 'polygon' | 'line' | 'multipoint';
+    input_type: 'polygon' | 'line' | 'multipoint';
   };
   projectId?: string;
   scrollErrorIntoView?: boolean;
@@ -112,19 +112,6 @@ const MapField = ({
   const onMapInit = useCallback((mapView: MapView) => {
     setMapView(mapView);
   }, []);
-
-  // Handler for when single point data changes
-  const handleSinglePointChange = useCallback(
-    (point?: GeoJSON.Point) => {
-      const covertedPoint = convertGeojsonToWKT({ point });
-      setValue(name, covertedPoint.point, {
-        shouldDirty: true,
-        shouldTouch: true,
-        shouldValidate: true,
-      });
-    },
-    [setValue, name]
-  );
 
   const writePinCoordinates = useCallback(
     (coordinates?: number[][]) => {
@@ -244,7 +231,6 @@ const MapField = ({
                 mapConfig={mapConfig}
                 onMapInit={onMapInit}
                 mapView={mapView}
-                handleSinglePointChange={handleSinglePointChange}
                 handleMultiPointChange={handleMultiPointChange}
                 inputType={question.input_type}
                 data={value}
@@ -257,7 +243,6 @@ const MapField = ({
                 inputType={question.input_type}
                 onMapInit={onMapInit}
                 mapView={mapView}
-                handleSinglePointChange={handleSinglePointChange}
                 data={value}
                 handleMultiPointChange={handleMultiPointChange}
                 pinCoordinates={pinCoordinates}

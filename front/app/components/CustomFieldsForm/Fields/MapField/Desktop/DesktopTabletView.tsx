@@ -4,13 +4,10 @@ import Graphic from '@arcgis/core/Graphic';
 import Layer from '@arcgis/core/layers/Layer';
 import MapView from '@arcgis/core/views/MapView';
 import { Box, colors } from '@citizenlab/cl2-component-library';
-import { Point } from 'geojson';
 import { isEmpty } from 'lodash-es';
 import { useTheme } from 'styled-components';
 
 import { IMapConfig } from 'api/map_config/types';
-
-import useLocale from 'hooks/useLocale';
 
 import EsriMap from 'components/EsriMap';
 import MapInteractionToggle, {
@@ -23,10 +20,8 @@ import {
   pinUiElementToTop,
   resetCursor,
 } from 'components/EsriMap/utils';
-import { Option } from 'components/UI/LocationInput';
 
 import InstructionAnimation from '../components/InstructionAnimation';
-import LocationTextInput from '../components/LocationTextInput';
 import PinAddressRows from '../components/PinAddressRows';
 import RemoveAnswerButton from '../components/RemoveAnswerButton';
 import UndoButton from '../components/UndoButton';
@@ -36,7 +31,7 @@ import {
   isMultiPointInput,
   setupPointDrag,
 } from '../multiPointUtils';
-import { clearPointData, handleMapClickPoint } from '../pointUtils';
+import { clearPointData } from '../pointUtils';
 import {
   updateDataAndDisplay,
   getInitialMapCenter,
@@ -49,7 +44,6 @@ type Props = {
   mapLayers?: Layer[];
   onMapInit?: (mapView: MapView) => void;
   mapView?: MapView | null;
-  handleSinglePointChange: (point: GeoJSON.Point | undefined) => void;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
   data: GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon | undefined;
   pinCoordinates: number[][];
@@ -64,7 +58,6 @@ const DesktopView = ({
   mapConfig,
   mapLayers,
   onMapInit,
-  handleSinglePointChange,
   handleMultiPointChange,
   mapView,
   data,
@@ -75,11 +68,6 @@ const DesktopView = ({
   onRemovePin,
 }: Props) => {
   const theme = useTheme();
-  const locale = useLocale();
-  const [address, setAddress] = useState<Option>({
-    value: '',
-    label: '',
-  });
   const isWebMap = !!mapConfig?.data.attributes.esri_web_map_id;
   // TODO: Fix this the next time the file is edited.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -140,16 +128,14 @@ const DesktopView = ({
         data,
         mapView,
         inputType,
-        locale,
         theme,
-        setAddress,
         isMobileOrSmaller: false,
       });
     } else {
       // Clear the map if there is no data
-      clearPointData(mapView, setAddress);
+      clearPointData(mapView);
     }
-  }, [data, inputType, locale, mapView, theme]);
+  }, [data, inputType, mapView, theme]);
 
   // When the user clicks on the map, update the form data (draw mode) or
   // open the ArcGIS-configured popup of the clicked feature (explore mode)
@@ -159,9 +145,7 @@ const DesktopView = ({
         showEsriFeaturePopup({ event, mapView });
         return;
       }
-      if (inputType === 'point') {
-        handleMapClickPoint(event, mapView, handleSinglePointChange);
-      } else if (isMultiPointInput(inputType)) {
+      if (isMultiPointInput(inputType)) {
         handleMapClickMultipoint(
           event,
           mapView,
@@ -170,13 +154,7 @@ const DesktopView = ({
         );
       }
     },
-    [
-      handleMultiPointChange,
-      handleSinglePointChange,
-      inputType,
-      interactionMode,
-      maxPins,
-    ]
+    [handleMultiPointChange, inputType, interactionMode, maxPins]
   );
 
   const onMapHover = useCallback((event: any, mapView: MapView) => {
@@ -194,13 +172,6 @@ const DesktopView = ({
     },
     [mapView]
   );
-
-  // Handle typed address input
-  const handleLocationInputChange = (point: Point | undefined) => {
-    // TODO: Fix this the next time the file is edited.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    inputType === 'point' && handleSinglePointChange?.(point);
-  };
 
   // Attach behaviour for when a user edits a point by dragging it
   useEffect(() => {
@@ -229,14 +200,6 @@ const DesktopView = ({
         mb="8px"
         style={{ cursor: 'pointer' }}
       >
-        {inputType === 'point' && (
-          <Box mb="12px">
-            <LocationTextInput
-              address={address}
-              handlePointChange={handleLocationInputChange}
-            />
-          </Box>
-        )}
         <>
           <EsriMap
             id="e2e-point-control-map"
@@ -244,7 +207,7 @@ const DesktopView = ({
             layers={mapLayers}
             initialData={{
               zoom: Number(mapConfig?.data.attributes.zoom_level),
-              center: getInitialMapCenter(inputType, mapConfig, data),
+              center: getInitialMapCenter(mapConfig),
               showLegend: isWebMap || layerCount > 0,
               showLegendExpanded: false,
               showLayerVisibilityControl: isWebMap || layerCount > 0,

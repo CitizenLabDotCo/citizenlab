@@ -144,11 +144,6 @@ export default defineMessages({
     id: 'app.components.CustomFieldsForm.uploadShapefileInstructions',
     defaultMessage: '* Upload a zip file containing one or more shapefiles.',
   },
-  tapOnMapToAddOrType: {
-    id: 'app.components.CustomFieldsForm.tapOnMapToAddOrType',
-    defaultMessage:
-      'Tap on the map or type an address below to add your answer.',
-  },
   tapOnMapMultipleToAdd: {
     id: 'app.components.CustomFieldsForm.tapOnMapMultipleToAdd3',
     defaultMessage: 'Tap on the map to add your answer.',
@@ -157,19 +152,10 @@ export default defineMessages({
     id: 'app.components.CustomFieldsForm.tapOnMapToAddMultiplePins',
     defaultMessage: 'Tap on the map to add locations.',
   },
-  tapOnFullscreenMapToAddPoint: {
-    id: 'app.components.CustomFieldsForm.tapOnFullscreenMapToAddPoint',
-    defaultMessage: 'Tap on the map to draw.',
-  },
   tapOnFullscreenMapToAdd: {
     id: 'app.components.CustomFieldsForm.tapOnFullscreenMapToAdd4',
     defaultMessage:
       'Tap on the map to draw. Then, drag on points to move them.',
-  },
-  clickOnMapToAddOrType: {
-    id: 'app.components.CustomFieldsForm.clickOnMapToAddOrType',
-    defaultMessage:
-      'Click on the map or type an address below to add your answer.',
   },
   clickOnMapMultipleToAdd: {
     id: 'app.components.CustomFieldsForm.clickOnMapMultipleToAdd3',
@@ -204,17 +190,9 @@ export default defineMessages({
     id: 'app.components.CustomFieldsForm.minimumCoordinates2',
     defaultMessage: 'A minimum of {numPoints} map points is required.',
   },
-  addressInputAriaLabel: {
-    id: 'app.components.CustomFieldsForm.addressInputAriaLabel',
-    defaultMessage: 'Address input',
-  },
   addressInputPlaceholder: {
     id: 'app.components.CustomFieldsForm.addressInputPlaceholder6',
     defaultMessage: 'Enter an address...',
-  },
-  tapToAddAPoint: {
-    id: 'app.components.CustomFieldsForm.tapToAddAPoint',
-    defaultMessage: 'Tap to add a point',
   },
   tapToAddALine: {
     id: 'app.components.CustomFieldsForm.tapToAddALine',
