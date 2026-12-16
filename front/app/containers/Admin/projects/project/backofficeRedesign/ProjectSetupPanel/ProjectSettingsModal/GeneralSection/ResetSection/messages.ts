@@ -13,10 +13,10 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.resetDataModalTitle',
     defaultMessage: 'Reset all participation data?',
   },
-  resetDataModalDescription: {
-    id: 'app.containers.Admin.projects.project.resetDataModalDescription',
+  resetDataModalDescription2: {
+    id: 'app.containers.Admin.projects.project.resetDataModalDescription2',
     defaultMessage:
-      'This permanently deletes all inputs, comments, votes, reactions, survey and poll responses, volunteers and event registrants from this project. This can’t be undone.',
+      'This permanently deletes all inputs in this project, including those posted by admins and managers. It also deletes all comments, votes, reactions, survey and poll responses, volunteers and event registrants. This can’t be undone.',
   },
   resetDataConfirmationWord: {
     id: 'app.containers.Admin.projects.project.resetDataConfirmationWord',
