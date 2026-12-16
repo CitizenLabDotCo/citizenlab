@@ -51,6 +51,13 @@ describe AdminApi::V2::CommunityMonitorCommentsController do
     )
   end
 
+  it 'refuses a request without a quarter' do
+    get path, headers: { 'Authorization' => "Bearer #{token}" }
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body).to eq('error' => { 'code' => 'invalid' })
+  end
+
   it 'refuses a request that it cannot read' do
     read_comments(period: 'this quarter')
 

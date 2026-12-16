@@ -8,7 +8,11 @@ module AdminApi
     PER_PAGE = 20
     PERIOD = /\A(\d{4})-Q([1-4])\z/
     FEELINGS = { 'negative' => %w[1 2], 'neutral' => %w[3], 'positive' => %w[4 5] }.freeze
-    NOT_BLANK = "regexp_replace(custom_field_answers.value #>> '{}', '[[:space:]]+', '', 'g') != ''"
+    # The filters that the dashboard gives the summary it makes by itself for the comments of a quarter.
+    # A summary with another filter (a tag, a search, more quarters) is of something else.
+    SUMMARY_FILTERS = %w[input_follow_up_not_empty input_custom_field_no_empty_values published_at_from published_at_to limit].freeze
+    # A summary names the answers it used by their id, as [id]. The dashboard makes links of them.
+    REFERENCE = /\s?\[?\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\]?,?/
 
     class Refused < StandardError
       attr_reader :code
@@ -19,7 +23,7 @@ module AdminApi
       end
     end
 
-    def initialize(question_id:, period:, feeling: nil, page: nil, phase: CommunityMonitorService.new.phase)
+    def initialize(question_id:, period: nil, feeling: nil, page: nil, phase: CommunityMonitorService.new.phase)
       @phase = phase
       @question_id = question_id
       @period = period.to_s
@@ -55,7 +59,7 @@ module AdminApi
       @comments ||= begin
         scope = CustomFieldAnswer
           .where(custom_field: question, key: "#{question.key}_follow_up", answerable_type: 'Idea', answerable_id: inputs)
-          .where(NOT_BLANK)
+          .with_text
           .joins('INNER JOIN ideas ON ideas.id = custom_field_answers.answerable_id')
           .joins(CustomFieldAnswer.sanitize_sql_array([<<~SQL.squish, question.key]))
             LEFT JOIN custom_field_answers scores ON scores.answerable_id = custom_field_answers.answerable_id
@@ -72,27 +76,32 @@ module AdminApi
       inputs.select(:id)
     end
 
+    # In the time of the platform, as the scores and the health score count an answer.
     def quarter
+      first_day.in_time_zone.beginning_of_day..first_day.end_of_quarter.in_time_zone.end_of_day
+    end
+
+    def first_day
       year, number = @period.match(PERIOD).captures.map(&:to_i)
-      first_day = Date.new(year, (number * 3) - 2, 1)
-      first_day..first_day.end_of_quarter.end_of_day
+      Date.new(year, (number * 3) - 2, 1)
     end
 
     # The newest summary that the dashboard made of the comments of this question in this quarter.
     def summary
-      insight = summary_insights.select { quarter.cover?(it.filters['published_at_from'].to_s.to_date) }.max_by { it.insightable.generated_at || it.insightable.created_at }
+      insight = summary_insights.max_by { it.insightable.generated_at || it.insightable.created_at }
       return nil unless insight
 
       made = insight.insightable
-      { text: made.summary, generated_at: (made.generated_at || made.created_at).utc.iso8601, comments: insight.inputs_ids.to_a.size }
+      { text: made.summary.gsub(REFERENCE, ''), generated_at: (made.generated_at || made.created_at).utc.iso8601, comments: insight.inputs_ids.to_a.size }
     end
 
     def summary_insights
       Analysis::Insight
-        .where(analysis: Analysis::Analysis.where(phase_id: @phase.id, main_custom_field_id: question.id), insightable_type: 'Analysis::Summary')
-        .where("filters->>'input_follow_up_not_empty' = 'true' AND filters ? 'published_at_from'")
-        .includes(:insightable)
-        .select { it.insightable.summary.present? && it.insightable.background_task.state == 'succeeded' }
+        .where(analysis: Analysis::Analysis.where(phase_id: @phase.id, main_custom_field_id: question.id, show_insights: true), insightable_type: 'Analysis::Summary')
+        .where("filters->>'input_follow_up_not_empty' = 'true'")
+        .where('filters @> ?', { published_at_from: first_day.iso8601, published_at_to: first_day.end_of_quarter.iso8601 }.to_json)
+        .includes(insightable: :background_task)
+        .select { (it.filters.keys - SUMMARY_FILTERS).empty? && it.insightable.summary.present? && it.insightable.background_task.state == 'succeeded' }
     end
   end
 end

@@ -69,6 +69,15 @@ describe AdminApi::CommunityMonitorComments do
     end
   end
 
+  it 'takes the quarter in the time of the platform' do
+    answer!(Time.utc(2026, 9, 30, 22, 30), 2, 'Just after midnight in Brussels')
+
+    Time.use_zone('Europe/Brussels') do
+      expect(read[:comments].pluck(:text)).to eq ['Just after midnight in Brussels']
+      expect(read(period: '2026-Q3')[:comments]).to eq []
+    end
+  end
+
   it 'gives one page of 20, and the total' do
     25.times { |day| answer!(Time.utc(2026, 10, day + 1, 12), 3, "Comment #{day + 1}") }
 
@@ -81,9 +90,9 @@ describe AdminApi::CommunityMonitorComments do
   describe 'the summary' do
     let(:analysis) { create(:survey_analysis, phase: phase, main_custom_field: safety) }
 
-    def summary!(from:, text: 'People want more light.', state: 'succeeded', inputs: 2, follow_up: true, **attributes)
+    def summary!(from:, to: nil, text: 'People want more light.', state: 'succeeded', inputs: 2, follow_up: true, more: {}, **attributes)
       task = create(:summarization_task, analysis: analysis, state: state, ended_at: (Time.now if state == 'succeeded'))
-      filters = { published_at_from: from, published_at_to: '2026-12-31' }
+      filters = { published_at_from: from, published_at_to: to || from.to_date.end_of_quarter.iso8601, input_custom_field_no_empty_values: true, **more }
       filters[:input_follow_up_not_empty] = true if follow_up
       create(:summary, summary: text, background_task: task, insight_attributes: { analysis: analysis, filters: filters, inputs_ids: Array.new(inputs) { SecureRandom.uuid } }, **attributes)
     end
@@ -105,10 +114,31 @@ describe AdminApi::CommunityMonitorComments do
 
       expect(read[:summary]).to be_nil
     end
+
+    it 'is not a summary of more than the quarter, nor one with a filter of a person' do
+      summary!(from: '2026-10-01', to: '2027-03-31')
+      summary!(from: '2026-10-01', more: { search: 'light' })
+
+      expect(read[:summary]).to be_nil
+      expect(read(period: '2027-Q1')[:summary]).to be_nil
+    end
+
+    it 'is not there when the insights of the question are hidden on the dashboard' do
+      summary!(from: '2026-10-01')
+      analysis.update!(show_insights: false)
+
+      expect(read[:summary]).to be_nil
+    end
+
+    it 'has no ids of answers in its text' do
+      summary!(from: '2026-10-01', text: 'More light [52247442-b9a9-4a74-a6a1-898e9d6e2da7], and police [0c1d2e3f-b9a9-4a74-a6a1-898e9d6e2da7] 0c1d2e3f-b9a9-4a74-a6a1-898e9d6e2da8.')
+
+      expect(read[:summary][:text]).to eq 'More light and police.'
+    end
   end
 
   where(:arguments) do
-    [[{ period: '2026' }], [{ period: '2026-Q5' }], [{ feeling: 'angry' }], [{ page: '0' }], [{ page: 'two' }]]
+    [[{ period: nil }], [{ period: '2026' }], [{ period: '2026-Q5' }], [{ feeling: 'angry' }], [{ page: '0' }], [{ page: 'two' }]]
   end
 
   with_them do
