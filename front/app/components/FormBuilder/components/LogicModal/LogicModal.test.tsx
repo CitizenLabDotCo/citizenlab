@@ -116,6 +116,38 @@ describe('LogicModal', () => {
     );
   });
 
+  it('sums up a rule on several answers, worded as in display conditions', () => {
+    const carAny: Jump = {
+      when: { field: 'car', op: 'one_of', value: ['car-yes', 'car-no'] },
+      goto: 'p2',
+    };
+    render(<Harness initial={form([carAny])} target={{ pageId: 'p1' }} />);
+
+    expect(
+      screen.getByText('If Do you own a car? is one of Yes or No')
+    ).toBeInTheDocument();
+  });
+
+  it('lets a rule pick several answers', async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness
+        initial={form([carYes])}
+        target={{ pageId: 'p1', questionId: 'car' }}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /Answers/ }));
+    await user.click(await screen.findByRole('option', { name: 'No' }));
+
+    const p1 = latest.find(({ id }) => id === 'p1');
+    expect(p1 && jumpsOf(p1)[0].when).toEqual({
+      field: 'car',
+      op: 'one_of',
+      value: ['car-yes', 'car-no'],
+    });
+  });
+
   it('adds a rule at the end', async () => {
     const user = userEvent.setup();
     render(<Harness initial={form([carYes])} target={{ pageId: 'p1' }} />);
@@ -213,7 +245,9 @@ describe('LogicModal', () => {
       render(<Harness initial={form([both])} target={{ pageId: 'p1' }} />);
 
       expect(
-        screen.getByText('If Do you own a car? is Yes, and 1 more condition')
+        screen.getByText(
+          'If Do you own a car? is one of Yes, and 1 more condition'
+        )
       ).toBeInTheDocument();
     });
 
@@ -270,7 +304,7 @@ describe('LogicModal', () => {
       ...form([]).slice(3),
     ];
     const cleanIsPoor: Jump = {
-      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      when: { field: 'matrix', statement: 'clean', op: 'one_of', value: [1] },
       goto: 'p2',
     };
 
@@ -283,7 +317,7 @@ describe('LogicModal', () => {
       );
 
       expect(
-        screen.getByText('If Your street: Cleanliness is 1 - Very poor')
+        screen.getByText('If Your street: Cleanliness is one of 1 - Very poor')
       ).toBeInTheDocument();
     });
 

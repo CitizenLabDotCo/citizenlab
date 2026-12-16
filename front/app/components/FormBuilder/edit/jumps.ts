@@ -2,17 +2,17 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
 import {
-  NUMBER_OPERATORS,
+  builderOperators,
   isMatrix,
   isMultipleChoice,
   isNumber,
   isNumberQuestion,
-  isScale,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 
 import { isLeaf, leaves } from 'utils/formLogic/conditions';
+import { LIST_OPERATORS } from 'utils/formLogic/operators';
 import {
   Answers,
   Condition,
@@ -26,8 +26,8 @@ import { pageOf, shownTarget, storedTarget } from './logic';
 
 // A page's jumps as the logic modal shows them: an ordered list of rules,
 // each one condition, or all or any of several, on questions of the page, and
-// a target page. The first rule that matches wins. The operators are those saving accepts for a jump
-// (IdeaCustomFields::UpdateAllService::BUILDER_OPERATORS).
+// a target page. The first rule that matches wins. The operators are the
+// same as in display conditions (builderOperators).
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
 
@@ -69,26 +69,13 @@ export const jumpSources = (fields: IFlatCustomField[], pageId: string) =>
     supportsJumps(field, fields, { advancedLogic: true })
   );
 
-export const jumpOperators = (source: IFlatCustomField): Operator[] => {
-  const answered: Operator[] = source.required
-    ? ['present']
-    : ['present', 'absent'];
-  if (isMultipleChoice(source)) {
-    return ['contains_any', 'contains_other_than', ...answered];
-  }
-  // A required matrix needs every statement answered.
-  if (isScale(source) || isMatrix(source)) {
-    return ['eq', 'none_of', ...answered];
-  }
-  // Number rules can overlap; the first matching rule wins, and an "is
-  // answered" rule after them covers any other answer.
-  if (isNumberQuestion(source)) return [...NUMBER_OPERATORS, ...answered];
-  return ['one_of', 'none_of', ...answered];
-};
-
-// Operators that take a list of answers rather than one.
-export const takesSeveralValues = (op: Operator) =>
-  op === 'none_of' || op === 'contains_other_than';
+// The operators of display conditions, without "is not answered" on a
+// required question (on a matrix, every statement is required): saving drops
+// such a jump, like FormLogic::Pruner. A display condition keeps it.
+export const jumpOperators = (source: IFlatCustomField): Operator[] =>
+  builderOperators(source).filter(
+    (op) => !(op === 'absent' && source.required)
+  );
 
 // The condition for a question and operator, with the first answer when the
 // operator needs answers, so it is complete right away. A comparison on a
@@ -106,8 +93,7 @@ export const leafFor = (
   if (!takesValues(op) || isNumberQuestion(source)) return leaf;
 
   const first = sourceValues(source).at(0)?.value;
-  if (first === undefined) return { ...leaf, value: [] };
-  return { ...leaf, value: op === 'eq' ? first : [first] };
+  return { ...leaf, value: first === undefined ? [] : [first] };
 };
 
 // The answers of a condition, as a list.
@@ -121,13 +107,10 @@ export const leafValues = (leaf: Leaf): (string | number)[] => {
   );
 };
 
-// Operators that compare the answer with a single value rather than a list.
-const SINGLE_VALUE_OPERATORS: Operator[] = ['eq', 'gt', 'gte', 'lt', 'lte'];
-
 export const withValues = (leaf: Leaf, values: (string | number)[]): Leaf =>
-  SINGLE_VALUE_OPERATORS.includes(leaf.op)
-    ? { ...leaf, value: values.at(0) }
-    : { ...leaf, value: values };
+  LIST_OPERATORS.includes(leaf.op)
+    ? { ...leaf, value: values }
+    : { ...leaf, value: values.at(0) };
 
 // The pages a jump from the page can go to: the pages after it, the end page
 // last.

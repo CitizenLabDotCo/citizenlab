@@ -50,7 +50,7 @@ describe('questionRules', () => {
       jumps: [
         { when: { field: 'q1', op: 'none_of', value: ['q1-a'] }, goto: 'end' },
         { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
-        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p2' },
+        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p2' },
         { when: { field: 'q1', op: 'absent' }, goto: 'p2' },
       ],
     });
@@ -70,7 +70,7 @@ describe('questionRules', () => {
           when: {
             all: [
               { field: 'q1', op: 'one_of', value: ['q1-a'] },
-              { field: 'scale', op: 'eq', value: 2 },
+              { field: 'scale', op: 'one_of', value: [2] },
             ],
           },
           goto: 'p3',
@@ -121,7 +121,7 @@ describe('setQuestionRules', () => {
 
   it("puts the rules where the question's first rule was", () => {
     const scaleJump = {
-      when: { field: 'scale', op: 'eq' as const, value: 2 },
+      when: { field: 'scale', op: 'one_of' as const, value: [2] },
       goto: 'p3',
     };
     const fields = form({
@@ -173,7 +173,7 @@ describe('setQuestionRules', () => {
     expect(logicOf(result, 'p1')?.jumps?.map((jump) => jump.when)).toEqual([
       { field: 'multi', op: 'contains_any', value: ['multi-a'] },
       { field: 'multi', op: 'contains_other_than', value: ['multi-a'] },
-      { field: 'scale', op: 'eq', value: 3 },
+      { field: 'scale', op: 'one_of', value: [3] },
       { field: 'scale', op: 'none_of', value: [3] },
     ]);
   });
@@ -184,7 +184,7 @@ describe('setQuestionRules', () => {
       goto: 'p2',
     };
     const scaleJump = {
-      when: { field: 'scale', op: 'eq' as const, value: 1 },
+      when: { field: 'scale', op: 'one_of' as const, value: [1] },
       goto: 'p3',
     };
     const fields = form({
@@ -247,14 +247,14 @@ describe('sortJumpsFarthestFirst', () => {
       jumps: [
         { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
         { when: { field: 'q1', op: 'absent' }, goto: 'end' },
-        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p3' },
+        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p3' },
       ],
     });
 
     expect(logicOf(sortJumpsFarthestFirst(fields), 'p1')).toEqual({
       jumps: [
         { when: { field: 'q1', op: 'absent' }, goto: 'end' },
-        { when: { field: 'scale', op: 'eq', value: 2 }, goto: 'p3' },
+        { when: { field: 'scale', op: 'one_of', value: [2] }, goto: 'p3' },
         { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p2' },
       ],
     });
@@ -276,43 +276,9 @@ describe('followNewQuestionId', () => {
       newId
     );
 
-  it('rebuilds the rules of a multiple choice question that becomes single choice', () => {
-    const fields = form({
-      jumps: [
-        {
-          when: { field: 'q1', op: 'contains_any', value: ['q1-a'] },
-          goto: 'p3',
-        },
-        {
-          when: { field: 'q1', op: 'contains_other_than', value: ['q1-a'] },
-          goto: 'p2',
-        },
-      ],
-    }).map((field) =>
-      field.id === 'q1'
-        ? { ...field, input_type: 'multiselect' as const }
-        : field
-    );
-
-    const result = switchType(fields, 'q1', 'new-q1', 'select');
-
-    expect(logicOf(result, 'p1')).toEqual({
-      jumps: [
-        {
-          when: { field: 'new-q1', op: 'one_of', value: ['q1-a'] },
-          goto: 'p3',
-        },
-        {
-          when: { field: 'new-q1', op: 'none_of', value: ['q1-a'] },
-          goto: 'p2',
-        },
-      ],
-    });
-  });
-
   it('drops the rules of a question that becomes multiple choice', () => {
     const scaleJump = {
-      when: { field: 'scale', op: 'eq' as const, value: 2 },
+      when: { field: 'scale', op: 'one_of' as const, value: [2] },
       goto: 'p2',
     };
     const fields = form({
@@ -402,11 +368,11 @@ describe('tidyLogic', () => {
 
   it('moves the rules of a matrix that moved with their statements, in their order', () => {
     const safety: Jump = {
-      when: { field: 'matrix', statement: 'safety', op: 'eq', value: 1 },
+      when: { field: 'matrix', statement: 'safety', op: 'one_of', value: [1] },
       goto: 'p3',
     };
     const clean: Jump = {
-      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      when: { field: 'matrix', statement: 'clean', op: 'one_of', value: [1] },
       goto: 'end',
     };
     const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [safety, clean] });

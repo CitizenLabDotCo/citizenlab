@@ -1,14 +1,17 @@
 import { Multiloc } from 'typings';
 
-import {
-  ICustomFieldInputType,
-  IFlatCustomField,
-  IOptionsType,
-} from 'api/custom_fields/types';
+import { IFlatCustomField, IOptionsType } from 'api/custom_fields/types';
 
 import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
 
 import { leaves } from 'utils/formLogic/conditions';
+import {
+  BUILDER_NUMBER_OPERATORS,
+  BUILDER_OPERATORS,
+  EXCLUDING_OPERATORS,
+  VALUELESS_OPERATORS,
+  operatorsFor,
+} from 'utils/formLogic/operators';
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to
@@ -24,95 +27,28 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 // a group in a group would mean changing the builder and what saving accepts
 // in the same change.
 
-// Every operator the engine can evaluate for a question type, which is more
-// than the builder offers (see DISPLAY_OPERATORS).
-
-// Mirrors InputTypeStrategy#logic_operators on the backend, which checks them;
-// the shared parity fixtures keep the two in step.
-const SCALE_OPERATORS: Operator[] = [
-  'eq',
-  'one_of',
-  'none_of',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-  'present',
-  'absent',
-];
-const MULTIPLE_CHOICE_OPERATORS: Operator[] = [
-  'contains_any',
-  'contains_all',
-  'none_of',
-  'contains_other_than',
-  'present',
-  'absent',
-];
-const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
-  select: ['one_of', 'none_of', 'present', 'absent'],
-  multiselect: MULTIPLE_CHOICE_OPERATORS,
-  multiselect_image: MULTIPLE_CHOICE_OPERATORS,
-  linear_scale: SCALE_OPERATORS,
-  rating: SCALE_OPERATORS,
-  sentiment_linear_scale: SCALE_OPERATORS,
-  // A condition on a matrix is on one of its statements, answered on its scale.
-  matrix_linear_scale: SCALE_OPERATORS,
-  number: ['eq', 'gt', 'gte', 'lt', 'lte', 'present', 'absent'],
-  page: [],
-  // An unticked checkbox is answered with false.
-  checkbox: [],
-};
-
-export const logicOperators = (inputType: ICustomFieldInputType) =>
-  OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
-
-// The operators the builder offers for a display condition. The engine also
-// supports `contains_other_than`, and comparisons on scales, but the builder
-// doesn't offer them yet, so saving refuses them too: the builder and what
-// saving accepts must always match. To offer one, add it here and to
-// FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
-// change (the shared parity fixture fails until both match).
-type DisplayOperator =
-  | 'one_of'
-  | 'none_of'
-  | 'contains_any'
-  | 'contains_all'
-  | 'present'
-  | 'absent';
-
-export const DISPLAY_OPERATORS: DisplayOperator[] = [
-  'one_of',
-  'none_of',
-  'contains_any',
-  'contains_all',
-  'present',
-  'absent',
-];
-
-// The comparisons the builder offers only for a number question, in display
-// conditions and jumps alike. Scales support them too, but the builder picks
-// scale points there instead. Mirrors
-// FormLogic::Conditions::BUILDER_NUMBER_OPERATORS (same parity fixture).
-export const NUMBER_OPERATORS: Operator[] = ['lt', 'lte', 'gt', 'gte', 'eq'];
+// The builder offers, in jumps and display conditions alike, the operators of
+// BUILDER_OPERATORS that the question type supports (operatorsFor), or on a
+// number question BUILDER_NUMBER_OPERATORS. All are defined once in
+// back/lib/form_logic/operators.json (copied to utils/formLogic), which saving
+// checks against too.
 
 export const isNumberQuestion = (field: IFlatCustomField) =>
   field.input_type === 'number';
 
 // The operators of the source's type that the builder offers.
-const isDisplayOperator = (op: Operator) =>
-  DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
-
-export const displayOperators = (source: IFlatCustomField): Operator[] =>
+export const builderOperators = (source: IFlatCustomField): Operator[] =>
   isNumberQuestion(source)
-    ? [...NUMBER_OPERATORS, 'present', 'absent']
-    : logicOperators(source.input_type).filter(isDisplayOperator);
+    ? [...BUILDER_NUMBER_OPERATORS, ...VALUELESS_OPERATORS]
+    : operatorsFor(source.input_type).filter((op) =>
+        BUILDER_OPERATORS.includes(op)
+      );
 
 // Whether the condition compares a number question's answer with one number.
 export const comparesNumber = (op: Operator, source: IFlatCustomField) =>
-  isNumberQuestion(source) && NUMBER_OPERATORS.includes(op);
+  isNumberQuestion(source) && BUILDER_NUMBER_OPERATORS.includes(op);
 
-export const takesValues = (op: Operator) =>
-  op !== 'present' && op !== 'absent';
+export const takesValues = (op: Operator) => !VALUELESS_OPERATORS.includes(op);
 
 export const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -167,7 +103,7 @@ export const displaySources = (
       (source) =>
         source.input_type !== 'page' &&
         source.enabled !== false &&
-        displayOperators(source).length > 0
+        builderOperators(source).length > 0
     );
 };
 
@@ -204,7 +140,7 @@ export const displayLeafError = (
   const source = sources.find(({ id }) => id === leaf.field);
   if (
     !source ||
-    !logicOperators(source.input_type).includes(leaf.op) ||
+    !operatorsFor(source.input_type).includes(leaf.op) ||
     (isMatrix(source) && !leafStatement(leaf, source))
   ) {
     return 'source';
@@ -217,8 +153,6 @@ export const displayLeafError = (
     ? undefined
     : 'answers';
 };
-
-const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];
 
 // The leaf without answers its question no longer has; null when it can't
 // match anymore. Like the backend's FormLogic::Pruner: "includes all of" can't
@@ -278,9 +212,6 @@ export const pruneCondition = (
   return pruneLeaf(condition, fieldsById);
 };
 
-// "Is answered" and "is not answered" mean the same for every type.
-const SAME_FOR_EVERY_TYPE: Operator[] = ['present', 'absent'];
-
 const followSource = (
   condition: Condition,
   oldId: string,
@@ -295,7 +226,8 @@ const followSource = (
   if ('not' in condition) {
     return { not: followSource(condition.not, oldId, newId) };
   }
-  return condition.field === oldId && SAME_FOR_EVERY_TYPE.includes(condition.op)
+  // "Is answered" and "is not answered" mean the same for every type.
+  return condition.field === oldId && VALUELESS_OPERATORS.includes(condition.op)
     ? { ...condition, field: newId }
     : condition;
 };

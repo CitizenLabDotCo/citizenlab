@@ -17,7 +17,11 @@ import {
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
-import { leafValues, withValues } from 'components/FormBuilder/edit/jumps';
+import {
+  leafFor,
+  leafValues,
+  withValues,
+} from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
 import { Leaf, Operator } from 'utils/formLogic/types';
@@ -33,11 +37,6 @@ type Props = {
   // The questions the condition can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  operatorLabel: (op: Operator, source: IFlatCustomField) => string;
-  takesSeveralValues: (op: Operator) => boolean;
-  // The condition for a newly picked question or operator, on the given
-  // statement of a matrix.
-  leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
   onChange: (leaf: Leaf) => void;
   // Only when the rule has other conditions.
   onRemove?: () => void;
@@ -52,9 +51,6 @@ const ConditionFields = ({
   leaf,
   sources,
   operators,
-  operatorLabel,
-  takesSeveralValues,
-  leafFor,
   onChange,
   onRemove,
   questionError,
@@ -62,7 +58,7 @@ const ConditionFields = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { answerLabel } = useLogicLabels(sources);
+  const { answerLabel, operatorLabel } = useLogicLabels(sources);
   const source = sources.find(({ id }) => id === leaf.field);
   const values = source
     ? sourceValues(source).map((value) => ({
@@ -84,9 +80,7 @@ const ConditionFields = ({
     const kept = leafValues(leaf);
     const next = leafFor(source, op, leaf.statement);
     onChange(
-      takesValues(op) && kept.length > 0
-        ? withValues(next, takesSeveralValues(op) ? kept : kept.slice(0, 1))
-        : next
+      takesValues(op) && kept.length > 0 ? withValues(next, kept) : next
     );
   };
 
@@ -183,7 +177,7 @@ const ConditionFields = ({
                         : undefined
                     }
                   />
-                ) : takesSeveralValues(leaf.op) ? (
+                ) : (
                   <MultiSelect
                     aria-label={formatMessage(messages.answers)}
                     size={32}
@@ -204,21 +198,6 @@ const ConditionFields = ({
                   >
                     {valueOptions}
                   </MultiSelect>
-                ) : (
-                  <Select
-                    aria-label={formatMessage(messages.answer)}
-                    size={32}
-                    value={leafValues(leaf).at(0) ?? null}
-                    onChange={(key) => {
-                      const value = values.find(({ id }) => id === key);
-                      if (value) onChange(withValues(leaf, [value.id]));
-                    }}
-                    isInvalid={!!answersError}
-                    errorMessage={answersError}
-                    data-cy="e2e-logic-condition-answer"
-                  >
-                    {valueOptions}
-                  </Select>
                 )}
               </div>
             )}

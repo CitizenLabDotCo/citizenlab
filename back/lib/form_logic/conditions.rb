@@ -27,23 +27,20 @@ module FormLogic
   # A condition on a matrix question names one of its statements (`statement`, its id) and checks
   # the answer to that statement, a scale value: answers to a matrix are keyed by statement id.
   module Conditions
-    OPERATORS = %w[present absent eq one_of none_of contains_any contains_all contains_other_than gt gte lt lte].freeze
-    NUMERIC_OPERATORS = %w[gt gte lt lte].freeze
-    LIST_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than].freeze
-    # "Any answer except these": with nothing left to except, any answer (`present`) matches,
-    # still not an unanswered question.
-    EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
-    # The operators the form builder offers for a display condition (plus BUILDER_NUMBER_OPERATORS
-    # on a number question, see builder_display_operator?), and so the only ones saving accepts
-    # and the printed form describes. The engine supports more; offering one means adding
-    # it here and to DISPLAY_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
-    # (the shared fixture spec/fixtures/form_logic/display/operators.json checks both).
-    BUILDER_DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
-    # The comparisons the builder offers only for a number question, in display conditions and
-    # jumps alike. Scales support them too, but the builder picks scale points there instead.
-    # Mirrored by NUMBER_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
-    # (checked by the same fixture).
-    BUILDER_NUMBER_OPERATORS = %w[eq gt gte lt lte].freeze
+    # The operators, and which input types and the form builder use them, are defined once in
+    # operators.json. The frontend has a copy (front/app/utils/formLogic/operators.json, from
+    # `npm run sync-logic-operators`), which its tests check against this one.
+    DEFINITION = JSON.parse(File.read(File.join(__dir__, 'operators.json'))).freeze
+    OPERATORS = DEFINITION['operators'].freeze
+    VALUELESS_OPERATORS = DEFINITION['valueless'].freeze
+    NUMERIC_OPERATORS = DEFINITION['comparisons'].freeze
+    LIST_OPERATORS = DEFINITION['lists'].freeze
+    EXCLUDING_OPERATORS = DEFINITION['excluding'].freeze
+    BUILDER_OPERATORS = DEFINITION['builder'].freeze
+    BUILDER_NUMBER_OPERATORS = DEFINITION['builder_number'].freeze
+    OPERATORS_BY_INPUT_TYPE = DEFINITION['by_input_type'].each_with_object({}) do |group, by_type|
+      group['input_types'].each { |input_type| by_type[input_type] = group['operators'].freeze }
+    end.freeze
     # Input types whose answer is a number from 1 to the field's maximum.
     SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
 
@@ -54,10 +51,26 @@ module FormLogic
       leaf.except('value').merge('op' => 'present')
     end
 
-    # Whether the builder offers the operator for a display condition on a question of this input
-    # type.
-    def builder_display_operator?(operator, input_type)
-      BUILDER_DISPLAY_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
+    # The operators a condition may use with a question of this input type as its source.
+    def operators_for(input_type)
+      OPERATORS_BY_INPUT_TYPE.fetch(input_type.to_s, DEFINITION['other_input_types'])
+    end
+
+    # The operators the builder offers on a question of this input type, in its order.
+    def builder_operators(input_type)
+      return BUILDER_NUMBER_OPERATORS + VALUELESS_OPERATORS if input_type.to_s == 'number'
+
+      operators_for(input_type) & BUILDER_OPERATORS
+    end
+
+    # Whether the builder offers the operator on a question of this input type, given that the
+    # type supports it (see operators_for).
+    def builder_operator?(operator, input_type)
+      BUILDER_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
+    end
+
+    def valueless?(operator)
+      VALUELESS_OPERATORS.include?(operator)
     end
 
     def number_comparison?(operator, input_type)

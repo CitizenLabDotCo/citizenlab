@@ -6,15 +6,12 @@ import path from 'path';
 
 import { ICustomFieldInputType, LogicType } from 'api/custom_fields/types';
 
-import { Condition, Jump, Operator } from 'utils/formLogic/types';
+import { Condition, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
-  DISPLAY_OPERATORS,
   DisplayConditionError,
-  NUMBER_OPERATORS,
   displayConditionError,
-  logicOperators,
   pruneDisplayConditions,
 } from './displayConditions';
 import { pruneJumps } from './edit/logic';
@@ -85,35 +82,6 @@ const toField = (field: FixtureField) =>
   });
 
 describe('form logic parity with the backend', () => {
-  describe('display/operators.json', () => {
-    const { operators, builder_display_operators, builder_number_operators } =
-      fixture<{
-        operators: Record<string, Operator[]>;
-        builder_display_operators: Operator[];
-        builder_number_operators: Operator[];
-      }>('display/operators');
-
-    it('offers exactly the display operators saving accepts', () => {
-      expect([...DISPLAY_OPERATORS].sort()).toEqual(
-        [...builder_display_operators].sort()
-      );
-    });
-
-    it('offers exactly the number comparisons saving accepts', () => {
-      expect([...NUMBER_OPERATORS].sort()).toEqual(
-        [...builder_number_operators].sort()
-      );
-    });
-
-    Object.entries(operators).forEach(([inputType, expected]) => {
-      it(`${inputType} supports ${JSON.stringify(expected)}`, () => {
-        expect(logicOperators(inputType as ICustomFieldInputType)).toEqual(
-          expected
-        );
-      });
-    });
-  });
-
   describe('display/pruning.json', () => {
     fixture<{ cases: PruningCase[] }>('display/pruning').cases.forEach(
       (testCase) => {

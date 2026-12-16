@@ -91,10 +91,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.scaleValueWithLabel',
     defaultMessage: '{number} - {label}',
   },
-  answer: {
-    id: 'app.components.formBuilder.logicModal.answer',
-    defaultMessage: 'Answer',
-  },
   answers: {
     id: 'app.components.formBuilder.logicModal.answers',
     defaultMessage: 'Answers',
@@ -148,10 +144,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.answersError',
     defaultMessage: 'Pick at least one answer',
   },
-  is: {
-    id: 'app.components.formBuilder.logicModal.is',
-    defaultMessage: 'is',
-  },
   isLessThan: {
     id: 'app.components.formBuilder.logicModal.isLessThan',
     defaultMessage: 'is less than',
@@ -183,10 +175,6 @@ export default defineMessages({
   isAnsweredButNot: {
     id: 'app.components.formBuilder.logicModal.isAnsweredButNot',
     defaultMessage: 'is answered, but not with',
-  },
-  includes: {
-    id: 'app.components.formBuilder.logicModal.includes',
-    defaultMessage: 'includes',
   },
   includesOtherThan: {
     id: 'app.components.formBuilder.logicModal.includesOtherThan',

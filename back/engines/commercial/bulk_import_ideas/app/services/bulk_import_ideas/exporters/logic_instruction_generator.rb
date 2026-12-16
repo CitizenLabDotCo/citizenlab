@@ -2,12 +2,10 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
-    # The jump conditions the form builder offers on a number question, each printed as a line.
-    NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
-    # The jump conditions the form builder offers on a matrix statement, each printed as a line.
-    STATEMENT_JUMP_OPERATORS = %w[eq none_of present absent].freeze
-    # The conditions the form builder offers, on any question, in a rule with several conditions.
-    CONDITION_OPERATORS = %w[one_of none_of eq contains_any contains_all contains_other_than present absent].freeze
+    # The jump conditions the form builder offers on a number question and on a matrix statement,
+    # each printed as a line.
+    NUMBER_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('number').freeze
+    STATEMENT_JUMP_OPERATORS = FormLogic::Conditions.builder_operators('matrix_linear_scale').freeze
 
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
@@ -85,7 +83,7 @@ module BulkImportIdeas::Exporters
       return if page.nil?
 
       # The page default goes last: respondents follow it only when no question rule applies.
-      lines = if page.jumps.any? { |jump| group?(jump['when']) }
+      lines = if page.jumps.any? { |jump| group?(jump['when']) || unlisted_by_answer?(jump['when']) }
         rule_logic_instructions(page, field_hashes)
       else
         page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
@@ -123,8 +121,19 @@ module BulkImportIdeas::Exporters
       end
     end
 
+    # Listing which single answer jumps where can't show a condition that depends on several
+    # options ticked together: all of them ticked, or none of them ticked on a multiple choice
+    # question (ticking one of them as well stops the jump).
+    def unlisted_by_answer?(leaf)
+      return false unless leaf.is_a?(Hash)
+      return Array(leaf['value']).size > 1 if leaf['op'] == 'contains_all'
+
+      leaf['op'] == 'none_of' && @questions[leaf['field']]&.supports_multiple_selection?
+    end
+
     # The answers to several questions can't be listed, so on a page with a rule on several
-    # conditions, each rule gets its lines, in the order respondents follow them.
+    # conditions, or one that no single answer matches, each rule gets its lines, in the order
+    # respondents follow them.
     def rule_logic_instructions(page, field_hashes)
       rules = page.jumps.filter_map { |jump| rule_logic_instruction(jump, field_hashes) }
       return rules if rules.size < 2
@@ -160,33 +169,25 @@ module BulkImportIdeas::Exporters
       return unless source && question_num
       return statement_condition_sentence(source, leaf, question_num) if leaf.key?('statement')
       return logic_t("logic_condition_number_#{operator}", question: question_num, value: number_label(leaf['value'])) if FormLogic::Conditions.number_comparison?(operator, source.input_type)
-      return unless CONDITION_OPERATORS.include?(operator)
-      return logic_t("logic_condition_#{operator}", question: question_num) if %w[present absent].include?(operator)
+      return unless FormLogic::Conditions.builder_operator?(operator, source.input_type)
+      return logic_t("logic_condition_#{operator}", question: question_num) if FormLogic::Conditions.valueless?(operator)
 
       labels = Array(leaf['value']).map { |value| value_label(source, value) }
       return if labels.empty? || labels.any?(&:nil?)
 
-      logic_t("logic_condition_#{condition_variant(operator, labels.size, source)}", question: question_num, option: labels.first, options: labels.join(', '))
-    end
-
-    # A display condition's message, also for the operators only jumps use: `eq` on one scale
-    # value and `contains_other_than` on an older multiselect.
-    def condition_variant(operator, count, source)
-      return 'ticked_something_other_than' if operator == 'contains_other_than'
-
-      display_variant(operator == 'eq' ? 'one_of' : operator, count, source)
+      logic_t("logic_condition_#{display_variant(operator, labels.size, source)}", question: question_num, option: labels.first, options: labels.join(', '))
     end
 
     def statement_condition_sentence(source, leaf, question_num)
       statement = statement_title(source, leaf['statement'])
       operator = leaf['op']
-      return unless statement && STATEMENT_JUMP_OPERATORS.union(%w[one_of]).include?(operator)
-      return logic_t("logic_condition_statement_#{operator}", question: question_num, statement: statement) if %w[present absent].include?(operator)
+      return unless statement && STATEMENT_JUMP_OPERATORS.include?(operator)
+      return logic_t("logic_condition_statement_#{operator}", question: question_num, statement: statement) if FormLogic::Conditions.valueless?(operator)
 
       labels = Array(leaf['value']).map { |value| scale_label(source, value) }
       return if labels.empty?
 
-      variant = condition_variant(operator, labels.size, source)
+      variant = display_variant(operator, labels.size, source)
       logic_t("logic_condition_statement_#{variant}", question: question_num, statement: statement, option: labels.first, options: labels.join(', '))
     end
 
@@ -236,10 +237,11 @@ module BulkImportIdeas::Exporters
 
       values = Array(leaf['value']).map { |value| scale_label(question, value) }
       params = { question: question_num, statement: statement, value: values.first, values: values.join(', ') }
-      return "<em>#{logic_t("logic_if_statement_#{leaf['op']}_end", **params)}</em>" if end_page?(target_id)
+      variant = leaf['op'] == 'one_of' && values.one? ? 'answered_option' : leaf['op']
+      return "<em>#{logic_t("logic_if_statement_#{variant}_end", **params)}</em>" if end_page?(target_id)
 
       label = @section_labels[target_id]
-      label && "<em>#{logic_t("logic_if_statement_#{leaf['op']}_go_to", **params, section: label)}</em>"
+      label && "<em>#{logic_t("logic_if_statement_#{variant}_go_to", **params, section: label)}</em>"
     end
 
     # The statement's title as printed, escaped as it goes into the instruction's HTML.
@@ -320,10 +322,10 @@ module BulkImportIdeas::Exporters
 
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
-      return unless source && question_num && FormLogic::Conditions.builder_display_operator?(condition['op'], source.input_type)
+      return unless source && question_num && FormLogic::Conditions.builder_operator?(condition['op'], source.input_type)
 
       return statement_display_instruction(subject, source, condition, question_num) if condition.key?('statement')
-      return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
+      return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if FormLogic::Conditions.valueless?(condition['op'])
       if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
         return "<em>#{logic_t("logic_show_#{subject}_if_number_#{condition['op']}", question: question_num, value: number_label(condition['value']))}</em>"
       end
@@ -346,7 +348,7 @@ module BulkImportIdeas::Exporters
 
     def builder_display_leaf?(leaf)
       source = leaf.is_a?(Hash) && @questions[leaf['field']]
-      source.present? && FormLogic::Conditions.builder_display_operator?(leaf['op'], source.input_type)
+      source.present? && FormLogic::Conditions.builder_operator?(leaf['op'], source.input_type)
     end
 
     def statement_display_instruction(subject, source, condition, question_num)
@@ -354,7 +356,7 @@ module BulkImportIdeas::Exporters
       return unless statement
 
       labels = Array(condition['value']).map { |value| scale_label(source, value) }
-      valueless = %w[present absent].include?(condition['op'])
+      valueless = FormLogic::Conditions.valueless?(condition['op'])
       return if labels.empty? && !valueless
 
       variant = valueless ? condition['op'] : display_variant(condition['op'], labels.size, source)
@@ -366,6 +368,7 @@ module BulkImportIdeas::Exporters
     # One message per operator, and a shorter one when the condition lists a single answer.
     # `none_of` on a multiple choice question is about ticking, so it has its own messages.
     def display_variant(operator, count, source)
+      return 'ticked_something_other_than' if operator == 'contains_other_than'
       if operator == 'none_of' && source.supports_multiple_selection?
         return count == 1 ? 'ticked_other_than_option' : 'ticked_none_of'
       end
