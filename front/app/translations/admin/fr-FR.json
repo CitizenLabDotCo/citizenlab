@@ -3938,7 +3938,7 @@
   "app.containers.AdminPage.ProjectEdit.survey.goBackButtonMessage": "Retour",
   "app.containers.AdminPage.ProjectEdit.survey.importInputs": "Importer",
   "app.containers.AdminPage.ProjectEdit.survey.importInputs2": "Importer",
-  "app.containers.AdminPage.ProjectEdit.survey.line": "Itinéraire",
+  "app.containers.AdminPage.ProjectEdit.survey.line": "Tracé",
   "app.containers.AdminPage.ProjectEdit.survey.linear_scale2": "Échelle linéaire",
   "app.containers.AdminPage.ProjectEdit.survey.matrix_linear_scale2": "Matrice",
   "app.containers.AdminPage.ProjectEdit.survey.multiline_text2": "Réponse longue",
