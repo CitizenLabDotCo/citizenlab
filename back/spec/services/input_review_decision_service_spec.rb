@@ -3,9 +3,11 @@
 require 'rails_helper'
 
 RSpec.describe InputReviewDecisionService do
-  subject(:service) { described_class.new(item) }
+  subject(:service) { described_class.new(item, manager) }
 
   before { create(:idea_status_proposed) }
+
+  let(:manager) { create(:admin) }
 
   let(:contributions) do
     [
@@ -27,6 +29,7 @@ RSpec.describe InputReviewDecisionService do
         body_multiloc: { 'en' => '<p>Add &lt;shade&gt; sails, please.</p>' },
         channel: 'email',
         author_id: nil,
+        typed_in_by_id: manager.id,
         anonymous: true,
         publication_status: 'published',
         phase_ids: [phase.id]
@@ -39,6 +42,14 @@ RSpec.describe InputReviewDecisionService do
       expect(item.raw_text).to be_present
     end
 
+    it 'keeps the idea for screening when the phase screens every input' do
+      allow(phase).to receive(:prescreening_all?).and_return(true)
+
+      idea = service.decide!([{ index: 1, decision: 'add' }], locale: 'en').sole
+
+      expect(idea.publication_status).to eq 'submitted'
+    end
+
     it "starts from AI's proposal when the manager did not edit it" do
       idea = service.decide!([{ index: 1, decision: 'add' }], locale: 'en').sole
 
@@ -47,7 +58,7 @@ RSpec.describe InputReviewDecisionService do
 
     it 'approves the item and wipes the message once every proposal is decided' do
       service.decide!([{ index: 0, decision: 'add' }])
-      described_class.new(item.reload).decide!([{ index: 1, decision: 'discard' }])
+      described_class.new(item.reload, manager).decide!([{ index: 1, decision: 'discard' }])
 
       expect(item.reload).to have_attributes(status: 'approved', raw_text: nil, ai_result: {}, reviewed_at: be_present)
       expect(item.decisions.transform_values { it['decision'] }).to eq('0' => 'added', '1' => 'discarded')
@@ -107,7 +118,7 @@ RSpec.describe InputReviewDecisionService do
       it 'adds a response with the answers as the manager corrected them' do
         response = service.decide!([{ index: 0, decision: 'add', answers: { 'pet' => 'option2' } }]).sole
 
-        expect(response).to have_attributes(channel: 'whatsapp', author_id: nil, anonymous: true)
+        expect(response).to have_attributes(channel: 'whatsapp', author_id: nil, anonymous: true, typed_in_by_id: manager.id)
         expect(item.reload).to have_attributes(status: 'approved', input_ids: [response.id], raw_text: nil)
       end
     end

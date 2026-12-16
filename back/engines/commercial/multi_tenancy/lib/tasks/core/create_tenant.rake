@@ -346,10 +346,6 @@ namespace :cl2_back do
           enabled: false,
           allowed: true
         },
-        input_review_queue: {
-          enabled: false,
-          allowed: true
-        },
         advanced_survey_logic: {
           enabled: true,
           allowed: true

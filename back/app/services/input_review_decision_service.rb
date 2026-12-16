@@ -7,11 +7,13 @@
 # what was kept, and the item keeps only its metadata.
 #
 # Like responses a manager types in, the inputs are anonymous, have no author
-# and log no activity: no notification, campaign or webhook fires.
+# and log no activity: no notification, campaign or webhook fires. The
+# manager who added them is kept as `typed_in_by`, shown only to managers.
 class InputReviewDecisionService
-  def initialize(item)
+  def initialize(item, manager)
     @item = item
     @phase = item.phase
+    @manager = manager
   end
 
   # `decisions` is a list of hashes, one per proposal:
@@ -101,7 +103,7 @@ class InputReviewDecisionService
   def survey_response(answers)
     raise ApiError.new(:blank, field: :answers) if answers.compact_blank.empty?
 
-    response_service.save!(response_service.build(channel: @item.channel), answers)
+    response_service.save!(response_service.build(channel: @item.channel, typed_in_by: @manager), answers)
   end
 
   # A contribution answers the survey's first open question, since it does
@@ -123,6 +125,7 @@ class InputReviewDecisionService
       project: @phase.project,
       phases: [@phase],
       channel: @item.channel,
+      typed_in_by: @manager,
       anonymous: true,
       publication_status: @phase.prescreening_all? ? 'submitted' : 'published',
       title_multiloc: { locale.to_s => title },

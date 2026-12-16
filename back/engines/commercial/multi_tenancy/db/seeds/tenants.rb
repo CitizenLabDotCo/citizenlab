@@ -449,10 +449,6 @@ module MultiTenancy
               enabled: false,
               allowed: true
             },
-            input_review_queue: {
-              enabled: false,
-              allowed: true
-            },
             ai_assistant: {
               enabled: true,
               allowed: true

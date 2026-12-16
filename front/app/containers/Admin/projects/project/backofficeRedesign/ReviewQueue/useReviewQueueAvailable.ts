@@ -1,14 +1,15 @@
 import { IPhaseData } from 'api/phases/types';
 
-import useFeatureFlag from 'hooks/useFeatureFlag';
+import useAiPlan from '../InputManager/AskAi/useAiPlan';
 
 // Must match InputReviewItem::PARTICIPATION_METHODS on the server.
 const METHODS = ['native_survey', 'ideation'];
 
-/** Whether the phase's inputs can come in through the review queue. */
+/** Whether the phase's inputs can come in through the review queue: AI reads
+ * every message, so only where AI analysis is on. */
 const useReviewQueueAvailable = (phase: IPhaseData) => {
-  const enabled = useFeatureFlag({ name: 'input_review_queue' });
-  return enabled && METHODS.includes(phase.attributes.participation_method);
+  const { hasAnalysis } = useAiPlan();
+  return hasAnalysis && METHODS.includes(phase.attributes.participation_method);
 };
 
 export default useReviewQueueAvailable;

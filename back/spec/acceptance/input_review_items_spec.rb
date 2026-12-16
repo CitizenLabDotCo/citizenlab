@@ -10,7 +10,7 @@ resource 'Input review items' do
     header 'Content-Type', 'application/json'
     header_token_for user
     create(:idea_status_proposed)
-    SettingsService.new.activate_feature!('input_review_queue')
+    SettingsService.new.activate_feature!('analysis')
   end
 
   let(:project) { create(:single_phase_native_survey_project) }
@@ -25,7 +25,7 @@ resource 'Input review items' do
     CustomFieldValuesTransitionService.new.custom_field_values(response)
   end
 
-  shared_examples 'only for managers of the project, with the feature on' do
+  shared_examples 'only for managers of the project, with AI analysis on' do
     context 'as a moderator of another project' do
       let(:user) { create(:project_moderator) }
 
@@ -34,12 +34,12 @@ resource 'Input review items' do
       end
     end
 
-    context 'when the feature is off' do
-      before { SettingsService.new.deactivate_feature!('input_review_queue') }
+    context 'when AI analysis is off' do
+      before { SettingsService.new.deactivate_feature!('analysis') }
 
       example_request 'Not allowed', document: false do
         assert_status 401
-        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'input_review_queue_disabled'
+        expect(json_response_body.dig(:errors, :base, 0, :error)).to eq 'analysis_disabled'
       end
     end
   end
@@ -56,7 +56,7 @@ resource 'Input review items' do
       expect(response_data.first[:attributes]).to include(raw_text: pending.raw_text, matches_answers: true)
     end
 
-    include_examples 'only for managers of the project, with the feature on'
+    include_examples 'only for managers of the project, with AI analysis on'
   end
 
   post 'web_api/v1/phases/:phase_id/input_review_items' do
@@ -106,7 +106,7 @@ resource 'Input review items' do
       expect(item.reload).to be_valid
     end
 
-    include_examples 'only for managers of the project, with the feature on'
+    include_examples 'only for managers of the project, with AI analysis on'
   end
 
   post 'web_api/v1/input_review_items/:id/rerun' do
@@ -139,7 +139,9 @@ resource 'Input review items' do
     example_request 'Add a message matched to the survey as a response' do
       assert_status 200
       response = Idea.find(item.reload.input_ids.sole)
-      expect(response).to have_attributes(channel: 'whatsapp', author_id: nil, publication_status: 'published', creation_phase_id: phase.id)
+      expect(response).to have_attributes(
+        channel: 'whatsapp', author_id: nil, typed_in_by_id: user.id, publication_status: 'published', creation_phase_id: phase.id
+      )
       expect(answers_of(response)).to eq('pet' => 'option2', 'story' => 'Corrected by the manager')
       expect(item).to have_attributes(status: 'approved', reviewed_at: be_present)
       expect(response_data[:attributes][:decisions]).to eq('0': { decision: 'added', input_id: response.id })
@@ -223,7 +225,7 @@ resource 'Input review items' do
       end
     end
 
-    include_examples 'only for managers of the project, with the feature on'
+    include_examples 'only for managers of the project, with AI analysis on'
   end
 
   post 'web_api/v1/input_review_items/:id/reject' do
@@ -263,6 +265,6 @@ resource 'Input review items' do
       end
     end
 
-    include_examples 'only for managers of the project, with the feature on'
+    include_examples 'only for managers of the project, with AI analysis on'
   end
 end

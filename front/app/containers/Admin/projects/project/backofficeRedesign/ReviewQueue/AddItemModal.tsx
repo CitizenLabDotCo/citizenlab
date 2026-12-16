@@ -6,6 +6,7 @@ import { ListBoxOption } from 'design-system/ListBox';
 import Modal from 'design-system/Modal';
 import RadioGroup, { Radio } from 'design-system/RadioGroup';
 import Select from 'design-system/Select';
+import Text from 'design-system/Text';
 import TextArea from 'design-system/TextArea';
 import TextField from 'design-system/TextField';
 
@@ -43,6 +44,8 @@ const AddItemModal = ({ phase, onClose }: Props) => {
   const [kind, setKind] = useState<InputReviewKind>('structured');
   const [fromLabel, setFromLabel] = useState('');
   const [rawText, setRawText] = useState('');
+  // Calls and voicemails come in as a written transcript.
+  const isSpoken = channel === 'audio' || channel === 'phone';
   const { mutate: addItem, isPending, isError } = useAddInputReviewItem();
 
   const loadFile = async (files: File[]) => {
@@ -84,7 +87,7 @@ const AddItemModal = ({ phase, onClose }: Props) => {
           <Banner tone="error">{formatMessage(messages.addFailed)}</Banner>
         )}
         <Select
-          label={formatMessage(messages.source)}
+          label={formatMessage(messages.receivedBy)}
           value={channel}
           onChange={(value) => {
             if (isManualChannel(value)) setChannel(value);
@@ -117,7 +120,9 @@ const AddItemModal = ({ phase, onClose }: Props) => {
           onChange={setFromLabel}
         />
         <TextArea
-          label={formatMessage(messages.message)}
+          label={formatMessage(
+            isSpoken ? messages.transcript : messages.message
+          )}
           value={rawText}
           onChange={setRawText}
         />
@@ -126,6 +131,11 @@ const AddItemModal = ({ phase, onClose }: Props) => {
           acceptedFileTypes={['text/plain']}
           onSelect={loadFile}
         />
+        <Text variant="small" tone="secondary">
+          {formatMessage(
+            isSpoken ? messages.transcriptHint : messages.textFileHint
+          )}
+        </Text>
       </div>
     </Modal>
   );

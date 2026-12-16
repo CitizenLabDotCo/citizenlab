@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 # Messages from other channels that wait for a manager before they count as
-# inputs (see InputReviewItem).
+# inputs (see InputReviewItem). Open wherever AI analysis is on, since AI
+# reads every message.
 class WebApi::V1::InputReviewItemsController < ApplicationController
-  before_action { require_feature!('input_review_queue') }
+  before_action { require_feature!('analysis') }
   before_action :set_item, only: %i[show rerun decide reject]
 
   # Pending items first, the most recently received first.
@@ -46,12 +47,12 @@ class WebApi::V1::InputReviewItemsController < ApplicationController
 
   # Adds or discards some of the proposals AI made from the message.
   def decide
-    InputReviewDecisionService.new(@item).decide!(decision_params)
+    InputReviewDecisionService.new(@item, current_user).decide!(decision_params)
     render json: serialize(@item.reload)
   end
 
   def reject
-    InputReviewDecisionService.new(@item).reject!(reason: params[:reject_reason], note: params[:reject_note])
+    InputReviewDecisionService.new(@item, current_user).reject!(reason: params[:reject_reason], note: params[:reject_note])
     render json: serialize(@item.reload)
   end
 

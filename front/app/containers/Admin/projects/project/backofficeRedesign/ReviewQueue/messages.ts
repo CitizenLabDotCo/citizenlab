@@ -10,9 +10,9 @@ export default defineMessages({
     defaultMessage:
       'Paste a message you received, or load a transcript from a text file. AI reads it before you review it.',
   },
-  source: {
-    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.source',
-    defaultMessage: 'Source',
+  receivedBy: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.receivedBy',
+    defaultMessage: 'Received by',
   },
   kind: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.kind',
@@ -38,6 +38,19 @@ export default defineMessages({
   message: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.message',
     defaultMessage: 'Message',
+  },
+  transcript: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.transcript',
+    defaultMessage: 'Transcript',
+  },
+  transcriptHint: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.transcriptHint',
+    defaultMessage:
+      'Paste the written transcript of the call or voicemail, or load it from a text file. Recordings can’t be uploaded.',
+  },
+  textFileHint: {
+    id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.textFileHint',
+    defaultMessage: 'Text files (.txt) only.',
   },
   loadTextFile: {
     id: 'app.containers.Admin.projects.project.backofficeRedesign.ReviewQueue.loadTextFile',

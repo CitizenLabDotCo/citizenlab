@@ -11475,6 +11475,7 @@ ALTER TABLE ONLY public.analysis_questions
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216100000'),
 ('20261215140100'),
 ('20261215120000'),
 ('20261211120000'),
