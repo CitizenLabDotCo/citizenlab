@@ -40,6 +40,9 @@ const Container = styled.div`
 
 const Content = styled.div<{ maxHeight: number }>`
   position: relative;
+  /* Fill the row so %-sized and unsized videos don't shrink to the iframe's 300px default. */
+  flex-grow: 1;
+  min-width: 0;
   max-height: ${(props) => props.maxHeight}px;
   overflow: clip;
 

@@ -1,5 +1,6 @@
 import Quill from 'quill';
 
+import { configureQuill } from './configureQuill';
 import {
   getQuillPlainTextLength,
   getPlainTextLengthFromHTML,
@@ -149,6 +150,55 @@ describe('Quill Character Count Consistency', () => {
       // If we get here without errors, memory management is working
       expect(true).toBe(true);
     });
+  });
+});
+
+describe('video alignment keeps the resize data', () => {
+  const resizedStyle = 'aspect-ratio: 16 / 9 auto; --resize-width: 50%;';
+
+  it('keeps existing style declarations when saving an aligned video', () => {
+    const editor = createEditor('');
+    editor.root.innerHTML = `<iframe class="ql-iframe-align-left" width="50%" height="auto" style="${resizedStyle}"></iframe>`;
+
+    const saved = new DOMParser()
+      .parseFromString(getHTML(editor), 'text/html')
+      .querySelector('iframe');
+
+    expect(saved?.getAttribute('data-align')).toBe('left');
+    expect(saved?.style.float).toBe('left');
+    expect(saved?.style.getPropertyValue('--resize-width')).toBe('50%');
+    expect(saved?.style.aspectRatio).toBe('16 / 9 auto');
+  });
+
+  it('saves an aligned video that was never resized', () => {
+    const editor = createEditor('');
+    editor.root.innerHTML = '<iframe class="ql-iframe-align-right"></iframe>';
+
+    const saved = new DOMParser()
+      .parseFromString(getHTML(editor), 'text/html')
+      .querySelector('iframe');
+
+    expect(saved?.getAttribute('data-align')).toBe('right');
+    expect(saved?.style.float).toBe('right');
+  });
+
+  it('keeps the resize data and drops the alignment styles when loading', () => {
+    configureQuill();
+    document.body.innerHTML = '<div id="editor"></div>';
+    const editor = new Quill(document.getElementById('editor') as HTMLElement, {
+      formats: ['video', 'iframeAlign'],
+    });
+    setHTML(
+      editor,
+      `<iframe src="https://www.youtube.com/embed/abc" data-align="left" width="50%" height="auto" style="display: inline; float: left; margin: 0 1em 1em 0; ${resizedStyle}"></iframe>`
+    );
+
+    const iframe = editor.root.querySelector('iframe');
+
+    expect(iframe?.classList.contains('ql-iframe-align-left')).toBe(true);
+    expect(iframe?.hasAttribute('data-align')).toBe(false);
+    expect(iframe?.style.float).toBe('');
+    expect(iframe?.style.getPropertyValue('--resize-width')).toBe('50%');
   });
 });
 
