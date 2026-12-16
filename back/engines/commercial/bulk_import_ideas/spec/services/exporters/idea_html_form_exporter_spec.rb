@@ -63,7 +63,7 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
   let!(:rating_field) { create(:custom_field_rating, resource: custom_form, key: 'rating_field', title_multiloc: { 'en' => 'Rating field' }) }
   let!(:sentiment_linear_scale_field) { create(:custom_field_sentiment_linear_scale, resource: custom_form, key: 'sentiment_field', title_multiloc: { 'en' => 'Sentiment scale field' }) }
   let!(:map_page) { create(:custom_field_page, page_layout: 'map', resource: custom_form, title_multiloc: { 'en' => 'Map page' }) }
-  let!(:point_field) { create(:custom_field_point, resource: custom_form, title_multiloc: { 'en' => 'Point field' }) }
+  let!(:multipoint_field) { create(:custom_field_multipoint, resource: custom_form, title_multiloc: { 'en' => 'Multipoint field' }) }
   let!(:line_field) { create(:custom_field_line, resource: custom_form, title_multiloc: { 'en' => 'Line field' }) }
   let!(:polygon_field) { create(:custom_field_polygon, resource: custom_form, title_multiloc: { 'en' => 'Polygon field' }) }
   let!(:end_page_field) { create(:custom_field_form_end_page, resource: custom_form) }
@@ -159,7 +159,7 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
         expect(titles[6]).to include 'Matrix field'
         expect(titles[7]).to include 'Rating field'
         expect(titles[8]).to include 'Sentiment scale field'
-        expect(titles[9]).to include 'Point field'
+        expect(titles[9]).to include 'Multipoint field'
         expect(titles[10]).to include 'Line field'
         expect(titles[11]).to include 'Polygon field'
       end
@@ -261,11 +261,11 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
         expect(sentiment_scale.text).to include '1 = Strongly disagree, 3 = Neutral, 5 = Strongly agree.'
       end
 
-      it 'shows a map image and instructions for a point field' do
-        point = parsed_html.css("div##{point_field.id}")
-        expect(point.text).to include 'Please draw an X on the map below to show the location or write the address instead.'
-        expect(point.css('img').count).to eq 1
-        expect(point.css('img')[0]['src']).to eq 'https://api.maptiler.com/maps/basic/static/0,0,2.0/650x420@2x.png?key=MAP_TILER_KEY&attribution=bottomleft'
+      it 'shows a map image and instructions for a multipoint field' do
+        multipoint = parsed_html.css("div##{multipoint_field.id}")
+        expect(multipoint.text).to include 'Please draw an X on the map below for each location you want to add.'
+        expect(multipoint.css('img').count).to eq 1
+        expect(multipoint.css('img')[0]['src']).to eq 'https://api.maptiler.com/maps/basic/static/0,0,2.0/650x420@2x.png?key=MAP_TILER_KEY&attribution=bottomleft'
       end
 
       it 'shows a map image and instructions for a line field' do

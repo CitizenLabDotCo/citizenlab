@@ -142,13 +142,12 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           cosponsor_ids are reserved for built-in fields (identified by a non-null
           `code`) and cannot be used for new fields.
 
-          Existing native_survey fields can still have the type point. Echo it back
-          unchanged, but use multipoint with select_count_enabled true and
-          maximum_select_count 1 for a new single-location question.
+          For a single-location question, use multipoint with select_count_enabled
+          true and maximum_select_count 1.
         DESC
         enum: %w[
           page number linear_scale rating text multiline_text select multiselect
-          multiselect_image file_upload shapefile_upload point line polygon multipoint
+          multiselect_image file_upload shapefile_upload line polygon multipoint
           ranking matrix_linear_scale sentiment_linear_scale
 
           text_multiloc html_multiloc image_files files topic_ids
@@ -314,7 +313,7 @@ class McpServer::Tools::FormFieldsSchemaBuilder
       map_config_id: {
         type: %w[string null],
         description: <<~DESC.squish
-          Only for point / line / polygon / multipoint, and for map-layout pages. UUID of
+          Only for line / polygon / multipoint, and for map-layout pages. UUID of
           an existing CustomMaps::MapConfig. Must reference a MapConfig that already exists.
         DESC
       },

@@ -17,7 +17,7 @@ module ReportBuilder
       # SURVEY_QUESTION_INPUT_TYPES in the report builder's frontend constants.
       CHARTABLE_QUESTION_TYPES = %w[
         select multiselect linear_scale rating multiselect_image matrix_linear_scale
-        sentiment_linear_scale ranking point line polygon text multiline_text
+        sentiment_linear_scale ranking line polygon text multiline_text
       ].freeze
 
       # Registration field types the demographics widget can chart. Mirrors
