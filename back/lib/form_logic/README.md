@@ -16,7 +16,6 @@ builder save (CustomField#logic) ── Pruner: drops deleted options, values of
         ▼
  engine logic (field ids, option ids)  ◀── Validator        builder save: one error per condition
         │                               ◀── ReferenceWalker  copies, deleted options/fields/pages
-        │                               ◀── Describer        targets, unreachable pages, jumps using a question
         │
         ├──────────────────────────────────── each field's logic, served with the custom fields
         ▼                                            ▼
@@ -112,7 +111,6 @@ walk goes on with the page after it.
 | `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
 | `validator.rb` | In-memory validation, errors with a path into the logic |
 | `reference_walker.rb` | `references`, `remap`, `drop_option`, `drop_field` |
-| `describer.rb` | `static_targets`, `unreachable_page_ids`, `jumps_using` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |
 | `store.rb` | Engine logic to rows and back; what happens to rows when a field or option is deleted |
 | `front/app/utils/formLogic/{types,walkSurvey}.ts` | The TS walker |
