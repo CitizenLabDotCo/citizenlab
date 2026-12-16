@@ -94,6 +94,14 @@ describe 'single_use:rewrite_published_point_report_data' do
     ]
   end
 
+  it 'rewrites a widget without responses' do
+    unit = publish(point_data.merge('pointResponses' => []))
+
+    expect { task.invoke('execute') }.to output(/Reports: 1, widgets: 1, responses: 0/).to_stdout
+
+    expect(unit.reload.data).to eq multipoint_data.merge('multipointResponses' => [])
+  end
+
   context 'when a response is not a Point with a valid position' do
     where(:response) do
       [
