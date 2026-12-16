@@ -65,7 +65,7 @@ describe MultiTenancy::Templates::TenantSerializer do
       matrix = create(:custom_field_matrix_linear_scale, resource: form, key: 'matrix_with_logic')
       create(:custom_field_form_end_page, resource: form)
       statement = matrix.matrix_statements.last
-      store_field_logic(page, { 'jumps' => [statement_jump(statement, :one_of, [2], goto: 'end')] })
+      store_field_logic(page, { 'jumps' => [statement_jump(statement, :one_of, [2], goto: 'end')], 'next' => 'end' })
       template = tenant_serializer.run(deserializer_format: true)
 
       tenant = create(:tenant, locales: AppConfiguration.instance.settings('core', 'locales'))
@@ -74,7 +74,7 @@ describe MultiTenancy::Templates::TenantSerializer do
 
         new_statement = CustomField.find_by!(key: 'matrix_with_logic').matrix_statements.find_by!(key: statement.key)
         expect(CustomField.find_by!(key: 'page_with_logic').logic).to eq(
-          { 'jumps' => [statement_jump(new_statement, :one_of, [2], goto: 'end')] }
+          { 'jumps' => [statement_jump(new_statement, :one_of, [2], goto: 'end')], 'next' => 'end' }
         )
       end
     end
@@ -332,7 +332,7 @@ describe MultiTenancy::Templates::TenantSerializer do
       page = create(:custom_field_page, resource: form, key: 'page_with_logic')
       create(:custom_field_form_end_page, resource: form)
       store_logic(form, page.id => { next: 'end' })
-      expect(FormLogicJump.where(page_id: page.id)).to exist
+      expect(FormLogicNextPage.where(page_id: page.id)).to exist
 
       template = tenant_serializer.run(deserializer_format: true)
 

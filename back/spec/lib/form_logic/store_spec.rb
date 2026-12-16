@@ -22,10 +22,13 @@ RSpec.describe FormLogic::Store do
         target: jump.target_end ? :end : jump.target_page_id, conditions: row_conditions(jump)
       }
     end
+    next_pages = FormLogicNextPage.where(form_id: form.id).order(:page_id).map do |next_page|
+      { owner: next_page.page_id, action: 'next', target: next_page.target_end ? :end : next_page.target_page_id }
+    end
     field_rules = FormLogicFieldRule.where(form_id: form.id).includes(conditions: :condition_options).order(:field_id, :action).map do |rule|
       { owner: rule.field_id, action: rule.action, match: rule.match, conditions: row_conditions(rule) }
     end
-    jumps + field_rules
+    jumps + next_pages + field_rules
   end
 
   def row_conditions(rule)
@@ -37,7 +40,7 @@ RSpec.describe FormLogic::Store do
   describe '.write!' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it "stores a page's jumps in order, with the page default last" do
+    it "stores a page's jumps in order, and its next page on its own" do
       described_class.write!(form, fields, page1.id => {
         'jumps' => [
           jump(often, :one_of, [never.id], goto: page4),
@@ -51,8 +54,20 @@ RSpec.describe FormLogic::Store do
         { owner: page1.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[often.id, 'one_of', [never.id]]] },
         { owner: page1.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[often.id, 'none_of', [monthly.id, never.id].sort]] },
         { owner: page1.id, action: 'jump', position: 2, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
-        { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page3.id, conditions: [] }
+        { owner: page1.id, action: 'next', target: page3.id }
       ])
+    end
+
+    it 'stores a next page without a target as the page after it, and one to the end page as the end' do
+      described_class.write!(form, fields, page1.id => { 'next' => nil }, page2.id => { 'next' => end_page.id })
+
+      expect(rows).to contain_exactly({ owner: page1.id, action: 'next', target: page2.id }, { owner: page2.id, action: 'next', target: :end })
+    end
+
+    it 'allows one next page per page' do
+      described_class.write!(form, fields, page1.id => { 'next' => page3.id })
+
+      expect { FormLogicNextPage.create!(form: form, page: page1, target_end: true) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
 
     it 'stores scale values as literals' do
@@ -105,7 +120,7 @@ RSpec.describe FormLogic::Store do
       described_class.write!(form, fields, page1.id => { 'next' => end_page.id })
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
 
-      FormLogicJump.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
+      FormLogicNextPage.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
     end
   end
@@ -113,8 +128,11 @@ RSpec.describe FormLogic::Store do
   describe '.any?' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it 'is false without logic, and true with only a jump or only a field rule' do
+    it 'is false without logic, and true with only a jump, only a next page or only a field rule' do
       expect(described_class.any?(form)).to be false
+
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :present, goto: page3)] })
+      expect(described_class.any?(form)).to be true
 
       described_class.write!(form, fields, page1.id => { 'next' => page3.id })
       expect(described_class.any?(form)).to be true
@@ -166,7 +184,7 @@ RSpec.describe FormLogic::Store do
 
       expect(rows.map { |row| row.slice(:owner, :action, :match) }).to contain_exactly(
         { owner: page2.id, action: 'jump', match: 'all' },
-        { owner: page3.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'next' },
         { owner: page3.id, action: 'display', match: 'any' }
       )
       expect(FormLogicFieldRule.sole).to have_attributes(field_id: page3.id, action: 'display')
@@ -334,8 +352,16 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)[page1.id]['jumps'].first['goto']).to eq(FormLogic::END_TARGET)
     end
 
-    it 'drops the rules of a deleted page' do
-      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => page3.id }])
+    it 'ends the survey instead of going on to a deleted next page' do
+      described_class.write!(form, fields, page1.id => { 'next' => page3.id })
+
+      page3.destroy!
+
+      expect(described_class.read(form)).to eq(page1.id => { 'next' => FormLogic::END_TARGET })
+    end
+
+    it 'drops the jumps and next page of a deleted page' do
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :present, goto: page3)], 'next' => page4.id })
 
       page1.destroy!
 
@@ -343,11 +369,11 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'deletes the rows with their form' do
-      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id }])
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)], 'next' => page4.id })
 
       form.destroy!
 
-      expect(FormLogicJump.count + FormLogicFieldRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
+      expect(FormLogicJump.count + FormLogicNextPage.count + FormLogicFieldRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
     end
   end
 end

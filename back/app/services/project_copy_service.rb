@@ -307,6 +307,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template['models']['custom_field_option_image']     = yml_custom_field_option_images shift_timestamps: shift_timestamps
     @template['models']['custom_field_matrix_statement'] = yml_custom_field_statements shift_timestamps: shift_timestamps
     @template['models']['form_logic_jump']               = yml_form_logic_jumps shift_timestamps: shift_timestamps
+    @template['models']['form_logic_next_page']          = yml_form_logic_next_pages shift_timestamps: shift_timestamps
     @template['models']['form_logic_field_rule']         = yml_form_logic_field_rules shift_timestamps: shift_timestamps
     @template['models']['form_logic_condition']          = yml_form_logic_conditions shift_timestamps: shift_timestamps
     @template['models']['form_logic_condition_option']   = yml_form_logic_condition_options shift_timestamps: shift_timestamps
@@ -326,6 +327,19 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       }
       store_ref yml_jump, jump.id, :form_logic_jump
       yml_jump
+    end
+  end
+
+  def yml_form_logic_next_pages(shift_timestamps: 0)
+    FormLogicNextPage.where(form_id: copied_custom_form_ids).map do |next_page|
+      {
+        'form_ref' => lookup_ref(next_page.form_id, :custom_form),
+        'page_ref' => lookup_ref(next_page.page_id, :custom_field),
+        'target_page_ref' => lookup_ref(next_page.target_page_id, :custom_field),
+        'target_end' => next_page.target_end,
+        'created_at' => shift_timestamp(next_page.created_at, shift_timestamps)&.iso8601,
+        'updated_at' => shift_timestamp(next_page.updated_at, shift_timestamps)&.iso8601
+      }
     end
   end
 

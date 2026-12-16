@@ -2,9 +2,9 @@
 
 module FormLogic
   # The engine's logic as rows, so that every page, question and option it refers to is a
-  # foreign key: a page's jumps are FormLogicJumps, the display of a page or question is a
-  # FormLogicFieldRule. Both have FormLogicConditions, with their
-  # options in FormLogicConditionOptions.
+  # foreign key: a page's jumps are FormLogicJumps and its `next` is a FormLogicNextPage, the
+  # display of a page or question is a FormLogicFieldRule. Jumps and field rules have
+  # FormLogicConditions, with their options in FormLogicConditionOptions.
   #
   # Rows are flat: a jump or field rule has a list of conditions combined with `match` (all or
   # any), and a field has at most one rule per action.
@@ -28,10 +28,14 @@ module FormLogic
     def read(form)
       conditions = { conditions: { condition_options: :option } }
       jumps = FormLogicJump.where(form_id: form_id(form)).includes(conditions).to_a
+      next_pages = FormLogicNextPage.where(form_id: form_id(form)).to_a
       field_rules = FormLogicFieldRule.where(form_id: form_id(form)).includes(conditions).to_a
       logic = {}
-      end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if jumps.any?(&:target_page_id))
-      jumps.group_by(&:page_id).each { |page_id, jumps_of_page| logic[page_id] = read_page(jumps_of_page, end_page_id) }
+      end_page_id = (CustomField.where(resource_type: 'CustomForm', resource_id: form_id(form), input_type: 'page', key: 'form_end').pick(:id) if (jumps + next_pages).any?(&:target_page_id))
+      jumps.group_by(&:page_id).each do |page_id, jumps_of_page|
+        logic[page_id] = { 'jumps' => jumps_of_page.sort_by(&:position).map { |jump| { 'when' => read_rule(jump), 'goto' => read_target(jump, end_page_id) } } }
+      end
+      next_pages.each { |next_page| (logic[next_page.page_id] ||= {})['next'] = read_target(next_page, end_page_id) }
       # A page can have a display rule next to its jumps.
       field_rules.group_by(&:field_id).each do |field_id, rules|
         (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_rule(rule)] })
@@ -39,19 +43,18 @@ module FormLogic
       logic
     end
 
-    # Whether the form has any jump or field rule, in one query.
+    # Whether the form has any jump, next page or field rule, in one query.
     def any?(form)
-      jumps = FormLogicJump.where(form_id: form_id(form)).arel.exists
-      field_rules = FormLogicFieldRule.where(form_id: form_id(form)).arel.exists
-      CustomForm.where(id: form_id(form)).where(jumps.or(field_rules)).exists?
+      rows = [FormLogicJump, FormLogicNextPage, FormLogicFieldRule].map { |model| model.where(form_id: form_id(form)).arel.exists }
+      CustomForm.where(id: form_id(form)).where(rows.reduce(:or)).exists?
     end
 
     # Before a question or page is deleted: a rule that uses it is dropped as a whole, rather than
-    # reinterpreted, as FormLogic::Pruner and the form builder do. A jump to it ends the survey, as
-    # it did before.
+    # reinterpreted, as FormLogic::Pruner and the form builder do. A jump or next page to it ends
+    # the survey, as it did before.
     def forget_field!(field)
       forget_answer!(FormLogicCondition.where(source_field_id: field.id))
-      FormLogicJump.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true)
+      [FormLogicJump, FormLogicNextPage].each { |model| model.where(target_page_id: field.id).update_all(target_page_id: nil, target_end: true) }
     end
 
     # Before a matrix statement is deleted, like a deleted question.
@@ -89,18 +92,8 @@ module FormLogic
       form.is_a?(CustomForm) ? form.id : form
     end
 
-    def read_page(jumps, end_page_id)
-      result = {}
-      jumps.sort_by(&:position).each do |jump|
-        target = jump.target_end || jump.target_page_id == end_page_id ? END_TARGET : jump.target_page_id
-        if jump.conditions.empty?
-          # Jumps after one without conditions can never match.
-          result['next'] = target
-          break
-        end
-        (result['jumps'] ||= []) << { 'when' => read_rule(jump), 'goto' => target }
-      end
-      result
+    def read_target(row, end_page_id)
+      row.target_end || row.target_page_id == end_page_id ? END_TARGET : row.target_page_id
     end
 
     def read_rule(rule)
@@ -131,8 +124,7 @@ module FormLogic
       end
 
       def call(logic)
-        FormLogicJump.where(form_id: @form.id).delete_all
-        FormLogicFieldRule.where(form_id: @form.id).delete_all
+        [FormLogicJump, FormLogicNextPage, FormLogicFieldRule].each { |model| model.where(form_id: @form.id).delete_all }
         logic.each do |owner_id, owner_logic|
           owner = @fields_by_id[owner_id]
           next unless owner
@@ -145,19 +137,16 @@ module FormLogic
       private
 
       def write_page(page, logic)
-        jumps = Array(logic['jumps']).map { |jump| [jump['when'], jump['goto']] }
-        jumps << [nil, logic['next']] if logic.key?('next')
         position = 0
-        jumps.each do |rule, goto|
-          stored = rule && storable(rule)
-          next if rule && !stored
+        Array(logic['jumps']).each do |jump|
+          stored = storable(jump['when'])
+          next unless stored
 
-          jump = FormLogicJump.create!(
-            form_id: @form.id, page_id: page.id, position: position, match: stored&.first || 'all', **target(page, goto)
-          )
-          write_conditions(jump, stored&.last || [])
+          row = FormLogicJump.create!(form_id: @form.id, page_id: page.id, position: position, match: stored.first, **target(page, jump['goto']))
+          write_conditions(row, stored.last)
           position += 1
         end
+        FormLogicNextPage.create!(form_id: @form.id, page_id: page.id, **target(page, logic['next'])) if logic.key?('next')
       end
 
       def write_display(owner, logic)

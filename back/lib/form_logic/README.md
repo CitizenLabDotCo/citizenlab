@@ -46,23 +46,24 @@ saving accepts. `FormLogic::Conditions` reads it. The frontend keeps a copy in
 
 ## Storage: rows
 
-Logic is stored in three tables, so that every page, question and option it refers to is a
+Logic is stored in these tables, so that every page, question and option it refers to is a
 foreign key (`FormLogic::Store`):
 
 | Table | Holds |
 |---|---|
 | `form_logic_jumps` | A jump of a page: `page_id`, `position`, `match` (all/any), `target_page_id` or `target_end` |
+| `form_logic_next_pages` | A page's `next`: `page_id`, `target_page_id` or `target_end`. At most one per page |
 | `form_logic_field_rules` | The `display` of a page or question: `field_id`, `action`, `match` (all/any). One per field and action |
 | `form_logic_conditions` | The conditions of a jump (`jump_id`) or a field rule (`field_rule_id`): `operator`, `source_field_id`, `source_statement_id` (matrix only), `value` (literals only) |
 | `form_logic_condition_options` | The options in a condition's list |
 
-Conditions are flat: one level of all/any per jump or field rule. A page's jumps run in `position` order and the first match wins; a jump without
-conditions is the page default. "Any other answer" is stored as what the engine runs: `none_of` /
+Conditions are flat: one level of all/any per jump or field rule. A page's jumps run in `position` order and the first match wins; when
+none match, the page goes to its next page row, if it has one. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
 Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
 leaves its list (an excluding list left empty matches any answer); a jump to a deleted page ends
-the survey. A rule with a condition that uses a deleted question or statement, or that can no
+the survey, as does a next page row pointing to it. A rule with a condition that uses a deleted question or statement, or that can no
 longer match because of a deleted option, is dropped as a whole, `all` and `any` alike, as the
 `Pruner` and the form builder do.
 

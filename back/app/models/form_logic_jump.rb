@@ -29,8 +29,8 @@
 
 # A jump from a page to a later page, or to the end. Read and written by FormLogic::Store.
 #
-# A page's jumps are one list ordered by `position`: the first whose conditions match wins, and a
-# jump without conditions always matches, so it is the page default.
+# A page's jumps are one list ordered by `position`: the first whose conditions match wins. When
+# none match, the page goes to its FormLogicNextPage, if it has one.
 class FormLogicJump < ApplicationRecord
   MATCHES = %w[all any].freeze
 
