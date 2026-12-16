@@ -8,26 +8,21 @@ import messages from './messages';
 import { ReviewQueue } from './useReviewQueue';
 
 /**
- * The side column's count of messages to review, which opens the queue. Like
- * the other counts, it opens nothing while it is 0.
+ * The side column's count of messages to review. It opens the queue even at 0,
+ * because the queue is where a manager adds a message.
  */
 const ReviewStat = ({ queue }: { queue: ReviewQueue }) => {
   const { formatMessage } = useIntl();
 
   if (!queue.available || !queue.items) return null;
 
-  const label = formatMessage(messages.toReview);
-  const pending = queue.items.meta.counts.pending;
-
-  return pending > 0 ? (
+  return (
     <StatRow
-      label={label}
-      value={pending}
+      label={formatMessage(messages.toReview)}
+      value={queue.items.meta.counts.pending}
       onPress={queue.open}
       isPressed={false}
     />
-  ) : (
-    <StatRow label={label} value={pending} />
   );
 };
 
