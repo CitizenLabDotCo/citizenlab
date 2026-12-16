@@ -9,7 +9,8 @@ require 'zip'
 # serializers: a failure means either keeping the field in the payload, or
 # updating and reshipping the files.
 describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
-  # Query name in the file => serializer that renders its endpoint.
+  # Query name in the file => serializer that renders its endpoint, or the list of
+  # fields an endpoint without a serializer returns.
   def serializers
     {
       'baskets' => PublicApi::V2::BasketSerializer,
@@ -33,6 +34,7 @@ describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
       'projects' => PublicApi::V2::ProjectSerializer,
       'reactions' => PublicApi::V2::ReactionSerializer,
       'topics' => PublicApi::V2::TopicSerializer,
+      'traffic_sources' => PublicApi::V2::Insights::TrafficSourcesController::COLUMNS,
       'users' => PublicApi::V2::UserSerializer,
       'volunteering_causes' => PublicApi::V2::VolunteeringCauseSerializer,
       'volunteering_volunteers' => PublicApi::V2::VolunteeringVolunteerSerializer
@@ -99,7 +101,7 @@ describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
 
       it 'only loads endpoints the public API still routes' do
         queries.each_value do |expression|
-          endpoint = expression[/ApiGET\("([a-z_]+)"\)/, 1]
+          endpoint = expression[%r{ApiGET\("([a-z_/]+)"\)}, 1]
           route = "/api/v2/#{endpoint}"
 
           expect { Rails.application.routes.recognize_path(route, method: :get) }
@@ -114,13 +116,22 @@ describe 'Power BI files' do # rubocop:disable RSpec/DescribeClass
                   'add it to `serializers` (or remove the query if its endpoint is gone)'
           end
 
-          exposed = serializer._attributes.map(&:to_s)
+          exposed = serializer.is_a?(Array) ? serializer : serializer._attributes.map(&:to_s)
           missing = declared_columns(expression) - exposed - local_columns
 
           expect(missing).to be_empty,
             "#{file}: the #{name} query loads #{missing.join(', ')}, which #{serializer} no longer exposes. " \
             'Renaming or dropping a public API field breaks the refresh for every customer running the ' \
             'shipped file, so either keep the field in the payload or update and reship both Power BI files.'
+        end
+      end
+
+      # The catch re-raises errors, so it must let an empty collection through: reading
+      # the first row of no rows fails too, and that would fail the whole refresh.
+      it 'loads an empty collection as an empty table' do
+        queries.each do |name, expression|
+          expect(expression).to include('not List.IsEmpty(List.RemoveNulls(Table.ExpandListColumn(Source, "Column1")[Column1]))'),
+            "#{file}: the #{name} query's catch has no check for an empty result"
         end
       end
     end
