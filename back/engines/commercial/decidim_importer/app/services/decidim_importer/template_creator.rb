@@ -36,8 +36,10 @@ module DecidimImporter
     # @param anonymize_users [Boolean] when true, imported users' names and emails are faked (non-prod dumps).
     # @param original_domain [String, nil] the source Decidim host, used by {#link_map} to classify links.
     #   Defaults to the processes' host.
+    # @param private_proposal_fields [Boolean] when false, the private decidim-awesome proposal fields
+    #   are left out of the input forms and the ideas' answers.
     def initialize(rows_by_model, primary_locale: 'fr-FR', locale_mapping: {}, import_uploads: true,
-      anonymize_users: false, include_source_url: false, original_domain: nil)
+      anonymize_users: false, include_source_url: false, original_domain: nil, private_proposal_fields: true)
       @rows_by_model = rows_by_model
       @primary_locale = primary_locale
       @locale_mapper = LocaleMapper.new(locale_mapping, fallback_locale: primary_locale)
@@ -46,6 +48,7 @@ module DecidimImporter
       @anonymize_users = anonymize_users
       @include_source_url = include_source_url
       @original_domain = original_domain
+      @private_proposal_fields = private_proposal_fields
     end
 
     attr_reader :ref_map
@@ -63,6 +66,7 @@ module DecidimImporter
       run_phases
       run_proposal_statuses
       run_proposals
+      run_proposal_custom_fields
       run_results
       run_debates
       run_budget_projects
@@ -328,6 +332,17 @@ module DecidimImporter
         status_resolver: @status_resolver
       )
       @proposals_extractor.run
+    end
+
+    # decidim-awesome proposal custom fields → questions of the project's input form, answered by the
+    # ideas. Runs after the proposals extractor so the ideas resolve.
+    def run_proposal_custom_fields
+      return unless @rows_by_model.key?(:proposals)
+
+      Extractors::ProposalCustomFieldsExtractor.new(
+        rows_for(:proposals), ref_map, locale_mapper: @locale_mapper, primary_locale: @primary_locale,
+        private_fields: @private_proposal_fields
+      ).run
     end
 
     # Decidim accountability results → ideas in the accountability ideation phase. Runs after the phases
