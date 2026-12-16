@@ -1899,7 +1899,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.Event.thisWeek": "Cette semaine",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addColumns": "Ajouter des colonnes",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addInput": "Ajouter {inputTerm, select, idea {une idée} option {une option} project {un projet} question {une question} issue {un problème} contribution {une contribution} proposal {une proposition} initiative {une initiative} petition {une pétition} comment {un commentaire} response {une réponse} suggestion {une suggestion} topic {un thème} post {une publication} story {un témoignage} observation {une observation} other {une contribution}}",
-  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks": "Ajouter des sélections hors ligne",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks": "Ajouter des votes hors ligne",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflineVotes": "Ajouter des votes hors ligne",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOne": "Augmenter",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addTag": "Ajouter une étiquette",

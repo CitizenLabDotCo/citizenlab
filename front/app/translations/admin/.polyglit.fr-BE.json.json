@@ -9324,6 +9324,11 @@
     "verified_at": "2026-12-15T13:27:24.645364Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflinePicks": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:51:11.263269Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.addOfflineVotes": {
     "state": "verified",
     "verified_at": "2026-12-15T13:27:24.645364Z",
