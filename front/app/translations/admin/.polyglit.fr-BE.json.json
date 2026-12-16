@@ -9684,9 +9684,29 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthor": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:22:03.667780Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateAuthorPlaceholder": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:22:03.667780Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateDefaultAuthor": {
     "state": "verified",
     "verified_at": "2026-12-15T14:06:56.230106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdatePlaceholder": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:22:03.667780Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.officialUpdateRecipients": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:22:03.667780Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.offlineCollection": {
@@ -9877,6 +9897,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.selectingAll": {
     "state": "verified",
     "verified_at": "2026-12-15T10:19:10.853176Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.sendOfficialUpdate": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:22:03.667780Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceImported": {
