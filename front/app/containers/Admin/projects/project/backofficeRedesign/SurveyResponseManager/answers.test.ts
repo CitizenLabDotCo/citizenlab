@@ -5,6 +5,8 @@ import { IIdeaData } from 'api/ideas/types';
 import {
   answerText,
   columnQuestions,
+  fileAnswer,
+  fileKind,
   followUpText,
   initialColumns,
   panelQuestions,
@@ -130,6 +132,7 @@ describe('question lists', () => {
     field('where', 'point'),
     field('wish', 'text'),
     field('age', 'number'),
+    field('photo', 'file_upload'),
   ];
 
   it('offers the answers that read in two lines as columns and shows them', () => {
@@ -139,6 +142,7 @@ describe('question lists', () => {
       'score',
       'wish',
       'age',
+      'photo',
     ]);
     expect(initialColumns(fields)).toEqual([
       'colour',
@@ -146,6 +150,7 @@ describe('question lists', () => {
       'score',
       'wish',
       'age',
+      'photo',
     ]);
   });
 
@@ -158,13 +163,44 @@ describe('question lists', () => {
     );
   });
 
-  it('shows the text answers in the panel', () => {
+  it('shows the text and file answers in the panel', () => {
     expect(panelQuestions(fields).map(({ key }) => key)).toEqual([
       'colour',
       'story',
       'score',
       'wish',
       'age',
+      'photo',
     ]);
+  });
+});
+
+describe('file answers', () => {
+  const photo = field('photo', 'file_upload');
+  const plan = field('plan', 'shapefile_upload');
+  const uploaded = { id: 'file-1', name: 'Pothole.JPG' };
+
+  it('finds the uploaded file and names it', () => {
+    const withPhoto = response({ photo: uploaded });
+
+    expect(fileAnswer(photo, withPhoto)).toEqual(uploaded);
+    expect(answerText(photo, withPhoto, labels)).toBe('Pothole.JPG');
+    expect(fileAnswer(plan, response({ plan: uploaded }))).toEqual(uploaded);
+  });
+
+  it('has no file when none was uploaded or the question takes none', () => {
+    expect(fileAnswer(photo, response({}))).toBeUndefined();
+    expect(fileAnswer(photo, response({ photo: null }))).toBeUndefined();
+    expect(answerText(photo, response({}), labels)).toBeUndefined();
+    expect(fileAnswer(colour, response({ colour: uploaded }))).toBeUndefined();
+  });
+
+  it('shows images as pictures and opens PDFs, whatever the case', () => {
+    expect(fileKind('Pothole.JPG')).toBe('image');
+    expect(fileKind('street.webp')).toBe('image');
+    expect(fileKind('plan.Pdf')).toBe('pdf');
+    expect(fileKind('budget.xlsx')).toBe('other');
+    expect(fileKind('areas.zip')).toBe('other');
+    expect(fileKind('README')).toBe('other');
   });
 });

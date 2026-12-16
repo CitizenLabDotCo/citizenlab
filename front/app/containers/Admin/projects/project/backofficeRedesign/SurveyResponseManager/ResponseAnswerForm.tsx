@@ -20,7 +20,8 @@ import {
   isEditable,
   withAnswer,
 } from './answerEdits';
-import { answerText } from './answers';
+import { answerText, fileAnswer } from './answers';
+import FilePreview from './FilePreview';
 import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
 import useAnswerLabels from './useAnswerLabels';
@@ -64,8 +65,10 @@ const ResponseAnswerForm = ({ response, questions, onDone }: Props) => {
         <Banner tone="error">{formatMessage(messages.saveAnswersError)}</Banner>
       )}
       <div className={styles.answers}>
-        {questions.map((question) =>
-          isEditable(question) ? (
+        {questions.map((question) => {
+          const file = fileAnswer(question, response);
+
+          return isEditable(question) ? (
             <AnswerControl
               key={question.key}
               field={question}
@@ -80,15 +83,19 @@ const ResponseAnswerForm = ({ response, questions, onDone }: Props) => {
                 {localize(question.title_multiloc)}
               </span>
               <span className={styles.answerText}>
-                {answerText(question, response, labels) ??
-                  formatMessage(messages.noAnswer)}
+                {file ? (
+                  <FilePreview responseId={response.id} file={file} />
+                ) : (
+                  answerText(question, response, labels) ??
+                  formatMessage(messages.noAnswer)
+                )}
               </span>
               <span className={styles.notEditable}>
                 {formatMessage(messages.notEditable)}
               </span>
             </div>
-          )
-        )}
+          );
+        })}
       </div>
       <div className={styles.answerControl}>
         <TextArea

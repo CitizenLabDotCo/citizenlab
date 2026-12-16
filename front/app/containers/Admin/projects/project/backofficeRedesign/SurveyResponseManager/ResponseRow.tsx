@@ -16,7 +16,8 @@ import RowTitleButton from '../InputManager/IdeaTable/RowTitleButton';
 import TagChips from '../InputManager/IdeaTable/TagChips';
 import LikelySpamMark from '../InputManager/LikelySpamMark';
 
-import { answerText } from './answers';
+import { answerText, fileAnswer } from './answers';
+import FileCell from './FileCell';
 import messages from './messages';
 import relativeDay from './relativeDay';
 import styles from './SurveyResponseManager.module.css';
@@ -80,9 +81,12 @@ const ResponseRow = ({
       ))}
       {columns.map((question) => {
         const answer = answerText(question, response, labels);
+        const file = fileAnswer(question, response);
         return (
           <Cell key={question.key}>
-            {answer ? (
+            {file ? (
+              <FileCell responseId={response.id} file={file} />
+            ) : answer ? (
               // Two lines at most; an answer cut short shows in full on hover.
               <span className={styles.answer} title={answer}>
                 {answer}

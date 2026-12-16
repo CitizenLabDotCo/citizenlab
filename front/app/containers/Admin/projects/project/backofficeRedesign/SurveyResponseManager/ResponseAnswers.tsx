@@ -11,7 +11,8 @@ import useLocalize from 'hooks/useLocalize';
 import { useIntl } from 'utils/cl-intl';
 import { timeAgo } from 'utils/dateUtils';
 
-import { answerText, followUpText } from './answers';
+import { answerText, fileAnswer, followUpText } from './answers';
+import FilePreview from './FilePreview';
 import messages from './messages';
 import styles from './SurveyResponseManager.module.css';
 import TypedInBy from './TypedInBy';
@@ -48,15 +49,22 @@ const ResponseAnswers = ({ response, questions }: Props) => {
         {questions.map((question) => {
           const answer = answerText(question, response.data, labels);
           const followUp = followUpText(question, response.data);
+          const file = fileAnswer(question, response.data);
 
           return (
             <div key={question.key} className={styles.answerItem}>
               <dt className={styles.question}>
                 {localize(question.title_multiloc)}
               </dt>
-              <dd className={answer ? styles.answerText : styles.noAnswer}>
-                {answer ?? formatMessage(messages.noAnswer)}
-              </dd>
+              {file ? (
+                <dd className={styles.answerText}>
+                  <FilePreview responseId={response.data.id} file={file} />
+                </dd>
+              ) : (
+                <dd className={answer ? styles.answerText : styles.noAnswer}>
+                  {answer ?? formatMessage(messages.noAnswer)}
+                </dd>
+              )}
               {followUp && <dd className={styles.answerText}>{followUp}</dd>}
             </div>
           );

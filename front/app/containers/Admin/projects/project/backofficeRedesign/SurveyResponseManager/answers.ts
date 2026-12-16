@@ -6,8 +6,12 @@ import { IIdeaData } from 'api/ideas/types';
 
 import { Localize } from 'hooks/useLocalize';
 
+// Questions answered with an uploaded file: shown by name, images as a picture.
+const FILE_TYPES: ICustomFieldInputType[] = ['file_upload', 'shapefile_upload'];
+
 // Questions whose answer reads in two lines of a column.
 const COLUMN_TYPES: ICustomFieldInputType[] = [
+  ...FILE_TYPES,
   'select',
   'multiselect',
   'multiselect_image',
@@ -21,7 +25,7 @@ const COLUMN_TYPES: ICustomFieldInputType[] = [
   'date',
 ];
 
-// Answers the panel can show as text. Maps and files are left to the export.
+// Answers the panel can show. Maps are left to the export.
 const PANEL_TYPES: ICustomFieldInputType[] = [
   ...COLUMN_TYPES,
   'ranking',
@@ -107,6 +111,36 @@ const statementScores = (
     .join('; ');
 };
 
+export const isFileQuestion = (field: IFlatCustomField) =>
+  FILE_TYPES.includes(field.input_type);
+
+export interface FileAnswer {
+  id: string;
+  name: string;
+}
+
+const fileOf = (value: unknown): FileAnswer | undefined => {
+  if (typeof value !== 'object' || value === null) return undefined;
+
+  const id = textOf(Reflect.get(value, 'id'));
+  const name = textOf(Reflect.get(value, 'name'));
+  return id && name ? { id, name } : undefined;
+};
+
+/** The file a response uploaded for a question. Undefined when none. */
+export const fileAnswer = (field: IFlatCustomField, idea: IIdeaData) =>
+  isFileQuestion(field) ? fileOf(answerOf(idea, field.key)) : undefined;
+
+// The image types an upload accepts; browsers show all of them.
+const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'gif', 'png', 'webp', 'avif'];
+
+/** How a file shows: images as a picture, PDFs open in the browser. */
+export const fileKind = (name: string): 'image' | 'pdf' | 'other' => {
+  const extension = name.split('.').pop()?.toLowerCase() ?? '';
+  if (IMAGE_EXTENSIONS.includes(extension)) return 'image';
+  return extension === 'pdf' ? 'pdf' : 'other';
+};
+
 /** An answer value to a question, as text. Undefined when blank. */
 export const valueText = (
   field: IFlatCustomField,
@@ -126,6 +160,9 @@ export const valueText = (
       return value === true ? yes : no;
     case 'matrix_linear_scale':
       return statementScores(field, value, localize) || undefined;
+    case 'file_upload':
+    case 'shapefile_upload':
+      return fileOf(value)?.name;
     default:
       return textOf(value);
   }
