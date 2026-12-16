@@ -53,6 +53,9 @@
   "homepage": {
     "nl-NL": "startpagina"
   },
+  "assignee": {
+    "fr-FR": "responsable"
+  },
   "information (participation method)": {
     "nl-NL": "informatie delen"
   },
