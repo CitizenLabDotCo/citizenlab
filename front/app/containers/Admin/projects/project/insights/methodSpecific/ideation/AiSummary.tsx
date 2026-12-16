@@ -136,7 +136,9 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   useEffect(() => {
     if (
       analysisId &&
-      insights?.data.length === 0 &&
+      // Ask AI chats are insights too, so look for a summary, not for none.
+      insights &&
+      !summaryInsight &&
       !automaticSummaryCreated &&
       inputCount >= MIN_INPUTS_FOR_SUMMARY
     ) {
@@ -163,6 +165,7 @@ const AiSummary = ({ phaseId, participationMethod }: Props) => {
   }, [
     analysisId,
     insights,
+    summaryInsight,
     automaticSummaryCreated,
     inputCount,
     preCheck,
