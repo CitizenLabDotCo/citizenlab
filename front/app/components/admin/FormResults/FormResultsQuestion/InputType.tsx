@@ -4,11 +4,11 @@ import { BoxMarginProps, Text } from '@citizenlab/cl2-component-library';
 
 import { ICustomFieldInputType } from 'api/custom_fields/types';
 
-import messages from 'containers/Admin/projects/project/surveyFormAssets/messages';
-
 import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
 import inputTypeMessages from '../messages';
+
+import messages from './messages';
 
 const INPUT_TYPE_LABELS: Partial<
   Record<ICustomFieldInputType, MessageDescriptor>
