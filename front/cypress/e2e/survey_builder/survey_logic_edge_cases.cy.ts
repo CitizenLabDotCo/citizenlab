@@ -9,6 +9,7 @@ import {
   goToPreviousPage,
   page,
   pickOption,
+  SavedGroup,
   selectQuestion,
   textQuestion,
   visitSurvey,
@@ -22,7 +23,7 @@ type SurveyResult = {
   // Only on pages: their jumps in the engine format, with where each leads.
   logic?: {
     jumps: {
-      when: { op?: string };
+      when: SavedGroup;
       nextPageNumber?: number;
       numQuestionsSkipped?: number;
     }[];
@@ -130,7 +131,7 @@ describe('Survey logic edge cases (respondent form)', () => {
         const firstPageResult = results[0];
         const jumps = firstPageResult.logic?.jumps ?? [];
         const anyOtherIndex = jumps.findIndex(
-          (jump) => jump.when.op === 'none_of'
+          (jump) => 'all' in jump.when && jump.when.all[0]?.op === 'none_of'
         );
         expect(jumps[anyOtherIndex]?.nextPageNumber).to.equal(3);
         expect(jumps[anyOtherIndex]?.numQuestionsSkipped).to.equal(1);
