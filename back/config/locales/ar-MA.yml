@@ -231,10 +231,14 @@ ar-MA:
       logic_if_number_present_go_to: إذا أجبت على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> الموالي.
       logic_if_statement_absent_end: إلا ما جاوبتيش بـ "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_absent_go_to: إلا ما جاوبتيش بـ "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_statement_answered_option_end: إذا جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، <strong>ما كتحتاجش</strong> تجاوب على أسئلة أخرى.
+      logic_if_statement_answered_option_go_to: إذا جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_statement_eq_end: إلا كنتي جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_eq_go_to: إلا كنتي جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_statement_none_of_end: 'إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، ولكن ماشي بـ: <strong>%{values}</strong>، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.'
       logic_if_statement_none_of_go_to: 'إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، ولكن ماشي بـ: <strong>%{values}</strong>، دوز لـ <strong>%{section}</strong> من بعد.'
+      logic_if_statement_one_of_end: 'إذا كانت إجابتك على "%{statement}" فالسؤال %{question} هي وحدة من: <strong>%{values}</strong>، <strong>ما كتحتاجش</strong> تجاوب على أسئلة أخرى.'
+      logic_if_statement_one_of_go_to: 'إذا كانت إجابتك على "%{statement}" فالسؤال %{question} هي وحدة من: <strong>%{values}</strong>، دوز لـ <strong>%{section}</strong> من بعد.'
       logic_if_statement_present_end: إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_present_go_to: إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_this_applies_end: 'إلا كانت هاد الحالة ك تنطبق عليك، <strong>ما محتاجش</strong> تجاوب على أسئلة خرى:'
@@ -267,6 +271,7 @@ ar-MA:
       logic_show_question_if_ticked_none_of: 'جاوب على هاد السؤال غير إلا كنتي جاوبتي على السؤال %{question}، ولكن ما ختاريتي حتى شي واحد من: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: جاوب على هاد السؤال غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
       logic_show_question_if_ticked_other_than_option: جاوب على هاد السؤال غير إلا كنتي جاوبتي على السؤال %{question}، ولكن <strong>ما ختاريتيش</strong> <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'جاوب على هاد السؤال غير إلا ختاريتي فالسؤال %{question} شي حاجة من غير: <strong>%{options}</strong>.'
       logic_show_section_if_absent: املأ هذا القسم فقط إذا <strong>لم</strong> تجب على السؤال %{question}.
       logic_show_section_if_all_apply: 'املأ هذا القسم فقط إذا كانت <strong>جميع</strong> هذه الشروط تنطبق عليك:'
       logic_show_section_if_answered_option: املأ هذا القسم فقط إذا أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
@@ -291,6 +296,7 @@ ar-MA:
       logic_show_section_if_ticked_none_of: 'عمر هاد القسم غير إلا كنتي جاوبتي على السؤال %{question}، ولكن ما ختاريتي حتى شي واحد من: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: عمر هاد القسم غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
       logic_show_section_if_ticked_other_than_option: عمر هاد القسم غير إلا كنتي جاوبتي على السؤال %{question}، ولكن <strong>ما ختاريتيش</strong> <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'عمر هاد القسم غير إلا ختاريتي فالسؤال %{question} شي حاجة من غير: <strong>%{options}</strong>.'
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.
       multipoint_print_description: يرجى رسم علامة X على الخريطة أدناه لكل موقع تريد إضافته.
       optional: خياري

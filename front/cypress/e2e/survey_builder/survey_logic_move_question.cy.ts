@@ -112,7 +112,7 @@ describe('Survey builder: logic of a question that moves to another page', () =>
   describe('jumps', () => {
     it("moves a question's jump with it to its new page", () => {
       const { fields, isRed, thirdPageId } = buildForm();
-      const jump = { when: isRed, goto: thirdPageId };
+      const jump = { when: { all: [isRed] }, goto: thirdPageId };
       create(fields({ firstPageLogic: { jumps: [jump] } })).then(
         (survey: LogicSurvey) => {
           visitSurveyBuilder(survey);
@@ -152,7 +152,7 @@ describe('Survey builder: logic of a question that moves to another page', () =>
 
     it("keeps a page's jumps when a question they don't use moves", () => {
       const { fields, isRed, thirdPageId } = buildForm();
-      const jump = { when: isRed, goto: thirdPageId };
+      const jump = { when: { all: [isRed] }, goto: thirdPageId };
       create(fields({ firstPageLogic: { jumps: [jump] } })).then((survey) => {
         visitSurveyBuilder(survey);
         moveQuestionToPage(survey, 'Pet', 'Second page');
@@ -205,7 +205,7 @@ describe('Survey builder: logic of a question that moves to another page', () =>
 
     it('keeps a jump on a single question that moves away and back before saving', () => {
       const { fields, isRed, thirdPageId } = buildForm();
-      const jump = { when: isRed, goto: thirdPageId };
+      const jump = { when: { all: [isRed] }, goto: thirdPageId };
       create(fields({ firstPageLogic: { jumps: [jump] } })).then((survey) => {
         visitSurveyBuilder(survey);
         moveQuestionToPage(survey, 'Colour', 'Second page');
@@ -249,17 +249,19 @@ describe('Survey builder: logic of a question that moves to another page', () =>
 
     it("keeps a page's condition when one of the page's questions moves to another page", () => {
       const { fields, isRed } = buildForm();
-      create(fields({ secondPageLogic: { display: isRed } })).then((survey) => {
-        visitSurveyBuilder(survey);
-        moveQuestionToPage(survey, 'More', 'Third page');
-        saveSurveyBuilder(survey);
+      create(fields({ secondPageLogic: { display: { all: [isRed] } } })).then(
+        (survey) => {
+          visitSurveyBuilder(survey);
+          moveQuestionToPage(survey, 'More', 'Third page');
+          saveSurveyBuilder(survey);
 
-        savedFields(survey).then((saved) => {
-          expect(logicOf(saved, 'Second page')).to.deep.equal({
-            display: isRed,
+          savedFields(survey).then((saved) => {
+            expect(logicOf(saved, 'Second page')).to.deep.equal({
+              display: { all: [isRed] },
+            });
           });
-        });
-      });
+        }
+      );
     });
 
     it('asks for another question when the question a condition uses moves after it', () => {
@@ -290,7 +292,9 @@ describe('Survey builder: logic of a question that moves to another page', () =>
 
           saveSurveyBuilder(survey);
           savedFields(survey).then((saved) => {
-            expect(logicOf(saved, 'Why?')).to.deep.equal({ display: isRed });
+            expect(logicOf(saved, 'Why?')).to.deep.equal({
+              display: { all: [isRed] },
+            });
           });
         }
       );
@@ -298,14 +302,16 @@ describe('Survey builder: logic of a question that moves to another page', () =>
 
     it('asks for another question when a page condition uses a question moved onto that page', () => {
       const { fields, isRed } = buildForm();
-      create(fields({ secondPageLogic: { display: isRed } })).then((survey) => {
-        visitSurveyBuilder(survey);
-        moveQuestionToPage(survey, 'Colour', 'Second page');
+      create(fields({ secondPageLogic: { display: { all: [isRed] } } })).then(
+        (survey) => {
+          visitSurveyBuilder(survey);
+          moveQuestionToPage(survey, 'Colour', 'Second page');
 
-        openLogicModalFor('Second page');
-        showLogicTab('Show and hide');
-        displayRule().should('contain', QUESTION_ERROR);
-      });
+          openLogicModalFor('Second page');
+          showLogicTab('Show and hide');
+          displayRule().should('contain', QUESTION_ERROR);
+        }
+      );
     });
   });
 });

@@ -256,10 +256,14 @@ kl-GL:
       logic_if_number_present_go_to: Apeqqut %{question} akigukku, tullianik <strong>%{section}</strong>-mut ingerlagit.
       logic_if_statement_absent_end: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
       logic_if_statement_absent_go_to: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, tullianik <strong>%{section}</strong>-mut nuugit.
+      logic_if_statement_answered_option_end: Apeqqummi %{question}-mi “%{statement}” <strong>%{value}</strong>-mik akigukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_statement_answered_option_go_to: Apeqqummi %{question}-mi “%{statement}” <strong>%{value}</strong>-mik akigukku, tullianik <strong>%{section}</strong>-mut ingerlagit.
       logic_if_statement_eq_end: Apeqqut %{question}-mi “%{statement}”-mut <strong>%{value}</strong> akisimagukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
       logic_if_statement_eq_go_to: Apeqqut %{question}-mi “%{statement}”-mut <strong>%{value}</strong> akisimagukku, tullianik <strong>%{section}</strong>-mut nuugit.
       logic_if_statement_none_of_end: 'Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{values}</strong>, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.'
       logic_if_statement_none_of_go_to: 'Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{values}</strong>, tullianik <strong>%{section}</strong>-mut nuugit.'
+      logic_if_statement_one_of_end: 'Apeqqummi %{question}-mi “%{statement}”-mut akissutit uku ilagippatigit: <strong>%{values}</strong>, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.'
+      logic_if_statement_one_of_go_to: 'Apeqqummi %{question}-mi “%{statement}”-mut akissutit uku ilagippatigit: <strong>%{values}</strong>, tullianik <strong>%{section}</strong>-mut ingerlagit.'
       logic_if_statement_present_end: Apeqqut %{question}-mi “%{statement}” akisimagukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
       logic_if_statement_present_go_to: Apeqqut %{question}-mi “%{statement}” akisimagukku, tullianik <strong>%{section}</strong>-mut nuugit.
       logic_if_this_applies_end: 'Una ilinnut atuuppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>:'
@@ -292,6 +296,7 @@ kl-GL:
       logic_show_question_if_ticked_none_of: 'Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat apeqqut manna akissavat.
       logic_show_question_if_ticked_other_than_option: Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Apeqqut una taamaallaat akissavat, apeqqummi %{question}-mi ukua: <strong>%{options}</strong> pinnagit allamik nalunaaqutsiisimaguit.'
       logic_show_section_if_absent: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question} <strong>akinngikkukku</strong>.
       logic_show_section_if_all_apply: 'Immikkoortoq una taamaallaat immersuguk uku <strong>tamarmik</strong> illit pillutit atuuppata:'
       logic_show_section_if_answered_option: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mut <strong>%{option}</strong> akissutigisimagukku.
@@ -316,6 +321,7 @@ kl-GL:
       logic_show_section_if_ticked_none_of: 'Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat immikkoortoq manna immersussavat.
       logic_show_section_if_ticked_other_than_option: Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Immikkoortoq una taamaallaat immersussavat, apeqqummi %{question}-mi ukua: <strong>%{options}</strong> pinnagit allamik nalunaaqutsiisimaguit.'
       matrix_print_description: Sanileriiaani tamani ammalortoq ataaseq sanningasuleruk tulluunnerpaatut isigisat nalunaarlugu.
       multipoint_print_description: Nunap assingani ataaniittumi sumiiffiit ikkukkusutatit X-ilerlugit nalunaaqutsikkit.
       optional: piumasaqaataanngitsoq

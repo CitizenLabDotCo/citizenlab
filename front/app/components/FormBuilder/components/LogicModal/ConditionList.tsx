@@ -6,56 +6,54 @@ import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import {
-  MAX_CONDITIONS,
-  Match,
-  ruleConditions,
-  ruleMatch,
-  withConditions,
-} from 'components/FormBuilder/edit/conditionGroups';
+import { conditionFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition, Leaf, Operator } from 'utils/formLogic/types';
+import {
+  MAX_CONDITIONS,
+  conditionsOf,
+  ruleOf,
+  matchOf,
+} from 'utils/formLogic/conditions';
+import { Condition, Rule, Match, Operator } from 'utils/formLogic/types';
 
 import ConditionFields from './ConditionFields';
 import styles from './LogicModal.module.css';
 import messages from './messages';
 
 type Props = {
-  condition: Condition;
+  rule: Rule;
   // The questions the conditions can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  operatorLabel: (op: Operator, source: IFlatCustomField) => string;
-  takesSeveralValues: (op: Operator) => boolean;
-  leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
-  onChange: (condition: Condition) => void;
-  errorsFor: (leaf: Leaf) => { questionError?: string; answersError?: string };
+  onChange: (rule: Rule) => void;
+  errorsFor: (condition: Condition) => {
+    questionError?: string;
+    answersError?: string;
+  };
 };
 
 // The conditions of a rule: one, or several that must all be true, or of
 // which at least one must be true. Each row says If, And or Or.
 const ConditionList = ({
-  condition,
+  rule,
   sources,
   operators,
-  operatorLabel,
-  takesSeveralValues,
-  leafFor,
   onChange,
   errorsFor,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const conditions = ruleConditions(condition);
-  if (!conditions) return null;
-
-  const match = ruleMatch(condition);
-  const update = (next: Leaf[], nextMatch: Match = match) =>
-    onChange(withConditions(nextMatch, next));
+  const conditions = conditionsOf(rule);
+  const match = matchOf(rule);
+  // A single condition is always stored with `all`, whatever the list had.
+  const update = (next: Condition[], nextMatch: Match = match) =>
+    onChange(ruleOf(next.length === 1 ? 'all' : nextMatch, next));
 
   const add = () => {
     const source = sources.at(0);
-    if (source) update([...conditions, leafFor(source, operators(source)[0])]);
+    if (source) {
+      update([...conditions, conditionFor(source, operators(source)[0])]);
+    }
   };
 
   const rowLabel = (index: number) => {
@@ -85,17 +83,14 @@ const ConditionList = ({
           </Select>
         </div>
       )}
-      {conditions.map((leaf, index) => (
+      {conditions.map((condition, index) => (
         <ConditionFields
           // Rows have no state of their own, so their place is their key.
           key={index}
           label={rowLabel(index)}
-          leaf={leaf}
+          condition={condition}
           sources={sources}
           operators={operators}
-          operatorLabel={operatorLabel}
-          takesSeveralValues={takesSeveralValues}
-          leafFor={leafFor}
           onChange={(next) =>
             update(conditions.map((c, i) => (i === index ? next : c)))
           }
@@ -104,8 +99,8 @@ const ConditionList = ({
               ? () => update(conditions.filter((_, i) => i !== index))
               : undefined
           }
-          questionError={errorsFor(leaf).questionError}
-          answersError={errorsFor(leaf).answersError}
+          questionError={errorsFor(condition).questionError}
+          answersError={errorsFor(condition).answersError}
         />
       ))}
       <div className={styles.addConditionRow}>

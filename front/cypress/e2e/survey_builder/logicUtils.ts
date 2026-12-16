@@ -10,14 +10,19 @@ type Multiloc = Record<string, string>;
 type RuleParams = { if: string | number; goto: string };
 type FieldParams = Record<string, unknown>;
 
-export type SavedJump = {
-  when: { field: string; statement?: string; op: string; value?: unknown };
-  goto: string;
+export type SavedCondition = {
+  field: string;
+  statement?: string;
+  op: string;
+  value?: unknown;
 };
+// A rule: all or any of its conditions, also when it has a single one.
+export type SavedRule = { all: SavedCondition[] } | { any: SavedCondition[] };
+export type SavedJump = { when: SavedRule; goto: string };
 export type SavedLogic = {
   jumps?: SavedJump[];
   next?: string;
-  display?: SavedJump['when'];
+  display?: SavedRule;
 };
 
 export type CustomFieldResource = {
@@ -105,7 +110,6 @@ const ruleCondition = (
       ? { field, op: 'none_of', value: explicit }
       : { field, op: 'present' };
   }
-  if (typeof rule.if === 'number') return { field, op: 'eq', value: rule.if };
   return { field, op: 'one_of', value: [rule.if] };
 };
 
@@ -126,7 +130,7 @@ const withJumps = (fields: FieldParams[]): FieldParams[] => {
       jumps: [
         ...(logic.jumps ?? []),
         ...rules.map((rule) => ({
-          when: ruleCondition(field.id as string, rule, rules),
+          when: { all: [ruleCondition(field.id as string, rule, rules)] },
           goto: rule.goto,
         })),
       ],
@@ -239,9 +243,13 @@ export const shownWhen = (
   logic: {
     ...(field.logic as SavedLogic),
     display: {
-      field: source.id as string,
-      op,
-      ...(value === undefined ? {} : { value }),
+      all: [
+        {
+          field: source.id as string,
+          op,
+          ...(value === undefined ? {} : { value }),
+        },
+      ],
     },
   },
 });

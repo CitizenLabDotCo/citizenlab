@@ -121,15 +121,10 @@ module FormLogic
       !condition.nil? && known_questions?(condition)
     end
 
-    def known_questions?(condition)
-      return false unless condition.is_a?(Hash)
-
-      %w[all any].each do |group|
-        return condition[group].is_a?(Array) && condition[group].all? { |part| known_questions?(part) } if condition.key?(group)
+    def known_questions?(rule)
+      Conditions.rule?(rule) && Conditions.conditions_of(rule).all? do |condition|
+        Conditions.condition?(condition) && @questions.key?(condition['field'])
       end
-      return known_questions?(condition['not']) if condition.key?('not')
-
-      @questions.key?(condition['field'])
     end
 
     def resolve_target(page, target)

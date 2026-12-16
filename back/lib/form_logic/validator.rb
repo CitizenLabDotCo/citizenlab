@@ -8,10 +8,8 @@ module FormLogic
     PAGE_KEYS = %w[jumps next display].freeze
     QUESTION_KEYS = %w[display required_if].freeze
     JUMP_KEYS = %w[when goto].freeze
-    LEAF_KEYS = %w[field statement op value].freeze
-    GROUP_KEYS = %w[all any not].freeze
+    UNSUPPORTED_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS
-    VALUELESS_OPERATORS = %w[present absent].freeze
 
     def initialize(fields, logic)
       @all_fields = fields.map { |field| Field.wrap(field) }
@@ -57,21 +55,21 @@ module FormLogic
 
         (jump.keys - JUMP_KEYS).each { |key| @errors << error(:unknown_key, "#{path}.#{key}") }
         # A page's jumps only use the questions on that page.
-        validate_condition(jump['when'], "#{path}.when", last_position_on(page), earliest: @position[page.id] + 1)
+        validate_rule(jump['when'], "#{path}.when", last_position_on(page), earliest: @position[page.id] + 1)
         validate_target(page, jump['goto'], "#{path}.goto")
       end
     end
 
     # The user fields page is not part of the stored form, and can't be skipped.
-    def validate_page_display(page, condition)
+    def validate_page_display(page, rule)
       return @errors << error(:display_not_allowed, 'display') if page.user_page?
 
-      validate_condition(condition, 'display', @position[page.id] - 1)
+      validate_rule(rule, 'display', @position[page.id] - 1)
     end
 
     def validate_question(question, logic)
       QUESTION_KEYS.each do |key|
-        validate_condition(logic[key], key, @position[question.id] - 1) unless logic[key].nil?
+        validate_rule(logic[key], key, @position[question.id] - 1) unless logic[key].nil?
       end
     end
 
@@ -82,43 +80,41 @@ module FormLogic
       @errors << error(:target_not_forward, path, target) if @page_position[target] <= @page_position[page.id]
     end
 
+    # A rule is `all` or `any` with a list of conditions, also for a single one.
     # latest: the last form position a source may have; earliest: the first one, for a jump.
-    # Not supported for now: `not` and a group in a group. Only a single condition or one list of
-    # them joined by `all` or `any` is saved, which is what a stored rule holds. The engine can
-    # walk the rest, but supporting it means changing storage and the form builder together with
-    # this check: what the builder can create and what saving accepts must always match.
-    def validate_condition(condition, path, latest, earliest: nil, in_group: false)
-      return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash)
+    # Not supported: `not` and a rule in a rule. The engine can't evaluate them and a stored rule
+    # can't hold them; what the builder can create and what saving accepts must always match.
+    def validate_rule(rule, path, latest, earliest: nil)
+      return @errors << error(:bare_condition, path) if Conditions.condition?(rule)
+      return @errors << error(:unsupported_condition, path) if rule.is_a?(Hash) && rule.key?('not')
+      return @errors << error(:invalid_condition, path) unless rule.is_a?(Hash) && rule.size == 1 && Conditions::MATCHES.include?(rule.keys.first)
 
-      groups = condition.keys & GROUP_KEYS
-      return validate_leaf(condition, path, latest, earliest) if groups.empty?
-      return @errors << error(:invalid_condition, path) if condition.size > 1
+      match = Conditions.match_of(rule)
+      conditions = Conditions.conditions_of(rule)
+      return @errors << error(:invalid_condition, "#{path}.#{match}") unless conditions.is_a?(Array)
+      return @errors << error(:empty_group, "#{path}.#{match}") if conditions.empty?
 
-      group = groups.first
-      return @errors << error(:unsupported_condition, path) if in_group || group == 'not'
-
-      parts = condition[group]
-      return @errors << error(:invalid_condition, "#{path}.#{group}") unless parts.is_a?(Array)
-      return @errors << error(:empty_group, "#{path}.#{group}") if parts.empty?
-
-      parts.each_with_index { |part, index| validate_condition(part, "#{path}.#{group}.#{index}", latest, earliest:, in_group: true) }
+      conditions.each_with_index do |condition, index|
+        validate_condition(condition, "#{path}.#{match}.#{index}", latest, earliest)
+      end
     end
 
-    def validate_leaf(leaf, path, latest, earliest)
-      return @errors << error(:invalid_condition, path) unless (leaf.keys - LEAF_KEYS).empty?
+    def validate_condition(condition, path, latest, earliest)
+      return @errors << error(:unsupported_condition, path) if condition.is_a?(Hash) && condition.keys.intersect?(UNSUPPORTED_KEYS)
+      return @errors << error(:invalid_condition, path) unless condition.is_a?(Hash) && (condition.keys - Conditions::CONDITION_KEYS).empty?
 
-      operator = leaf['op']
+      operator = condition['op']
       return @errors << error(:unknown_operator, path, operator) unless Conditions::OPERATORS.include?(operator)
 
-      source_error = source_error(leaf['field'], latest, earliest)
-      return @errors << error(source_error, path, leaf['field']) if source_error
+      source_error = source_error(condition['field'], latest, earliest)
+      return @errors << error(source_error, path, condition['field']) if source_error
 
-      source = @fields.find { |field| field.id == leaf['field'] }
-      code, value = statement_error(source, leaf)
+      source = @fields.find { |field| field.id == condition['field'] }
+      code, value = statement_error(source, condition)
       return @errors << error(code, path, value) if code
       return @errors << error(:operator_not_supported, path, operator) unless source.logic_operators.include?(operator)
 
-      code, value = value_error(source, operator, leaf['value'])
+      code, value = value_error(source, operator, condition['value'])
       @errors << error(code, path, value) if code
     end
 
@@ -135,16 +131,16 @@ module FormLogic
 
     # A condition on a matrix names one of its statements; no other condition names one.
     # Returns [code, value] or nil.
-    def statement_error(source, leaf)
-      return (leaf.key?('statement') ? [:statement_not_allowed, leaf['statement']] : nil) unless source.matrix?
-      return %i[statement_missing none] unless leaf.key?('statement')
+    def statement_error(source, condition)
+      return (condition.key?('statement') ? [:statement_not_allowed, condition['statement']] : nil) unless source.matrix?
+      return %i[statement_missing none] unless condition.key?('statement')
 
-      [:unknown_statement, leaf['statement']] unless source.statement_ids.include?(leaf['statement'])
+      [:unknown_statement, condition['statement']] unless source.statement_ids.include?(condition['statement'])
     end
 
     # Returns [code, value] or nil.
     def value_error(source, operator, value)
-      return value.nil? ? nil : [:invalid_value, value] if VALUELESS_OPERATORS.include?(operator)
+      return value.nil? ? nil : [:invalid_value, value] if Conditions.valueless?(operator)
       return list_error(source, value) if OPTION_OPERATORS.include?(operator)
       # Any number a respondent can type: negative, zero or with decimals.
       return Conditions.number?(value) ? nil : [:invalid_value, value] if source.input_type == 'number'

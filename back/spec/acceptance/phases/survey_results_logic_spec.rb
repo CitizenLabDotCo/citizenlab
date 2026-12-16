@@ -73,7 +73,7 @@ resource 'Phases' do
     example 'Counts a question after a rating question as seen only by the responses whose rating does not skip it' do
       rating_field = create(:custom_field_rating, resource: custom_form, key: 'rating_field', maximum: 5, required: false)
       rating_field.insert_at(1)
-      store_field_logic(page1, { 'jumps' => [jump(rating_field, :eq, 5, goto: 'end'), jump(rating_field, :eq, 1, goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(rating_field, :one_of, [5], goto: 'end'), jump(rating_field, :one_of, [1], goto: page3)] })
       respond(rating_field: 1, page3_question: 'a')
       respond(rating_field: 5)
       respond(rating_field: 3, page2_question: 'b', page3_question: 'c')
@@ -141,7 +141,7 @@ resource 'Phases' do
     end
 
     example 'Follows the first matching jump of the page', document: false do
-      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end'), jump(scale_field, :eq, 1, goto: page3)] })
+      store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end'), jump(scale_field, :one_of, [1], goto: page3)] })
       respond(select_field: 'cat', scale_field: 2)
       respond(select_field: 'cat', scale_field: 1)
       respond(select_field: 'dog', scale_field: 1)
@@ -179,7 +179,7 @@ resource 'Phases' do
     end
 
     example 'Applies the jump on any other answer of a linear scale also to a value above the maximum', document: false do
-      store_field_logic(page1, { 'jumps' => [jump(scale_field, :none_of, [1], goto: 'end'), jump(scale_field, :eq, 1, goto: page2)] })
+      store_field_logic(page1, { 'jumps' => [jump(scale_field, :none_of, [1], goto: 'end'), jump(scale_field, :one_of, [1], goto: page2)] })
       respond(scale_field: 3)
       respond(scale_field: 7)
 
@@ -247,7 +247,7 @@ resource 'Phases' do
       store_field_logic(page2, { 'next' => 'end' })
       store_field_logic(page1, { 'jumps' => [
         jump(select_field, :none_of, [cat.id], goto: 'end'),
-        jump(scale_field, :eq, 5, goto: page3)
+        jump(scale_field, :one_of, [5], goto: page3)
       ] })
       respond(select_field: 'cat')
 
@@ -256,8 +256,8 @@ resource 'Phases' do
       assert_status 200
       expect(result_for(page1)[:logic]).to eq({
         jumps: [
-          { when: { field: select_field.id, op: 'none_of', value: [cat.id] }, goto: 'end', numQuestionsSkipped: 2 },
-          { when: { field: scale_field.id, op: 'eq', value: 5 }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
+          { when: { all: [{ field: select_field.id, op: 'none_of', value: [cat.id] }] }, goto: 'end', numQuestionsSkipped: 2 },
+          { when: { all: [{ field: scale_field.id, op: 'one_of', value: [5] }] }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
         ],
         next: nil
       })

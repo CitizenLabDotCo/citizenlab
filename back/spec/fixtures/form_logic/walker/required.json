@@ -10,7 +10,7 @@
           {
             "id": "reason",
             "input_type": "text",
-            "logic": {"required_if": {"field": "rating", "op": "lte", "value": 2}}
+            "logic": {"required_if": {"all": [{"field": "rating", "op": "lte", "value": 2}]}}
           }
         ]
       },
@@ -31,7 +31,7 @@
           {
             "id": "reason",
             "input_type": "text",
-            "logic": {"required_if": {"field": "rating", "op": "lte", "value": 2}}
+            "logic": {"required_if": {"all": [{"field": "rating", "op": "lte", "value": 2}]}}
           }
         ]
       },
@@ -47,7 +47,7 @@
           {
             "id": "reason",
             "input_type": "text",
-            "logic": {"required_if": {"field": "rating", "op": "lte", "value": 2}}
+            "logic": {"required_if": {"all": [{"field": "rating", "op": "lte", "value": 2}]}}
           }
         ]
       },
@@ -64,7 +64,7 @@
             "id": "b",
             "input_type": "text",
             "required": true,
-            "logic": {"required_if": {"field": "a", "op": "present"}}
+            "logic": {"required_if": {"all": [{"field": "a", "op": "present"}]}}
           }
         ]
       },
@@ -80,7 +80,7 @@
           {
             "id": "b",
             "input_type": "text",
-            "logic": {"display": {"field": "a", "op": "eq", "value": 1}, "required_if": {"all": []}}
+            "logic": {"display": {"all": [{"field": "a", "op": "eq", "value": 1}]}, "required_if": {"all": []}}
           }
         ]
       },
@@ -92,7 +92,7 @@
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text", "logic": {"required_if": {"field": "a", "op": "absent"}}}
+          {"id": "a", "input_type": "text", "logic": {"required_if": {"all": [{"field": "a", "op": "absent"}]}}}
         ]
       },
       "answers": {},
@@ -103,7 +103,7 @@
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text", "logic": {"required_if": {"field": "a", "op": "absent"}}}
+          {"id": "a", "input_type": "text", "logic": {"required_if": {"all": [{"field": "a", "op": "absent"}]}}}
         ]
       },
       "answers": {"a": "x"},
@@ -114,7 +114,7 @@
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
-          {"id": "a", "input_type": "text", "logic": {"required_if": {"field": "b", "op": "present"}}},
+          {"id": "a", "input_type": "text", "logic": {"required_if": {"all": [{"field": "b", "op": "present"}]}}},
           {"id": "b", "input_type": "text"}
         ]
       },
@@ -122,7 +122,7 @@
       "expected": {"path": ["p1"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 1}}
     },
     {
-      "description": "required_if with a group",
+      "description": "required_if with several conditions",
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
@@ -148,7 +148,7 @@
           {"id": "p2", "input_type": "page"},
           {"id": "a", "input_type": "text"},
           {"id": "p3", "input_type": "page"},
-          {"id": "b", "input_type": "text", "logic": {"required_if": {"field": "a", "op": "present"}}}
+          {"id": "b", "input_type": "text", "logic": {"required_if": {"all": [{"field": "a", "op": "present"}]}}}
         ]
       },
       "answers": {"a": 1},

@@ -4,6 +4,8 @@ import {
   ResultUngrouped,
 } from 'api/survey_results/types';
 
+import { Condition, Rule } from 'utils/formLogic/types';
+
 import {
   conditionAnswer,
   jumpForAnswer,
@@ -31,8 +33,12 @@ const result = (
     ...extra,
   } as ResultUngrouped);
 
-const jumpTo = (goto: string, when: ResultJump['when']): ResultJump => ({
-  when,
+// A single condition becomes a rule of one condition.
+const asRule = (when: Condition | Rule): Rule =>
+  'field' in when ? { all: [when] } : when;
+
+const jumpTo = (goto: string, when: Condition | Rule): ResultJump => ({
+  when: asRule(when),
   goto,
   nextPageNumber: 2,
   numQuestionsSkipped: 0,
@@ -46,7 +52,7 @@ describe('jumpsByQuestion', () => {
       logic: {
         jumps: [
           jumpTo('page-3', { field: 'select', op: 'one_of', value: ['cat'] }),
-          jumpTo('page-2', { field: 'scale', op: 'eq', value: 1 }),
+          jumpTo('page-2', { field: 'scale', op: 'one_of', value: [1] }),
           jumpTo('end', {
             any: [
               { field: 'select', op: 'one_of', value: ['dog'] },
@@ -56,7 +62,7 @@ describe('jumpsByQuestion', () => {
           jumpTo('end', {
             all: [
               { field: 'select', op: 'one_of', value: ['dog'] },
-              { field: 'scale', op: 'eq', value: 2 },
+              { field: 'scale', op: 'one_of', value: [2] },
             ],
           }),
         ],
@@ -124,8 +130,8 @@ describe('conditionAnswer', () => {
 });
 
 describe('jumpForAnswer', () => {
-  const jump = (index: number, when: ResultJump['when']): QuestionJump => ({
-    when,
+  const jump = (index: number, when: Condition | Rule): QuestionJump => ({
+    when: asRule(when),
     goto: `page-${index}`,
     nextPageNumber: index,
     numQuestionsSkipped: 0,

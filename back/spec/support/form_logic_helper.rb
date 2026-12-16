@@ -22,17 +22,23 @@ module FormLogicHelper
     FormLogicJump.where(form_id: form.id).to_a + FormLogicFieldRule.where(form_id: form.id).to_a
   end
 
+  # The condition that `field` matches `op` and `value`, to put in a group.
+  def logic_condition(field, op, value = nil)
+    condition = { 'field' => field.id, 'op' => op.to_s }
+    condition['value'] = value unless value.nil?
+    condition
+  end
+
   # A page's jump to `goto` (a page or 'end') when `field` matches `op` and `value`.
   def jump(field, op, value = nil, goto:)
-    leaf = { 'field' => field.id, 'op' => op.to_s }
-    leaf['value'] = value unless value.nil?
-    { 'when' => leaf, 'goto' => goto.respond_to?(:id) ? goto.id : goto }
+    { 'when' => { 'all' => [logic_condition(field, op, value)] }, 'goto' => goto.respond_to?(:id) ? goto.id : goto }
   end
 
   # A page's jump on the answer to one statement of a matrix, like jump.
   def statement_jump(statement, op, value = nil, goto:)
     result = jump(statement.custom_field, op, value, goto:)
-    result['when'] = { 'field' => statement.custom_field_id, 'statement' => statement.id }.merge(result['when'].except('field'))
+    condition = result['when']['all'].first
+    result['when'] = { 'all' => [{ 'field' => statement.custom_field_id, 'statement' => statement.id }.merge(condition.except('field'))] }
     result
   end
 end

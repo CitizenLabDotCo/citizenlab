@@ -13,7 +13,7 @@ describe('buildFieldCopy', () => {
       { id: 'option-a', key: 'a', title_multiloc: { en: 'Red' } },
       { id: 'option-b', key: 'b', title_multiloc: { en: 'Blue' } },
     ],
-    logic: { display: { field: 'other', op: 'present' } },
+    logic: { display: { all: [{ field: 'other', op: 'present' }] } },
   });
 
   it('gives the copy a new id and no key or logic', () => {

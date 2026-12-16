@@ -227,10 +227,14 @@ pt-BR:
       logic_if_number_present_go_to: Se você respondeu à Pergunta %{question}, vá para a <strong>%{section}</strong> a seguir.
       logic_if_statement_absent_end: Se você não respondeu “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_if_statement_absent_go_to: Se você não respondeu “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
+      logic_if_statement_answered_option_end: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
+      logic_if_statement_answered_option_go_to: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
       logic_if_statement_eq_end: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_if_statement_eq_go_to: Se você respondeu <strong>%{value}</strong> para “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
       logic_if_statement_none_of_end: 'Se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhum de: <strong>%{values}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.'
       logic_if_statement_none_of_go_to: 'Se você respondeu “%{statement}” na Pergunta %{question}, mas com nenhum de: <strong>%{values}</strong>, vá para <strong>%{section}</strong> a seguir.'
+      logic_if_statement_one_of_end: 'Se a sua resposta para “%{statement}” na Pergunta %{question} foi uma de: <strong>%{values}</strong>, você <strong>não</strong> precisa responder a mais nenhuma pergunta.'
+      logic_if_statement_one_of_go_to: 'Se a sua resposta para “%{statement}” na Pergunta %{question} foi uma de: <strong>%{values}</strong>, vá para <strong>%{section}</strong> a seguir.'
       logic_if_statement_present_end: Se você respondeu “%{statement}” na Pergunta %{question}, você <strong>não</strong> precisa responder a mais nenhuma pergunta.
       logic_if_statement_present_go_to: Se você respondeu “%{statement}” na Pergunta %{question}, vá para <strong>%{section}</strong> a seguir.
       logic_if_this_applies_end: 'Se isso se aplica a você, você <strong>não</strong> precisa responder a mais nenhuma pergunta:'
@@ -263,6 +267,7 @@ pt-BR:
       logic_show_question_if_ticked_none_of: 'Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Responda a esta pergunta apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
       logic_show_question_if_ticked_other_than_option: Responda a esta pergunta apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> selecionou <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Responda a esta pergunta apenas se, para a Pergunta %{question}, você tiver marcado algo diferente de: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Preencha esta seção apenas se você <strong>não</strong> respondeu à Pergunta %{question}.
       logic_show_section_if_all_apply: 'Preencha esta seção apenas se <strong>todas estas</strong> se aplicarem a você:'
       logic_show_section_if_answered_option: Preencha esta seção apenas se você respondeu <strong>%{option}</strong> para a Pergunta %{question}.
@@ -287,6 +292,7 @@ pt-BR:
       logic_show_section_if_ticked_none_of: 'Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas não selecionou nenhum de: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Preencha esta seção apenas se você marcou <strong>%{option}</strong> para a Pergunta %{question}.
       logic_show_section_if_ticked_other_than_option: Preencha esta seção apenas se você respondeu à Pergunta %{question}, mas <strong>não</strong> selecionou <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Preencha esta seção apenas se, para a Pergunta %{question}, você tiver marcado algo diferente de: <strong>%{options}</strong>.'
       matrix_print_description: Para cada linha, marque um círculo com uma cruz para indicar sua preferência.
       multipoint_print_description: Por favor, desenhe um X no mapa abaixo para cada localização que deseja adicionar.
       optional: opcional

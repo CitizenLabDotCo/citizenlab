@@ -6,7 +6,8 @@
       "back/"
     ],
     "front": [
-      "front/"
+      "front/",
+      "back/lib/form_logic/operators.json"
     ],
     "custom_block_renderer": [
       "custom-block-renderer/",

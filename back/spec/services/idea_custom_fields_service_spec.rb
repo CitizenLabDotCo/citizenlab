@@ -329,7 +329,7 @@ describe IdeaCustomFieldsService do
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
       store_field_logic(page2, { 'next' => page3.id })
       statement_condition = { 'field' => matrix_field.id, 'statement' => matrix_field.matrix_statements[1].id, 'op' => 'present' }
-      store_field_logic(page3, { 'display' => statement_condition })
+      store_field_logic(page3, { 'display' => { 'all' => [statement_condition] } })
 
       expect(CustomField.count).to eq 9
       expect(CustomMaps::MapConfig.count).to eq 1
@@ -362,7 +362,7 @@ describe IdeaCustomFieldsService do
 
       # page 3
       expect(fields[5].id).not_to eq page3.id
-      expect(fields[5].logic).to eq({ 'display' => statement_condition.merge('field' => fields[4].id, 'statement' => fields[4].matrix_statements[1].id) })
+      expect(fields[5].logic).to eq({ 'display' => { 'all' => [statement_condition.merge('field' => fields[4].id, 'statement' => fields[4].matrix_statements[1].id)] } })
 
       # multi select field
       expect(fields[6].id).not_to eq multi_select_field.id
@@ -401,7 +401,7 @@ describe IdeaCustomFieldsService do
       scale_field = create(:custom_field_linear_scale, resource: custom_form, maximum: 5)
       page2 = create(:custom_field_page, resource: custom_form)
       store_field_logic(page1, { 'jumps' => [
-        jump(scale_field, :eq, 2, goto: page2),
+        jump(scale_field, :one_of, [2], goto: page2),
         jump(scale_field, :present, goto: page2),
         jump(scale_field, :absent, goto: page2)
       ] })
@@ -409,11 +409,11 @@ describe IdeaCustomFieldsService do
       fields = service.duplicate_all_fields
 
       expect(fields[0].logic).to eq({ 'jumps' => [
-        jump(fields[1], :eq, 2, goto: fields[2]),
+        jump(fields[1], :one_of, [2], goto: fields[2]),
         jump(fields[1], :present, goto: fields[2]),
         jump(fields[1], :absent, goto: fields[2])
       ] })
-      expect(page1.reload.logic['jumps'].first['when']['value']).to eq 2
+      expect(page1.reload.logic['jumps'].first['when']['all'].sole['value']).to eq [2]
     end
 
     it 'keeps jumps to the end' do
@@ -438,7 +438,7 @@ describe IdeaCustomFieldsService do
           { 'field' => select_field.id, 'op' => 'one_of', 'value' => [select_field.options.last.id] },
           { 'field' => multiselect_field.id, 'op' => 'contains_any', 'value' => [multiselect_field.options.first.id] }
         ] } },
-        page2.id => { 'display' => { 'field' => select_field.id, 'op' => 'present' } }
+        page2.id => { 'display' => { 'all' => [{ 'field' => select_field.id, 'op' => 'present' }] } }
       })
 
       fields = service.duplicate_all_fields
@@ -448,7 +448,7 @@ describe IdeaCustomFieldsService do
         { 'field' => fields[1].id, 'op' => 'one_of', 'value' => [fields[1].options.last.id] },
         { 'field' => fields[2].id, 'op' => 'contains_any', 'value' => [fields[2].options.first.id] }
       ] } })
-      expect(fields[4].logic).to eq({ 'display' => { 'field' => fields[1].id, 'op' => 'present' } })
+      expect(fields[4].logic).to eq({ 'display' => { 'all' => [{ 'field' => fields[1].id, 'op' => 'present' }] } })
     end
 
     describe 'remove_ignored_update_params' do

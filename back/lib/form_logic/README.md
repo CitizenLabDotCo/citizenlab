@@ -38,8 +38,12 @@ no rules on questions they are not shown.
 New options and statements get their id from the client, like new fields, so logic refers to them by id from
 the start and is never remapped on save.
 
-`InputTypeStrategy#logic_operators` says which operators each input type supports as a
-condition source. The Validator uses it; it is meant to replace the hard-coded type lists.
+`operators.json` defines the operators once for the backend and the frontend: every operator,
+the ones each input type supports as a condition source (`InputTypeStrategy#logic_operators`,
+which the Validator uses), and the ones the form builder offers, which are the only ones saving
+accepts. `FormLogic::Conditions` reads it. The frontend keeps a copy in
+`front/app/utils/formLogic/operators.json`: after changing this file, run
+`npm run sync-logic-operators` in `front/` (`operators.test.ts` fails until the two match).
 
 ## Storage: rows
 
@@ -76,24 +80,23 @@ Project copies and tenant templates copy the rows.
 
 ```jsonc
 // page
-{ "display": Cond, "jumps": [{ "when": Cond, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
+{ "display": Rule, "jumps": [{ "when": Rule, "goto": "<page id>" | "end" }], "next": "<page id>" | "end" }
 // question
-{ "display": Cond, "required_if": Cond }
-// Cond
-{ "all": [Cond] } | { "any": [Cond] } | { "not": Cond }
-| { "field": "<question id>", "op": "<operator>", "value": [<option ids>] | <number> }
+{ "display": Rule, "required_if": Rule }
+// Rule: every condition matches, or at least one; also with a single condition
+{ "all": [Condition, ...] } | { "any": [Condition, ...] }
+// Condition
+{ "field": "<question id>", "statement": "<statement id>"?, "op": "<operator>", "value": [<option ids>] | <number> }
 ```
 
-The engine reads and walks any `Cond`, but `not` and a group in a group are not supported for
-now: the `Validator` only lets a single condition or one `all`/`any` list of single conditions
-through, for every caller (builder, API, MCP). Saving also limits a list to 20 conditions, as the
-form builder does. Supporting more means changing storage, the form builder and those checks
-together, so that what the builder can create and what saving accepts always match.
+A rule always has `match` (`all` or `any`) and a list of conditions, as the stored rows do. The
+`Validator` refuses anything else for every caller (builder, API, MCP): a bare condition, `not`
+and a rule in a rule. Saving also limits a rule to 20 conditions, as the form builder does.
 
 A page's jumps only use questions on that page, and go to a later page. Saving drops a jump on a
 question that is on another page (`Pruner`), for instance after the question moved.
 
-`display` shows a question or a page only when its condition matches; its source must come
+`display` shows a question or a page only when its rule matches; its source must come
 before it. A hidden page is skipped with its questions: its jumps and `next` don't count, and the
 walk goes on with the page after it.
 
@@ -103,7 +106,8 @@ walk goes on with the page after it.
 |---|---|
 | `form_logic.rb` | `FormLogic.walker`, `.walk`; take records or `Field`s |
 | `field.rb` | The attributes of a custom field the engine needs (`Field.from_custom_field`, `.from_h`) |
-| `conditions.rb` | 11 operators + `all`/`any`/`not`; wrong types give false, never an error |
+| `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
+| `conditions.rb` | Evaluates a rule and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
 | `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
 | `validator.rb` | In-memory validation, errors with a path into the logic |
@@ -140,8 +144,8 @@ Not done: `SubmissionGuard` on idea create and update.
   `front/app/utils/formLogic/walkSurvey.test.ts`. A file can name forms once under `forms` and
   refer to them from its cases. `generated.json` is written by
   `spec/fixtures/form_logic/generate_walker_parity.rb`; regenerate it, don't edit it.
-- `spec/fixtures/form_logic/display/*.json`: the operators of each input type, how display
-  conditions are pruned, and which are wrong. The form builder repeats these rules in
+- `spec/fixtures/form_logic/display/*.json`: how display conditions are pruned, and which are
+  wrong. The form builder repeats these rules in
   `front/app/components/FormBuilder/displayConditions.ts`, so both
   `spec/lib/form_logic/display_parity_spec.rb` and `displayConditions.parity.test.ts` run them.
   Change a rule on both sides and add a case here.

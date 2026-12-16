@@ -182,8 +182,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([
         page_params(page1, {
           jumps: [
-            { when: { field: select.id, op: 'one_of', value: [new_option_id] }, goto: 'end' },
-            { when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }
+            { when: { all: [{ field: select.id, op: 'one_of', value: [new_option_id] }] }, goto: 'end' },
+            { when: { all: [{ field: select.id, op: 'one_of', value: [option.id] }] }, goto: page3.id }
           ],
           next: page2.id
         }),
@@ -194,8 +194,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       expect(result).to be_success
       expect(FormLogic::Store.read(custom_form)).to eq(page1.id => {
         'jumps' => [
-          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }, 'goto' => 'end' },
-          { 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }
+          { 'when' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }] }, 'goto' => 'end' },
+          { 'when' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }] }, 'goto' => page3.id }
         ],
         'next' => page2.id
       })
@@ -215,15 +215,15 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     it "drops a jump on a question that is not on the jump's page, and saves the rest" do
       option = select.options.first
       result = save([
-        page_params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: page3.id }] }),
+        page_params(page1, { jumps: [{ when: { all: [{ field: select.id, op: 'one_of', value: [option.id] }] }, goto: page3.id }] }),
         select_params(current_options),
-        page_params(page2, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }], next: page3.id }),
+        page_params(page2, { jumps: [{ when: { all: [{ field: select.id, op: 'one_of', value: [option.id] }] }, goto: 'end' }], next: page3.id }),
         page_params(page3), page_params(end_page)
       ])
 
       expect(result).to be_success
       expect(FormLogic::Store.read(custom_form)).to eq(
-        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => page3.id }] },
+        page1.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }] }, 'goto' => page3.id }] },
         page2.id => { 'next' => page3.id }
       )
     end
@@ -295,25 +295,25 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       option = select.options.first
       new_option_id = SecureRandom.uuid
       result = save([
-        params(page1, { jumps: [{ when: { field: select.id, op: 'one_of', value: [option.id] }, goto: 'end' }] }),
+        params(page1, { jumps: [{ when: { all: [{ field: select.id, op: 'one_of', value: [option.id] }] }, goto: 'end' }] }),
         select_params(extra_options: [{ id: new_option_id, title_multiloc: { 'en' => 'New' } }]),
-        params(text, { display: { field: select.id, op: 'one_of', value: [new_option_id] } }),
-        params(page2, { display: { field: text.id, op: 'present' } }),
+        params(text, { display: { all: [{ field: select.id, op: 'one_of', value: [new_option_id] }] } }),
+        params(page2, { display: { all: [{ field: text.id, op: 'present' }] } }),
         params(end_page)
       ])
 
       expect(result).to be_success
       expect(FormLogic::Store.read(custom_form)).to eq(
-        page1.id => { 'jumps' => [{ 'when' => { 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }, 'goto' => 'end' }] },
-        text.id => { 'display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] } },
-        page2.id => { 'display' => { 'field' => text.id, 'op' => 'present' } }
+        page1.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [option.id] }] }, 'goto' => 'end' }] },
+        text.id => { 'display' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }] } },
+        page2.id => { 'display' => { 'all' => [{ 'field' => text.id, 'op' => 'present' }] } }
       )
-      expect(text.reload.logic).to eq('display' => { 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] })
+      expect(text.reload.logic).to eq('display' => { 'all' => [{ 'field' => select.id, 'op' => 'one_of', 'value' => [new_option_id] }] })
     end
 
     it 'saves a display condition on options that were not ticked on a multiple choice question' do
       multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form)
-      condition = { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [multiselect.options.first.id] }
+      condition = { 'all' => [{ 'field' => multiselect.id, 'op' => 'none_of', 'value' => [multiselect.options.first.id] }] }
       multiselect_params = params(multiselect).merge(options: multiselect.options.map { |o| { id: o.id, title_multiloc: o.title_multiloc } })
 
       result = save([params(page1), select_params, multiselect_params, params(text, { display: condition }), params(page2), params(end_page)])
@@ -324,8 +324,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'saves a display condition and jumps on a sentiment question' do
       sentiment = create(:custom_field_sentiment_linear_scale, resource: custom_form)
-      condition = { 'field' => sentiment.id, 'op' => 'one_of', 'value' => [1, 2] }
-      jumps = [{ 'when' => { 'field' => sentiment.id, 'op' => 'eq', 'value' => 5 }, 'goto' => 'end' }]
+      condition = { 'all' => [{ 'field' => sentiment.id, 'op' => 'one_of', 'value' => [1, 2] }] }
+      jumps = [{ 'when' => { 'all' => [{ 'field' => sentiment.id, 'op' => 'one_of', 'value' => [5] }] }, 'goto' => 'end' }]
 
       result = save([params(page1, { jumps: jumps }), select_params, params(sentiment), params(text, { display: condition }), params(page2), params(end_page)])
 
@@ -336,8 +336,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'saves a display condition and jumps comparing a number question' do
       number = create(:custom_field_number, resource: custom_form)
-      condition = { 'field' => number.id, 'op' => 'gte', 'value' => 18.5 }
-      jumps = [{ 'when' => { 'field' => number.id, 'op' => 'eq', 'value' => 0 }, 'goto' => 'end' }]
+      condition = { 'all' => [{ 'field' => number.id, 'op' => 'gte', 'value' => 18.5 }] }
+      jumps = [{ 'when' => { 'all' => [{ 'field' => number.id, 'op' => 'eq', 'value' => 0 }] }, 'goto' => 'end' }]
 
       result = save([params(page1, { jumps: jumps }), select_params, params(number), params(text, { display: condition }), params(page2), params(end_page)])
 
@@ -351,13 +351,13 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       result = save([
         params(page1), select_params, params(scale).merge(maximum: 5),
-        params(text, { display: { field: scale.id, op: 'gte', value: 3 } }),
+        params(text, { display: { all: [{ field: scale.id, op: 'gte', value: 3 }] } }),
         params(page2, { display: { all: [{ field: scale.id, op: 'present' }, { field: scale.id, op: 'eq', value: 3 }] } }),
         params(end_page)
       ])
 
       expect(result.errors).to include(
-        '3' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'gte' }] },
+        '3' => { logic: [{ error: :unsupported_operator, path: 'display.all.0', value: 'gte' }] },
         '4' => { logic: [{ error: :unsupported_operator, path: 'display.all.1', value: 'eq' }] }
       )
       expect(logic_rows(custom_form)).to be_empty
@@ -367,19 +367,19 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([
         params(page1), select_params,
         params(text, { display: { any: [{ field: select.id, op: 'present' }, { field: select.id, op: 'contains_all', value: [select.options.first.id] }] } }),
-        params(page2, { display: { field: select.id, op: 'contains_other_than', value: [select.options.first.id] } }),
+        params(page2, { display: { all: [{ field: select.id, op: 'contains_other_than', value: [select.options.first.id] }] } }),
         params(end_page)
       ])
 
       expect(result.errors).to include(
         '2' => { logic: [{ error: :operator_not_supported, path: 'display.any.1', value: 'contains_all' }] },
-        '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
+        '3' => { logic: [{ error: :operator_not_supported, path: 'display.all.0', value: 'contains_other_than' }] }
       )
       expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'removes a display condition that is no longer sent' do
-      store_field_logic(text, { display: { field: select.id, op: 'present' } })
+      store_field_logic(text, { display: { all: [{ field: select.id, op: 'present' }] } })
 
       result = save([params(page1), select_params, params(text), params(page2), params(end_page)])
 
@@ -389,19 +389,19 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
     it 'returns what is wrong with a display condition by field index, and saves nothing' do
       result = save([
-        params(page1), select_params({ display: { field: text.id, op: 'present' } }),
+        params(page1), select_params({ display: { all: [{ field: text.id, op: 'present' }] } }),
         params(text), params(page2), params(end_page)
       ])
 
-      expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display', value: text.id }] })
+      expect(result.errors).to include('1' => { logic: [{ error: :source_after_target, path: 'display.all.0', value: text.id }] })
       expect(logic_rows(custom_form)).to be_empty
     end
 
     it 'drops display conditions when advanced survey logic is off' do
-      store_field_logic(text, { display: { field: select.id, op: 'present' } })
+      store_field_logic(text, { display: { all: [{ field: select.id, op: 'present' }] } })
       SettingsService.new.deactivate_feature!('advanced_survey_logic')
 
-      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'absent' } }), params(page2), params(end_page)])
+      result = save([params(page1), select_params, params(text, { display: { all: [{ field: select.id, op: 'absent' }] } }), params(page2), params(end_page)])
 
       expect(result).to be_success
       expect(logic_rows(custom_form)).to be_empty
@@ -412,7 +412,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       allow(without_logic).to receive(:supports_form_logic?).and_return(false)
       allow(ParticipationMethod::NativeSurvey).to receive(:new).and_return(without_logic)
 
-      result = save([params(page1), select_params, params(text, { display: { field: select.id, op: 'present' } }), params(page2), params(end_page)])
+      result = save([params(page1), select_params, params(text, { display: { all: [{ field: select.id, op: 'present' }] } }), params(page2), params(end_page)])
 
       expect(result).to be_success
       expect(logic_rows(custom_form)).to be_empty

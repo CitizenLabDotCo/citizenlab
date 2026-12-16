@@ -227,10 +227,14 @@ nb-NO:
       logic_if_number_present_go_to: Hvis du svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_statement_absent_end: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_statement_absent_go_to: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_statement_answered_option_end: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_statement_answered_option_go_to: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_statement_eq_end: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_statement_eq_go_to: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_statement_none_of_end: 'Hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{values}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
       logic_if_statement_none_of_go_to: 'Hvis du svarte «%{statement}» i spørsmål %{question}, men ikke med noen av: <strong>%{values}</strong>, gå videre til <strong>%{section}</strong>.'
+      logic_if_statement_one_of_end: 'Hvis svaret ditt på «%{statement}» i spørsmål %{question} var ett av følgende: <strong>%{values}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
+      logic_if_statement_one_of_go_to: 'Hvis svaret ditt på «%{statement}» i spørsmål %{question} var ett av følgende: <strong>%{values}</strong>, gå videre til <strong>%{section}</strong>.'
       logic_if_statement_present_end: Hvis du svarte «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_statement_present_go_to: Hvis du svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Hvis dette gjelder deg, trenger du <strong>ikke</strong> å svare på flere spørsmål:'
@@ -263,6 +267,7 @@ nb-NO:
       logic_show_question_if_ticked_none_of: 'Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Svar bare på dette spørsmålet hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
       logic_show_question_if_ticked_other_than_option: Svar bare på dette spørsmålet hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Svar bare på dette spørsmålet hvis du i spørsmål %{question} krysset av for noe annet enn: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Fyll bare ut denne delen hvis du <strong>ikke</strong> svarte på spørsmål %{question}.
       logic_show_section_if_all_apply: 'Fyll bare ut denne delen hvis <strong>alle</strong> disse gjelder deg:'
       logic_show_section_if_answered_option: Fyll bare ut denne delen hvis du svarte <strong>%{option}</strong> på spørsmål %{question}.
@@ -287,6 +292,7 @@ nb-NO:
       logic_show_section_if_ticked_none_of: 'Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Fyll bare ut denne delen hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}.
       logic_show_section_if_ticked_other_than_option: Fyll bare ut denne seksjonen hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Fyll bare ut denne delen hvis du i spørsmål %{question} krysset av for noe annet enn: <strong>%{options}</strong>.'
       matrix_print_description: Marker en sirkel for hver rad med et kryss for å angi hva du foretrekker.
       multipoint_print_description: Vennligst sett et kryss på kartet nedenfor for hvert sted du vil legge til.
       optional: valgfritt

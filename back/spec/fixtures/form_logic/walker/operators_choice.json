@@ -8,7 +8,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": "red"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -25,7 +25,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": "red"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -42,7 +42,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": 3}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -59,7 +59,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": 3}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -76,7 +76,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": 3}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": 3}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -93,7 +93,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "3"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": "3"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -110,7 +110,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": true}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": true}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -127,7 +127,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": true}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": true}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -144,7 +144,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "a"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": "a"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -161,7 +161,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": ["a"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": ["a"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -178,7 +178,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": {"a": 1}}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": {"a": 1}}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -195,7 +195,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -212,7 +212,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": null}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": null}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -229,7 +229,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": ""}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": ""}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -246,7 +246,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "eq", "value": "red"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "eq", "value": "red"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -263,7 +263,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red", "blue"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["red", "blue"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -280,7 +280,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red", "blue"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["red", "blue"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -297,7 +297,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": []}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": []}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -314,7 +314,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -331,7 +331,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [""]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": [""]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -348,7 +348,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [1, 2]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": [1, 2]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -365,7 +365,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [2]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": [2]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -382,7 +382,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["2"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["2"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -399,7 +399,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -416,7 +416,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -433,7 +433,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": "red"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": "red"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -450,7 +450,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": "reddish"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": "reddish"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -467,7 +467,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "one_of", "value": [["red"]]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "one_of", "value": [["red"]]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -484,7 +484,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -501,7 +501,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -518,7 +518,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -535,7 +535,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -552,7 +552,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": []}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -569,7 +569,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -586,7 +586,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -603,7 +603,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": ["red"]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": ["red"]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -620,7 +620,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": [1]}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": [1]}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -637,7 +637,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": []}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -654,7 +654,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": []}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": []}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},
@@ -671,7 +671,7 @@
           {
             "id": "p1",
             "input_type": "page",
-            "logic": {"jumps": [{"when": {"field": "q", "op": "none_of", "value": "red"}, "goto": "p3"}]}
+            "logic": {"jumps": [{"when": {"all": [{"field": "q", "op": "none_of", "value": "red"}]}, "goto": "p3"}]}
           },
           {"id": "q", "input_type": "text"},
           {"id": "p2", "input_type": "page"},

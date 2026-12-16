@@ -8,19 +8,16 @@ import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { comparesNumber } from 'components/FormBuilder/displayConditions';
 import {
   jumpError,
   jumpOperators,
   jumpTarget,
   lacksAnswers,
-  leafFor,
-  takesSeveralValues,
 } from 'components/FormBuilder/edit/jumps';
 import { storedTarget } from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
-import { Jump, Operator } from 'utils/formLogic/types';
+import { Jump } from 'utils/formLogic/types';
 
 import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
@@ -69,29 +66,11 @@ const JumpRule = ({
   onDelete,
 }: Props) => {
   const { formatMessage, formatList } = useIntl();
-  const { pageLabel, ruleSummary, comparisonLabel } = useLogicLabels(fields);
+  const { pageLabel, ruleSummary } = useLogicLabels(fields);
   const { when } = jump;
   const targetId = jumpTarget(fields, jump);
   const target = targets.find(({ id }) => id === targetId);
   const error = jumpError(fields, page.id, jump);
-
-  const operatorLabel = (op: Operator, source: IFlatCustomField) => {
-    if (comparesNumber(op, source)) return comparisonLabel(op) ?? op;
-    switch (op) {
-      case 'contains_any':
-        return formatMessage(messages.includes);
-      case 'contains_other_than':
-        return formatMessage(messages.includesOtherThan);
-      case 'none_of':
-        return formatMessage(messages.isAnsweredButNot);
-      case 'present':
-        return formatMessage(messages.isAnswered);
-      case 'absent':
-        return formatMessage(messages.isNotAnswered);
-      default:
-        return formatMessage(messages.is);
-    }
-  };
 
   return (
     <RuleCard
@@ -100,7 +79,7 @@ const JumpRule = ({
       })}
       icon="arrow-right-16"
       rank={rank}
-      summary={ruleSummary(when, sources, operatorLabel)}
+      summary={ruleSummary(when, sources)}
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isHighlighted={isHighlighted}
@@ -125,15 +104,12 @@ const JumpRule = ({
       data-cy="e2e-logic-jump-rule"
     >
       <ConditionList
-        condition={when}
+        rule={when}
         sources={sources}
         operators={jumpOperators}
-        operatorLabel={operatorLabel}
-        takesSeveralValues={takesSeveralValues}
-        leafFor={leafFor}
-        onChange={(condition) => onChange({ ...jump, when: condition })}
-        errorsFor={(leaf) => ({
-          answersError: lacksAnswers(leaf)
+        onChange={(rule) => onChange({ ...jump, when: rule })}
+        errorsFor={(condition) => ({
+          answersError: lacksAnswers(condition)
             ? formatMessage(messages.answersError)
             : undefined,
         })}

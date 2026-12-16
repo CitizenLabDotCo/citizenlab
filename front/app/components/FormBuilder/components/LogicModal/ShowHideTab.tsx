@@ -3,7 +3,7 @@ import React from 'react';
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition } from 'utils/formLogic/types';
+import { Rule } from 'utils/formLogic/types';
 
 import styles from './LogicModal.module.css';
 import messages from './messages';
@@ -16,7 +16,7 @@ type Props = {
   // The ids of the cards that are open.
   expanded: string[];
   highlightedId: string | undefined;
-  onDisplayChange: (fieldId: string, display: Condition | undefined) => void;
+  onDisplayChange: (fieldId: string, display: Rule | undefined) => void;
   onExpandedChange: (expanded: string[]) => void;
 };
 

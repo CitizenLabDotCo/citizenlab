@@ -14,7 +14,7 @@ describe('getWidgetQuestions', () => {
     const conditional = makeCustomField({
       id: 'conditional',
       input_type: 'sentiment_linear_scale',
-      logic: { display: { field: 'first', op: 'present' } },
+      logic: { display: { all: [{ field: 'first', op: 'present' }] } },
     });
 
     const questions = getWidgetQuestions([

@@ -1,6 +1,8 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { Jump, Leaf } from 'utils/formLogic/types';
+import { builderOperators } from 'components/FormBuilder/displayConditions';
+
+import { Condition, Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
@@ -10,7 +12,7 @@ import {
   jumpError,
   jumpOperators,
   jumpSources,
-  leafFor,
+  conditionFor,
   moveJump,
   newJump,
   setJumps,
@@ -53,7 +55,11 @@ const form = (jumps: Jump[] = []) => [
   page('the-end', { key: 'form_end' }),
 ];
 
-const jump = (when: Jump['when'], goto: string): Jump => ({ when, goto });
+// A single condition becomes a rule of one condition.
+const jump = (when: Condition | Rule, goto: string): Jump => ({
+  when: 'field' in when ? { all: [when] } : when,
+  goto,
+});
 
 const age = makeCustomField({ id: 'age', input_type: 'number' });
 
@@ -84,26 +90,27 @@ describe('jumpSources', () => {
 });
 
 describe('jumpOperators', () => {
-  it('offers the operators saving accepts for each type', () => {
-    expect(jumpOperators(choice('q'))).toEqual([
-      'one_of',
-      'none_of',
-      'present',
-      'absent',
-    ]);
-    expect(
-      jumpOperators(
-        makeCustomField({ id: 'mood', input_type: 'sentiment_linear_scale' })
-      )
-    ).toEqual(['eq', 'none_of', 'present', 'absent']);
+  it('offers the operators of display conditions for each type', () => {
+    const sources = [
+      choice('q'),
+      makeCustomField({ id: 'mood', input_type: 'sentiment_linear_scale' }),
+      scale,
+      choice('m', 'multiselect'),
+      age,
+    ];
+    sources.forEach((source) =>
+      expect(jumpOperators(source)).toEqual(builderOperators(source))
+    );
     expect(jumpOperators(scale)).toEqual([
-      'eq',
+      'one_of',
       'none_of',
       'present',
       'absent',
     ]);
     expect(jumpOperators(choice('m', 'multiselect'))).toEqual([
       'contains_any',
+      'contains_all',
+      'none_of',
       'contains_other_than',
       'present',
       'absent',
@@ -128,31 +135,31 @@ describe('jumpOperators', () => {
   });
 });
 
-describe('leafFor', () => {
+describe('conditionFor', () => {
   it('starts with the first answer when the operator needs answers', () => {
-    expect(leafFor(choice('q1'), 'one_of')).toEqual({
+    expect(conditionFor(choice('q1'), 'one_of')).toEqual({
       field: 'q1',
       op: 'one_of',
       value: ['q1-a'],
     });
-    expect(leafFor(scale, 'eq')).toEqual({
+    expect(conditionFor(scale, 'one_of')).toEqual({
       field: 'scale',
-      op: 'eq',
-      value: 1,
+      op: 'one_of',
+      value: [1],
     });
-    expect(leafFor(choice('q1'), 'absent')).toEqual({
+    expect(conditionFor(choice('q1'), 'absent')).toEqual({
       field: 'q1',
       op: 'absent',
     });
   });
 });
 
-describe('leafFor and withValues on a number question', () => {
+describe('conditionFor and withValues on a number question', () => {
   it('starts a comparison without a number, and stores one number', () => {
-    const leaf = leafFor(age, 'gte');
+    const condition = conditionFor(age, 'gte');
 
-    expect(leaf).toEqual({ field: 'age', op: 'gte' });
-    expect(withValues(leaf, [18.5])).toEqual({
+    expect(condition).toEqual({ field: 'age', op: 'gte' });
+    expect(withValues(condition, [18.5])).toEqual({
       field: 'age',
       op: 'gte',
       value: 18.5,
@@ -163,11 +170,11 @@ describe('leafFor and withValues on a number question', () => {
 describe('newJump', () => {
   it('uses the preferred question when it can carry a jump', () => {
     expect(newJump(form(), 'p1', 'scale')?.when).toEqual({
-      field: 'scale',
-      op: 'eq',
-      value: 1,
+      all: [{ field: 'scale', op: 'one_of', value: [1] }],
     });
-    expect(newJump(form(), 'p1', 'text')?.when).toMatchObject({ field: 'q1' });
+    expect(newJump(form(), 'p1', 'text')?.when).toMatchObject({
+      all: [{ field: 'q1' }],
+    });
   });
 
   it('uses the first question and goes to the page after the next one', () => {
@@ -204,8 +211,8 @@ describe('jumpConflicts', () => {
     expect(
       conflictsOf([
         jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p2'),
-        jump({ field: 'scale', op: 'eq', value: 3 }, 'p3'),
-        jump({ field: 'scale', op: 'eq', value: 4 }, 'p2'),
+        jump({ field: 'scale', op: 'one_of', value: [3] }, 'p3'),
+        jump({ field: 'scale', op: 'one_of', value: [4] }, 'p2'),
       ])
     ).toEqual([[], [0], []]);
   });
@@ -256,9 +263,9 @@ describe('jumpConflicts', () => {
 
 describe('jumpConflicts on rules with several conditions', () => {
   const conflictsOf = (jumps: Jump[]) => jumpConflicts(form(jumps), jumps);
-  const q1a: Leaf = { field: 'q1', op: 'one_of', value: ['q1-a'] };
-  const q1b: Leaf = { field: 'q1', op: 'one_of', value: ['q1-b'] };
-  const scale3: Leaf = { field: 'scale', op: 'eq', value: 3 };
+  const q1a: Condition = { field: 'q1', op: 'one_of', value: ['q1-a'] };
+  const q1b: Condition = { field: 'q1', op: 'one_of', value: ['q1-b'] };
+  const scale3: Condition = { field: 'scale', op: 'one_of', value: [3] };
 
   it('reports an earlier rule whose conditions some answers match together with the later ones', () => {
     expect(
@@ -320,7 +327,7 @@ describe('jumpConflicts on rules with several conditions', () => {
       page('p2'),
       page('p3'),
     ];
-    const ticked = (value: string): Leaf => ({
+    const ticked = (value: string): Condition => ({
       field: 'm',
       op: 'contains_any',
       value: [value],
@@ -345,7 +352,11 @@ describe('on a matrix question', () => {
     ],
   });
   const fields = [page('p1'), matrix, page('p2'), page('p3')];
-  const on = (statement: string, op: Leaf['op'], value?: unknown): Leaf => ({
+  const on = (
+    statement: string,
+    op: Condition['op'],
+    value?: unknown
+  ): Condition => ({
     field: 'matrix',
     statement,
     op,
@@ -354,31 +365,33 @@ describe('on a matrix question', () => {
 
   it('offers the scale operators, without "is not answered" when required', () => {
     expect(jumpOperators(matrix)).toEqual([
-      'eq',
+      'one_of',
       'none_of',
       'present',
       'absent',
     ]);
     expect(jumpOperators({ ...matrix, required: true })).toEqual([
-      'eq',
+      'one_of',
       'none_of',
       'present',
     ]);
   });
 
   it('starts a condition on the first statement, or keeps the given one', () => {
-    expect(leafFor(matrix, 'eq')).toEqual(on('safety', 'eq', 1));
-    expect(leafFor(matrix, 'none_of', 'clean')).toEqual(
+    expect(conditionFor(matrix, 'one_of')).toEqual(on('safety', 'one_of', [1]));
+    expect(conditionFor(matrix, 'none_of', 'clean')).toEqual(
       on('clean', 'none_of', [1])
     );
-    expect(leafFor(matrix, 'absent', 'clean')).toEqual(on('clean', 'absent'));
+    expect(conditionFor(matrix, 'absent', 'clean')).toEqual(
+      on('clean', 'absent')
+    );
   });
 
   it('only reports overlapping answers of the same statement', () => {
     const jumps = [
-      jump(on('safety', 'eq', 1), 'p2'),
+      jump(on('safety', 'one_of', [1]), 'p2'),
       jump(on('safety', 'none_of', [1]), 'p3'),
-      jump(on('clean', 'eq', 1), 'p3'),
+      jump(on('clean', 'one_of', [1]), 'p3'),
       jump(on('safety', 'present'), 'p2'),
     ];
 
@@ -511,7 +524,7 @@ describe('hasLogic', () => {
   });
 
   it('is true for a page that goes to another page and for a condition', () => {
-    const q1Answered: Leaf = { field: 'q1', op: 'present' };
+    const q1Answered: Rule = { all: [{ field: 'q1', op: 'present' }] };
     const fields = form().map((f) => {
       if (f.id === 'p2') return { ...f, logic: { next: 'end' } };
       if (f.id === 'q2') {

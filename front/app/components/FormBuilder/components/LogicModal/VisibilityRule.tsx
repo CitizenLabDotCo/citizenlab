@@ -7,17 +7,13 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
-  comparesNumber,
-  displayLeafError,
-  displayOperators,
+  builderOperators,
+  conditionError,
   displaySources,
-  isMultipleChoice,
-  takesValues,
 } from 'components/FormBuilder/displayConditions';
-import { leafFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition, Operator } from 'utils/formLogic/types';
+import { Rule } from 'utils/formLogic/types';
 
 import ConditionList from './ConditionList';
 import styles from './LogicModal.module.css';
@@ -32,7 +28,7 @@ type Props = {
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   isHighlighted: boolean;
-  onChange: (display: Condition) => void;
+  onChange: (display: Rule) => void;
   onDelete: () => void;
 };
 
@@ -47,32 +43,10 @@ const VisibilityRule = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { ruleSummary, comparisonLabel } = useLogicLabels(fields);
+  const { ruleSummary } = useLogicLabels(fields);
   const { display } = field.logic;
   const isPage = field.input_type === 'page';
   const sources = displaySources(field, fields);
-
-  const operatorLabel = (op: Operator, source: IFlatCustomField) => {
-    if (comparesNumber(op, source)) return comparisonLabel(op) ?? op;
-    switch (op) {
-      case 'none_of':
-        return formatMessage(
-          isMultipleChoice(source)
-            ? messages.includesNoneOf
-            : messages.isAnsweredButNot
-        );
-      case 'contains_any':
-        return formatMessage(messages.includesAnyOf);
-      case 'contains_all':
-        return formatMessage(messages.includesAllOf);
-      case 'present':
-        return formatMessage(messages.isAnswered);
-      case 'absent':
-        return formatMessage(messages.isNotAnswered);
-      default:
-        return formatMessage(messages.isOneOf);
-    }
-  };
 
   return (
     <RuleCard
@@ -84,7 +58,7 @@ const VisibilityRule = ({
             })
       }
       icon="eye-16"
-      summary={display && ruleSummary(display, sources, operatorLabel)}
+      summary={display && ruleSummary(display, sources)}
       isExpanded={isExpanded}
       onExpandedChange={onExpandedChange}
       isHighlighted={isHighlighted}
@@ -100,15 +74,12 @@ const VisibilityRule = ({
     >
       {display && (
         <ConditionList
-          condition={display}
+          rule={display}
           sources={sources}
-          operators={displayOperators}
-          operatorLabel={operatorLabel}
-          takesSeveralValues={takesValues}
-          leafFor={leafFor}
+          operators={builderOperators}
           onChange={onChange}
-          errorsFor={(leaf) => {
-            const error = displayLeafError(leaf, sources);
+          errorsFor={(condition) => {
+            const error = conditionError(condition, sources);
             return {
               questionError:
                 error === 'source'

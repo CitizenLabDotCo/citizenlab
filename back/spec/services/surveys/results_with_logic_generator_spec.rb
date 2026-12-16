@@ -33,7 +33,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'gives questions no logic of their own' do
-      store_field_logic(page_field, { 'jumps' => [jump(linear_scale_field, :eq, 2, goto: mid_page_field2)] })
+      store_field_logic(page_field, { 'jumps' => [jump(linear_scale_field, :one_of, [2], goto: mid_page_field2)] })
 
       results = generator.generate_results[:results]
 
@@ -95,7 +95,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
       it 'gives the jumps of a page in order, with their conditions and where they lead' do
         store_field_logic(mid_page_field1, { 'next' => last_page_field.id })
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 2, goto: mid_page_field2),
+          jump(linear_scale_field, :one_of, [2], goto: mid_page_field2),
           jump(linear_scale_field, :absent, goto: last_page_field)
         ] })
 
@@ -104,11 +104,11 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         expect(results[result_index(page_field)][:logic]).to eq({
           jumps: [
             {
-              when: { 'field' => linear_scale_field.id, 'op' => 'eq', 'value' => 2 },
+              when: { 'all' => [{ 'field' => linear_scale_field.id, 'op' => 'one_of', 'value' => [2] }] },
               goto: mid_page_field2.id, nextPageNumber: 3, numQuestionsSkipped: 3
             },
             {
-              when: { 'field' => linear_scale_field.id, 'op' => 'absent' },
+              when: { 'all' => [{ 'field' => linear_scale_field.id, 'op' => 'absent' }] },
               goto: 'end', numQuestionsSkipped: 14
             }
           ],
@@ -125,8 +125,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
       it 'counts the responses that saw each question' do
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 3, goto: mid_page_field2),
-          jump(linear_scale_field, :eq, 4, goto: last_page_field)
+          jump(linear_scale_field, :one_of, [3], goto: mid_page_field2),
+          jump(linear_scale_field, :one_of, [4], goto: last_page_field)
         ] })
 
         results = generator.generate_results[:results]
@@ -144,10 +144,10 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
         results = generator.generate_results[:results]
 
         expect(results[result_index(mid_page_field1)][:logic][:jumps].pluck(:when)).to eq(
-          [{ 'field' => select_field.id, 'op' => 'one_of', 'value' => [option_id] }]
+          [{ 'all' => [{ 'field' => select_field.id, 'op' => 'one_of', 'value' => [option_id] }] }]
         )
         expect(results[result_index(mid_page_field2)][:logic][:jumps].pluck(:when)).to eq(
-          [{ 'field' => number_field.id, 'op' => 'lt', 'value' => 18.5 }]
+          [{ 'all' => [{ 'field' => number_field.id, 'op' => 'lt', 'value' => 18.5 }] }]
         )
       end
 
@@ -165,8 +165,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
       it 'hides what a jump skips when it is filtered on' do
         store_field_logic(page_field, { 'jumps' => [
-          jump(linear_scale_field, :eq, 2, goto: last_page_field),
-          jump(linear_scale_field, :eq, 3, goto: mid_page_field2)
+          jump(linear_scale_field, :one_of, [2], goto: last_page_field),
+          jump(linear_scale_field, :one_of, [3], goto: mid_page_field2)
         ] })
 
         results = generator.generate_results(logic_ids: ["#{page_field.id}:1"])[:results]
@@ -288,7 +288,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
     it 'identifies which fields were seen per response when there is linear scale logic' do
       store_field_logic(page2, { 'jumps' => [
-        jump(page2_linear_scale, :eq, 1, goto: page4)
+        jump(page2_linear_scale, :one_of, [1], goto: page4)
       ] })
 
       responses = generator.send(:seen_field_responses)
@@ -329,8 +329,8 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'counts a question or page with a display condition only for the responses it was shown to' do
-      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
-      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] } })
+      store_field_logic(page3_text, { 'display' => { 'all' => [{ 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] }] } })
+      store_field_logic(page4, { 'display' => { 'all' => [{ 'field' => page2_linear_scale.id, 'op' => 'one_of', 'value' => [1] }] } })
 
       responses = generator.send(:seen_field_responses)
       expect(responses).to match({
@@ -347,15 +347,15 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     it 'gives the number of responses that were shown a question as its total' do
-      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
+      store_field_logic(page3_text, { 'display' => { 'all' => [{ 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] }] } })
 
       result = Surveys::ResultsGenerator.new(new_survey).generate_result_for_field(page3_text.id)
       expect(result[:totalResponseCount]).to eq 1
     end
 
     it 'marks the questions and pages that are shown for some answers' do
-      store_field_logic(page3_text, { 'display' => { 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] } })
-      store_field_logic(page4, { 'display' => { 'field' => page2_linear_scale.id, 'op' => 'present' } })
+      store_field_logic(page3_text, { 'display' => { 'all' => [{ 'field' => page1_select.id, 'op' => 'one_of', 'value' => [page1_select.options.last.id] }] } })
+      store_field_logic(page4, { 'display' => { 'all' => [{ 'field' => page2_linear_scale.id, 'op' => 'present' }] } })
 
       marked = generator.generate_results[:results].select { |result| result[:shownForSomeAnswers] }
       expect(marked.pluck(:customFieldId)).to contain_exactly(page3_text.id, page4.id)
@@ -371,7 +371,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
     end
 
     def to(page_id)
-      { when: { 'field' => 'ANY', 'op' => 'present' }, goto: page_id }
+      { when: { 'all' => [{ 'field' => 'ANY', 'op' => 'present' }] }, goto: page_id }
     end
 
     let(:results_without_logic) do

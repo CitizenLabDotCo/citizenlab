@@ -1,9 +1,15 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { pruneCondition } from 'components/FormBuilder/displayConditions';
+import { pruneRule } from 'components/FormBuilder/displayConditions';
 
-import { isLeaf, leaves, usesOnly } from 'utils/formLogic/conditions';
-import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
+import {
+  conditionsOf,
+  ruleOf,
+  matchOf,
+  singleCondition,
+  usesOnly,
+} from 'utils/formLogic/conditions';
+import { Condition, Jump, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -27,26 +33,24 @@ const pageJumps = (page: IFlatCustomField): Jump[] =>
   Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
 
 // The question and answer a jump is a rule for, or undefined when the builder
-// can't show it as one. Jumps on a matrix statement only exist in the logic
-// modal, which shows them as they are.
+// can't show it as one: it shows a jump with a single condition. Jumps on a
+// matrix statement only exist in the logic modal, which shows them as they
+// are.
 const parseRule = (
   jump: Jump
 ): { question: string; answer: RuleAnswer } | undefined => {
-  const when = jump.when;
-  if (!isLeaf(when) || when.statement !== undefined) return undefined;
-  const { field: question, op, value } = when;
+  const condition = singleCondition(jump.when);
+  if (!condition || condition.statement !== undefined) return undefined;
+  const { field: question, op, value } = condition;
 
   switch (op) {
+    // An option id, or a scale value.
     case 'one_of':
     case 'contains_any':
       return Array.isArray(value) &&
         value.length === 1 &&
-        typeof value[0] === 'string'
-        ? { question, answer: value[0] }
-        : undefined;
-    case 'eq':
-      return Number.isInteger(value)
-        ? { question, answer: value as number }
+        (typeof value[0] === 'string' || Number.isInteger(value[0]))
+        ? { question, answer: value[0] as RuleAnswer }
         : undefined;
     case 'none_of':
     case 'contains_other_than':
@@ -65,8 +69,9 @@ const parseRule = (
 const isRuleOf = (jump: Jump, questionId: string) =>
   parseRule(jump)?.question === questionId;
 
-const isLeafOn = (jump: Jump, questionId: string) =>
-  isLeaf(jump.when) && jump.when.field === questionId;
+// Whether the jump has a single condition, on this question.
+const isSingleConditionOn = (jump: Jump, questionId: string) =>
+  singleCondition(jump.when)?.field === questionId;
 
 const endPageId = (fields: IFlatCustomField[]) =>
   fields.find((field) => isPage(field) && field.key === 'form_end')?.id;
@@ -150,7 +155,6 @@ const ruleCondition = (
       value: explicit,
     };
   }
-  if (typeof answer === 'number') return { field, op: 'eq', value: answer };
   return { field, op: multiple ? 'contains_any' : 'one_of', value: [answer] };
 };
 
@@ -189,7 +193,9 @@ const usesQuestionsOffPage = (
   pageId: string,
   jump: Jump
 ) => {
-  const questionIds = new Set(leaves(jump.when).map(({ field }) => field));
+  const questionIds = new Set(
+    conditionsOf(jump.when).map(({ field }) => field)
+  );
   return (
     questionIds.size > 1 &&
     [...questionIds].some((id) => pageOf(fields, id)?.id !== pageId)
@@ -201,7 +207,7 @@ const needsNoAnswerToRequired = (
   fieldsById: Map<string, IFlatCustomField>,
   jump: Jump
 ) =>
-  leaves(jump.when).some(
+  conditionsOf(jump.when).some(
     ({ field, op }) => op === 'absent' && !!fieldsById.get(field)?.required
   );
 
@@ -222,7 +228,7 @@ export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
     const pruned = jumps.flatMap((jump): Jump[] => {
       if (usesQuestionsOffPage(fields, field.id, jump)) return [];
       if (needsNoAnswerToRequired(fieldsById, jump)) return [];
-      const when = pruneCondition(jump.when, fieldsById);
+      const when = pruneRule(jump.when, fieldsById);
       if (when === null) return [];
       return [when === jump.when ? jump : { ...jump, when }];
     });
@@ -249,7 +255,7 @@ export const setQuestionRules = (
   if (!question || !page) return fields;
 
   const newJumps: Jump[] = rules.map((rule) => ({
-    when: ruleCondition(question, rule.if, rules),
+    when: { all: [ruleCondition(question, rule.if, rules)] },
     goto: storedTarget(fields, rule.goto),
   }));
 
@@ -272,15 +278,9 @@ export const setQuestionRules = (
   });
 };
 
-const SINGLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
-  contains_any: 'one_of',
-  contains_other_than: 'none_of',
-};
-
 // A type switch gives the question a new id. Its jumps follow it, in their
 // place, unless it became multiple choice: a new multiple choice question
-// can't have jumps. A multiple choice question that becomes single choice
-// keeps its answers with the single choice operators.
+// can't have jumps.
 export const followNewQuestionId = (
   fields: IFlatCustomField[],
   oldId: string,
@@ -292,14 +292,18 @@ export const followNewQuestionId = (
 
   return fields.map((field) => {
     const jumps = pageJumps(field);
-    if (!isPage(field) || !jumps.some((jump) => isLeafOn(jump, oldId))) {
+    if (
+      !isPage(field) ||
+      !jumps.some((jump) => isSingleConditionOn(jump, oldId))
+    ) {
       return field;
     }
     const followed = jumps.flatMap((jump): Jump[] => {
-      if (!isLeafOn(jump, oldId)) return [jump];
-      if (dropped || !isLeaf(jump.when)) return [];
-      const op = SINGLE_CHOICE_OPERATORS[jump.when.op] ?? jump.when.op;
-      return [{ ...jump, when: { ...jump.when, field: newId, op } }];
+      const condition = singleCondition(jump.when);
+      if (condition?.field !== oldId) return [jump];
+      if (dropped) return [];
+      const onNewId = { ...condition, field: newId };
+      return [{ ...jump, when: ruleOf(matchOf(jump.when), [onNewId]) }];
     });
     return { ...field, logic: withJumps(field.logic, followed) };
   });
@@ -347,7 +351,7 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
         .filter((jump) => usesOnly(jump.when, question.id));
       if (
         ['number', 'matrix_linear_scale'].includes(question.input_type) ||
-        misplacedJumps.some((jump) => !isLeaf(jump.when))
+        misplacedJumps.some((jump) => !singleCondition(jump.when))
       ) {
         return misplacedJumps.length > 0
           ? moveJumpsInOrder(result, question.id, page)

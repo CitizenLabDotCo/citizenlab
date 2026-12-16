@@ -4,7 +4,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { jumpsOf } from 'components/FormBuilder/edit/jumps';
 
-import { Jump, Leaf } from 'utils/formLogic/types';
+import { Condition, Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, within } from 'utils/testUtils/rtl';
 
@@ -45,14 +45,14 @@ const form = (jumps: Jump[]) => [
   }),
 ];
 
-const carYes: Jump = {
-  when: { field: 'car', op: 'one_of', value: ['car-yes'] },
-  goto: 'p2',
+const carIsYes: Condition = { field: 'car', op: 'one_of', value: ['car-yes'] };
+const bikeIsYes: Condition = {
+  field: 'bike',
+  op: 'one_of',
+  value: ['bike-yes'],
 };
-const bikeYes: Jump = {
-  when: { field: 'bike', op: 'one_of', value: ['bike-yes'] },
-  goto: 'p3',
-};
+const carYes: Jump = { when: { all: [carIsYes] }, goto: 'p2' };
+const bikeYes: Jump = { when: { all: [bikeIsYes] }, goto: 'p3' };
 
 let latest: IFlatCustomField[] = [];
 
@@ -114,6 +114,38 @@ describe('LogicModal', () => {
     rules().forEach((rule) =>
       expect(rule).not.toHaveAttribute('data-expanded')
     );
+  });
+
+  it('sums up a rule on several answers, worded as in display conditions', () => {
+    const carAny: Jump = {
+      when: {
+        all: [{ field: 'car', op: 'one_of', value: ['car-yes', 'car-no'] }],
+      },
+      goto: 'p2',
+    };
+    render(<Harness initial={form([carAny])} target={{ pageId: 'p1' }} />);
+
+    expect(
+      screen.getByText('If Do you own a car? is one of Yes or No')
+    ).toBeInTheDocument();
+  });
+
+  it('lets a rule pick several answers', async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness
+        initial={form([carYes])}
+        target={{ pageId: 'p1', questionId: 'car' }}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /Answers/ }));
+    await user.click(await screen.findByRole('option', { name: 'No' }));
+
+    const p1 = latest.find(({ id }) => id === 'p1');
+    expect(p1 && jumpsOf(p1)[0].when).toEqual({
+      all: [{ field: 'car', op: 'one_of', value: ['car-yes', 'car-no'] }],
+    });
   });
 
   it('adds a rule at the end', async () => {
@@ -179,7 +211,7 @@ describe('LogicModal', () => {
         screen.getByRole('button', { name: 'Add another condition' })
       );
       expect(p1Jumps()[0].when).toEqual({
-        all: [carYes.when, { field: 'car', op: 'one_of', value: ['car-yes'] }],
+        all: [carIsYes, carIsYes],
       });
       expect(screen.getByText('And')).toBeInTheDocument();
 
@@ -192,7 +224,7 @@ describe('LogicModal', () => {
         })
       );
       expect(p1Jumps()[0].when).toEqual({
-        any: [carYes.when, { field: 'car', op: 'one_of', value: ['car-yes'] }],
+        any: [carIsYes, carIsYes],
       });
       expect(screen.getByText('Or')).toBeInTheDocument();
 
@@ -207,19 +239,21 @@ describe('LogicModal', () => {
 
     it('sums up a rule by its first condition and how many more it has', () => {
       const both: Jump = {
-        when: { all: [carYes.when, bikeYes.when] },
+        when: { all: [carIsYes, bikeIsYes] },
         goto: 'p3',
       };
       render(<Harness initial={form([both])} target={{ pageId: 'p1' }} />);
 
       expect(
-        screen.getByText('If Do you own a car? is Yes, and 1 more condition')
+        screen.getByText(
+          'If Do you own a car? is one of Yes, and 1 more condition'
+        )
       ).toBeInTheDocument();
     });
 
     it('allows no more than 20 conditions', () => {
       const many: Jump = {
-        when: { all: Array.from({ length: 20 }, () => carYes.when) },
+        when: { all: Array.from({ length: 20 }, () => carIsYes) },
         goto: 'p3',
       };
       render(
@@ -236,7 +270,7 @@ describe('LogicModal', () => {
 
     it('says which rule runs first when their conditions can match together', () => {
       const both: Jump = {
-        when: { all: [carYes.when, bikeYes.when] },
+        when: { all: [carIsYes, bikeIsYes] },
         goto: 'end',
       };
       render(
@@ -270,7 +304,11 @@ describe('LogicModal', () => {
       ...form([]).slice(3),
     ];
     const cleanIsPoor: Jump = {
-      when: { field: 'matrix', statement: 'clean', op: 'eq', value: 1 },
+      when: {
+        all: [
+          { field: 'matrix', statement: 'clean', op: 'one_of', value: [1] },
+        ],
+      },
       goto: 'p2',
     };
 
@@ -283,7 +321,7 @@ describe('LogicModal', () => {
       );
 
       expect(
-        screen.getByText('If Your street: Cleanliness is 1 - Very poor')
+        screen.getByText('If Your street: Cleanliness is one of 1 - Very poor')
       ).toBeInTheDocument();
     });
 
@@ -301,17 +339,20 @@ describe('LogicModal', () => {
 
       const p1 = latest.find(({ id }) => id === 'p1');
       expect(p1 && jumpsOf(p1)[0].when).toEqual({
-        ...cleanIsPoor.when,
-        statement: 'safety',
+        all: [
+          { field: 'matrix', statement: 'safety', op: 'one_of', value: [1] },
+        ],
       });
     });
   });
 
   describe('Show and hide', () => {
-    const carIsYes: Leaf = { field: 'car', op: 'one_of', value: ['car-yes'] };
+    const shownWhenCarIsYes: Rule = { all: [carIsYes] };
     const shownWhenCar = (fields: IFlatCustomField[]) =>
       fields.map((field) =>
-        field.id === 'bike' ? { ...field, logic: { display: carIsYes } } : field
+        field.id === 'bike'
+          ? { ...field, logic: { display: shownWhenCarIsYes } }
+          : field
       );
 
     const display = (id: string) =>
@@ -378,11 +419,7 @@ describe('LogicModal', () => {
       await user.click(screen.getByRole('button', { name: 'Add condition' }));
       await user.click(screen.getByRole('menuitem', { name: 'Do you cycle?' }));
 
-      expect(display('bike')).toEqual({
-        field: 'car',
-        op: 'one_of',
-        value: ['car-yes'],
-      });
+      expect(display('bike')).toEqual({ all: [carIsYes] });
     });
 
     it('shows a question only when all of several conditions are true', async () => {

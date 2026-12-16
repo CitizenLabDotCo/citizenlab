@@ -62,7 +62,7 @@ resource 'Idea Custom Fields' do
     end
 
     def stored_values(page)
-      page.reload.logic.fetch('jumps', []).map { |jump| jump['when']['value'] }
+      page.reload.logic.fetch('jumps', []).flat_map { |jump| jump['when']['all'].sole['value'] }
     end
 
     example 'Stores the jumps on the options, any other answer and no answer of an optional select' do
@@ -102,7 +102,7 @@ resource 'Idea Custom Fields' do
       do_request form_params(page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(stored_values(page1)).to eq [[dog.id]]
+      expect(stored_values(page1)).to eq [dog.id]
     end
 
     example 'Drops the jump on an option deleted in the same request', document: false do
@@ -130,7 +130,7 @@ resource 'Idea Custom Fields' do
     end
 
     example 'Keeps linear scale jumps on the lowest and highest value of the scale', document: false do
-      jumps = [jump(scale_field, :eq, 5, goto: 'end'), jump(scale_field, :eq, 1, goto: page3)]
+      jumps = [jump(scale_field, :one_of, [5], goto: 'end'), jump(scale_field, :one_of, [1], goto: page3)]
       do_request form_params(page2 => { logic: { jumps: } })
 
       assert_status 200
@@ -138,7 +138,7 @@ resource 'Idea Custom Fields' do
     end
 
     example 'Drops linear scale jumps on a string or on a value outside the scale without an error', document: false do
-      jumps = [0, 1, '2', 6, 99, 'yes'].map { |value| jump(scale_field, :eq, value, goto: 'end') }
+      jumps = [0, 1, '2', 6, 99, 'yes'].map { |value| jump(scale_field, :one_of, [value], goto: 'end') }
       do_request form_params(page2 => { logic: { jumps: } })
 
       assert_status 200
@@ -146,7 +146,7 @@ resource 'Idea Custom Fields' do
     end
 
     example 'Drops the no-answer jump of a linear scale that is made required', document: false do
-      jumps = [jump(scale_field, :eq, 2, goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
+      jumps = [jump(scale_field, :one_of, [2], goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
       store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { required: true }, page2 => { logic: { jumps: } })
 
@@ -156,7 +156,7 @@ resource 'Idea Custom Fields' do
     end
 
     example 'Drops the linear scale jumps above a lowered maximum', document: false do
-      jumps = [3, 4, 5].map { |value| jump(scale_field, :eq, value, goto: 'end') }
+      jumps = [3, 4, 5].map { |value| jump(scale_field, :one_of, [value], goto: 'end') }
       store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { maximum: 3 }, page2 => { logic: { jumps: } })
 
@@ -266,7 +266,7 @@ resource 'Idea Custom Fields' do
     end
 
     example '[error] Rejects a jump that goes backwards', document: false do
-      do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } })
+      do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :one_of, [1], goto: page1)] } })
 
       assert_status 422
       expect(logic_errors).to eq({ '2': [{ error: 'target_not_forward', path: 'jumps.0.goto', value: page1.id }] })
@@ -290,7 +290,7 @@ resource 'Idea Custom Fields' do
       do_request form_params(
         select_field => { title_multiloc: { en: 'Changed title' } },
         page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id], goto: page3)] } },
-        page2 => { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } }
+        page2 => { logic: { jumps: [jump(scale_field, :one_of, [1], goto: page1)] } }
       )
 
       assert_status 422
@@ -308,7 +308,7 @@ resource 'Idea Custom Fields' do
     end
 
     context 'when logic is invalid' do
-      let(:invalid_logic) { { logic: { jumps: [jump(scale_field, :eq, 1, goto: page1)] } } }
+      let(:invalid_logic) { { logic: { jumps: [jump(scale_field, :one_of, [1], goto: page1)] } } }
 
       example '[error] Keeps a field left out of the request and its answers', document: false do
         text_field = create(:custom_field_text, resource: custom_form, key: 'text_field')
@@ -376,7 +376,7 @@ resource 'Idea Custom Fields' do
       end
 
       example 'Stores jumps on every value of the rating and on no answer', document: false do
-        jumps = (1..5).map { |value| jump(rating_field, :eq, value, goto: value.odd? ? page3 : 'end') } +
+        jumps = (1..5).map { |value| jump(rating_field, :one_of, [value], goto: value.odd? ? page3 : 'end') } +
                 [jump(rating_field, :absent, goto: page3)]
         do_request rating_request(page2_logic: { jumps: })
 
@@ -389,25 +389,25 @@ resource 'Idea Custom Fields' do
         new_rating_id = '00000000-0000-4000-8000-0000000000a1'
         request = form_params
         request[:custom_fields].insert(4, { id: new_rating_id, input_type: 'rating', title_multiloc: { en: 'New rating' }, maximum: 3 })
-        request[:custom_fields][2][:logic] = { jumps: [{ when: { field: new_rating_id, op: 'eq', value: 3 }, goto: 'end' }] }
+        request[:custom_fields][2][:logic] = { jumps: [{ when: { all: [{ field: new_rating_id, op: 'one_of', value: [3] }] }, goto: 'end' }] }
         do_request request
 
         assert_status 200
-        expect(page2.reload.logic['jumps'].first['when']).to eq({ 'field' => new_rating_id, 'op' => 'eq', 'value' => 3 })
+        expect(page2.reload.logic['jumps'].first['when']).to eq({ 'all' => [{ 'field' => new_rating_id, 'op' => 'one_of', 'value' => [3] }] })
       end
 
       example 'Stores a rating jump that goes to a new page', document: false do
         new_page_id = '00000000-0000-4000-8000-000000001483'
-        request = rating_request(page2_logic: { jumps: [jump(rating_field, :eq, 2, goto: new_page_id)] })
+        request = rating_request(page2_logic: { jumps: [jump(rating_field, :one_of, [2], goto: new_page_id)] })
         request[:custom_fields].insert(5, { id: new_page_id, input_type: 'page', page_layout: 'default', title_multiloc: { en: 'New page' } })
         do_request request
 
         assert_status 200
-        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :eq, 2, goto: new_page_id)] })
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :one_of, [2], goto: new_page_id)] })
       end
 
       example 'Drops rating jumps on a string or on a value outside the rating without an error', document: false do
-        jumps = [0, 1, '2', 6, 'yes'].map { |value| jump(rating_field, :eq, value, goto: 'end') }
+        jumps = [0, 1, '2', 6, 'yes'].map { |value| jump(rating_field, :one_of, [value], goto: 'end') }
         do_request rating_request(page2_logic: { jumps: })
 
         assert_status 200
@@ -423,7 +423,7 @@ resource 'Idea Custom Fields' do
       end
 
       example 'Drops the rating jumps above a lowered maximum', document: false do
-        jumps = [jump(rating_field, :eq, 4, goto: 'end'), jump(rating_field, :eq, 3, goto: page3)]
+        jumps = [jump(rating_field, :one_of, [4], goto: 'end'), jump(rating_field, :one_of, [3], goto: page3)]
         do_request rating_request(maximum: 3, page2_logic: { jumps: })
 
         assert_status 200
@@ -432,7 +432,7 @@ resource 'Idea Custom Fields' do
       end
 
       example '[error] Rejects a rating jump that goes backwards and persists nothing', document: false do
-        do_request rating_request(title_multiloc: { en: 'Changed title' }, page2_logic: { jumps: [jump(rating_field, :eq, 1, goto: page1)] })
+        do_request rating_request(title_multiloc: { en: 'Changed title' }, page2_logic: { jumps: [jump(rating_field, :one_of, [1], goto: page1)] })
 
         assert_status 422
         expect(logic_errors).to eq({ '2': [{ error: 'target_not_forward', path: 'jumps.0.goto', value: page1.id }] })
@@ -441,17 +441,17 @@ resource 'Idea Custom Fields' do
       end
 
       example 'Drops keys that a jump does not have', document: false do
-        do_request rating_request(page2_logic: { jumps: [jump(rating_field, :eq, 1, goto: 'end').merge('extra' => 'x')] })
+        do_request rating_request(page2_logic: { jumps: [jump(rating_field, :one_of, [1], goto: 'end').merge('extra' => 'x')] })
 
         assert_status 200
-        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :eq, 1, goto: 'end')] })
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(rating_field, :one_of, [1], goto: 'end')] })
       end
     end
 
     context 'with a sentiment scale question' do
       let!(:sentiment_field) { create(:custom_field_sentiment_linear_scale, resource: custom_form) }
       let(:sentiment_request) do
-        form_params(page2 => { logic: { jumps: [jump(sentiment_field, :eq, 1, goto: 'end')] } }).tap do |request|
+        form_params(page2 => { logic: { jumps: [jump(sentiment_field, :one_of, [1], goto: 'end')] } }).tap do |request|
           request[:custom_fields].insert(4, field_params(sentiment_field))
         end
       end
@@ -461,7 +461,7 @@ resource 'Idea Custom Fields' do
         do_request sentiment_request
 
         assert_status 200
-        expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :eq, 1, goto: 'end')] })
+        expect(page2.reload.logic).to eq({ 'jumps' => [jump(sentiment_field, :one_of, [1], goto: 'end')] })
       end
 
       example 'Drops a jump on it without advanced survey logic', document: false do
@@ -509,7 +509,7 @@ resource 'Idea Custom Fields' do
         do_request number_request([jump(number_field, :gt, '18', goto: page3)])
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'invalid_value', path: 'jumps.0.when', value: '18' }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'invalid_value', path: 'jumps.0.when.all.0', value: '18' }] })
       end
     end
 
@@ -531,8 +531,8 @@ resource 'Idea Custom Fields' do
 
       example 'Stores jumps and a display condition on its statements with advanced survey logic', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        jumps = [statement_jump(statement, :eq, 1, goto: 'end'), statement_jump(other_statement, :none_of, [4, 5], goto: page3)]
-        display = { 'field' => matrix_field.id, 'statement' => statement.id, 'op' => 'one_of', 'value' => [1, 2] }
+        jumps = [statement_jump(statement, :one_of, [1], goto: 'end'), statement_jump(other_statement, :none_of, [4, 5], goto: page3)]
+        display = { 'all' => [{ 'field' => matrix_field.id, 'statement' => statement.id, 'op' => 'one_of', 'value' => [1, 2] }] }
         do_request matrix_request(page2_logic: { jumps: }, page3_logic: { display: })
 
         assert_status 200
@@ -543,16 +543,16 @@ resource 'Idea Custom Fields' do
       example 'Stores a jump on a statement created in the same request', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
         new_id = '00000000-0000-4000-8000-0000000000c1'
-        request = matrix_request(page2_logic: { jumps: [{ when: { field: matrix_field.id, statement: new_id, op: 'present' }, goto: 'end' }] })
+        request = matrix_request(page2_logic: { jumps: [{ when: { all: [{ field: matrix_field.id, statement: new_id, op: 'present' }] }, goto: 'end' }] })
         request[:custom_fields][4][:matrix_statements] << { id: new_id, title_multiloc: { en: 'New statement' } }
         do_request request
 
         assert_status 200
-        expect(page2.reload.logic['jumps'].sole['when']).to eq('field' => matrix_field.id, 'statement' => new_id, 'op' => 'present')
+        expect(page2.reload.logic['jumps'].sole['when']).to eq('all' => [{ 'field' => matrix_field.id, 'statement' => new_id, 'op' => 'present' }])
       end
 
       example 'Drops jumps on it without advanced survey logic', document: false do
-        do_request matrix_request(page2_logic: { jumps: [statement_jump(statement, :eq, 1, goto: 'end')] })
+        do_request matrix_request(page2_logic: { jumps: [statement_jump(statement, :one_of, [1], goto: 'end')] })
 
         assert_status 200
         expect(page2.reload.logic).to eq({})
@@ -560,7 +560,7 @@ resource 'Idea Custom Fields' do
 
       example 'Drops a jump on a statement deleted in the same request, and one on the whole matrix', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        jumps = [statement_jump(statement, :eq, 1, goto: 'end'), jump(matrix_field, :present, goto: 'end'), statement_jump(other_statement, :absent, goto: page3)]
+        jumps = [statement_jump(statement, :one_of, [1], goto: 'end'), jump(matrix_field, :present, goto: 'end'), statement_jump(other_statement, :absent, goto: page3)]
         do_request matrix_request(page2_logic: { jumps: }, statements: [other_statement])
 
         assert_status 200
@@ -569,18 +569,18 @@ resource 'Idea Custom Fields' do
 
       example '[error] Rejects a statement of another question', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        leaf = { 'field' => scale_field.id, 'statement' => statement.id, 'op' => 'present' }
-        do_request matrix_request(page2_logic: { jumps: [{ 'when' => leaf, 'goto' => 'end' }] })
+        condition = { 'field' => scale_field.id, 'statement' => statement.id, 'op' => 'present' }
+        do_request matrix_request(page2_logic: { jumps: [{ 'when' => { 'all' => [condition] }, 'goto' => 'end' }] })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'statement_not_allowed', path: 'jumps.0.when', value: statement.id }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'statement_not_allowed', path: 'jumps.0.when.all.0', value: statement.id }] })
       end
     end
 
     example 'Drops a jump on a new multiselect question', document: false do
       multiselect_id = '00000000-0000-4000-8000-0000000000b1'
       option_id = '00000000-0000-4000-8000-00000000000a'
-      request = form_params(page1 => { logic: { jumps: [{ when: { field: multiselect_id, op: 'contains_any', value: [option_id] }, goto: page3.id }] } })
+      request = form_params(page1 => { logic: { jumps: [{ when: { all: [{ field: multiselect_id, op: 'contains_any', value: [option_id] }] }, goto: page3.id }] } })
       request[:custom_fields].insert(2, {
         id: multiselect_id,
         input_type: 'multiselect',
@@ -691,36 +691,48 @@ resource 'Idea Custom Fields' do
     end
 
     context 'with logic the form builder cannot show' do
+      let(:cat_condition) { logic_condition(select_field, :one_of, [cat.id]) }
       let(:cat_jump) { jump(select_field, :one_of, [cat.id], goto: page3) }
 
-      example '[error] Rejects a group with a condition the builder cannot show', document: false do
+      example '[error] Rejects a rule with a condition the builder cannot show', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        group = { 'when' => { 'any' => [cat_jump['when'], jump(select_field, :one_of, [cat.id, dog.id], goto: page3)['when']] }, 'goto' => page3.id }
-        do_request form_params(page1 => { logic: { jumps: [group] } })
+        conditions = [logic_condition(scale_field, :one_of, [3]), logic_condition(scale_field, :gte, 3)]
+        do_request form_params(page2 => { logic: { jumps: [{ 'when' => { 'any' => conditions }, 'goto' => page3.id }] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_value', path: 'jumps.0.when.any.1', value: [cat.id, dog.id] }] })
-        expect(page1.reload.logic).to eq({})
+        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.any.1', value: 'gte' }] })
+        expect(page2.reload.logic).to eq({})
       end
 
-      example '[error] Rejects a group of more than 20 conditions', document: false do
+      example '[error] Rejects a rule of more than 20 conditions', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        do_request form_params(page3 => { logic: { display: { 'all' => Array.new(21) { cat_jump['when'] } } } })
+        do_request form_params(page3 => { logic: { display: { 'all' => Array.new(21) { cat_condition } } } })
 
         assert_status 422
         expect(logic_errors).to eq({ '4': [{ error: 'too_many_conditions', path: 'display', value: 21 }] })
       end
 
       example '[error] Rejects a negated condition', document: false do
-        do_request form_params(page1 => { logic: { jumps: [{ 'when' => { 'not' => cat_jump['when'] }, 'goto' => page3.id }] } })
+        do_request form_params(page1 => { logic: { jumps: [{ 'when' => { 'not' => cat_condition }, 'goto' => page3.id }] } })
 
         assert_status 422
         expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
       end
 
+      example '[error] Rejects a condition outside a rule', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request form_params(page1 => { logic: { jumps: [{ 'when' => cat_condition, 'goto' => page3.id }] } }, page3 => { logic: { display: cat_condition } })
+
+        assert_status 422
+        expect(logic_errors).to eq({
+          '0': [{ error: 'bare_condition', path: 'jumps.0.when' }],
+          '4': [{ error: 'bare_condition', path: 'display' }]
+        })
+        expect(logic_rows(custom_form)).to be_empty
+      end
+
       example '[error] Never stores a negated or nested display condition', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
-        cat_condition = cat_jump['when']
         nested = { 'any' => [cat_condition, { 'all' => [cat_condition, { 'field' => scale_field.id, 'op' => 'present' }] }] }
         do_request form_params(page3 => { logic: { display: nested } }, scale_field => { logic: { display: { 'not' => cat_condition } } })
 
@@ -736,21 +748,31 @@ resource 'Idea Custom Fields' do
         do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :gte, 3, goto: page3)] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when', value: 'gte' }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.all.0', value: 'gte' }] })
       end
 
-      example '[error] Rejects a jump on several options', document: false do
-        do_request form_params(page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id, dog.id], goto: page3)] } })
+      example 'Stores a jump on several answers, like a display condition', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [jump(select_field, :one_of, [cat.id, dog.id], goto: page3)]
+        do_request form_params(page1 => { logic: { jumps: } }, page2 => { logic: { jumps: [jump(scale_field, :one_of, [3, 4], goto: page3)] } })
 
-        assert_status 422
-        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_value', path: 'jumps.0.when', value: [cat.id, dog.id] }] })
+        assert_status 200
+        expect(page1.reload.logic).to eq({ 'jumps' => jumps })
+        expect(page2.reload.logic['jumps'].first['when']).to eq({ 'all' => [{ 'field' => scale_field.id, 'op' => 'one_of', 'value' => [3, 4] }] })
       end
 
-      example '[error] Rejects one_of on a scale', document: false do
-        do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :one_of, [3], goto: page3)] } })
+      example 'Drops a jump on several answers without advanced survey logic', document: false do
+        do_request form_params(page1 => { logic: { jumps: [jump(select_field, :one_of, [cat.id, dog.id], goto: page3), cat_jump] } })
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({ 'jumps' => [cat_jump] })
+      end
+
+      example '[error] Rejects eq on a scale', document: false do
+        do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :eq, 3, goto: page3)] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_value', path: 'jumps.0.when', value: [3] }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.all.0', value: 'eq' }] })
       end
 
       example 'Stores the conditions the builder makes', document: false do
@@ -769,8 +791,8 @@ resource 'Idea Custom Fields' do
       example 'Stores all or any of several conditions', document: false do
         SettingsService.new.activate_feature!('advanced_survey_logic')
         jumps = [
-          { 'when' => { 'all' => [cat_jump['when'], jump(select_field, :present, goto: page3)['when']] }, 'goto' => page3.id },
-          { 'when' => { 'any' => [jump(select_field, :absent, goto: 'end')['when'], cat_jump['when']] }, 'goto' => 'end' }
+          { 'when' => { 'all' => [cat_condition, logic_condition(select_field, :present)] }, 'goto' => page3.id },
+          { 'when' => { 'any' => [logic_condition(select_field, :absent), cat_condition] }, 'goto' => 'end' }
         ]
         display = { 'any' => [{ 'field' => select_field.id, 'op' => 'one_of', 'value' => [dog.id] }, { 'field' => scale_field.id, 'op' => 'absent' }] }
         do_request form_params(page1 => { logic: { jumps: } }, page3 => { logic: { display: } })
@@ -781,8 +803,8 @@ resource 'Idea Custom Fields' do
       end
 
       example 'Drops a jump on several conditions without advanced survey logic', document: false do
-        group = { 'when' => { 'all' => [cat_jump['when'], jump(select_field, :present, goto: page3)['when']] }, 'goto' => page3.id }
-        do_request form_params(page1 => { logic: { jumps: [group, cat_jump] } })
+        two_conditions = { 'when' => { 'all' => [cat_condition, logic_condition(select_field, :present)] }, 'goto' => page3.id }
+        do_request form_params(page1 => { logic: { jumps: [two_conditions, cat_jump] } })
 
         assert_status 200
         expect(page1.reload.logic).to eq({ 'jumps' => [cat_jump] })

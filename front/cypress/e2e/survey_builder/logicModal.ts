@@ -40,12 +40,36 @@ export const pickInSelect = (
   (Array.isArray(labels) ? labels : [labels]).forEach((label) => {
     cy.contains('[role="option"]', exactly(label)).click();
   });
+  closeList();
+};
+
+const closeList = () => {
   cy.get('body').then(($body) => {
     if ($body.find('[role="listbox"]:visible').length > 0) {
       cy.focused().type('{esc}');
     }
   });
   cy.get('[role="listbox"]').should('not.exist');
+};
+
+// Leaves only this answer picked in a MultiSelect: a new condition starts with
+// the first answer picked.
+const pickOnly = (select: Cypress.Chainable<JQuery>, label: string) => {
+  select.find('button').first().click();
+  cy.get('[role="listbox"] [role="option"]').then(($options) => {
+    const toggled = $options
+      .toArray()
+      .filter(
+        (option) =>
+          exactly(label).test(option.textContent ?? '') !==
+          (option.getAttribute('aria-selected') === 'true')
+      )
+      .map((option) => (option.textContent ?? '').trim());
+    toggled.forEach((text) => {
+      cy.contains('[role="option"]', exactly(text)).click();
+    });
+  });
+  closeList();
 };
 
 export const jumpRule = (index: number) =>
@@ -85,7 +109,7 @@ export const setCondition = (
     );
   }
   if (answer) {
-    pickInSelect(card().find('[data-cy="e2e-logic-condition-answer"]'), answer);
+    pickOnly(card().find('[data-cy="e2e-logic-condition-answers"]'), answer);
   }
   if (answers) {
     pickInSelect(
