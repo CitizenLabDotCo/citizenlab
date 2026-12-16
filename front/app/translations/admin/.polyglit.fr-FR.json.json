@@ -9599,6 +9599,11 @@
     "verified_at": "2026-12-16T10:59:01.457108Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.downloadFromSurvey": {
+    "state": "verified",
+    "verified_at": "2026-12-16T11:03:52.976967Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.edit": {
     "state": "verified",
     "verified_at": "2026-10-28T14:58:12.335665Z",
@@ -9844,6 +9849,11 @@
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperForms": {
+    "state": "verified",
+    "verified_at": "2026-12-16T11:03:52.976967Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.paperFormsDescription2": {
     "state": "verified",
     "verified_at": "2026-12-15T13:23:09.454940Z",
@@ -9997,6 +10007,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.sourceOnline": {
     "state": "verified",
     "verified_at": "2026-10-28T15:48:09.827382Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.spreadsheetDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T11:03:52.976967Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.statusChangeNotifies": {
