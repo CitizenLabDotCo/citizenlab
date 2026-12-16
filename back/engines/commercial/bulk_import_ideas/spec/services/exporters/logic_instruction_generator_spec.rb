@@ -322,8 +322,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       it "describes each rule of the page with its conditions, in the order respondents follow them, then the page's default" do
         store_logic(custom_form, page1.id => {
           'jumps' => [
-            { 'when' => { 'all' => [jump(select_field, :one_of, [red.id], goto: 'end')['when'], jump(number_field, :gte, 18, goto: 'end')['when']] }, 'goto' => 'end' },
-            { 'when' => { 'any' => [jump(select_field, :none_of, [red.id, blue.id], goto: page2)['when'], jump(number_field, :absent, goto: page2)['when']] }, 'goto' => page2.id },
+            { 'when' => { 'all' => [logic_condition(select_field, :one_of, [red.id]), logic_condition(number_field, :gte, 18)] }, 'goto' => 'end' },
+            { 'when' => { 'any' => [logic_condition(select_field, :none_of, [red.id, blue.id]), logic_condition(number_field, :absent)] }, 'goto' => page2.id },
             jump(select_field, :one_of, [blue.id], goto: page2)
           ],
           'next' => page2.id
@@ -345,8 +345,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       it 'leaves out a rule with a condition it cannot describe' do
         store_logic(custom_form, page1.id => { 'jumps' => [
-          { 'when' => { 'all' => [jump(select_field, :present, goto: 'end')['when'], jump(number_field, :present, goto: 'end')['when']] }, 'goto' => 'end' },
-          { 'when' => { 'any' => [{ 'field' => select_field.id, 'op' => 'gt', 'value' => 1 }, jump(number_field, :absent, goto: page2)['when']] }, 'goto' => page2.id }
+          { 'when' => { 'all' => [logic_condition(select_field, :present), logic_condition(number_field, :present)] }, 'goto' => 'end' },
+          { 'when' => { 'any' => [{ 'field' => select_field.id, 'op' => 'gt', 'value' => 1 }, logic_condition(number_field, :absent)] }, 'goto' => page2.id }
         ] })
 
         expect(page_instructions).to eq [
@@ -525,8 +525,9 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
 
+    # A single condition is stored as a group of one.
     def display_instruction(field, condition, locale: 'en')
-      store_field_logic(field, { 'display' => condition })
+      store_field_logic(field, { 'display' => FormLogic::Conditions.group?(condition) ? condition : { 'all' => [condition] } })
       fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
       described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, locale).attach_display_instructions(fields)
       fields.find { |f| f[:id] == field.id }[:display_instruction]

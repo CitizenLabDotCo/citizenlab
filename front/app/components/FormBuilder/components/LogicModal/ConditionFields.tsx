@@ -18,13 +18,13 @@ import {
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 import {
-  leafFor,
-  leafValues,
+  conditionFor,
+  conditionValues,
   withValues,
 } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Leaf, Operator } from 'utils/formLogic/types';
+import { Condition, Operator } from 'utils/formLogic/types';
 
 import styles from './LogicModal.module.css';
 import messages from './messages';
@@ -33,11 +33,11 @@ import useLogicLabels from './useLogicLabels';
 type Props = {
   // If, And or Or.
   label: string;
-  leaf: Leaf;
+  condition: Condition;
   // The questions the condition can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  onChange: (leaf: Leaf) => void;
+  onChange: (condition: Condition) => void;
   // Only when the rule has other conditions.
   onRemove?: () => void;
   questionError?: string;
@@ -48,7 +48,7 @@ type Props = {
 // condition. A condition on a matrix is on one of its statements.
 const ConditionFields = ({
   label,
-  leaf,
+  condition,
   sources,
   operators,
   onChange,
@@ -59,7 +59,7 @@ const ConditionFields = ({
   const { formatMessage } = useIntl();
   const localize = useLocalize();
   const { answerLabel, operatorLabel } = useLogicLabels(sources);
-  const source = sources.find(({ id }) => id === leaf.field);
+  const source = sources.find(({ id }) => id === condition.field);
   const values = source
     ? sourceValues(source).map((value) => ({
         id: value.value,
@@ -71,14 +71,14 @@ const ConditionFields = ({
 
   const onSourceChange = (id: string) => {
     const next = sources.find((field) => field.id === id);
-    if (next) onChange(leafFor(next, operators(next)[0]));
+    if (next) onChange(conditionFor(next, operators(next)[0]));
   };
 
   const onOperatorChange = (op: Operator) => {
     if (!source) return;
     // Answers picked for one operator still apply to the next.
-    const kept = leafValues(leaf);
-    const next = leafFor(source, op, leaf.statement);
+    const kept = conditionValues(condition);
+    const next = conditionFor(source, op, condition.statement);
     onChange(
       takesValues(op) && kept.length > 0 ? withValues(next, kept) : next
     );
@@ -86,8 +86,10 @@ const ConditionFields = ({
 
   // Without a number, the condition has no value (saving refuses it).
   const onNumberChange = (number: number) => {
-    const { value: _, ...withoutValue } = leaf;
-    onChange(Number.isNaN(number) ? withoutValue : withValues(leaf, [number]));
+    const { value: _, ...withoutValue } = condition;
+    onChange(
+      Number.isNaN(number) ? withoutValue : withValues(condition, [number])
+    );
   };
 
   const valueOptions = values.map(({ id, label }) => (
@@ -107,7 +109,7 @@ const ConditionFields = ({
         <Select
           aria-label={formatMessage(messages.question)}
           size={32}
-          value={source ? leaf.field : null}
+          value={source ? condition.field : null}
           onChange={(key) => typeof key === 'string' && onSourceChange(key)}
           isInvalid={!!questionError}
           errorMessage={questionError}
@@ -124,12 +126,13 @@ const ConditionFields = ({
             aria-label={formatMessage(messages.statement)}
             size={32}
             value={
-              statements.some(({ id }) => id === leaf.statement)
-                ? leaf.statement
+              statements.some(({ id }) => id === condition.statement)
+                ? condition.statement
                 : null
             }
             onChange={(key) =>
-              typeof key === 'string' && onChange({ ...leaf, statement: key })
+              typeof key === 'string' &&
+              onChange({ ...condition, statement: key })
             }
             isInvalid={!!questionError}
             data-cy="e2e-logic-condition-statement"
@@ -147,7 +150,7 @@ const ConditionFields = ({
               <Select
                 aria-label={formatMessage(messages.operator)}
                 size={32}
-                value={leaf.op}
+                value={condition.op}
                 onChange={(key) => {
                   const op = operators(source).find((o) => o === key);
                   if (op) onOperatorChange(op);
@@ -161,14 +164,14 @@ const ConditionFields = ({
                 ))}
               </Select>
             </div>
-            {takesValues(leaf.op) && (
+            {takesValues(condition.op) && (
               <div className={styles.grow}>
-                {comparesNumber(leaf.op, source) ? (
+                {comparesNumber(condition.op, source) ? (
                   <NumberField
                     aria-label={formatMessage(messages.number)}
                     size={32}
                     hideStepButtons
-                    value={isNumber(leaf.value) ? leaf.value : NaN}
+                    value={isNumber(condition.value) ? condition.value : NaN}
                     onChange={onNumberChange}
                     isInvalid={!!answersError}
                     errorMessage={
@@ -181,11 +184,11 @@ const ConditionFields = ({
                   <MultiSelect
                     aria-label={formatMessage(messages.answers)}
                     size={32}
-                    value={leafValues(leaf)}
+                    value={conditionValues(condition)}
                     onChange={(keys) =>
                       onChange(
                         withValues(
-                          leaf,
+                          condition,
                           values
                             .map(({ id }) => id)
                             .filter((id) => keys.includes(id))

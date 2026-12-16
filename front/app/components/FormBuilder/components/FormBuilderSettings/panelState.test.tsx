@@ -244,7 +244,9 @@ describe('FormBuilderSettings state', () => {
     expect(latestFields[0].logic).toEqual({
       jumps: [
         {
-          when: { field: 'choice', op: 'one_of', value: [newOptionId] },
+          when: {
+            all: [{ field: 'choice', op: 'one_of', value: [newOptionId] }],
+          },
           goto: 'page-3',
         },
       ],

@@ -256,8 +256,8 @@ resource 'Phases' do
       assert_status 200
       expect(result_for(page1)[:logic]).to eq({
         jumps: [
-          { when: { field: select_field.id, op: 'none_of', value: [cat.id] }, goto: 'end', numQuestionsSkipped: 2 },
-          { when: { field: scale_field.id, op: 'eq', value: 5 }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
+          { when: { all: [{ field: select_field.id, op: 'none_of', value: [cat.id] }] }, goto: 'end', numQuestionsSkipped: 2 },
+          { when: { all: [{ field: scale_field.id, op: 'eq', value: 5 }] }, goto: page3.id, nextPageNumber: 3, numQuestionsSkipped: 1 }
         ],
         next: nil
       })

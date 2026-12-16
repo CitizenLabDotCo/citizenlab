@@ -34,7 +34,7 @@ module FormLogic
       jumps.group_by(&:page_id).each { |page_id, jumps_of_page| logic[page_id] = read_page(jumps_of_page, end_page_id) }
       # A page can have a display rule next to its jumps.
       field_rules.group_by(&:field_id).each do |field_id, rules|
-        (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_condition(rule)] })
+        (logic[field_id] ||= {}).merge!(rules.to_h { |rule| [rule.action, read_group(rule)] })
       end
       logic
     end
@@ -97,26 +97,25 @@ module FormLogic
           result['next'] = target
           break
         end
-        (result['jumps'] ||= []) << { 'when' => read_condition(jump), 'goto' => target }
+        (result['jumps'] ||= []) << { 'when' => read_group(jump), 'goto' => target }
       end
       result
     end
 
-    def read_condition(rule)
-      leaves = rule.conditions.sort_by(&:position).map { |condition| read_leaf(condition) }
-      leaves.one? ? leaves.first : { rule.match => leaves }
+    def read_group(rule)
+      { rule.match => rule.conditions.sort_by(&:position).map { |condition| read_condition(condition) } }
     end
 
-    def read_leaf(condition)
-      leaf = { 'field' => condition.source_field_id }
-      leaf['statement'] = condition.source_statement_id if condition.source_statement_id
-      leaf['op'] = condition.operator
-      if condition.condition_options.any?
-        leaf['value'] = condition.condition_options.map(&:option).sort_by(&:ordering).map(&:id)
-      elsif !condition.value.nil?
-        leaf['value'] = condition.value
+    def read_condition(row)
+      condition = { 'field' => row.source_field_id }
+      condition['statement'] = row.source_statement_id if row.source_statement_id
+      condition['op'] = row.operator
+      if row.condition_options.any?
+        condition['value'] = row.condition_options.map(&:option).sort_by(&:ordering).map(&:id)
+      elsif !row.value.nil?
+        condition['value'] = row.value
       end
-      leaf
+      condition
     end
 
     class Writer
@@ -148,14 +147,14 @@ module FormLogic
         jumps = Array(logic['jumps']).map { |jump| [jump['when'], jump['goto']] }
         jumps << [nil, logic['next']] if logic.key?('next')
         position = 0
-        jumps.each do |condition, goto|
-          conditions = condition && flatten(condition)
-          next if condition && !conditions
+        jumps.each do |group, goto|
+          stored = group && storable(group)
+          next if group && !stored
 
           jump = FormLogicJump.create!(
-            form_id: @form.id, page_id: page.id, position: position, match: conditions&.first || 'all', **target(page, goto)
+            form_id: @form.id, page_id: page.id, position: position, match: stored&.first || 'all', **target(page, goto)
           )
-          write_conditions(jump, conditions&.last || [])
+          write_conditions(jump, stored&.last || [])
           position += 1
         end
       end
@@ -166,60 +165,47 @@ module FormLogic
         actions.each do |action|
           next unless logic[action]
 
-          conditions = flatten(logic[action])
-          next unless conditions
+          stored = storable(logic[action])
+          next unless stored
 
-          rule = FormLogicFieldRule.create!(form_id: @form.id, field_id: owner.id, action: action, match: conditions.first)
-          write_conditions(rule, conditions.last)
+          rule = FormLogicFieldRule.create!(form_id: @form.id, field_id: owner.id, action: action, match: stored.first)
+          write_conditions(rule, stored.last)
         end
       end
 
-      # [match, leaves] for a leaf or a group of leaves; nil when a leaf can't be stored (its
-      # question, its statement or all its options are not in the form), which drops the rule.
-      def flatten(condition)
-        match, leaves = if group?(condition)
-          key = condition.key?('all') ? 'all' : 'any'
-          [key, condition[key]]
-        else
-          ['all', [condition]]
-        end
-        raise UnsupportedLogic, "can't store #{condition.inspect}" if leaves.empty? || leaves.any? { |leaf| !leaf?(leaf) }
+      # [match, conditions] for a group; nil when a condition can't be stored (its question, its
+      # statement or all its options are not in the form), which drops the rule.
+      def storable(group)
+        conditions = Conditions.group?(group) ? Conditions.conditions_of(group) : []
+        raise UnsupportedLogic, "can't store #{group.inspect}" if conditions.empty? || conditions.any? { |condition| !Conditions.condition?(condition) || !condition.key?('op') }
 
-        stored = leaves.map { |leaf| storable_leaf(leaf) }
-        stored.all? ? [match, stored] : nil
+        stored = conditions.map { |condition| storable_condition(condition) }
+        stored.all? ? [Conditions.match_of(group), stored] : nil
       end
 
-      def group?(condition)
-        condition.is_a?(Hash) && (condition.key?('all') || condition.key?('any'))
-      end
-
-      def leaf?(condition)
-        condition.is_a?(Hash) && condition.key?('field') && condition.key?('op')
-      end
-
-      def storable_leaf(leaf)
-        source = @fields_by_id[leaf['field']]
+      def storable_condition(condition)
+        source = @fields_by_id[condition['field']]
         return nil unless source&.question?
-        return nil if leaf.key?('statement') && source.statement_ids.exclude?(leaf['statement'])
-        return leaf unless leaf['value'].is_a?(Array) && source.options.any?
+        return nil if condition.key?('statement') && source.statement_ids.exclude?(condition['statement'])
+        return condition unless condition['value'].is_a?(Array) && source.options.any?
 
-        option_ids = leaf['value'] & source.option_ids
-        return leaf.merge('value' => option_ids) if option_ids.any?
+        option_ids = condition['value'] & source.option_ids
+        return condition.merge('value' => option_ids) if option_ids.any?
 
-        Conditions::EXCLUDING_OPERATORS.include?(leaf['op']) ? Conditions.any_answer(leaf) : nil
+        Conditions::EXCLUDING_OPERATORS.include?(condition['op']) ? Conditions.any_answer(condition) : nil
       end
 
-      def write_conditions(rule, leaves)
-        leaves.each_with_index do |leaf, position|
-          source = @fields_by_id[leaf['field']]
-          option_values = leaf['value'].is_a?(Array) && source.options.any?
-          condition = rule.conditions.create!(
-            position: position, operator: leaf['op'], source_field_id: source.id,
-            source_statement_id: leaf['statement'], value: option_values ? nil : leaf['value']
+      def write_conditions(rule, conditions)
+        conditions.each_with_index do |condition, position|
+          source = @fields_by_id[condition['field']]
+          option_values = condition['value'].is_a?(Array) && source.options.any?
+          row = rule.conditions.create!(
+            position: position, operator: condition['op'], source_field_id: source.id,
+            source_statement_id: condition['statement'], value: option_values ? nil : condition['value']
           )
           next unless option_values
 
-          leaf['value'].each { |option_id| FormLogicConditionOption.create!(condition: condition, option_id: option_id) }
+          condition['value'].each { |option_id| FormLogicConditionOption.create!(condition: row, option_id: option_id) }
         end
       end
 

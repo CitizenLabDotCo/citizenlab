@@ -10,14 +10,19 @@ type Multiloc = Record<string, string>;
 type RuleParams = { if: string | number; goto: string };
 type FieldParams = Record<string, unknown>;
 
-export type SavedJump = {
-  when: { field: string; statement?: string; op: string; value?: unknown };
-  goto: string;
+export type SavedCondition = {
+  field: string;
+  statement?: string;
+  op: string;
+  value?: unknown;
 };
+// A rule's conditions; a single condition is a group of one.
+export type SavedGroup = { all: SavedCondition[] } | { any: SavedCondition[] };
+export type SavedJump = { when: SavedGroup; goto: string };
 export type SavedLogic = {
   jumps?: SavedJump[];
   next?: string;
-  display?: SavedJump['when'];
+  display?: SavedGroup;
 };
 
 export type CustomFieldResource = {
@@ -125,7 +130,7 @@ const withJumps = (fields: FieldParams[]): FieldParams[] => {
       jumps: [
         ...(logic.jumps ?? []),
         ...rules.map((rule) => ({
-          when: ruleCondition(field.id as string, rule, rules),
+          when: { all: [ruleCondition(field.id as string, rule, rules)] },
           goto: rule.goto,
         })),
       ],
@@ -238,9 +243,13 @@ export const shownWhen = (
   logic: {
     ...(field.logic as SavedLogic),
     display: {
-      field: source.id as string,
-      op,
-      ...(value === undefined ? {} : { value }),
+      all: [
+        {
+          field: source.id as string,
+          op,
+          ...(value === undefined ? {} : { value }),
+        },
+      ],
     },
   },
 });

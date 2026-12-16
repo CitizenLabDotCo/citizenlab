@@ -24,20 +24,20 @@ const result = {
 
 const jumps: QuestionJump[] = [
   {
-    when: { field: 'age', op: 'lt', value: 18 },
+    when: { all: [{ field: 'age', op: 'lt', value: 18 }] },
     goto: 'page-3',
     nextPageNumber: 3,
     numQuestionsSkipped: 1,
     ref: 'page-1:0',
   },
   {
-    when: { field: 'age', op: 'gte', value: 64.5 },
+    when: { all: [{ field: 'age', op: 'gte', value: 64.5 }] },
     goto: 'end',
     numQuestionsSkipped: 4,
     ref: 'page-1:1',
   },
   {
-    when: { field: 'age', op: 'absent' },
+    when: { all: [{ field: 'age', op: 'absent' }] },
     goto: 'page-4',
     nextPageNumber: 4,
     numQuestionsSkipped: 1,

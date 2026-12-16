@@ -29,7 +29,12 @@ RSpec.describe FormLogic::Validator do
     ]
   end
 
-  def leaf(field, op, value = :none)
+  # A rule with one condition.
+  def single(...)
+    { 'all' => [condition(...)] }
+  end
+
+  def condition(field, op, value = :none)
     value == :none ? { 'field' => field, 'op' => op } : { 'field' => field, 'op' => op, 'value' => value }
   end
 
@@ -45,34 +50,34 @@ RSpec.describe FormLogic::Validator do
     logic = {
       'p1' => {
         'jumps' => [
-          { 'when' => leaf('colour', 'one_of', %w[red-id]), 'goto' => 'p3' },
-          { 'when' => { 'all' => [leaf('tags', 'contains_any', %w[a-id]), leaf('score', 'gte', 4)] }, 'goto' => 'end' },
-          { 'when' => { 'any' => [leaf('score', 'one_of', [1, 2]), leaf('colour', 'absent')] }, 'goto' => 'the-end' }
+          { 'when' => single('colour', 'one_of', %w[red-id]), 'goto' => 'p3' },
+          { 'when' => { 'all' => [condition('tags', 'contains_any', %w[a-id]), condition('score', 'gte', 4)] }, 'goto' => 'end' },
+          { 'when' => { 'any' => [condition('score', 'one_of', [1, 2]), condition('colour', 'absent')] }, 'goto' => 'the-end' }
         ],
         'next' => 'p3'
       },
       'p2' => { 'next' => 'end' },
-      'later' => { 'display' => leaf('colour', 'none_of', %w[blue-id]), 'required_if' => leaf('score', 'absent') }
+      'later' => { 'display' => single('colour', 'none_of', %w[blue-id]), 'required_if' => single('score', 'absent') }
     }
 
     expect(errors_for(logic)).to eq({})
   end
 
   it 'rejects a jump on a question from an earlier page' do
-    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq(
-      'p2' => [{ error: :source_not_on_page, path: 'jumps.0.when', value: 'colour' }]
+    expect(errors_for(page_jump(single('colour', 'present'), 'the-end', on: 'p2'))).to eq(
+      'p2' => [{ error: :source_not_on_page, path: 'jumps.0.when.all.0', value: 'colour' }]
     )
   end
 
   it 'rejects a jump with one of its conditions on a question from an earlier page' do
-    logic = page_jump({ 'any' => [leaf('later', 'present'), leaf('colour', 'present')] }, 'the-end', on: 'p2')
+    logic = page_jump({ 'any' => [condition('later', 'present'), condition('colour', 'present')] }, 'the-end', on: 'p2')
 
     expect(errors_for(logic)).to eq('p2' => [{ error: :source_not_on_page, path: 'jumps.0.when.any.1', value: 'colour' }])
   end
 
   describe 'shape' do
     it 'rejects keys that do not belong to a page' do
-      expect(errors_for('p1' => { 'required_if' => leaf('colour', 'present'), 'foo' => 1 })).to eq(
+      expect(errors_for('p1' => { 'required_if' => single('colour', 'present'), 'foo' => 1 })).to eq(
         'p1' => [{ error: :unknown_key, path: 'required_if' }, { error: :unknown_key, path: 'foo' }]
       )
     end
@@ -90,7 +95,7 @@ RSpec.describe FormLogic::Validator do
     end
 
     it 'rejects a jump without a condition or a target' do
-      expect(errors_for('p1' => { 'jumps' => [{ 'goto' => 'p3' }, { 'when' => leaf('colour', 'present') }, 'p3'] })).to eq(
+      expect(errors_for('p1' => { 'jumps' => [{ 'goto' => 'p3' }, { 'when' => single('colour', 'present') }, 'p3'] })).to eq(
         'p1' => [
           { error: :invalid_condition, path: 'jumps.0.when' },
           { error: :unknown_target, path: 'jumps.1.goto', value: nil },
@@ -100,7 +105,7 @@ RSpec.describe FormLogic::Validator do
     end
 
     it 'rejects keys that do not belong to a jump' do
-      expect(errors_for('p1' => { 'jumps' => [{ 'when' => leaf('colour', 'present'), 'goto' => 'p3', 'goto_page_id' => 'p3' }] })).to eq(
+      expect(errors_for('p1' => { 'jumps' => [{ 'when' => single('colour', 'present'), 'goto' => 'p3', 'goto_page_id' => 'p3' }] })).to eq(
         'p1' => [{ error: :unknown_key, path: 'jumps.0.goto_page_id' }]
       )
     end
@@ -108,38 +113,55 @@ RSpec.describe FormLogic::Validator do
     it 'rejects malformed conditions' do
       logic = { 'p1' => { 'jumps' => [
         { 'when' => { 'all' => [] }, 'goto' => 'p3' },
-        { 'when' => { 'any' => leaf('colour', 'present') }, 'goto' => 'p3' },
-        { 'when' => { 'all' => [leaf('colour', 'present')], 'any' => [leaf('colour', 'present')] }, 'goto' => 'p3' },
-        { 'when' => { 'field' => 'colour' }, 'goto' => 'p3' },
+        { 'when' => { 'any' => single('colour', 'present') }, 'goto' => 'p3' },
+        { 'when' => { 'all' => [condition('colour', 'present')], 'any' => [condition('colour', 'present')] }, 'goto' => 'p3' },
+        { 'when' => { 'all' => [{ 'field' => 'colour' }] }, 'goto' => 'p3' },
         { 'when' => { 'not' => nil }, 'goto' => 'p3' },
-        { 'when' => leaf('colour', 'present').merge('extra' => 1), 'goto' => 'p3' }
+        { 'when' => { 'all' => [condition('colour', 'present').merge('extra' => 1)] }, 'goto' => 'p3' },
+        { 'when' => single('colour', 'present').merge('extra' => 1), 'goto' => 'p3' },
+        { 'when' => 'colour', 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
         { error: :empty_group, path: 'jumps.0.when.all' },
         { error: :invalid_condition, path: 'jumps.1.when.any' },
         { error: :invalid_condition, path: 'jumps.2.when' },
-        { error: :unknown_operator, path: 'jumps.3.when', value: nil },
+        { error: :unknown_operator, path: 'jumps.3.when.all.0', value: nil },
         { error: :unsupported_condition, path: 'jumps.4.when' },
-        { error: :invalid_condition, path: 'jumps.5.when' }
+        { error: :invalid_condition, path: 'jumps.5.when.all.0' },
+        { error: :invalid_condition, path: 'jumps.6.when' },
+        { error: :invalid_condition, path: 'jumps.7.when' }
       ])
     end
 
-    it 'points into a group' do
-      condition = { 'any' => [leaf('colour', 'present'), leaf('nope', 'present')] }
+    # A rule with a single condition is a group of one, like the rows that store it.
+    it 'refuses a bare condition, in jumps and display conditions' do
+      logic = {
+        'p1' => { 'jumps' => [{ 'when' => condition('colour', 'present'), 'goto' => 'p3' }] },
+        'later' => { 'display' => condition('colour', 'present') }
+      }
 
-      expect(errors_for(page_jump(condition))).to eq(
+      expect(errors_for(logic)).to eq(
+        'p1' => [{ error: :not_a_group, path: 'jumps.0.when' }],
+        'later' => [{ error: :not_a_group, path: 'display' }]
+      )
+    end
+
+    it 'points into a group' do
+      group = { 'any' => [condition('colour', 'present'), condition('nope', 'present')] }
+
+      expect(errors_for(page_jump(group))).to eq(
         'p1' => [{ error: :unknown_field, path: 'jumps.0.when.any.1', value: 'nope' }]
       )
     end
 
-    # Storage holds a single condition or one list of them per rule.
+    # Storage holds one list of conditions per rule.
     it 'never accepts a negated condition or a group in a group, in jumps or display conditions' do
-      nested = { 'all' => [leaf('colour', 'present'), { 'any' => [leaf('colour', 'present'), leaf('score', 'absent')] }] }
-      negated = { 'not' => leaf('colour', 'present') }
+      nested = { 'all' => [condition('colour', 'present'), { 'any' => [condition('colour', 'present'), condition('score', 'absent')] }] }
+      negated = { 'not' => single('colour', 'present') }
       logic = {
         'p1' => { 'jumps' => [{ 'when' => nested, 'goto' => 'p3' }, { 'when' => negated, 'goto' => 'p3' }] },
-        'later' => { 'display' => { 'any' => [negated, leaf('score', 'present')] } }
+        'later' => { 'display' => { 'any' => [negated, condition('score', 'present')] } }
       }
 
       expect(errors_for(logic)).to eq(
@@ -157,9 +179,9 @@ RSpec.describe FormLogic::Validator do
       logic = {
         'p1' => { 'next' => 'nope' },
         'p2' => { 'jumps' => [
-          { 'when' => leaf('later', 'present'), 'goto' => 'p1' },
-          { 'when' => leaf('later', 'present'), 'goto' => 'p2' },
-          { 'when' => leaf('later', 'present'), 'goto' => 'colour' }
+          { 'when' => single('later', 'present'), 'goto' => 'p1' },
+          { 'when' => single('later', 'present'), 'goto' => 'p2' },
+          { 'when' => single('later', 'present'), 'goto' => 'colour' }
         ] }
       }
 
@@ -191,57 +213,57 @@ RSpec.describe FormLogic::Validator do
   describe 'sources' do
     it 'rejects unknown fields, pages, disabled fields and fields further down the form' do
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('nope', 'present'), 'goto' => 'p3' },
-        { 'when' => leaf('p2', 'present'), 'goto' => 'p3' },
-        { 'when' => leaf('old', 'present'), 'goto' => 'p3' },
-        { 'when' => leaf('later', 'present'), 'goto' => 'p3' }
+        { 'when' => single('nope', 'present'), 'goto' => 'p3' },
+        { 'when' => single('p2', 'present'), 'goto' => 'p3' },
+        { 'when' => single('old', 'present'), 'goto' => 'p3' },
+        { 'when' => single('later', 'present'), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
-        { error: :unknown_field, path: 'jumps.0.when', value: 'nope' },
-        { error: :source_is_page, path: 'jumps.1.when', value: 'p2' },
-        { error: :source_disabled, path: 'jumps.2.when', value: 'old' },
-        { error: :source_after_target, path: 'jumps.3.when', value: 'later' }
+        { error: :unknown_field, path: 'jumps.0.when.all.0', value: 'nope' },
+        { error: :source_is_page, path: 'jumps.1.when.all.0', value: 'p2' },
+        { error: :source_disabled, path: 'jumps.2.when.all.0', value: 'old' },
+        { error: :source_after_target, path: 'jumps.3.when.all.0', value: 'later' }
       ])
     end
 
     it 'rejects a display condition on the question itself or on a later question on the same page' do
       fields.insert(2, question('why', 'text'))
 
-      expect(errors_for('why' => { 'display' => leaf('why', 'present'), 'required_if' => leaf('tags', 'present') })).to eq(
+      expect(errors_for('why' => { 'display' => single('why', 'present'), 'required_if' => single('tags', 'present') })).to eq(
         'why' => [
-          { error: :source_after_target, path: 'display', value: 'why' },
-          { error: :source_after_target, path: 'required_if', value: 'tags' }
+          { error: :source_after_target, path: 'display.all.0', value: 'why' },
+          { error: :source_after_target, path: 'required_if.all.0', value: 'tags' }
         ]
       )
     end
 
     it 'accepts a page display condition on a question of an earlier page' do
-      expect(errors_for('p2' => { 'display' => leaf('colour', 'one_of', %w[red-id]) })).to eq({})
+      expect(errors_for('p2' => { 'display' => single('colour', 'one_of', %w[red-id]) })).to eq({})
     end
 
     it 'rejects a page display condition on a question of the page itself or a later page' do
-      expect(errors_for('p2' => { 'display' => leaf('later', 'present') }, 'p1' => { 'display' => leaf('colour', 'present') })).to eq(
-        'p2' => [{ error: :source_after_target, path: 'display', value: 'later' }],
-        'p1' => [{ error: :source_after_target, path: 'display', value: 'colour' }]
+      expect(errors_for('p2' => { 'display' => single('later', 'present') }, 'p1' => { 'display' => single('colour', 'present') })).to eq(
+        'p2' => [{ error: :source_after_target, path: 'display.all.0', value: 'later' }],
+        'p1' => [{ error: :source_after_target, path: 'display.all.0', value: 'colour' }]
       )
     end
 
     it 'rejects a display condition on the end page and the user fields page' do
       fields << page('user', key: 'user_page')
 
-      expect(errors_for('the-end' => { 'display' => leaf('colour', 'present') }, 'user' => { 'display' => leaf('colour', 'present') })).to eq(
+      expect(errors_for('the-end' => { 'display' => single('colour', 'present') }, 'user' => { 'display' => single('colour', 'present') })).to eq(
         'the-end' => [{ error: :logic_on_end_page, path: '' }],
         'user' => [{ error: :display_not_allowed, path: 'display' }]
       )
     end
 
     it 'accepts a display condition on an earlier question on the same page' do
-      expect(errors_for('score' => { 'display' => leaf('colour', 'present') })).to eq({})
+      expect(errors_for('score' => { 'display' => single('colour', 'present') })).to eq({})
     end
 
     it 'rejects logic on disabled and unknown fields' do
-      expect(errors_for('old' => { 'display' => leaf('colour', 'present') }, 'gone' => { 'next' => 'p3' })).to eq(
+      expect(errors_for('old' => { 'display' => single('colour', 'present') }, 'gone' => { 'next' => 'p3' })).to eq(
         'old' => [{ error: :field_disabled, path: '' }], 'gone' => [{ error: :unknown_field, path: '', value: 'gone' }]
       )
     end
@@ -250,100 +272,100 @@ RSpec.describe FormLogic::Validator do
   describe 'operators and values' do
     it 'rejects operators the source type does not support' do
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('colour', 'contains_any', %w[red-id]), 'goto' => 'p3' },
-        { 'when' => leaf('tags', 'one_of', %w[a-id]), 'goto' => 'p3' },
-        { 'when' => leaf('text', 'gt', 3), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'between', [1, 2]), 'goto' => 'p3' }
+        { 'when' => single('colour', 'contains_any', %w[red-id]), 'goto' => 'p3' },
+        { 'when' => single('tags', 'one_of', %w[a-id]), 'goto' => 'p3' },
+        { 'when' => single('text', 'gt', 3), 'goto' => 'p3' },
+        { 'when' => single('score', 'between', [1, 2]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
-        { error: :operator_not_supported, path: 'jumps.0.when', value: 'contains_any' },
-        { error: :operator_not_supported, path: 'jumps.1.when', value: 'one_of' },
-        { error: :operator_not_supported, path: 'jumps.2.when', value: 'gt' },
-        { error: :unknown_operator, path: 'jumps.3.when', value: 'between' }
+        { error: :operator_not_supported, path: 'jumps.0.when.all.0', value: 'contains_any' },
+        { error: :operator_not_supported, path: 'jumps.1.when.all.0', value: 'one_of' },
+        { error: :operator_not_supported, path: 'jumps.2.when.all.0', value: 'gt' },
+        { error: :unknown_operator, path: 'jumps.3.when.all.0', value: 'between' }
       ])
     end
 
     it 'accepts whether a question of any type was answered' do
-      expect(errors_for('later' => { 'display' => { 'any' => [leaf('text', 'present'), leaf('text', 'absent')] } })).to eq({})
+      expect(errors_for('later' => { 'display' => { 'any' => [condition('text', 'present'), condition('text', 'absent')] } })).to eq({})
     end
 
     it 'rejects a value on present and absent' do
-      expect(errors_for(page_jump(leaf('colour', 'present', 'red-id')))).to eq(
-        'p1' => [{ error: :invalid_value, path: 'jumps.0.when', value: 'red-id' }]
+      expect(errors_for(page_jump(single('colour', 'present', 'red-id')))).to eq(
+        'p1' => [{ error: :invalid_value, path: 'jumps.0.when.all.0', value: 'red-id' }]
       )
     end
 
     it 'rejects option lists that are empty, not lists, or contain unknown options' do
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('colour', 'one_of', []), 'goto' => 'p3' },
-        { 'when' => leaf('colour', 'one_of', 'red-id'), 'goto' => 'p3' },
-        { 'when' => leaf('colour', 'none_of', %w[red-id a-id]), 'goto' => 'p3' },
-        { 'when' => leaf('colour', 'one_of', %w[red]), 'goto' => 'p3' },
-        { 'when' => leaf('tags', 'contains_all', [1]), 'goto' => 'p3' }
+        { 'when' => single('colour', 'one_of', []), 'goto' => 'p3' },
+        { 'when' => single('colour', 'one_of', 'red-id'), 'goto' => 'p3' },
+        { 'when' => single('colour', 'none_of', %w[red-id a-id]), 'goto' => 'p3' },
+        { 'when' => single('colour', 'one_of', %w[red]), 'goto' => 'p3' },
+        { 'when' => single('tags', 'contains_all', [1]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
-        { error: :invalid_value, path: 'jumps.0.when', value: [] },
-        { error: :invalid_value, path: 'jumps.1.when', value: 'red-id' },
-        { error: :unknown_option, path: 'jumps.2.when', value: 'a-id' },
-        { error: :unknown_option, path: 'jumps.3.when', value: 'red' },
-        { error: :unknown_option, path: 'jumps.4.when', value: 1 }
+        { error: :invalid_value, path: 'jumps.0.when.all.0', value: [] },
+        { error: :invalid_value, path: 'jumps.1.when.all.0', value: 'red-id' },
+        { error: :unknown_option, path: 'jumps.2.when.all.0', value: 'a-id' },
+        { error: :unknown_option, path: 'jumps.3.when.all.0', value: 'red' },
+        { error: :unknown_option, path: 'jumps.4.when.all.0', value: 1 }
       ])
     end
 
     it 'rejects scale values that are not whole numbers between 1 and the maximum' do
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('score', 'eq', 0), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'gt', 6), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'lt', 2.5), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'gte', '3'), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'one_of', [1, 9]), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'eq'), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'lte', 5), 'goto' => 'p3' }
+        { 'when' => single('score', 'eq', 0), 'goto' => 'p3' },
+        { 'when' => single('score', 'gt', 6), 'goto' => 'p3' },
+        { 'when' => single('score', 'lt', 2.5), 'goto' => 'p3' },
+        { 'when' => single('score', 'gte', '3'), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [1, 9]), 'goto' => 'p3' },
+        { 'when' => single('score', 'eq'), 'goto' => 'p3' },
+        { 'when' => single('score', 'lte', 5), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
-        { error: :invalid_value, path: 'jumps.0.when', value: 0 },
-        { error: :invalid_value, path: 'jumps.1.when', value: 6 },
-        { error: :invalid_value, path: 'jumps.2.when', value: 2.5 },
-        { error: :invalid_value, path: 'jumps.3.when', value: '3' },
-        { error: :invalid_value, path: 'jumps.4.when', value: 9 },
-        { error: :invalid_value, path: 'jumps.5.when', value: nil }
+        { error: :invalid_value, path: 'jumps.0.when.all.0', value: 0 },
+        { error: :invalid_value, path: 'jumps.1.when.all.0', value: 6 },
+        { error: :invalid_value, path: 'jumps.2.when.all.0', value: 2.5 },
+        { error: :invalid_value, path: 'jumps.3.when.all.0', value: '3' },
+        { error: :invalid_value, path: 'jumps.4.when.all.0', value: 9 },
+        { error: :invalid_value, path: 'jumps.5.when.all.0', value: nil }
       ])
     end
 
     it 'checks sentiment values against the maximum like other scales' do
       fields[3] = question('score', 'sentiment_linear_scale', maximum: 5)
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('score', 'eq', 5), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'one_of', [1, 6]), 'goto' => 'p3' }
+        { 'when' => single('score', 'eq', 5), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [1, 6]), 'goto' => 'p3' }
       ] } }
 
-      expect(errors_for(logic)['p1']).to eq([{ error: :invalid_value, path: 'jumps.1.when', value: 6 }])
+      expect(errors_for(logic)['p1']).to eq([{ error: :invalid_value, path: 'jumps.1.when.all.0', value: 6 }])
     end
 
     it 'accepts any whole number for a scale without a maximum' do
       fields[3] = question('score', 'linear_scale')
 
-      expect(errors_for(page_jump(leaf('score', 'gt', 50)))).to eq({})
+      expect(errors_for(page_jump(single('score', 'gt', 50)))).to eq({})
     end
 
     it 'accepts any number for a number question, and only a number' do
       fields[3] = question('score', 'number')
       logic = { 'p1' => { 'jumps' => [
-        { 'when' => leaf('score', 'lt', -2.5), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'gte', 0), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'eq', 1_000_000), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'gt', '18'), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'lte'), 'goto' => 'p3' },
-        { 'when' => leaf('score', 'one_of', [18]), 'goto' => 'p3' }
+        { 'when' => single('score', 'lt', -2.5), 'goto' => 'p3' },
+        { 'when' => single('score', 'gte', 0), 'goto' => 'p3' },
+        { 'when' => single('score', 'eq', 1_000_000), 'goto' => 'p3' },
+        { 'when' => single('score', 'gt', '18'), 'goto' => 'p3' },
+        { 'when' => single('score', 'lte'), 'goto' => 'p3' },
+        { 'when' => single('score', 'one_of', [18]), 'goto' => 'p3' }
       ] } }
 
       expect(errors_for(logic)['p1']).to eq([
-        { error: :invalid_value, path: 'jumps.3.when', value: '18' },
-        { error: :invalid_value, path: 'jumps.4.when', value: nil },
-        { error: :operator_not_supported, path: 'jumps.5.when', value: 'one_of' }
+        { error: :invalid_value, path: 'jumps.3.when.all.0', value: '18' },
+        { error: :invalid_value, path: 'jumps.4.when.all.0', value: nil },
+        { error: :operator_not_supported, path: 'jumps.5.when.all.0', value: 'one_of' }
       ])
     end
   end
@@ -356,34 +378,34 @@ RSpec.describe FormLogic::Validator do
       )
     end
 
-    def statement_leaf(op, value = :none, statement: 'safety-id')
-      leaf('score', op, value).merge('statement' => statement)
+    def statement_single(op, value = :none, statement: 'safety-id')
+      { 'all' => [condition('score', op, value).merge('statement' => statement)] }
     end
 
     it 'accepts a condition on a statement with values on its scale' do
-      logic = page_jump(statement_leaf('eq', 5)).merge('later' => { 'display' => statement_leaf('one_of', [1, 2]) })
+      logic = page_jump(statement_single('eq', 5)).merge('later' => { 'display' => statement_single('one_of', [1, 2]) })
 
       expect(errors_for(logic)).to eq({})
     end
 
     it 'refuses a condition on the whole matrix' do
-      expect(errors_for(page_jump(leaf('score', 'present')))['p1']).to eq([{ error: :statement_missing, path: 'jumps.0.when' }])
+      expect(errors_for(page_jump(single('score', 'present')))['p1']).to eq([{ error: :statement_missing, path: 'jumps.0.when.all.0' }])
     end
 
     it 'refuses a statement the matrix does not have' do
-      expect(errors_for(page_jump(statement_leaf('present', statement: 'other-id')))['p1']).to eq(
-        [{ error: :unknown_statement, path: 'jumps.0.when', value: 'other-id' }]
+      expect(errors_for(page_jump(statement_single('present', statement: 'other-id')))['p1']).to eq(
+        [{ error: :unknown_statement, path: 'jumps.0.when.all.0', value: 'other-id' }]
       )
     end
 
     it 'refuses a statement on another question' do
-      expect(errors_for(page_jump(leaf('colour', 'present').merge('statement' => 'safety-id')))['p1']).to eq(
-        [{ error: :statement_not_allowed, path: 'jumps.0.when', value: 'safety-id' }]
+      expect(errors_for(page_jump({ 'all' => [condition('colour', 'present').merge('statement' => 'safety-id')] }))['p1']).to eq(
+        [{ error: :statement_not_allowed, path: 'jumps.0.when.all.0', value: 'safety-id' }]
       )
     end
 
     it 'refuses values off the scale' do
-      expect(errors_for(page_jump(statement_leaf('eq', 6)))['p1']).to eq([{ error: :invalid_value, path: 'jumps.0.when', value: 6 }])
+      expect(errors_for(page_jump(statement_single('eq', 6)))['p1']).to eq([{ error: :invalid_value, path: 'jumps.0.when.all.0', value: 6 }])
     end
   end
 end

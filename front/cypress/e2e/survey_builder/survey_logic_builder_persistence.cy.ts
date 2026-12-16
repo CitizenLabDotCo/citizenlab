@@ -84,8 +84,10 @@ describe('Survey logic in the builder', () => {
         );
         expect(sentRating?.logic).to.deep.equal({});
         expect(
-          sentPage?.logic.jumps?.map((jump) => jump.when.field)
-        ).to.deep.equal([sentRating?.id]);
+          sentPage?.logic.jumps?.map((jump) =>
+            'all' in jump.when ? jump.when.all.map(({ field }) => field) : []
+          )
+        ).to.deep.equal([[sentRating?.id]]);
 
         const savedFields: CustomFieldsResponse = interception.response?.body;
         expect(
@@ -150,10 +152,10 @@ describe('Survey logic in the builder', () => {
           fieldByTitle(body, 'Page one').attributes.logic.jumps
         ).to.have.deep.members([
           {
-            when: { field: visit.id, op: 'one_of', value: [5] },
+            when: { all: [{ field: visit.id, op: 'one_of', value: [5] }] },
             goto: goodVisit.id,
           },
-          { when: { field: visit.id, op: 'absent' }, goto: 'end' },
+          { when: { all: [{ field: visit.id, op: 'absent' }] }, goto: 'end' },
         ]);
       });
 

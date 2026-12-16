@@ -150,7 +150,7 @@ describe ProjectCopyService do
       page2 = create(:custom_field_page, resource: form)
       create(:custom_field_form_end_page, resource: form)
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
-      store_field_logic(page2, { 'display' => { 'field' => select_field.id, 'op' => 'present' } })
+      store_field_logic(page2, { 'display' => { 'all' => [{ 'field' => select_field.id, 'op' => 'present' }] } })
 
       template = service.export project, local_copy: true
       copied_project = service.import(template, local_copy: true)
@@ -158,7 +158,7 @@ describe ProjectCopyService do
       copied_form = copied_project.phases.first.custom_form
       copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
       expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
-      expect(copied_page2.logic).to eq({ 'display' => { 'field' => copied_select.id, 'op' => 'present' } })
+      expect(copied_page2.logic).to eq({ 'display' => { 'all' => [{ 'field' => copied_select.id, 'op' => 'present' }] } })
       expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(2)
       expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
     end

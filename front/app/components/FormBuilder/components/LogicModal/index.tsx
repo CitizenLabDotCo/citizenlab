@@ -18,7 +18,7 @@ import {
 import {
   jumpSources,
   jumpsOf,
-  leafFor,
+  conditionFor,
   newJump,
   pageQuestions,
   setJumps,
@@ -26,7 +26,7 @@ import {
 } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition, Jump } from 'utils/formLogic/types';
+import { Group, Jump } from 'utils/formLogic/types';
 
 import AddConditionMenu from './AddConditionMenu';
 import GoToTab, { JumpCard } from './GoToTab';
@@ -94,7 +94,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     setJumpCards(cards);
   };
 
-  const changeDisplay = (fieldId: string, display: Condition | undefined) =>
+  const changeDisplay = (fieldId: string, display: Group | undefined) =>
     onFieldsChange((fields) =>
       fields.map((field) => {
         if (field.id !== fieldId) return field;
@@ -107,7 +107,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     const source = displaySources(field, fields).at(0);
     const op = source ? builderOperators(source).at(0) : undefined;
     if (!source || !op) return;
-    changeDisplay(field.id, leafFor(source, op));
+    changeDisplay(field.id, { all: [conditionFor(source, op)] });
     setExpandedDisplays([...expandedDisplays, field.id]);
   };
 

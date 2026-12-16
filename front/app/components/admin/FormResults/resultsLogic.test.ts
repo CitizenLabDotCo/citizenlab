@@ -4,6 +4,8 @@ import {
   ResultUngrouped,
 } from 'api/survey_results/types';
 
+import { Condition, Group } from 'utils/formLogic/types';
+
 import {
   conditionAnswer,
   jumpForAnswer,
@@ -31,8 +33,12 @@ const result = (
     ...extra,
   } as ResultUngrouped);
 
-const jumpTo = (goto: string, when: ResultJump['when']): ResultJump => ({
-  when,
+// A single condition is a group of one.
+const groupOf = (when: Condition | Group): Group =>
+  'field' in when ? { all: [when] } : when;
+
+const jumpTo = (goto: string, when: Condition | Group): ResultJump => ({
+  when: groupOf(when),
   goto,
   nextPageNumber: 2,
   numQuestionsSkipped: 0,
@@ -124,8 +130,8 @@ describe('conditionAnswer', () => {
 });
 
 describe('jumpForAnswer', () => {
-  const jump = (index: number, when: ResultJump['when']): QuestionJump => ({
-    when,
+  const jump = (index: number, when: Condition | Group): QuestionJump => ({
+    when: groupOf(when),
     goto: `page-${index}`,
     nextPageNumber: index,
     numQuestionsSkipped: 0,

@@ -24,7 +24,7 @@ describe('operators.json', () => {
       used.filter((op) => !OPERATORS.some((known) => known === op))
     ).toEqual([]);
     OPERATORS.forEach((op) => {
-      expect(() => matches({ field: 'q', op }, {})).not.toThrow();
+      expect(() => matches({ all: [{ field: 'q', op }] }, {})).not.toThrow();
     });
   });
 

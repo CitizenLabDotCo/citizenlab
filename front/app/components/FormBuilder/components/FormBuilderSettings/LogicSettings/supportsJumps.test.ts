@@ -29,9 +29,13 @@ const formOf = (question: IFlatCustomField, withRule = false) => [
           jumps: [
             {
               when: {
-                field: question.id,
-                op: 'contains_any',
-                value: ['option-a'],
+                all: [
+                  {
+                    field: question.id,
+                    op: 'contains_any',
+                    value: ['option-a'],
+                  },
+                ],
               },
               goto: 'page-2',
             },

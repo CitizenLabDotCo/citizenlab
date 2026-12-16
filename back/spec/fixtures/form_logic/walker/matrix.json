@@ -12,10 +12,14 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "eq",
-                    "value": 1
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "eq",
+                        "value": 1
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }
@@ -88,10 +92,14 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "eq",
-                    "value": 1
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "eq",
+                        "value": 1
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }
@@ -165,11 +173,15 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "none_of",
-                    "value": [
-                      1
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "none_of",
+                        "value": [
+                          1
+                        ]
+                      }
                     ]
                   },
                   "goto": "p3"
@@ -241,11 +253,15 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "none_of",
-                    "value": [
-                      1
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "none_of",
+                        "value": [
+                          1
+                        ]
+                      }
                     ]
                   },
                   "goto": "p3"
@@ -318,9 +334,13 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "absent"
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "absent"
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }
@@ -391,9 +411,13 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "absent"
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "absent"
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }
@@ -456,9 +480,13 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-safety",
-                    "op": "present"
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-safety",
+                        "op": "present"
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }
@@ -548,12 +576,16 @@
             "input_type": "text",
             "logic": {
               "display": {
-                "field": "m",
-                "statement": "s-safety",
-                "op": "one_of",
-                "value": [
-                  1,
-                  2
+                "all": [
+                  {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "one_of",
+                    "value": [
+                      1,
+                      2
+                    ]
+                  }
                 ]
               }
             }
@@ -621,12 +653,16 @@
             "input_type": "text",
             "logic": {
               "display": {
-                "field": "m",
-                "statement": "s-safety",
-                "op": "one_of",
-                "value": [
-                  1,
-                  2
+                "all": [
+                  {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "one_of",
+                    "value": [
+                      1,
+                      2
+                    ]
+                  }
                 ]
               }
             }
@@ -675,9 +711,13 @@
               "jumps": [
                 {
                   "when": {
-                    "field": "m",
-                    "statement": "s-gone",
-                    "op": "absent"
+                    "all": [
+                      {
+                        "field": "m",
+                        "statement": "s-gone",
+                        "op": "absent"
+                      }
+                    ]
                   },
                   "goto": "p3"
                 }

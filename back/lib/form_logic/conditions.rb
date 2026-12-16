@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Evaluates one condition against answers keyed by field id, with option ids for options. Mirrored by
-  # front/app/utils/formLogic/walkSurvey.ts (`matches`); both are pinned by the shared
+  # Evaluates a rule's conditions against answers keyed by field id, with option ids for options.
+  # Mirrored by front/app/utils/formLogic/walkSurvey.ts (`matches`); both are pinned by the shared
   # fixtures in back/spec/fixtures/form_logic/walker.
+  #
+  # A rule (a jump's `when`, `display`, `required_if`) holds a group: `{ "all": [condition, ...] }`
+  # or `{ "any": [condition, ...] }`, where a condition is `{ field, statement?, op, value? }`.
+  # A rule with a single condition is a group of one.
   #
   # Every operator returns false (never raises) for answers or values of the wrong type, so
   # Ruby and JavaScript cannot disagree on comparisons that one of them would coerce.
@@ -42,12 +46,33 @@ module FormLogic
     end.freeze
     # Input types whose answer is a number from 1 to the field's maximum.
     SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
+    MATCHES = %w[all any].freeze
+    CONDITION_KEYS = %w[field statement op value].freeze
+    COMPARISONS = { 'gt' => :>, 'gte' => :>=, 'lt' => :<, 'lte' => :<= }.freeze
 
     module_function
 
-    # The condition an excluding leaf becomes when its list is empty.
-    def any_answer(leaf)
-      leaf.except('value').merge('op' => 'present')
+    # Whether the value is a group: `all` or `any` with a list, and nothing else.
+    def group?(value)
+      value.is_a?(Hash) && value.size == 1 && MATCHES.include?(value.keys.first) && value.values.first.is_a?(Array)
+    end
+
+    def match_of(group)
+      group.keys.first
+    end
+
+    def conditions_of(group)
+      group.values.first
+    end
+
+    # Whether the value has the shape of a single condition (not a group, not a `not`).
+    def condition?(value)
+      value.is_a?(Hash) && value.key?('field') && (value.keys - CONDITION_KEYS).empty?
+    end
+
+    # The condition an excluding condition becomes when its list is empty.
+    def any_answer(condition)
+      condition.except('value').merge('op' => 'present')
     end
 
     # The operators a condition may use with a question of this input type as its source.
@@ -76,19 +101,19 @@ module FormLogic
       input_type == 'number' && BUILDER_NUMBER_OPERATORS.include?(operator)
     end
 
-    def match?(condition, answers)
-      return condition['all'].all? { |c| match?(c, answers) } if condition.key?('all')
-      return condition['any'].any? { |c| match?(c, answers) } if condition.key?('any')
-      return !match?(condition['not'], answers) if condition.key?('not')
+    def match?(group, answers)
+      raise InvalidProgram, "Not a group: #{group.inspect}" unless group?(group)
 
-      leaf?(condition['op'], answer_of(condition, answers), condition['value'])
+      conditions_of(group).public_send(match_of(group) == 'all' ? :all? : :any?) do |condition|
+        operator_match?(condition['op'], answer_of(condition, answers), condition['value'])
+      end
     end
 
-    def answer_of(leaf, answers)
-      answer = answers[leaf['field']]
-      return answer unless leaf.key?('statement')
+    def answer_of(condition, answers)
+      answer = answers[condition['field']]
+      return answer unless condition.key?('statement')
 
-      answer.is_a?(Hash) ? answer[leaf['statement']] : nil
+      answer.is_a?(Hash) ? answer[condition['statement']] : nil
     end
 
     def present?(value)
@@ -111,7 +136,7 @@ module FormLogic
       value.is_a?(Integer) || value.is_a?(Float)
     end
 
-    def leaf?(operator, value, expected)
+    def operator_match?(operator, value, expected)
       case operator
       when 'present' then present?(value)
       when 'absent' then !present?(value)
@@ -119,7 +144,7 @@ module FormLogic
       when 'one_of' then scalar_list?(expected) && present_scalar?(value) && expected.include?(value)
       when 'none_of' then none_of?(value, expected)
       when 'contains_any', 'contains_all', 'contains_other_than' then contains?(operator, value, expected)
-      when *NUMERIC_OPERATORS then number?(value) && number?(expected) && compare(operator, value, expected)
+      when *NUMERIC_OPERATORS then number?(value) && number?(expected) && value.public_send(COMPARISONS.fetch(operator), expected)
       else raise InvalidProgram, "Unknown operator #{operator.inspect}"
       end
     end
@@ -140,15 +165,6 @@ module FormLogic
       return value.any? { |v| scalar?(v) && expected.exclude?(v) } if operator == 'contains_other_than'
 
       expected.all? { |e| value.include?(e) }
-    end
-
-    def compare(operator, value, expected)
-      case operator
-      when 'gt' then value > expected
-      when 'gte' then value >= expected
-      when 'lt' then value < expected
-      when 'lte' then value <= expected
-      end
     end
   end
 end

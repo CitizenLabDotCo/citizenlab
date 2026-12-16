@@ -9,7 +9,7 @@ RSpec.describe FormLogic::Describer do
 
   def question(id) = FormLogic::Field.from_h('id' => id, 'key' => id, 'input_type' => 'select')
 
-  def jump(field, goto) = { 'when' => { 'field' => field, 'op' => 'present' }, 'goto' => goto }
+  def jump(field, goto) = { 'when' => { 'all' => [{ 'field' => field, 'op' => 'present' }] }, 'goto' => goto }
 
   let(:fields) { [page('p1'), question('a'), question('b'), page('p2'), page('p3'), question('c'), page('p4'), page('end-page', key: 'form_end')] }
 

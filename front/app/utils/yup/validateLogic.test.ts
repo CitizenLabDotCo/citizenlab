@@ -46,7 +46,7 @@ describe('validateLogic rules', () => {
   ];
 
   const optionJump = (goto: string): Jump => ({
-    when: { field: 'q', op: 'one_of', value: ['option-id'] },
+    when: { all: [{ field: 'q', op: 'one_of', value: ['option-id'] }] },
     goto,
   });
 
@@ -67,7 +67,7 @@ describe('validateLogic rules', () => {
 
   it('rejects a linear scale rule that targets an earlier page', async () => {
     const jump: Jump = {
-      when: { field: 'q', op: 'eq', value: 3 },
+      when: { all: [{ field: 'q', op: 'eq', value: 3 }] },
       goto: 'page-1',
     };
 
@@ -92,10 +92,10 @@ describe('validateLogic rules', () => {
       const jumps: Jump[] = [
         optionJump(target),
         {
-          when: { field: 'q', op: 'none_of', value: ['option-id'] },
+          when: { all: [{ field: 'q', op: 'none_of', value: ['option-id'] }] },
           goto: target,
         },
-        { when: { field: 'q', op: 'absent' }, goto: target },
+        { when: { all: [{ field: 'q', op: 'absent' }] }, goto: target },
       ];
 
       expect(await isValid(formWithQuestion('select', jumps))).toBe(true);
@@ -105,7 +105,7 @@ describe('validateLogic rules', () => {
   it('rejects the form when only one of several rules targets an earlier page', async () => {
     const jumps: Jump[] = [
       optionJump('page-3'),
-      { when: { field: 'q', op: 'absent' }, goto: 'page-1' },
+      { when: { all: [{ field: 'q', op: 'absent' }] }, goto: 'page-1' },
     ];
 
     expect(await isValid(formWithQuestion('select', jumps))).toBe(false);
@@ -130,7 +130,7 @@ describe('validateLogic rules', () => {
 
   it('rejects a jump without answers with advanced logic', async () => {
     const jump: Jump = {
-      when: { field: 'q', op: 'none_of', value: [] },
+      when: { all: [{ field: 'q', op: 'none_of', value: [] }] },
       goto: 'page-3',
     };
     const fields = formWithQuestion('select', [jump]);

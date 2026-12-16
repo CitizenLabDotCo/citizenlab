@@ -104,10 +104,10 @@ describe('LogicSettings rules', () => {
     renderLogicSettings(select(false), {
       jumps: [
         {
-          when: { field: 'q', op: 'one_of', value: ['option-a'] },
+          when: { all: [{ field: 'q', op: 'one_of', value: ['option-a'] }] },
           goto: 'page-2',
         },
-        { when: { field: 'q', op: 'absent' }, goto: 'end' },
+        { when: { all: [{ field: 'q', op: 'absent' }] }, goto: 'end' },
       ],
     });
 

@@ -1,6 +1,6 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { Condition } from 'utils/formLogic/types';
+import { Condition, Group } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
@@ -37,10 +37,17 @@ const checkbox = makeCustomField({
   logic: {},
 });
 
+// A single condition is a group of one.
 const withDisplay = (
   field: IFlatCustomField,
-  display: Condition
-): IFlatCustomField => ({ ...field, logic: { ...field.logic, display } });
+  display: Condition | Group
+): IFlatCustomField => ({
+  ...field,
+  logic: {
+    ...field.logic,
+    display: 'field' in display ? { all: [display] } : display,
+  },
+});
 
 describe('builderOperators', () => {
   it('follows the operators the backend allows for the type', () => {
@@ -153,7 +160,10 @@ describe('pruneDisplayConditions', () => {
   it('drops a condition on a deleted question, keeping the rest of the logic', () => {
     const page2 = {
       ...page('p2'),
-      logic: { next: 'p3', display: { field: 'gone', op: 'present' } },
+      logic: {
+        next: 'p3',
+        display: { all: [{ field: 'gone', op: 'present' }] },
+      },
     } satisfies IFlatCustomField;
 
     expect(pruneDisplayConditions([page('p1'), page2])[1].logic).toEqual({
@@ -170,7 +180,7 @@ describe('pruneDisplayConditions', () => {
 
     expect(
       pruneDisplayConditions([page('p1'), select, field])[2].logic.display
-    ).toEqual({ field: 'colour', op: 'one_of', value: ['red'] });
+    ).toEqual({ all: [{ field: 'colour', op: 'one_of', value: ['red'] }] });
   });
 
   it('drops a condition left without options, unless it excludes them', () => {
@@ -192,7 +202,9 @@ describe('pruneDisplayConditions', () => {
     ]);
 
     expect(pruned[2].logic).toEqual({});
-    expect(pruned[3].logic.display).toEqual({ field: 'colour', op: 'present' });
+    expect(pruned[3].logic.display).toEqual({
+      all: [{ field: 'colour', op: 'present' }],
+    });
   });
 
   it('drops scale values above a lowered maximum', () => {
@@ -204,7 +216,7 @@ describe('pruneDisplayConditions', () => {
 
     expect(
       pruneDisplayConditions([page('p1'), scale, field])[2].logic.display
-    ).toEqual({ field: 'score', op: 'one_of', value: [1] });
+    ).toEqual({ all: [{ field: 'score', op: 'one_of', value: [1] }] });
   });
 });
 
@@ -238,8 +250,7 @@ describe('followNewDisplaySource', () => {
     const fields = switchType([page('p1'), text, shown], 'why', longAnswer);
 
     expect(fields[2].logic.display).toEqual({
-      field: 'why-long',
-      op: 'present',
+      all: [{ field: 'why-long', op: 'present' }],
     });
   });
 

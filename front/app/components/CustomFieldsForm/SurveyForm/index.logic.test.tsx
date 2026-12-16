@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Condition, Jump } from 'utils/formLogic/types';
+import { Group, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
@@ -123,10 +123,10 @@ const choiceQuestion = () =>
   });
 
 // Conditions list option ids; answers hold option keys.
-const choiceIs = (...keys: string[]): Condition => ({
-  field: 'choice',
-  op: 'one_of',
-  value: keys.map((key) => `id-${key}`),
+const choiceIs = (...keys: string[]): Group => ({
+  all: [
+    { field: 'choice', op: 'one_of', value: keys.map((key) => `id-${key}`) },
+  ],
 });
 
 type SurveyFormData = {

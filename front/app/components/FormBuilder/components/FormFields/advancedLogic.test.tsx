@@ -95,7 +95,10 @@ describe('FormFields with advanced survey logic', () => {
   it('links the page and the questions with logic to the logic modal', async () => {
     renderCanvas(
       form([
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
       ])
     );
 
@@ -115,8 +118,11 @@ describe('FormFields with advanced survey logic', () => {
   it('marks a page whose rules overlap', async () => {
     renderCanvas(
       form([
-        { when: { field: 'q1', op: 'present' }, goto: 'p2' },
-        { when: { field: 'q1', op: 'one_of', value: ['q1-a'] }, goto: 'p3' },
+        { when: { all: [{ field: 'q1', op: 'present' }] }, goto: 'p2' },
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
       ])
     );
 

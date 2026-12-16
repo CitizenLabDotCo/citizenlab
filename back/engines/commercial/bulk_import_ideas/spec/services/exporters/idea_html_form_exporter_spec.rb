@@ -135,7 +135,7 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
     context 'with a display condition' do
       let(:service) { described_class.new phase, 'en', false, include_logic: true }
       let!(:parsed_html) do
-        store_field_logic(multiline_field, { 'display' => { 'field' => text_field.id, 'op' => 'present' } })
+        store_field_logic(multiline_field, { 'display' => { 'all' => [{ 'field' => text_field.id, 'op' => 'present' }] } })
         Nokogiri::HTML(service.export)
       end
 

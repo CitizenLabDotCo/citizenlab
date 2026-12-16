@@ -194,7 +194,7 @@ describe CommunityMonitorService do
     let!(:later_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
 
     before do
-      store_field_logic(conditional_question, 'display' => { 'field' => first_question.id, 'op' => 'present' })
+      store_field_logic(conditional_question, 'display' => { 'all' => [{ 'field' => first_question.id, 'op' => 'present' }] })
     end
 
     it "returns the first page's questions that are always shown, in the form's order" do

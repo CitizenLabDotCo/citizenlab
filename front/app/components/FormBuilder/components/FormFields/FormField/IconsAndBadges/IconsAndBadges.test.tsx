@@ -12,7 +12,7 @@ describe('IconsAndBadges', () => {
         field={makeCustomField({
           id: 'why',
           input_type: 'text',
-          logic: { display: { field: 'colour', op: 'present' } },
+          logic: { display: { all: [{ field: 'colour', op: 'present' }] } },
         })}
         displayBuiltInFields={false}
       />
