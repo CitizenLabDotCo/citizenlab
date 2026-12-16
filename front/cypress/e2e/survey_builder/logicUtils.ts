@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import '../../../app/components/FormBuilder/edit/e2eMoveQuestion';
+import type { MoveQuestion } from '../../../app/components/FormBuilder/edit/e2eMoveQuestion';
 
 import { setSurveyFields } from '../native_survey/utils';
 
@@ -353,7 +353,7 @@ export const moveQuestionToPage = (
   cy.window()
     .its('__formBuilderMoveQuestion')
     .should('be.a', 'function')
-    .then((move) => move?.(questionId, page.id));
+    .then((move) => (move as unknown as MoveQuestion)(questionId, page.id));
   cy.get(`[data-cy="e2e-page-drop-${page.attributes.key || page.id}"]`)
     .find(`[data-rfd-draggable-id="${questionId}"]`)
     .should('exist');
