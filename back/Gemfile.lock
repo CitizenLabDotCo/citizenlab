@@ -3,6 +3,7 @@ PATH
   specs:
     admin_api (0.1.0)
       active_model_serializers (~> 0.10.7)
+      analysis
       analytics
       graphql (~> 2.3)
       idea_custom_fields

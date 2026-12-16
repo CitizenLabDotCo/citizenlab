@@ -76,9 +76,7 @@ module Analysis
     # spaces, newlines, tabs), then check the result is not empty. TRIM would
     # not handle newlines correctly.
     def with_non_blank_answer(scope, key)
-      answers = CustomFieldAnswer
-        .where(answerable_type: 'Idea', key: key)
-        .where("regexp_replace(value #>> '{}', '[[:space:]]+', '', 'g') != ''")
+      answers = CustomFieldAnswer.where(answerable_type: 'Idea', key: key).with_text
       scope.where(id: answers.select(:answerable_id))
     end
 

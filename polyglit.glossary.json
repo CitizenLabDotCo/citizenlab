@@ -37,6 +37,9 @@
   "content builder": {
     "nl-NL": "content builder"
   },
+  "subtag": {
+    "fr-FR": "sous-étiquette"
+  },
   "volunteering": {
     "nl-NL": "vrijwilligers zoeken"
   },
@@ -52,6 +55,9 @@
   },
   "homepage": {
     "nl-NL": "startpagina"
+  },
+  "assignee": {
+    "fr-FR": "responsable"
   },
   "information (participation method)": {
     "nl-NL": "informatie delen"
@@ -218,6 +224,7 @@
     "nl-NL": "beheer bijdragen-pagina"
   },
   "poll": {
+    "fr-FR": "sondage",
     "nl-NL": "peiling"
   },
   "draw route": {
@@ -258,6 +265,7 @@
   },
   "Common Ground": {
     "de-DE": "ZusammenFinden",
+    "fr-FR": "Consensus",
     "nl-NL": "Stellingenmethode"
   },
   "GovSuccess Manager": {
@@ -320,6 +328,9 @@
     "fr-FR": "proposition",
     "it-IT": "proposta",
     "nl-NL": "voorstel"
+  },
+  "volunteer": {
+    "fr-FR": "bénévole"
   },
   "community monitor": {
     "nl-NL": "gemeenschapsmonitor"
@@ -417,6 +428,7 @@
     "nl-NL": "inactief"
   },
   "tag": {
+    "fr-FR": "étiquette",
     "nl-NL": "tag"
   },
   "image choice": {
@@ -431,6 +443,7 @@
   },
   "statement": {
     "de-DE": "Aussage",
+    "fr-FR": "affirmation",
     "nl-NL": "stelling"
   },
   "preview (noun)": {

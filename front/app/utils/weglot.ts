@@ -288,6 +288,9 @@ export function reportMissingWeglotLanguages() {
       seconds_since_page_load: secondsSincePageLoad(),
       current_language: window.Weglot?.getCurrentLang() ?? null,
     });
+    // One issue for every report: by default Sentry groups by stack trace,
+    // which differs per caller and per build.
+    scope.setFingerprint([message]);
     captureMessage(message);
   });
 }

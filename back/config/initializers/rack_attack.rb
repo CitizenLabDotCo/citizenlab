@@ -54,9 +54,45 @@ class Rack::Attack
     nil
   end
 
-  # For all requests.
+  # Any format suffix (.json, .xml, ...), as the route accepts them all.
+  PUBLIC_API_AUTHENTICATE_PATH = %r{\A/api/v\d+/authenticate(\.[^/]+)?/?\z}
+
+  # The API client a public API request authenticates as, from its bearer token
+  # like PublicApi::PublicApiController#token. The signature is checked, so a
+  # client's counter can't be filled by someone else, and the token must be an
+  # API client's: user tokens are signed with the same key. Authenticate requests
+  # never count as a client's: a token, possibly of a deleted client or another
+  # tenant's, must not lift the per-IP limit on guessing secrets. Kept on the
+  # request because several throttles ask for it.
+  PUBLIC_API_CLIENT_ID = lambda do |req|
+    req.env.fetch('govocal.public_api_client_id') do
+      req.env['govocal.public_api_client_id'] =
+        if req.path.start_with?('/api/') && !req.path.match?(PUBLIC_API_AUTHENTICATE_PATH) &&
+           (jwt = req.get_header('HTTP_AUTHORIZATION')&.split&.last)
+          payload = AuthToken::AuthToken.new(token: jwt).payload
+          payload['sub'] if payload['api_client'] # sub is the API client ID
+        end
+    rescue JWT::DecodeError
+      req.env['govocal.public_api_client_id'] = nil
+    end
+  end
+
+  # For all requests, except those of API clients, which have their own limit below.
   throttle('req/ip', limit: 1000, period: 3.minutes) do |req|
-    req.remote_ip
+    req.remote_ip unless PUBLIC_API_CLIENT_ID.call(req)
+  end
+
+  # Integrations like Power BI page through whole tables, so one refresh can make
+  # thousands of requests, often from cloud IPs that several customers share.
+  throttle('public_api/client', limit: 3000, period: 3.minutes) do |req|
+    PUBLIC_API_CLIENT_ID.call(req)
+  end
+
+  # A token is only checked for its signature here, so one IP holding the tokens of
+  # many clients (or of deleted ones) would get 3000 requests per client. This caps
+  # it, well above one client's limit because cloud IPs serve several customers.
+  throttle('public_api/client/ip', limit: 15_000, period: 3.minutes) do |req|
+    req.remote_ip if PUBLIC_API_CLIENT_ID.call(req)
   end
 
   # Signing in by IP.

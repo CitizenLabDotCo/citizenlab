@@ -26,16 +26,6 @@ module DecidimImporter
       { 'settings' => settings }
     end
 
-    private
-
-    # Feature flags the import always turns on (each allowed *and* enabled). `project_static_pages` backs
-    # the project-level static pages the importer creates from Decidim `pages` components.
-    def feature_settings
-      {
-        'project_static_pages' => { 'allowed' => true, 'enabled' => true }
-      }
-    end
-
     # Decidim `default_locale` first, then `available_locales`, each mapped to a Go Vocal code and
     # filtered to supported ones — an unsupported locale would fail AppConfiguration validation on merge.
     def mapped_locales
@@ -44,6 +34,16 @@ module DecidimImporter
       ordered = ([present_value(@row['default_locale'])] + list).compact
       supported = CL2_SUPPORTED_LOCALES.map(&:to_s)
       ordered.map { |code| @locale_mapper.map(code) }.uniq.select { |locale| supported.include?(locale) }
+    end
+
+    private
+
+    # Feature flags the import always turns on (each allowed *and* enabled). `project_static_pages` backs
+    # the project-level static pages the importer creates from Decidim `pages` components.
+    def feature_settings
+      {
+        'project_static_pages' => { 'allowed' => true, 'enabled' => true }
+      }
     end
   end
 end

@@ -39,6 +39,40 @@ module Insights
         end
     end
 
+    # Visits per project, period and referrer type. A session counts once for every project
+    # it viewed in a period, so the rows of different projects don't add up to the platform total.
+    # @param [String] resolution - all|year|month|day
+    def visits_by_project_and_referrer_type(resolution)
+      date_group_sql = if resolution == 'all'
+        'NULL'
+      else
+        sanitize_sql(
+          "DATE_TRUNC(?, impact_tracking_pageviews.created_at at time zone 'UTC' at time zone ?)",
+          resolution, Time.zone.name
+        )
+      end
+
+      filtered_page_views_query
+        .select(<<~SQL.squish)
+          impact_tracking_pageviews.project_id as project_id,
+          #{date_group_sql} as date_group,
+          #{TrafficSourceClassifier.referrer_type_sql} as referrer_type,
+          COUNT(DISTINCT session_id) as visits,
+          COUNT(DISTINCT COALESCE(CAST(user_id AS TEXT), monthly_user_hash)) as visitors
+        SQL
+        .group('impact_tracking_pageviews.project_id', 'date_group', 'referrer_type')
+        .order('date_group', 'impact_tracking_pageviews.project_id', 'referrer_type')
+        .map do |row|
+          {
+            project_id: row.project_id,
+            date_group: row.date_group&.to_date,
+            referrer_type: row.referrer_type,
+            visits: row.visits,
+            visitors: row.visitors
+          }
+        end
+    end
+
     # Because we want to calculate timings based on all page views of sessions that had a page view in the period,
     # we need to get all page views of for the sessions, even the ones outside the period.
     def all_page_views_query

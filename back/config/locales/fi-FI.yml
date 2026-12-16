@@ -181,9 +181,36 @@ fi-FI:
       last_name: Sukunimi
       line_print_description: Ole hyvä ja piirrä reitti alla olevaan karttaan.
       linear_scale_print_description: Kirjoita vain numero väliltä %{min_label} ja %{max_label}
+      logic_condition_absent: Et <strong>vastannut</strong> kysymykseen %{question}.
+      logic_condition_answered_option: Vastasit <strong>%{option}</strong> kysymykseen %{question}.
+      logic_condition_answered_other_than_option: Vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Valitsit kaikki nämä kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Valitsit vähintään yhden seuraavista kysymykseen %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Vastasit kysymykseen %{question}, mutta et millään seuraavista: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Vastauksesi kysymykseen %{question} oli tasan <strong>%{value}</strong>.
+      logic_condition_number_gt: Vastauksesi kysymykseen %{question} oli suurempi kuin <strong>%{value}</strong>.
+      logic_condition_number_gte: Vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai enemmän.
+      logic_condition_number_lt: Vastauksesi kysymykseen %{question} oli pienempi kuin <strong>%{value}</strong>.
+      logic_condition_number_lte: Vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai vähemmän.
+      logic_condition_one_of: 'Vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_condition_present: Vastasit kysymykseen %{question}.
+      logic_condition_statement_absent: Et <strong>vastannut</strong> kohtaan ”%{statement}” kysymyksessä %{question}.
+      logic_condition_statement_answered_option: Vastauksesi kohtaan ”%{statement}” kysymyksessä %{question} oli <strong>%{option}</strong>.
+      logic_condition_statement_answered_other_than_option: Vastasit ”%{statement}” kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Vastasit ”%{statement}” kysymykseen %{question}, mutta et millään seuraavista: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Vastauksesi kohtaan ”%{statement}” kysymyksessä %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Vastauksesi kysymykseen %{question} oli ”%{statement}”.
+      logic_condition_ticked_none_of: 'Vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
+      logic_condition_ticked_other_than_option: Vastasit kysymykseen %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'Valitsit kysymykseen %{question} jotain muuta kuin: <strong>%{options}</strong>.'
       logic_go_to_section: Siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_all_apply_end: 'Jos <strong>kaikki</strong> nämä koskevat sinua, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin:'
+      logic_if_all_apply_go_to: 'Jos <strong>kaikki</strong> nämä koskevat sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
       logic_if_answered_end: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_answered_go_to: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_any_apply_end: 'Jos <strong>vähintään yksi</strong> näistä koskee sinua, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin:'
+      logic_if_any_apply_go_to: 'Jos <strong>vähintään yksi</strong> näistä koskee sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
       logic_if_not_answered_end: Jos et vastannut kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_not_answered_go_to: Jos et vastannut kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_number_eq_end: Jos vastauksesi kysymykseen %{question} oli tasan <strong>%{value}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
@@ -198,12 +225,25 @@ fi-FI:
       logic_if_number_lte_go_to: Jos vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai vähemmän, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_number_present_end: Jos vastasit kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_number_present_go_to: Jos vastasit kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Jos et vastannut ”%{statement}” kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_statement_absent_go_to: Jos et vastannut ”%{statement}” kysymyksessä %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Jos vastasit <strong>%{value}</strong> kohtaan ”%{statement}” kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_statement_eq_go_to: Jos vastasit <strong>%{value}</strong> kohtaan ”%{statement}” kysymyksessä %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Jos vastasit ”%{statement}” kysymyksessä %{question}, mutta et valinnut mitään seuraavista: <strong>%{values}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.'
+      logic_if_statement_none_of_go_to: 'Jos vastasit ”%{statement}” kysymyksessä %{question}, mutta et valinnut mitään seuraavista: <strong>%{values}</strong>, siirry seuraavaksi osioon <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Jos vastasit ”%{statement}” kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_statement_present_go_to: Jos vastasit ”%{statement}” kysymyksessä %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_this_applies_end: 'Jos tämä koskee sinua, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin:'
+      logic_if_this_applies_go_to: 'Jos tämä koskee sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
       logic_no_further_questions: Vastaustesi perusteella sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_number_first_that_applies: Noudata kysymyksen %{question} kohdalla vain ensimmäistä näistä ohjeista, joka vastaa vastaustasi.
+      logic_rules_first_that_applies: Noudata vain ensimmäistä sinua koskevaa ohjetta.
       logic_section: Osio %{letter}
       logic_show_question_if_absent: Vastaa tähän kysymykseen vain, jos <strong>et</strong> vastannut kysymykseen %{question}.
+      logic_show_question_if_all_apply: 'Vastaa tähän kysymykseen vain, jos <strong>kaikki</strong> seuraavista koskevat sinua:'
       logic_show_question_if_answered_option: Vastaa tähän kysymykseen vain, jos vastasit <strong>%{option}</strong> kysymykseen %{question}.
       logic_show_question_if_answered_other_than_option: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Vastaa tähän kysymykseen vain, jos <strong>vähintään yksi</strong> seuraavista koskee sinua:'
       logic_show_question_if_contains_all: 'Vastaa tähän kysymykseen vain, jos valitsit nämä kaikki kysymykseen %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Vastaa tähän kysymykseen vain, jos valitsit vähintään yhden seuraavista kysymykseen %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
@@ -214,12 +254,20 @@ fi-FI:
       logic_show_question_if_number_lte: Vastaa tähän kysymykseen vain, jos vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai vähemmän.
       logic_show_question_if_one_of: 'Vastaa tähän kysymykseen vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
       logic_show_question_if_present: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}.
+      logic_show_question_if_statement_absent: Vastaa tähän kysymykseen vain, jos <strong>et</strong> vastannut ”%{statement}” kysymyksessä %{question}.
+      logic_show_question_if_statement_answered_option: Vastaa tähän kysymykseen vain, jos vastasit <strong>%{option}</strong> kohtaan ”%{statement}” kysymyksessä %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Vastaa tähän kysymykseen vain, jos vastasit ”%{statement}” kysymyksessä %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit ”%{statement}” kysymyksessä %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Vastaa tähän kysymykseen vain, jos vastauksesi kohtaan ”%{statement}” kysymyksessä %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Vastaa tähän kysymykseen vain, jos vastasit ”%{statement}” kysymyksessä %{question}.
       logic_show_question_if_ticked_none_of: 'Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Vastaa tähän kysymykseen vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
       logic_show_question_if_ticked_other_than_option: Vastaa tähän kysymykseen vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
       logic_show_section_if_absent: Täytä tämä osio vain, jos <strong>et</strong> vastannut kysymykseen %{question}.
+      logic_show_section_if_all_apply: 'Täytä tämä osio vain, jos <strong>kaikki</strong> nämä koskevat sinua:'
       logic_show_section_if_answered_option: Täytä tämä osio vain, jos vastasit <strong>%{option}</strong> kysymykseen %{question}.
       logic_show_section_if_answered_other_than_option: Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Täytä tämä osio vain, jos <strong>vähintään yksi</strong> näistä koskee sinua:'
       logic_show_section_if_contains_all: 'Täytä tämä osio vain, jos valitsit nämä kaikki kysymykseen %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Täytä tämä osio vain, jos valitsit vähintään yhden seuraavista kysymykseen %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
@@ -230,6 +278,12 @@ fi-FI:
       logic_show_section_if_number_lte: Täytä tämä osio vain, jos vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai vähemmän.
       logic_show_section_if_one_of: 'Täytä tämä osio vain, jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
       logic_show_section_if_present: Täytä tämä osio vain, jos vastasit kysymykseen %{question}.
+      logic_show_section_if_statement_absent: Täytä tämä osio vain, jos <strong>et</strong> vastannut ”%{statement}” kysymyksessä %{question}.
+      logic_show_section_if_statement_answered_option: Täytä tämä osio vain, jos vastasit <strong>%{option}</strong> kohtaan ”%{statement}” kysymyksessä %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Täytä tämä osio vain, jos vastasit ”%{statement}” kysymyksessä %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Täytä tämä osio vain, jos vastasit ”%{statement}” kysymyksessä %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Täytä tämä osio vain, jos vastauksesi kohtaan ”%{statement}” kysymyksessä %{question} oli jokin seuraavista: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Täytä tämä osio vain, jos vastasit ”%{statement}” kysymyksessä %{question}.
       logic_show_section_if_ticked_none_of: 'Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta et valinnut mitään seuraavista: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Täytä tämä osio vain, jos valitsit vaihtoehdon <strong>%{option}</strong> kysymykseen %{question}.
       logic_show_section_if_ticked_other_than_option: Täytä tämä osio vain, jos vastasit kysymykseen %{question}, mutta <strong>et</strong> valinnut vaihtoehtoa <strong>%{option}</strong>.

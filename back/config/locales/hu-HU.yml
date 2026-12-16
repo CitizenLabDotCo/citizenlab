@@ -181,9 +181,36 @@ hu-HU:
       last_name: Vezetéknév
       line_print_description: Kérlek, rajzolj egy útvonalat az alábbi térképen.
       linear_scale_print_description: Kérjük, csak %{min_label} és %{max_label} közötti számot írjon be
+      logic_condition_absent: <strong>Nem</strong> válaszolt a(z) %{question}. kérdésre.
+      logic_condition_answered_option: A(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta.
+      logic_condition_answered_other_than_option: 'Válaszolt a(z) %{question}. kérdésre, de <strong>nem</strong> a következőt választotta: <strong>%{option}</strong>.'
+      logic_condition_contains_all: 'A(z) %{question}. kérdésnél az összes alábbit bejelölte: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'A(z) %{question}. kérdésnél legalább az egyiket bejelölte ezek közül: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Válaszolt a(z) %{question}. kérdésre, de az alábbiak közül egyiket sem választotta: <strong>%{options}</strong>.'
+      logic_condition_number_eq: A(z) %{question}. kérdésre adott válasza pontosan <strong>%{value}</strong> volt.
+      logic_condition_number_gt: A(z) %{question}. kérdésre adott válasza több volt, mint <strong>%{value}</strong>.
+      logic_condition_number_gte: A(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy több volt.
+      logic_condition_number_lt: A(z) %{question}. kérdésre adott válasza kevesebb volt, mint <strong>%{value}</strong>.
+      logic_condition_number_lte: A(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy kevesebb volt.
+      logic_condition_one_of: 'A(z) %{question}. kérdésre adott válasza a következők egyike volt: <strong>%{options}</strong>.'
+      logic_condition_present: Válaszolt a(z) %{question}. kérdésre.
+      logic_condition_statement_absent: <strong>Nem</strong> válaszolt a(z) %{question}. kérdés „%{statement}” részére.
+      logic_condition_statement_answered_option: 'A(z) %{question}. kérdés „%{statement}” részére a következőt válaszolta: <strong>%{option}</strong>.'
+      logic_condition_statement_answered_other_than_option: A(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de <strong>nem</strong> a(z) <strong>%{option}</strong> lehetőséggel.
+      logic_condition_statement_none_of: 'A(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de az alábbiak közül egyiket sem választotta: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'A(z) %{question}. kérdés „%{statement}” részére adott válasza a következők egyike volt: <strong>%{options}</strong>.'
+      logic_condition_statement_present: 'A(z) %{question}. kérdésnél a következőt válaszolta: „%{statement}”.'
+      logic_condition_ticked_none_of: 'Válaszolt a(z) %{question}. kérdésre, de ezek közül egyiket sem jelölte be: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: A(z) %{question}. kérdésnél a(z) <strong>%{option}</strong> lehetőséget jelölte be.
+      logic_condition_ticked_other_than_option: Válaszolt a(z) %{question}. kérdésre, de <strong>nem</strong> jelölte be a(z) <strong>%{option}</strong> lehetőséget.
+      logic_condition_ticked_something_other_than: 'A(z) %{question}. kérdésnél az alábbiaktól eltérő lehetőséget jelölt be: <strong>%{options}</strong>.'
       logic_go_to_section: Folytassa a(z) <strong>%{section}</strong> szakasszal.
+      logic_if_all_apply_end: 'Ha az alábbiak <strong>mindegyike</strong> igaz Önre, <strong>nem kell</strong> további kérdésekre válaszolnia:'
+      logic_if_all_apply_go_to: 'Ha az alábbiak <strong>mindegyike</strong> igaz Önre, lépjen tovább a(z) <strong>%{section}</strong> szakaszra:'
       logic_if_answered_end: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_answered_go_to: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, folytassa a(z) <strong>%{section}</strong> szakasszal.
+      logic_if_any_apply_end: 'Ha az alábbiak közül <strong>legalább egy</strong> igaz Önre, <strong>nem kell</strong> több kérdésre válaszolnia:'
+      logic_if_any_apply_go_to: 'Ha az alábbiak közül <strong>legalább egy</strong> igaz Önre, lépjen a(z) <strong>%{section}</strong> részre:'
       logic_if_not_answered_end: Ha nem válaszolt a(z) %{question}. kérdésre, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_not_answered_go_to: Ha nem válaszolt a(z) %{question}. kérdésre, lépjen a(z) <strong>%{section}</strong> részre.
       logic_if_number_eq_end: Ha a(z) %{question}. kérdésre adott válasza pontosan <strong>%{value}</strong> volt, <strong>nem kell</strong> további kérdésekre válaszolnia.
@@ -198,12 +225,25 @@ hu-HU:
       logic_if_number_lte_go_to: Ha a(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy kevesebb volt, lépjen a(z) <strong>%{section}</strong> szakaszra.
       logic_if_number_present_end: Ha válaszolt a(z) %{question}. kérdésre, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_number_present_go_to: Ha válaszolt a(z) %{question}. kérdésre, folytassa a(z) <strong>%{section}</strong> résszel.
+      logic_if_statement_absent_end: Ha nem a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, <strong>nem kell</strong> több kérdésre válaszolnia.
+      logic_if_statement_absent_go_to: Ha nem a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, lépjen a(z) <strong>%{section}</strong> szakaszra.
+      logic_if_statement_eq_end: Ha a(z) <strong>%{value}</strong> választ adta a(z) %{question}. kérdés „%{statement}” állítására, <strong>nem kell</strong> több kérdésre válaszolnia.
+      logic_if_statement_eq_go_to: Ha a(z) <strong>%{value}</strong> választ adta a(z) %{question}. kérdés „%{statement}” állítására, lépjen a(z) <strong>%{section}</strong> szakaszra.
+      logic_if_statement_none_of_end: 'Ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de az alábbiak közül egyiket sem: <strong>%{values}</strong>, akkor <strong>nem kell</strong> több kérdésre válaszolnia.'
+      logic_if_statement_none_of_go_to: 'Ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de az alábbiak közül egyiket sem: <strong>%{values}</strong>, lépjen a(z) <strong>%{section}</strong> szakaszra.'
+      logic_if_statement_present_end: Ha a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, <strong>nem kell</strong> több kérdésre válaszolnia.
+      logic_if_statement_present_go_to: Ha a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, lépjen a(z) <strong>%{section}</strong> szakaszra.
+      logic_if_this_applies_end: 'Ha ez igaz Önre, <strong>nem kell</strong> több kérdésre válaszolnia:'
+      logic_if_this_applies_go_to: 'Ha ez igaz Önre, lépjen tovább a(z) <strong>%{section}</strong> szakaszra:'
       logic_no_further_questions: A válaszai alapján <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_number_first_that_applies: A(z) %{question}. kérdés esetén csak az első olyan utasítást kövesse, amely megfelel a válaszának.
+      logic_rules_first_that_applies: Csak az első olyan utasítást kövesse, amely igaz Önre.
       logic_section: '%{letter}. szakasz'
       logic_show_question_if_absent: Csak akkor válaszoljon erre a kérdésre, ha <strong>nem</strong> válaszolt a(z) %{question}. kérdésre.
+      logic_show_question_if_all_apply: 'Csak akkor válaszoljon erre a kérdésre, ha az alábbiak <strong>mindegyike</strong> igaz Önre:'
       logic_show_question_if_answered_option: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre a következő választ adta: <strong>%{option}</strong>.'
       logic_show_question_if_answered_other_than_option: 'Csak akkor válaszoljon erre a kérdésre, ha válaszolt a(z) %{question}. kérdésre, de <strong>nem</strong> a következő választ adta: <strong>%{option}</strong>.'
+      logic_show_question_if_any_apply: 'Csak akkor válaszoljon erre a kérdésre, ha az alábbiak közül <strong>legalább egy</strong> igaz Önre:'
       logic_show_question_if_contains_all: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél az összes alábbit bejelölte: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél bejelölte az alábbiak közül legalább egyet: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Csak akkor válaszoljon erre a kérdésre, ha válaszolt a(z) %{question}. kérdésre, de nem az alábbiak egyikével: <strong>%{options}</strong>.'
@@ -214,12 +254,20 @@ hu-HU:
       logic_show_question_if_number_lte: Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy kevesebb volt.
       logic_show_question_if_one_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
       logic_show_question_if_present: Csak akkor válaszoljon erre a kérdésre, ha válaszolt a(z) %{question}. kérdésre.
+      logic_show_question_if_statement_absent: Csak akkor válaszoljon erre a kérdésre, ha <strong>nem</strong> a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél.
+      logic_show_question_if_statement_answered_option: Csak akkor válaszoljon erre a kérdésre, ha a(z) <strong>%{option}</strong> választ adta a(z) %{question}. kérdés „%{statement}” állítására.
+      logic_show_question_if_statement_answered_other_than_option: Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de <strong>nem</strong> a(z) <strong>%{option}</strong> lehetőséget.
+      logic_show_question_if_statement_none_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de az alábbiak közül egyiket sem: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdés „%{statement}” állítására adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Csak akkor válaszoljon erre a kérdésre, ha a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél.
       logic_show_question_if_ticked_none_of: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre válaszolt, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésnél bejelölte a következőt: <strong>%{option}</strong>.'
       logic_show_question_if_ticked_other_than_option: 'Csak akkor válaszoljon erre a kérdésre, ha a(z) %{question}. kérdésre válaszolt, de <strong>nem</strong> jelölte be a következőt: <strong>%{option}</strong>.'
       logic_show_section_if_absent: Csak akkor töltse ki ezt a részt, ha <strong>nem</strong> válaszolt a(z) %{question}. kérdésre.
+      logic_show_section_if_all_apply: 'Csak akkor töltse ki ezt a szakaszt, ha az alábbiak <strong>mindegyike</strong> igaz Önre:'
       logic_show_section_if_answered_option: 'Csak akkor töltse ki ezt a részt, ha a(z) %{question}. kérdésre a következő választ adta: <strong>%{option}</strong>.'
       logic_show_section_if_answered_other_than_option: 'Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre, de <strong>nem</strong> a következő választ adta: <strong>%{option}</strong>.'
+      logic_show_section_if_any_apply: 'Csak akkor töltse ki ezt a részt, ha az alábbiak közül <strong>legalább egy</strong> igaz Önre:'
       logic_show_section_if_contains_all: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél az összes alábbit bejelölte: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél legalább egyet bejelölt az alábbiak közül: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre, de nem az alábbiak egyikével: <strong>%{options}</strong>.'
@@ -230,6 +278,12 @@ hu-HU:
       logic_show_section_if_number_lte: Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy kevesebb volt.
       logic_show_section_if_one_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
       logic_show_section_if_present: Csak akkor töltse ki ezt a szakaszt, ha válaszolt a(z) %{question}. kérdésre.
+      logic_show_section_if_statement_absent: Csak akkor töltse ki ezt a szakaszt, ha <strong>nem</strong> a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél.
+      logic_show_section_if_statement_answered_option: Csak akkor töltse ki ezt a szakaszt, ha a(z) <strong>%{option}</strong> választ adta a(z) %{question}. kérdés „%{statement}” állítására.
+      logic_show_section_if_statement_answered_other_than_option: Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de <strong>nem</strong> a(z) <strong>%{option}</strong> lehetőséget.
+      logic_show_section_if_statement_none_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél a(z) „%{statement}” választ adta, de az alábbiak közül egyiket sem: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdés „%{statement}” állítására adott válasza az alábbiak egyike volt: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Csak akkor töltse ki ezt a szakaszt, ha a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél.
       logic_show_section_if_ticked_none_of: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre válaszolt, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésnél bejelölte a következőt: <strong>%{option}</strong>.'
       logic_show_section_if_ticked_other_than_option: 'Csak akkor töltse ki ezt a szakaszt, ha a(z) %{question}. kérdésre válaszolt, de <strong>nem</strong> jelölte be a következőt: <strong>%{option}</strong>.'

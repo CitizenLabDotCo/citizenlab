@@ -14,6 +14,7 @@ require 'tmpdir'
 #   rake decidim_importer:create_template[tmp/import_files/example.com.zip,fr-FR]       # test: users anonymised, source urls shown
 #   rake decidim_importer:create_template[tmp/import_files/example.com.zip,fr-FR,true]  # production: real users, no source urls
 #   rake decidim_importer:create_template[tmp/import_files/example.com.zip,fr-FR,true,decidim--process--14]  # supplemental: only that space + its users/folders
+#   rake decidim_importer:create_template[tmp/import_files/example.com.zip,fr-FR,true,,false]  # without the private proposal fields
 #   rake decidim_importer:import[tmp/import_files/example.com.template.zip,localhost]
 #   rake decidim_importer:import[tmp/import_files/example.com.template.zip,localhost,false]  # skip image fetches
 #   rake decidim_importer:verify[tmp/import_files/example.com.template.yml,fr-FR,en]
@@ -25,7 +26,7 @@ require 'tmpdir'
 # disables image fetching (for templates whose `remote_*_url`s point at an unreachable host).
 namespace :decidim_importer do
   desc 'Builds the tenant-template YAML (+ app-config JSON) from a Decidim export (zip or dir). No import.'
-  task :create_template, %i[path primary_locale production container_ids] => [:environment] do |_t, args|
+  task :create_template, %i[path primary_locale production container_ids private_proposal_fields] => [:environment] do |_t, args|
     path = args.fetch(:path)
     # `production=true` is the final import to the live tenant: keep real user names/emails and omit the
     # import-source links. Otherwise (test/verify runs) users are anonymised and each project description
@@ -34,9 +35,11 @@ namespace :decidim_importer do
     # `container_ids` (process/assembly uids, `+`-separated) narrows the template to those spaces plus the
     # users/folders they reference — a supplemental import. Blank means the whole export.
     container_ids = args[:container_ids].to_s.split(/[+\s]+/).compact_blank.presence
+    # `private_proposal_fields=false` leaves out the admin-only decidim-awesome proposal fields.
+    private_proposal_fields = args[:private_proposal_fields].to_s.strip.downcase != 'false'
     creator = build_creator(
       path, primary_locale: args[:primary_locale] || 'fr-FR', anonymize_users: !production,
-      include_source_url: !production, container_ids: container_ids
+      include_source_url: !production, container_ids: container_ids, private_proposal_fields: private_proposal_fields
     )
     builder = creator.build_template
 
@@ -48,6 +51,7 @@ namespace :decidim_importer do
       dropped = DecidimImporter::TemplateCleaner.prune_oversized_files!(template)
       File.write(yaml_path, dropped.any? ? template.to_yaml : builder.to_yaml)
       report_line "Wrote #{yaml_path} (users #{production ? 'untouched (production)' : 'anonymised'})"
+      report_line "  private proposal fields #{private_proposal_fields ? 'included' : 'left out'}"
       log_model_summary(builder)
       report_dropped_uploads(dropped)
       log_custom_statuses(creator)

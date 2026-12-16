@@ -181,9 +181,36 @@ lb-LU:
       last_name: Familljennumm
       line_print_description: Zeechent w.e.g. eng Streck op der Kaart hei ënnendrënner.
       linear_scale_print_description: Schreift w.e.g. nëmmen eng Zuel tëscht %{min_label} an %{max_label}
+      logic_condition_absent: Dir hutt d'Fro %{question} <strong>net</strong> beäntwert.
+      logic_condition_answered_option: Dir hutt <strong>%{option}</strong> op d'Fro %{question} geäntwert.
+      logic_condition_answered_other_than_option: Dir hutt d'Fro %{question} beäntwert, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Dir hutt dës all bei der Fro %{question} ugekräizt: <strong>%{options}</strong>.'
+      logic_condition_contains_any: "Dir hutt op d'mannst eent vun dësen bei der Fro %{question} ugekräizt: <strong>%{options}</strong>."
+      logic_condition_none_of: "Dir hutt d'Fro %{question} beäntwert, awer mat kengem vun dësen: <strong>%{options}</strong>."
+      logic_condition_number_eq: Är Äntwert op d'Fro %{question} war genee <strong>%{value}</strong>.
+      logic_condition_number_gt: Är Äntwert op d'Fro %{question} war méi wéi <strong>%{value}</strong>.
+      logic_condition_number_gte: Är Äntwert op d'Fro %{question} war <strong>%{value}</strong> oder méi.
+      logic_condition_number_lt: Är Äntwert op d'Fro %{question} war manner wéi <strong>%{value}</strong>.
+      logic_condition_number_lte: Är Äntwert op d'Fro %{question} war <strong>%{value}</strong> oder manner.
+      logic_condition_one_of: "Är Äntwert op d'Fro %{question} war eng vun: <strong>%{options}</strong>."
+      logic_condition_present: Dir hutt d'Fro %{question} beäntwert.
+      logic_condition_statement_absent: Dir hutt „%{statement}“ bei der Fro %{question} <strong>net</strong> beäntwert.
+      logic_condition_statement_answered_option: Dir hutt <strong>%{option}</strong> fir „%{statement}“ bei der Fro %{question} geäntwert.
+      logic_condition_statement_answered_other_than_option: Dir hutt “%{statement}” bei der Fro %{question} geäntwert, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Dir hutt “%{statement}” bei der Fro %{question} geäntwert, awer mat kengem vun dësen: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Är Äntwert op „%{statement}“ bei der Fro %{question} war eng vun: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Dir hutt „%{statement}“ bei der Fro %{question} geäntwert.
+      logic_condition_ticked_none_of: "Dir hutt d'Fro %{question} beäntwert, awer keent vun dësen ugekräizt: <strong>%{options}</strong>."
+      logic_condition_ticked_option: Dir hutt <strong>%{option}</strong> bei der Fro %{question} ugekräizt.
+      logic_condition_ticked_other_than_option: Dir hutt d'Fro %{question} beäntwert, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt.
+      logic_condition_ticked_something_other_than: 'Bei der Fro %{question} hutt Dir eppes aneres ugekräizt wéi: <strong>%{options}</strong>.'
       logic_go_to_section: Gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_all_apply_end: 'Wann <strong>all</strong> dës op Iech zoutreffen, braucht Dir <strong>keng</strong> weider Froen ze beäntweren:'
+      logic_if_all_apply_go_to: 'Wann <strong>all</strong> dës op Iech zoutreffen, gitt als Nächst bei <strong>%{section}</strong>:'
       logic_if_answered_end: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_answered_go_to: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_any_apply_end: "Wann <strong>op d'mannst ee</strong> vun dëse Punkten op Iech zoutrëfft, braucht Dir <strong>keng</strong> weider Froen ze beäntweren:"
+      logic_if_any_apply_go_to: "Wann <strong>op d'mannst ee</strong> vun dëse Punkten op Iech zoutrëfft, gitt als Nächst op <strong>%{section}</strong>:"
       logic_if_not_answered_end: Wann Dir d'Fro %{question} net beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_not_answered_go_to: Wann Dir d'Fro %{question} net beäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_number_eq_end: Wann Är Äntwert op d'Fro %{question} genee <strong>%{value}</strong> war, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
@@ -198,12 +225,25 @@ lb-LU:
       logic_if_number_lte_go_to: Wann Är Äntwert op d'Fro %{question} <strong>%{value}</strong> oder manner war, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_number_present_end: Wann Dir d'Fro %{question} beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_number_present_go_to: Wann Dir d'Fro %{question} beäntwert hutt, gitt als Nächst bei <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_statement_absent_go_to: Wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Wann Dir <strong>%{value}</strong> fir „%{statement}“ bei der Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_statement_eq_go_to: Wann Dir <strong>%{value}</strong> fir „%{statement}“ bei der Fro %{question} geäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer mat kengem vun: <strong>%{values}</strong>, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.'
+      logic_if_statement_none_of_go_to: 'Wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer mat kengem vun: <strong>%{values}</strong>, gitt als Nächst op <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_statement_present_go_to: Wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
+      logic_if_this_applies_end: 'Wann dat op Iech zoutrëfft, braucht Dir <strong>keng</strong> weider Froen ze beäntweren:'
+      logic_if_this_applies_go_to: 'Wann dëst op Iech zoutrëfft, gitt als Nächst bei <strong>%{section}</strong>:'
       logic_no_further_questions: Baséierend op Ären Äntwerten braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_number_first_that_applies: Fir d'Fro %{question}, befollegt nëmmen déi éischt vun dësen Instruktiounen, déi op Är Äntwert zoutrëfft.
+      logic_rules_first_that_applies: Befollegt nëmmen déi éischt vun dësen Instruktiounen, déi op Iech zoutrëfft.
       logic_section: Sektioun %{letter}
       logic_show_question_if_absent: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.
+      logic_show_question_if_all_apply: 'Beäntwert dës Fro nëmmen, wann <strong>all</strong> dës Punkten op Iech zoutreffen:'
       logic_show_question_if_answered_option: Äntwert nëmmen op dës Fro, wann Dir <strong>%{option}</strong> bei der Fro %{question} geäntwert hutt.
       logic_show_question_if_answered_other_than_option: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: "Beäntwert dës Fro nëmmen, wann <strong>op d'mannst eent</strong> vun dësen op Iech zoutrëfft:"
       logic_show_question_if_contains_all: 'Äntwert nëmmen op dës Fro, wann Dir bei der Fro %{question} all dës ugekräizt hutt: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: "Beäntwert dës Fro nëmmen, wann Dir op d'mannst eent vun dësen bei der Fro %{question} ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_question_if_none_of: "Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
@@ -214,12 +254,20 @@ lb-LU:
       logic_show_question_if_number_lte: Äntwert nëmmen op dës Fro, wann Är Äntwert op d'Fro %{question} <strong>%{value}</strong> oder manner war.
       logic_show_question_if_one_of: "Äntwert nëmmen op dës Fro, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
       logic_show_question_if_present: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_question_if_statement_absent: Beäntwert dës Fro nëmmen, wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt.
+      logic_show_question_if_statement_answered_option: Beäntwert dës Fro nëmmen, wann Dir <strong>%{option}</strong> fir „%{statement}“ bei der Fro %{question} geäntwert hutt.
+      logic_show_question_if_statement_answered_other_than_option: Beäntwert dës Fro nëmmen, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Beäntwert dës Fro nëmmen, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer mat kengem vun: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Beäntwert dës Fro nëmmen, wann Är Äntwert op „%{statement}“ bei der Fro %{question} eng vun dëse war: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Beäntwert dës Fro nëmmen, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt.
       logic_show_question_if_ticked_none_of: "Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_question_if_ticked_option: Äntwert nëmmen op dës Fro, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
       logic_show_question_if_ticked_other_than_option: Beäntwert dës Fro nëmmen, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.
       logic_show_section_if_absent: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.
+      logic_show_section_if_all_apply: 'Fëllt dësen Deel nëmmen aus, wann <strong>all</strong> dës op Iech zoutreffen:'
       logic_show_section_if_answered_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} geäntwert hutt.
       logic_show_section_if_answered_other_than_option: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: "Fëllt dësen Deel nëmmen aus, wann <strong>op d'mannst ee</strong> vun dëse Punkten op Iech zoutrëfft:"
       logic_show_section_if_contains_all: 'Fëllt dësen Deel nëmmen aus, wann Dir bei der Fro %{question} all dës ugekräizt hutt: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: "Fëllt dësen Deel nëmmen aus, wann Dir op d'mannst eng vun dësen bei der Fro %{question} ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_section_if_none_of: "Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun: <strong>%{options}</strong>."
@@ -230,6 +278,12 @@ lb-LU:
       logic_show_section_if_number_lte: Fëllt dësen Abschnitt nëmmen aus, wann Är Äntwert op d'Fro %{question} <strong>%{value}</strong> oder manner war.
       logic_show_section_if_one_of: "Fëllt dësen Deel nëmmen aus, wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>."
       logic_show_section_if_present: Fëllt dësen Deel nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt.
+      logic_show_section_if_statement_absent: Fëllt dësen Abschnitt nëmmen aus, wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt.
+      logic_show_section_if_statement_answered_option: Fëllt dësen Abschnitt nëmmen aus, wann Dir <strong>%{option}</strong> fir „%{statement}“ bei der Fro %{question} geäntwert hutt.
+      logic_show_section_if_statement_answered_other_than_option: Fëllt dësen Abschnitt nëmmen aus, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Fëllt dësen Abschnitt nëmmen aus, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, awer mat kengem vun: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Fëllt dësen Abschnitt nëmmen aus, wann Är Äntwert op „%{statement}“ bei der Fro %{question} eng vun dëse war: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Fëllt dësen Abschnitt nëmmen aus, wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt.
       logic_show_section_if_ticked_none_of: "Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>."
       logic_show_section_if_ticked_option: Fëllt dësen Deel nëmmen aus, wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt.
       logic_show_section_if_ticked_other_than_option: Fëllt dësen Abschnitt nëmmen aus, wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> <strong>%{option}</strong> ugekräizt hutt.

@@ -38,6 +38,7 @@ import useEsriMapPage from '../Map/useEsriMapPage';
 import PageFooter from '../Page/PageFooter';
 import PageTitle from '../Page/PageTitle';
 import { FormValues } from '../Page/types';
+import useGoToFirstError from '../Page/useGoToFirstError';
 import usePageForm from '../Page/usePageForm';
 import PostParticipationBox from '../PostParticipationBox';
 import { getFormCompletionPercentage, trackFormPageView } from '../util';
@@ -120,7 +121,6 @@ const IdeationPage = ({
     (project && canModerateProject(project.data, authUser));
 
   const handleNextAndsubmit = () => {
-    pageRef.current?.scrollTo(0, 0);
     if (currentPageIndex === lastPageIndex) {
       const userCanModerate = project
         ? canModerateProject(project.data, authUser)
@@ -141,13 +141,17 @@ const IdeationPage = ({
 
       clHistory.push({ pathname: path });
     }
-    methods.handleSubmit((e) => onFormSubmit(e))();
+    methods.handleSubmit((e) => onFormSubmit(e), goToFirstError)();
   };
 
   const { methods, setShowFormFeedback, showFormFeedback } = usePageForm({
     pageQuestions,
     defaultValues,
+    // Its focus would scroll the page to the first field that takes focus,
+    // away from the first error, which goToFirstError handles.
+    shouldFocusError: false,
   });
+  const goToFirstError = useGoToFirstError(pageQuestions);
 
   // Map logic
   const shouldShowMap = !isAdminPage && isMapPage;
@@ -189,6 +193,9 @@ const IdeationPage = ({
       setShowFormFeedback(true);
       handleHookFormSubmissionError(error, methods.setError);
     }
+    // Every page shares this scroll area, so the next page would open where
+    // this one was left. On failure, the feedback is at the top.
+    pageRef.current?.scrollTo(0, 0);
   };
 
   const handleOnChangeAnonymousPosting = () => {
@@ -309,6 +316,7 @@ const IdeationPage = ({
                       ideaId={ideaId}
                       phase={phase}
                       participationMethod={participationMethod}
+                      scrollErrorIntoView={false}
                     />
 
                     {currentPageIndex === lastPageIndex - 1 &&

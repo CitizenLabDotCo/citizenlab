@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CLErrors } from 'typings';
 
 import fetcher from 'utils/cl-react-query/fetcher';
 
 import emailCampaignsKeys from './keys';
-import { IEmailCampaign } from './types';
+import { IEmailCampaign, SendEmailCampaignError } from './types';
 
 const sendEmailCampaign = async (id: string) =>
   fetcher<IEmailCampaign>({
@@ -15,9 +14,10 @@ const sendEmailCampaign = async (id: string) =>
 
 const useSendEmailCampaign = () => {
   const queryClient = useQueryClient();
-  return useMutation<IEmailCampaign, CLErrors, string>({
+  return useMutation<IEmailCampaign, SendEmailCampaignError, string>({
     mutationFn: sendEmailCampaign,
-    onSuccess: () => {
+    // Also after an error: a send that timed out can still go through.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: emailCampaignsKeys.all() });
     },
   });

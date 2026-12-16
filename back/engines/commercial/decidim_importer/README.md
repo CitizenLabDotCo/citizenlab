@@ -53,6 +53,16 @@ ignored. A debate's `instructions`/`information_updates`/`conclusions` are folde
 its scheduled window, closed state and endorsements have no equivalent and are dropped. Meeting comments,
 registration form answers and poll answers have no Go Vocal event equivalent and are not imported.
 
+#### Proposal custom fields
+
+decidim-awesome proposal custom fields become questions of the project's input form, and each idea gets
+its answers. The bundle carries the fields parsed from each proposal's body (`body_custom_fields` per
+locale, `private_body_custom_fields`) but not their definitions, so the questions come from the labels
+found in the answers: one multiline text question per label and project. Public fields are visible to
+everyone, private (admin-only) fields to moderators only. The idea body keeps the readable version of
+the public fields the bundle built; private content never goes in it. The form also gets the built-in
+ideation fields, since a saved form replaces the default one.
+
 #### Proposal statuses
 
 Decidim lets every proposals component define its own `ProposalState`s (the `NN---proposal-states.csv`
@@ -71,7 +81,7 @@ Each proposal keeps its original Decidim status (token + citizen-facing label) t
 
 ### The rake tasks
 
-#### `create_template[path, primary_locale, production, container_ids]`
+#### `create_template[path, primary_locale, production, container_ids, private_proposal_fields]`
 
 `production=true` is the final import to the live tenant: real user names/emails are kept and the
 import-source links are omitted. Otherwise (the default, for test/verify runs) users are anonymised and
@@ -106,6 +116,9 @@ the template to just those spaces plus the **users** and **process-group folders
 organization → app config) is dropped, since a supplemental import reuses what the tenant already holds.
 Use this to add a new project to a tenant that was already imported; `import` reuses those
 already-imported users/folders rather than duplicating them (see "Reuse" below).
+
+**Private proposal fields** — pass `private_proposal_fields=false` to leave the admin-only
+decidim-awesome proposal fields out (no question, no answers). They are imported by default.
 
 #### `import[file, host, import_uploads]`
 

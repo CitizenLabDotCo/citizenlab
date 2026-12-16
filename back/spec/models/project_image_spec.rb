@@ -50,6 +50,12 @@ RSpec.describe ProjectImage do
       expect(project.project_images.reload).to eq [current_image]
       expect(File).to exist(file_path)
     end
+
+    it 'cannot add a second image past the callbacks' do
+      other_image = create(:project_image)
+
+      expect { other_image.update_columns(project_id: project.id) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
   end
 
   describe 'image presence' do

@@ -50,6 +50,21 @@ describe('getIdeaSource', () => {
       expect(getIdeaSource(SURVEY).entry_point).toBe('direct_link');
     });
 
+    it('is the embedded widget when the page load starts on the survey with the widget tag', () => {
+      const { getIdeaSource } = startVisit(
+        `${SURVEY}?answer_value=4&utm_source=widget`
+      );
+
+      expect(getIdeaSource(SURVEY).entry_point).toBe('embedded_widget');
+    });
+
+    it('is the platform when a widget led to another page than the survey', () => {
+      const { getIdeaSource } = startVisit('/en?utm_source=widget');
+      goTo(SURVEY);
+
+      expect(getIdeaSource(SURVEY).entry_point).toBe('platform');
+    });
+
     it('is the popup on a visit when that popup was shown and clicked', () => {
       const module = startVisit('/en');
       module.notePopupShown('popup_on_visit');

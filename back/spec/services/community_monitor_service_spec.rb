@@ -182,4 +182,29 @@ describe CommunityMonitorService do
       end
     end
   end
+
+  describe '#widget_questions' do
+    let(:form) { create(:custom_form, participation_context: project.phases.first) }
+    let!(:first_page) { create(:custom_field_page, resource: form) }
+    let!(:first_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:conditional_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:disabled_question) { create(:custom_field_sentiment_linear_scale, resource: form, enabled: false) }
+    let!(:second_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+    let!(:second_page) { create(:custom_field_page, resource: form) }
+    let!(:later_question) { create(:custom_field_sentiment_linear_scale, resource: form) }
+
+    before do
+      store_field_logic(conditional_question, 'display' => { 'field' => first_question.id, 'op' => 'present' })
+    end
+
+    it "returns the first page's questions that are always shown, in the form's order" do
+      expect(service.widget_questions).to eq [first_question, second_question]
+    end
+
+    it 'returns nothing when the monitor is switched off' do
+      SettingsService.new.deactivate_feature! 'community_monitor'
+
+      expect(service.widget_questions).to eq []
+    end
+  end
 end

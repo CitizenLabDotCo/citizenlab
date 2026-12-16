@@ -181,9 +181,36 @@ sv-SE:
       last_name: Efternamn
       line_print_description: Rita en rutt på kartan nedan.
       linear_scale_print_description: Ange endast ett nummer mellan %{min_label} och %{max_label}
+      logic_condition_absent: Du svarade <strong>inte</strong> på fråga %{question}.
+      logic_condition_answered_option: Du svarade <strong>%{option}</strong> på fråga %{question}.
+      logic_condition_answered_other_than_option: Du svarade på fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Du kryssade i alla dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Du kryssade i minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Du svarade på fråga %{question}, men med inget av: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Ditt svar på fråga %{question} var exakt <strong>%{value}</strong>.
+      logic_condition_number_gt: Ditt svar på fråga %{question} var mer än <strong>%{value}</strong>.
+      logic_condition_number_gte: Ditt svar på fråga %{question} var <strong>%{value}</strong> eller mer.
+      logic_condition_number_lt: Ditt svar på fråga %{question} var mindre än <strong>%{value}</strong>.
+      logic_condition_number_lte: Ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre.
+      logic_condition_one_of: 'Ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_condition_present: Du svarade på fråga %{question}.
+      logic_condition_statement_absent: Du svarade <strong>inte</strong> på ”%{statement}” i fråga %{question}.
+      logic_condition_statement_answered_option: Du svarade <strong>%{option}</strong> på ”%{statement}” i fråga %{question}.
+      logic_condition_statement_answered_other_than_option: Du svarade ”%{statement}” på fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Ditt svar på ”%{statement}” i fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Du svarade ”%{statement}” på fråga %{question}.
+      logic_condition_ticked_none_of: 'Du svarade på fråga %{question}, men kryssade inte i något av: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Du kryssade i <strong>%{option}</strong> för fråga %{question}.
+      logic_condition_ticked_other_than_option: Du svarade på fråga %{question}, men kryssade <strong>inte</strong> i <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'För fråga %{question} kryssade du i något annat än: <strong>%{options}</strong>.'
       logic_go_to_section: Gå vidare till <strong>%{section}</strong>.
+      logic_if_all_apply_end: 'Om <strong>alla</strong> dessa gäller dig behöver du <strong>inte</strong> svara på fler frågor:'
+      logic_if_all_apply_go_to: 'Om <strong>alla</strong> dessa gäller dig, gå vidare till <strong>%{section}</strong>:'
       logic_if_answered_end: Om du svarade <strong>%{option}</strong> på fråga %{question} behöver du <strong>inte</strong> besvara fler frågor.
       logic_if_answered_go_to: Om du svarade <strong>%{option}</strong> på fråga %{question}, gå vidare till <strong>%{section}</strong>.
+      logic_if_any_apply_end: 'Om <strong>minst en</strong> av dessa stämmer in på dig behöver du <strong>inte</strong> svara på fler frågor:'
+      logic_if_any_apply_go_to: 'Om <strong>minst en</strong> av dessa stämmer in på dig, gå vidare till <strong>%{section}</strong>:'
       logic_if_not_answered_end: Om du inte svarade på fråga %{question} behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_not_answered_go_to: Om du inte svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_number_eq_end: Om ditt svar på fråga %{question} var exakt <strong>%{value}</strong> behöver du <strong>inte</strong> besvara fler frågor.
@@ -198,12 +225,25 @@ sv-SE:
       logic_if_number_lte_go_to: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre, gå till <strong>%{section}</strong> härnäst.
       logic_if_number_present_end: Om du besvarade fråga %{question} behöver du <strong>inte</strong> besvara fler frågor.
       logic_if_number_present_go_to: Om du svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_statement_absent_end: Om du inte svarade ”%{statement}” på fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_statement_absent_go_to: Om du inte svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_statement_eq_end: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_statement_eq_go_to: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_statement_none_of_end: 'Om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{values}</strong>, behöver du <strong>inte</strong> svara på fler frågor.'
+      logic_if_statement_none_of_go_to: 'Om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{values}</strong>, gå till <strong>%{section}</strong> härnäst.'
+      logic_if_statement_present_end: Om du svarade ”%{statement}” på fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_statement_present_go_to: Om du svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_this_applies_end: 'Om detta stämmer in på dig behöver du <strong>inte</strong> svara på fler frågor:'
+      logic_if_this_applies_go_to: 'Om detta gäller dig, gå vidare till <strong>%{section}</strong>:'
       logic_no_further_questions: Baserat på dina svar behöver du <strong>inte</strong> besvara fler frågor.
       logic_number_first_that_applies: För fråga %{question}, följ endast den första av dessa instruktioner som matchar ditt svar.
+      logic_rules_first_that_applies: Följ endast den första av dessa instruktioner som gäller dig.
       logic_section: Avsnitt %{letter}
       logic_show_question_if_absent: Besvara endast den här frågan om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_question_if_all_apply: 'Svara bara på den här frågan om <strong>alla</strong> dessa stämmer in på dig:'
       logic_show_question_if_answered_option: Besvara endast den här frågan om du svarade <strong>%{option}</strong> på fråga %{question}.
       logic_show_question_if_answered_other_than_option: Besvara endast den här frågan om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Svara endast på denna fråga om <strong>minst ett</strong> av följande gäller dig:'
       logic_show_question_if_contains_all: 'Besvara endast den här frågan om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Svara endast på denna fråga om du kryssade i minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Besvara endast den här frågan om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
@@ -214,12 +254,20 @@ sv-SE:
       logic_show_question_if_number_lte: Svara endast på den här frågan om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre.
       logic_show_question_if_one_of: 'Besvara endast den här frågan om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_question_if_present: Besvara endast den här frågan om du besvarade fråga %{question}.
+      logic_show_question_if_statement_absent: Svara bara på denna fråga om du <strong>inte</strong> svarade ”%{statement}” på fråga %{question}.
+      logic_show_question_if_statement_answered_option: Svara bara på denna fråga om du svarade <strong>%{option}</strong> på ”%{statement}” i fråga %{question}.
+      logic_show_question_if_statement_answered_other_than_option: Svara bara på denna fråga om du svarade ”%{statement}” på fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Svara bara på denna fråga om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Svara bara på denna fråga om ditt svar på ”%{statement}” i fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Svara bara på denna fråga om du svarade ”%{statement}” på fråga %{question}.
       logic_show_question_if_ticked_none_of: 'Svara endast på denna fråga om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Besvara endast den här frågan om du markerade <strong>%{option}</strong> för fråga %{question}.
       logic_show_question_if_ticked_other_than_option: Svara endast på denna fråga om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
       logic_show_section_if_absent: Fyll endast i detta avsnitt om du <strong>inte</strong> besvarade fråga %{question}.
+      logic_show_section_if_all_apply: 'Fyll endast i detta avsnitt om <strong>alla</strong> dessa gäller dig:'
       logic_show_section_if_answered_option: Fyll endast i detta avsnitt om du svarade <strong>%{option}</strong> på fråga %{question}.
       logic_show_section_if_answered_other_than_option: Fyll endast i det här avsnittet om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Fyll bara i det här avsnittet om <strong>minst en</strong> av dessa stämmer in på dig:'
       logic_show_section_if_contains_all: 'Fyll endast i det här avsnittet om du markerade alla dessa för fråga %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Fyll endast i det här avsnittet om du markerade minst ett av dessa för fråga %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Fyll endast i det här avsnittet om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>.'
@@ -230,6 +278,12 @@ sv-SE:
       logic_show_section_if_number_lte: Fyll endast i detta avsnitt om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre.
       logic_show_section_if_one_of: 'Fyll endast i det här avsnittet om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>.'
       logic_show_section_if_present: Fyll endast i det här avsnittet om du besvarade fråga %{question}.
+      logic_show_section_if_statement_absent: Fyll bara i detta avsnitt om du <strong>inte</strong> svarade ”%{statement}” på fråga %{question}.
+      logic_show_section_if_statement_answered_option: Fyll bara i detta avsnitt om du svarade <strong>%{option}</strong> på ”%{statement}” i fråga %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Fyll bara i detta avsnitt om du svarade ”%{statement}” på fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Fyll bara i detta avsnitt om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Fyll bara i detta avsnitt om ditt svar på ”%{statement}” i fråga %{question} var ett av: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Fyll bara i detta avsnitt om du svarade ”%{statement}” på fråga %{question}.
       logic_show_section_if_ticked_none_of: 'Fyll endast i detta avsnitt om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Fyll endast i det här avsnittet om du markerade <strong>%{option}</strong> för fråga %{question}.
       logic_show_section_if_ticked_other_than_option: Fyll endast i detta avsnitt om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.

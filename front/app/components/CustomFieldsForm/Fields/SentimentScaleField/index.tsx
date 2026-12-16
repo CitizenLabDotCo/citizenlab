@@ -86,6 +86,7 @@ const SentimentScaleField = ({ question, scrollErrorIntoView }: Props) => {
             name={followUpName}
             type="text"
             placeholder={formatMessage(messages.tellUsWhy)}
+            scrollErrorIntoView={scrollErrorIntoView}
           />
         </Box>
       )}

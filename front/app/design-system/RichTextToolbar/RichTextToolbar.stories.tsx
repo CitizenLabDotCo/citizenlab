@@ -73,7 +73,11 @@ export const AllTools: Story = {
     <div style={{ width: 442 }}>
       <RichTextToolbar aria-label="Formatting">
         <MenuTrigger>
-          <RichTextToolbarButton text="Normal" hasMenu />
+          <RichTextToolbarButton
+            icon="pilcrow-14"
+            aria-label="Normal text"
+            hasMenu
+          />
           <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
             <MenuItem id="title">Title</MenuItem>
             <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -205,7 +209,11 @@ export const WithLanguageFullToolbar: Story = {
             end={<LanguageCount languages={languages} hasText />}
           >
             <MenuTrigger>
-              <RichTextToolbarButton text="Normal" hasMenu />
+              <RichTextToolbarButton
+                icon="pilcrow-14"
+                aria-label="Normal text"
+                hasMenu
+              />
               <Menu selectionMode="single" selectedKeys={new Set(['normal'])}>
                 <MenuItem id="title">Title</MenuItem>
                 <MenuItem id="subtitle">Subtitle</MenuItem>
@@ -261,6 +269,26 @@ export const WithLanguageFullToolbar: Story = {
           </RichTextToolbar>
         </div>
       ))}
+    </div>
+  ),
+};
+
+// The text style menu shows the style in use: the paragraph mark for normal
+// text, the level for a title or a subtitle.
+export const TextStyleIcons: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <RichTextToolbarButton
+        icon="pilcrow-14"
+        aria-label="Normal text"
+        hasMenu
+      />
+      <RichTextToolbarButton icon="heading-1-14" aria-label="Title" hasMenu />
+      <RichTextToolbarButton
+        icon="heading-2-14"
+        aria-label="Subtitle"
+        hasMenu
+      />
     </div>
   ),
 };

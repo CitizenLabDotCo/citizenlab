@@ -89,7 +89,7 @@ const convertAlignmentToInlineStyles = (html: string): string => {
       span.replaceWith(img);
     });
 
-  // Iframes: class is directly on the element, replace with inline styles
+  // Iframes: class is directly on the element, turn it into inline styles
   div
     .querySelectorAll<HTMLIFrameElement>('[class*="ql-iframe-align-"]')
     .forEach((iframe) => {
@@ -99,7 +99,13 @@ const convertAlignmentToInlineStyles = (html: string): string => {
       if (!align) return;
 
       iframe.setAttribute('data-align', align);
-      iframe.setAttribute('style', ALIGNMENT_STYLES[align] || '');
+      // Appended after the existing declarations, so the alignment wins for
+      // the properties it sets while the resize data (aspect-ratio,
+      // --resize-width) is kept.
+      iframe.setAttribute(
+        'style',
+        `${iframe.getAttribute('style') || ''}; ${ALIGNMENT_STYLES[align]}`
+      );
       iframe.className = iframe.className
         .replace(/ql-iframe-align-(left|center|right)/, '')
         .trim();
@@ -136,7 +142,11 @@ const convertInlineStylesToAlignment = (html: string): string => {
 
       iframe.classList.add(`ql-iframe-align-${align}`);
       iframe.removeAttribute('data-align');
-      iframe.removeAttribute('style');
+      // Only drop the alignment declarations; keep the resize data.
+      iframe.style.removeProperty('display');
+      iframe.style.removeProperty('float');
+      iframe.style.removeProperty('margin');
+      if (!iframe.getAttribute('style')) iframe.removeAttribute('style');
     });
 
   return div.innerHTML;

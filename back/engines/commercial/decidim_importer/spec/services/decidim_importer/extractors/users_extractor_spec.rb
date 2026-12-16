@@ -7,10 +7,10 @@ RSpec.describe DecidimImporter::Extractors::UsersExtractor do
   let(:ref_map) { DecidimImporter::RefMap.new }
   let(:mapper) { DecidimImporter::LocaleMapper.new }
 
-  def extract(rows, extra_text_field_keys: [])
+  def extract(rows, extra_text_field_keys: [], **)
     described_class.new(
       rows, ref_map, locale_mapper: mapper, primary_locale: 'fr-FR',
-      extra_text_field_keys: extra_text_field_keys
+      extra_text_field_keys: extra_text_field_keys, **
     ).run
   end
 
@@ -48,6 +48,23 @@ RSpec.describe DecidimImporter::Extractors::UsersExtractor do
     expect(attrs['bio_multiloc']['fr-FR']).to include('Chercheuse').and include('https://marie.example.fr')
     # No password is migrated — imported accounts are passwordless until claimed.
     expect(attrs).not_to have_key('password')
+  end
+
+  describe 'the locale' do
+    where(:case_name, :platform_locales, :expected) do
+      [
+        ['is kept when the platform offers it', %w[fr-FR en], 'en'],
+        ['is the primary locale when the platform does not offer it', %w[fr-FR], 'fr-FR'],
+        ["is kept when the platform's locales are unknown", [], 'en']
+      ]
+    end
+
+    with_them do
+      it 'is resolved against the platform locales' do
+        user = extract([row('locale' => 'en')], platform_locales: platform_locales).first
+        expect(user.attributes['locale']).to eq(expected)
+      end
+    end
   end
 
   it 'strips @ from names (invalid in the User model) and falls back to Unknown if nothing remains' do

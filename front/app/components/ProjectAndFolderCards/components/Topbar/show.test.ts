@@ -1,4 +1,22 @@
-import { getShowFilters } from './show';
+import { areasData } from 'api/areas/__mocks__/useAreas';
+import { globalTopicsData } from 'api/global_topics/__mocks__/useGlobalTopics';
+
+import { getShowFilters, getShowFiltersLabel } from './show';
+
+describe('getShowFiltersLabel', () => {
+  it('shows the label if there are topics', () => {
+    expect(getShowFiltersLabel(globalTopicsData, [])).toBe(true);
+  });
+
+  it('shows the label if there are areas', () => {
+    expect(getShowFiltersLabel([], areasData)).toBe(true);
+  });
+
+  it('does not show the label if there are no topics and no areas', () => {
+    expect(getShowFiltersLabel([], [])).toBe(false);
+    expect(getShowFiltersLabel(undefined, undefined)).toBe(false);
+  });
+});
 
 describe('getShowFilters', () => {
   describe('desktop', () => {
