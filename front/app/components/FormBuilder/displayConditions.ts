@@ -197,14 +197,14 @@ export const pruneGroup = (
   fieldsById: Map<string, IFlatCustomField>
 ): Group | null => {
   const conditions = conditionsOf(group);
-  const pruned = conditions.map((condition) =>
-    pruneCondition(condition, fieldsById)
-  );
-  if (pruned.some((condition) => condition === null)) return null;
+  const pruned = conditions
+    .map((condition) => pruneCondition(condition, fieldsById))
+    .filter((condition): condition is Condition => condition !== null);
+  if (pruned.length < conditions.length) return null;
   if (pruned.every((condition, i) => condition === conditions[i])) {
     return group;
   }
-  return groupOf(matchOf(group), pruned as Condition[]);
+  return groupOf(matchOf(group), pruned);
 };
 
 // "Is answered" and "is not answered" mean the same for every type.
