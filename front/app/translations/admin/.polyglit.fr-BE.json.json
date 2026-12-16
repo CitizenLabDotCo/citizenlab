@@ -9354,6 +9354,16 @@
     "verified_at": "2026-12-16T13:04:06.028727Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsExportError": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:11:02.755553Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.Event.registrantsLoadError": {
+    "state": "verified",
+    "verified_at": "2026-12-16T13:11:02.755553Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.Event.searchRegistrants": {
     "state": "verified",
     "verified_at": "2026-12-16T13:04:06.028727Z",
