@@ -185,9 +185,36 @@ cy-GB:
       last_name: Enw olaf
       line_print_description: Lluniwch lwybr ar y map isod.
       linear_scale_print_description: Ysgrifennwch rif rhwng %{min_label} a %{max_label} yn unig
+      logic_condition_absent: Ni <strong>wnaethoch</strong> ateb Cwestiwn %{question}.
+      logic_condition_answered_option: Fe wnaethoch chi ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_condition_answered_other_than_option: Fe ateboch chi Gwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_condition_contains_all: "Fe wnaethoch chi dicio pob un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
+      logic_condition_contains_any: "Fe dicioch chi o leiaf un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
+      logic_condition_none_of: 'Fe wnaethoch chi ateb Cwestiwn %{question}, ond heb yr un o: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Roedd eich ateb i Gwestiwn %{question} yn union <strong>%{value}</strong>.
+      logic_condition_number_gt: Roedd eich ateb i Gwestiwn %{question} yn fwy na <strong>%{value}</strong>.
+      logic_condition_number_gte: Roedd eich ateb i Gwestiwn %{question} yn <strong>%{value}</strong> neu fwy.
+      logic_condition_number_lt: Roedd eich ateb i Gwestiwn %{question} yn llai na <strong>%{value}</strong>.
+      logic_condition_number_lte: Eich ateb i Gwestiwn %{question} oedd <strong>%{value}</strong> neu lai.
+      logic_condition_one_of: 'Eich ateb i Gwestiwn %{question} oedd un o: <strong>%{options}</strong>.'
+      logic_condition_present: Fe ateboch chi Gwestiwn %{question}.
+      logic_condition_statement_absent: Ni <strong>wnaethoch</strong> ateb “%{statement}” yng Nghwestiwn %{question}.
+      logic_condition_statement_answered_option: Fe ateboch chi <strong>%{option}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}.
+      logic_condition_statement_answered_other_than_option: Fe wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Fe wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Roedd eich ateb i “%{statement}” yng Nghwestiwn %{question} yn un o: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Fe ateboch chi “%{statement}” yng Nghwestiwn %{question}.
+      logic_condition_ticked_none_of: 'Fe ateboch chi Gwestiwn %{question}, ond ni dicioch chi ddim o: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Fe wnaethoch chi dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
+      logic_condition_ticked_other_than_option: Fe wnaethoch chi ateb Cwestiwn %{question}, ond <strong>ni wnaethoch chi</strong> dicio <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'Ar gyfer Cwestiwn %{question}, fe wnaethoch chi dicio rhywbeth heblaw: <strong>%{options}</strong>.'
       logic_go_to_section: Ewch i <strong>%{section}</strong> nesaf.
+      logic_if_all_apply_end: "Os yw <strong>pob un</strong> o'r rhain yn berthnasol i chi, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach:"
+      logic_if_all_apply_go_to: "Os yw <strong>pob un</strong> o'r rhain yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:"
       logic_if_answered_end: Os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_if_answered_go_to: Os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_any_apply_end: "Os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach:"
+      logic_if_any_apply_go_to: "Os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:"
       logic_if_not_answered_end: Os na wnaethoch chi ateb Cwestiwn %{question}, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
       logic_if_not_answered_go_to: Os na wnaethoch chi ateb Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_if_number_eq_end: Os oedd eich ateb i Gwestiwn %{question} yn union <strong>%{value}</strong>, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
@@ -210,12 +237,17 @@ cy-GB:
       logic_if_statement_none_of_go_to: 'Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ond heb yr un o: <strong>%{values}</strong>, ewch i <strong>%{section}</strong> nesaf.'
       logic_if_statement_present_end: Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_if_statement_present_go_to: Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_this_applies_end: 'Os yw hyn yn berthnasol i chi, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach:'
+      logic_if_this_applies_go_to: 'Os yw hyn yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:'
       logic_no_further_questions: Yn seiliedig ar eich ymatebion, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_number_first_that_applies: "Ar gyfer Cwestiwn %{question}, dilynwch y cyntaf o'r cyfarwyddiadau hyn sy'n cyfateb i'ch ateb yn unig."
+      logic_rules_first_that_applies: "Dilynwch y cyntaf yn unig o'r cyfarwyddiadau hyn sy'n berthnasol i chi."
       logic_section: Adran %{letter}
       logic_show_question_if_absent: Atebwch y cwestiwn hwn dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question}.
+      logic_show_question_if_all_apply: "Atebwch y cwestiwn hwn dim ond os yw <strong>pob un</strong> o'r rhain yn berthnasol i chi:"
       logic_show_question_if_answered_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
       logic_show_question_if_answered_other_than_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: "Atebwch y cwestiwn hwn dim ond os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi:"
       logic_show_question_if_contains_all: "Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio pob un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
       logic_show_question_if_contains_any: "Dim ond os gwnaethoch dicio o leiaf un o'r rhain ar gyfer Cwestiwn %{question} y dylech ateb y cwestiwn hwn: <strong>%{options}</strong>."
       logic_show_question_if_none_of: 'Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'
@@ -236,8 +268,10 @@ cy-GB:
       logic_show_question_if_ticked_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch dicio <strong>%{option}</strong> ar gyfer Cwestiwn %{question}.
       logic_show_question_if_ticked_other_than_option: Atebwch y cwestiwn hwn dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>na wnaethoch</strong> dicio <strong>%{option}</strong>.
       logic_show_section_if_absent: Dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question} y dylech lenwi'r adran hon.
+      logic_show_section_if_all_apply: "Llenwch yr adran hon dim ond os yw <strong>pob un</strong> o'r rhain yn berthnasol i chi:"
       logic_show_section_if_answered_option: Dim ond os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question} y dylech lenwi'r adran hon.
       logic_show_section_if_answered_other_than_option: Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: "Llenwch yr adran hon dim ond os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi:"
       logic_show_section_if_contains_all: "Llenwch yr adran hon dim ond os gwnaethoch dicio pob un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
       logic_show_section_if_contains_any: "Llenwch yr adran hon dim ond os gwnaethoch dicio o leiaf un o'r rhain ar gyfer Cwestiwn %{question}: <strong>%{options}</strong>."
       logic_show_section_if_none_of: 'Llenwch yr adran hon dim ond os gwnaethoch ateb Cwestiwn %{question}, ond heb ddim un o: <strong>%{options}</strong>.'

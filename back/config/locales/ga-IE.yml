@@ -184,9 +184,36 @@ ga-IE:
       last_name: Sloinne
       line_print_description: Tarraing bealach ar an léarscáil thíos le do thoil.
       linear_scale_print_description: Scríobh uimhir idir %{min_label} agus %{max_label} amháin le do thoil
+      logic_condition_absent: <strong>Níor</strong> fhreagair tú Ceist %{question}.
+      logic_condition_answered_option: D'fhreagair tú <strong>%{option}</strong> do Cheist %{question}.
+      logic_condition_answered_other_than_option: D'fhreagair tú Ceist %{question}, ach <strong>ní</strong> le <strong>%{option}</strong> é.
+      logic_condition_contains_all: 'Thiceáil tú iad seo go léir do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Thicáil tú ceann amháin ar a laghad díobh seo do Cheist %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: "D'fhreagair tú Ceist %{question}, ach gan aon cheann de: <strong>%{options}</strong>."
+      logic_condition_number_eq: Bhí do fhreagra ar Cheist %{question} go díreach <strong>%{value}</strong>.
+      logic_condition_number_gt: Bhí do fhreagra ar Cheist %{question} níos mó ná <strong>%{value}</strong>.
+      logic_condition_number_gte: Bhí do fhreagra ar Cheist %{question} mar <strong>%{value}</strong> nó níos mó.
+      logic_condition_number_lt: Bhí do fhreagra ar Cheist %{question} níos lú ná <strong>%{value}</strong>.
+      logic_condition_number_lte: Bhí do fhreagra ar Cheist %{question} mar <strong>%{value}</strong> nó níos lú.
+      logic_condition_one_of: 'Bhí do fhreagra ar Cheist %{question} ar cheann de na cinn seo: <strong>%{options}</strong>.'
+      logic_condition_present: D'fhreagair tú Ceist %{question}.
+      logic_condition_statement_absent: <strong>Níor</strong> fhreagair tú “%{statement}” i gCeist %{question}.
+      logic_condition_statement_answered_option: D'fhreagair tú <strong>%{option}</strong> do “%{statement}” i gCeist %{question}.
+      logic_condition_statement_answered_other_than_option: D'fhreagair tú “%{statement}” i gCeist %{question}, ach <strong>ní le</strong> <strong>%{option}</strong>.
+      logic_condition_statement_none_of: "D'fhreagair tú “%{statement}” i gCeist %{question}, ach gan aon cheann de: <strong>%{options}</strong>."
+      logic_condition_statement_one_of: 'Bhí do fhreagra ar “%{statement}” i gCeist %{question} ar cheann de na cinn seo: <strong>%{options}</strong>.'
+      logic_condition_statement_present: D'fhreagair tú “%{statement}” i gCeist %{question}.
+      logic_condition_ticked_none_of: "D'fhreagair tú Ceist %{question}, ach níor thicáil tú aon cheann de: <strong>%{options}</strong>."
+      logic_condition_ticked_option: Thiceáil tú <strong>%{option}</strong> do Cheist %{question}.
+      logic_condition_ticked_other_than_option: D'fhreagair tú Ceist %{question}, ach <strong>níor thiceáil</strong> tú <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'I gcás Cheist %{question}, thiceáil tú rud éigin seachas: <strong>%{options}</strong>.'
       logic_go_to_section: Téigh go dtí <strong>%{section}</strong> anois.
+      logic_if_all_apply_end: 'Má bhaineann <strong>gach ceann</strong> díobh seo leat, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt:'
+      logic_if_all_apply_go_to: 'Má bhaineann <strong>gach ceann</strong> díobh seo leat, téigh go dtí <strong>%{section}</strong> ina dhiaidh seo:'
       logic_if_answered_end: Má thug tú <strong>%{option}</strong> mar fhreagra ar Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_answered_go_to: Má thug tú <strong>%{option}</strong> mar fhreagra ar Cheist %{question}, téigh go dtí <strong>%{section}</strong> anois.
+      logic_if_any_apply_end: 'Má bhaineann <strong>ceann amháin ar a laghad</strong> acu seo leat, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt:'
+      logic_if_any_apply_go_to: 'Má bhaineann <strong>ceann amháin ar a laghad</strong> acu seo leat, téigh chuig <strong>%{section}</strong> ina dhiaidh seo:'
       logic_if_not_answered_end: Mura bhfreagair tú Ceist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_not_answered_go_to: Mura bhfreagair tú Ceist %{question}, téigh go dtí <strong>%{section}</strong> ina dhiaidh sin.
       logic_if_number_eq_end: Más é <strong>%{value}</strong> go díreach a bhí mar fhreagra agat ar Cheist %{question}, <strong>ní gá</strong> duit aon cheist eile a fhreagairt.
@@ -209,12 +236,17 @@ ga-IE:
       logic_if_statement_none_of_go_to: "Má d'fhreagair tú “%{statement}” i gCeist %{question}, ach gan aon cheann díobh seo a leanas: <strong>%{values}</strong>, téigh go dtí <strong>%{section}</strong> anois."
       logic_if_statement_present_end: Má d'fhreagair tú “%{statement}” i gCeist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_statement_present_go_to: Má d'fhreagair tú “%{statement}” i gCeist %{question}, téigh go dtí <strong>%{section}</strong> anois.
+      logic_if_this_applies_end: 'Má bhaineann sé seo leat, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt:'
+      logic_if_this_applies_go_to: 'Má bhaineann sé seo leat, téigh go dtí <strong>%{section}</strong> ina dhiaidh seo:'
       logic_no_further_questions: Bunaithe ar do chuid freagraí, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_number_first_that_applies: I gcás Cheist %{question}, ná lean ach an chéad cheann de na treoracha seo a thagann le do fhreagra.
+      logic_rules_first_that_applies: Ná lean ach an chéad cheann de na treoracha seo a bhaineann leat.
       logic_section: Rannán %{letter}
       logic_show_question_if_absent: Ná freagair an cheist seo ach amháin <strong>mura</strong> d'fhreagair tú Ceist %{question}.
+      logic_show_question_if_all_apply: 'Ná freagair an cheist seo ach amháin má bhaineann <strong>gach ceann</strong> acu seo leat:'
       logic_show_question_if_answered_option: Ná freagair an cheist seo ach amháin má d'fhreagair tú <strong>%{option}</strong> do Cheist %{question}.
       logic_show_question_if_answered_other_than_option: "Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> a d'fhreagair tú í."
+      logic_show_question_if_any_apply: 'Ná freagair an cheist seo ach amháin má bhaineann <strong>ceann amháin ar a laghad</strong> díobh seo leat:'
       logic_show_question_if_contains_all: 'Ná freagair an cheist seo ach amháin má thicáil tú iad seo go léir do Cheist %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Ná freagair an cheist seo ach amháin má thicáil tú ceann amháin ar a laghad díobh seo do Cheist %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: "Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}, ach nár roghnaigh tú aon cheann díobh seo: <strong>%{options}</strong>."
@@ -235,8 +267,10 @@ ga-IE:
       logic_show_question_if_ticked_option: Ná freagair an cheist seo ach amháin má thicáil tú <strong>%{option}</strong> do Cheist %{question}.
       logic_show_question_if_ticked_other_than_option: Ná freagair an cheist seo ach amháin má d'fhreagair tú Ceist %{question}, ach <strong>nár</strong> thicáil tú <strong>%{option}</strong>.
       logic_show_section_if_absent: Ná líon an chuid seo isteach ach amháin <strong>mura</strong> ndearna tú Ceist %{question} a fhreagairt.
+      logic_show_section_if_all_apply: 'Ná líon an rannán seo ach amháin má bhaineann <strong>gach ceann</strong> díobh seo leat:'
       logic_show_section_if_answered_option: Ná líon an chuid seo isteach ach amháin má d'fhreagair tú <strong>%{option}</strong> do Cheist %{question}.
       logic_show_section_if_answered_other_than_option: "Ná líon an chuid seo ach amháin má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> a d'fhreagair tú í."
+      logic_show_section_if_any_apply: 'Ná líon an rannán seo ach amháin má bhaineann <strong>ceann amháin ar a laghad</strong> acu seo leat:'
       logic_show_section_if_contains_all: 'Ná líon an chuid seo ach amháin má thicáil tú iad seo go léir do Cheist %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Ná líon an chuid seo ach amháin má thicáil tú ceann amháin ar a laghad díobh seo do Cheist %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: "Ná líon an chuid seo ach amháin má d'fhreagair tú Ceist %{question}, ach nár roghnaigh tú aon cheann díobh seo: <strong>%{options}</strong>."
