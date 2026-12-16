@@ -14,7 +14,7 @@
 #
 # Indexes
 #
-#  index_project_images_on_project_id  (project_id)
+#  index_project_images_on_project_id  (project_id) UNIQUE
 #
 # Foreign Keys
 #
