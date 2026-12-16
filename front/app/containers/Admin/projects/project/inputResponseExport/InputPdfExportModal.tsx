@@ -96,13 +96,18 @@ const InputPdfExportModal = ({
   // jobs query (fetcher does not parse the generate response's 202 body).
   const [trackedJobId, setTrackedJobId] = useState<string | null>(null);
   const [jobFailed, setJobFailed] = useState(false);
+  // Set while the tracked job's result downloads by itself, so it is not
+  // offered again as a ready export in the meantime.
+  const [isAutoDownloading, setIsAutoDownloading] = useState(false);
   // Newest job id at Generate-click time: the started job is adopted as the
   // first different id, even if it is first observed already completed.
   const awaitingJobRef = useRef<{ prevJobId: string | null } | null>(null);
 
   // A job this modal tracks downloads by itself when it completes.
   const readyJob =
-    !trackedJobId && isDownloadableResult(latestJob, authUser?.data.id)
+    !trackedJobId &&
+    !isAutoDownloading &&
+    isDownloadableResult(latestJob, authUser?.data.id)
       ? latestJob
       : undefined;
   const readyJobExpiresAt = readyJob && resultExpiresAt(readyJob);
@@ -153,13 +158,15 @@ const InputPdfExportModal = ({
     const ownerId = latestJob.relationships.owner.data?.id;
     if (!authUser || ownerId !== authUser.data.id) return;
 
+    setIsAutoDownloading(true);
     downloadInputResponsesPdfResult({
       phaseId,
       jobId: latestJob.id,
       baseFileName,
     })
       .then(onClose)
-      .catch(() => setJobFailed(true));
+      .catch(() => setJobFailed(true))
+      .finally(() => setIsAutoDownloading(false));
   }, [trackedJobId, latestJob, phaseId, baseFileName, onClose, authUser]);
 
   const handleGenerate = async ({
