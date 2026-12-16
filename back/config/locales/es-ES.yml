@@ -181,9 +181,36 @@ es-ES:
       last_name: Apellido
       line_print_description: Dibuja una ruta en el mapa de abajo.
       linear_scale_print_description: Por favor, escribe sólo un número entre %{min_label} y %{max_label}
+      logic_condition_absent: <strong>No</strong> respondiste a la pregunta %{question}.
+      logic_condition_answered_option: Respondiste <strong>%{option}</strong> en la pregunta %{question}.
+      logic_condition_answered_other_than_option: Respondiste a la pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Marcaste todas estas opciones en la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Marcaste al menos una de estas opciones en la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Respondiste a la pregunta %{question}, pero con ninguna de estas opciones: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Tu respuesta a la pregunta %{question} fue exactamente <strong>%{value}</strong>.
+      logic_condition_number_gt: Tu respuesta a la pregunta %{question} fue superior a <strong>%{value}</strong>.
+      logic_condition_number_gte: Tu respuesta a la pregunta %{question} fue <strong>%{value}</strong> o más.
+      logic_condition_number_lt: Tu respuesta a la pregunta %{question} fue menor que <strong>%{value}</strong>.
+      logic_condition_number_lte: Tu respuesta a la pregunta %{question} fue <strong>%{value}</strong> o menos.
+      logic_condition_one_of: 'Tu respuesta a la pregunta %{question} fue una de las siguientes: <strong>%{options}</strong>.'
+      logic_condition_present: Respondiste a la pregunta %{question}.
+      logic_condition_statement_absent: <strong>No</strong> respondiste a “%{statement}” en la pregunta %{question}.
+      logic_condition_statement_answered_option: Respondiste <strong>%{option}</strong> a “%{statement}” en la pregunta %{question}.
+      logic_condition_statement_answered_other_than_option: Respondiste "%{statement}" en la pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Respondiste "%{statement}" en la pregunta %{question}, pero con ninguna de estas opciones: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Tu respuesta a “%{statement}” en la pregunta %{question} fue una de las siguientes: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Respondiste “%{statement}” en la pregunta %{question}.
+      logic_condition_ticked_none_of: 'Respondiste a la pregunta %{question}, pero no marcaste ninguna de estas opciones: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Marcaste <strong>%{option}</strong> en la pregunta %{question}.
+      logic_condition_ticked_other_than_option: Respondiste a la pregunta %{question}, pero <strong>no</strong> marcaste <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'En la pregunta %{question}, marcaste algo distinto a: <strong>%{options}</strong>.'
       logic_go_to_section: Pase a la <strong>%{section}</strong> a continuación.
+      logic_if_all_apply_end: 'Si se te aplican <strong>todas</strong> estas opciones, <strong>no</strong> es necesario que respondas a más preguntas:'
+      logic_if_all_apply_go_to: 'Si se te aplican <strong>todas</strong> estas opciones, ve a <strong>%{section}</strong> a continuación:'
       logic_if_answered_end: Si ha respondido <strong>%{option}</strong> a la pregunta %{question}, <strong>no</strong> es necesario que responda a más preguntas.
       logic_if_answered_go_to: Si ha respondido <strong>%{option}</strong> a la pregunta %{question}, pase a la <strong>%{section}</strong> a continuación.
+      logic_if_any_apply_end: 'Si se te aplica <strong>al menos una</strong> de estas condiciones, <strong>no</strong> es necesario que respondas a más preguntas:'
+      logic_if_any_apply_go_to: 'Si se te aplica <strong>al menos una</strong> de estas condiciones, ve a continuación a <strong>%{section}</strong>:'
       logic_if_not_answered_end: Si no has respondido a la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_if_not_answered_go_to: Si no has respondido a la pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
       logic_if_number_eq_end: Si tu respuesta a la Pregunta %{question} fue exactamente <strong>%{value}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.
@@ -206,12 +233,17 @@ es-ES:
       logic_if_statement_none_of_go_to: 'Si has respondido “%{statement}” en la Pregunta %{question}, pero con ninguno de los siguientes valores: <strong>%{values}</strong>, ve a <strong>%{section}</strong> a continuación.'
       logic_if_statement_present_end: Si has respondido “%{statement}” en la Pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_if_statement_present_go_to: Si has respondido “%{statement}” en la Pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
+      logic_if_this_applies_end: 'Si esto se aplica a tu caso, <strong>no</strong> es necesario que respondas a más preguntas:'
+      logic_if_this_applies_go_to: 'Si esto se te aplica, ve a <strong>%{section}</strong> a continuación:'
       logic_no_further_questions: En función de sus respuestas, <strong>no</strong> es necesario que responda a más preguntas.
       logic_number_first_that_applies: Para la pregunta %{question}, sigue solo la primera de estas instrucciones que coincida con tu respuesta.
+      logic_rules_first_that_applies: Sigue solo la primera de estas instrucciones que se te aplique.
       logic_section: Sección %{letter}
       logic_show_question_if_absent: Solo responda a esta pregunta si <strong>no</strong> ha respondido a la Pregunta %{question}.
+      logic_show_question_if_all_apply: 'Responde a esta pregunta solo si se te aplican <strong>todas</strong> estas condiciones:'
       logic_show_question_if_answered_option: Solo responda a esta pregunta si ha respondido <strong>%{option}</strong> en la Pregunta %{question}.
       logic_show_question_if_answered_other_than_option: Solo responda a esta pregunta si ha respondido a la Pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Responde a esta pregunta solo si se te aplica <strong>al menos una</strong> de estas opciones:'
       logic_show_question_if_contains_all: 'Solo responda a esta pregunta si ha marcado todas estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Responde a esta pregunta solo si has marcado al menos una de estas opciones para la pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Solo responda a esta pregunta si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'
@@ -232,8 +264,10 @@ es-ES:
       logic_show_question_if_ticked_option: Solo responda a esta pregunta si ha marcado <strong>%{option}</strong> en la Pregunta %{question}.
       logic_show_question_if_ticked_other_than_option: Responde a esta pregunta solo si has respondido a la Pregunta %{question}, pero <strong>no</strong> has marcado <strong>%{option}</strong>.
       logic_show_section_if_absent: Rellena esta sección solo si <strong>no</strong> has respondido a la pregunta %{question}.
+      logic_show_section_if_all_apply: 'Rellena esta sección solo si se te aplican <strong>todas</strong> estas opciones:'
       logic_show_section_if_answered_option: Rellena esta sección solo si has respondido <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_section_if_answered_other_than_option: Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Completa esta sección solo si se te aplica <strong>al menos una</strong> de estas condiciones:'
       logic_show_section_if_contains_all: 'Solo rellene esta sección si ha marcado todas estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Solo rellene esta sección si ha marcado al menos una de estas opciones en la Pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Solo rellene esta sección si ha respondido a la Pregunta %{question}, pero con ninguna de: <strong>%{options}</strong>.'

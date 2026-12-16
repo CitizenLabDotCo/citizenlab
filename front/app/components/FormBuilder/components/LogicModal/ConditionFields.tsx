@@ -1,6 +1,7 @@
 import React from 'react';
 
 import MultiSelect from 'design-system/__pending/MultiSelect';
+import IconButton from 'design-system/IconButton';
 import { ListBoxOption } from 'design-system/ListBox';
 import NumberField from 'design-system/NumberField';
 import Select from 'design-system/Select';
@@ -26,6 +27,8 @@ import messages from './messages';
 import useLogicLabels from './useLogicLabels';
 
 type Props = {
+  // If, And or Or.
+  label: string;
   leaf: Leaf;
   // The questions the condition can use.
   sources: IFlatCustomField[];
@@ -36,6 +39,8 @@ type Props = {
   // statement of a matrix.
   leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
   onChange: (leaf: Leaf) => void;
+  // Only when the rule has other conditions.
+  onRemove?: () => void;
   questionError?: string;
   answersError?: string;
 };
@@ -43,6 +48,7 @@ type Props = {
 // "If [question] ([statement]) [operator] [answers]": the fields of one
 // condition. A condition on a matrix is on one of its statements.
 const ConditionFields = ({
+  label,
   leaf,
   sources,
   operators,
@@ -50,6 +56,7 @@ const ConditionFields = ({
   takesSeveralValues,
   leafFor,
   onChange,
+  onRemove,
   questionError,
   answersError,
 }: Props) => {
@@ -96,8 +103,12 @@ const ConditionFields = ({
   ));
 
   return (
-    <div className={styles.fieldRow}>
-      <span className={styles.rowLabel}>{formatMessage(messages.if)}</span>
+    <div
+      className={
+        onRemove ? `${styles.fieldRow} ${styles.removableRow}` : styles.fieldRow
+      }
+    >
+      <span className={styles.rowLabel}>{label}</span>
       <div className={styles.conditionFields}>
         <Select
           aria-label={formatMessage(messages.question)}
@@ -214,6 +225,14 @@ const ConditionFields = ({
           </div>
         )}
       </div>
+      {onRemove && (
+        <IconButton
+          icon="x-16"
+          aria-label={formatMessage(messages.removeCondition)}
+          onPress={onRemove}
+          data-cy="e2e-logic-remove-condition"
+        />
+      )}
     </div>
   );
 };

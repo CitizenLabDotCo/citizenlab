@@ -1,5 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 
+import type { MoveQuestion } from '../../../app/components/FormBuilder/edit/e2eMoveQuestion';
+
 import { setSurveyFields } from '../native_survey/utils';
 
 type Multiloc = Record<string, string>;
@@ -337,3 +339,38 @@ export const pickSentiment = (value: number) => {
 export const goToPreviousPage = () => {
   cy.dataCy('e2e-previous-page').click();
 };
+
+// Moves a question to the end of another page of the builder, as a drop
+// would. Mouse drags between pages are unreliable in Cypress, so this goes
+// through the builder's e2e hook (app/components/FormBuilder/edit/e2eMoveQuestion.ts).
+export const moveQuestionToPage = (
+  survey: LogicSurvey,
+  question: string,
+  pageTitle: string
+) => {
+  const questionId = fieldByTitle(survey.fields, question).id;
+  const page = fieldByTitle(survey.fields, pageTitle);
+  cy.window()
+    .its('__formBuilderMoveQuestion')
+    .should('be.a', 'function')
+    .then((move) => (move as unknown as MoveQuestion)(questionId, page.id));
+  cy.get(`[data-cy="e2e-page-drop-${page.attributes.key || page.id}"]`)
+    .find(`[data-rfd-draggable-id="${questionId}"]`)
+    .should('exist');
+};
+
+export const saveSurveyBuilder = (survey: LogicSurvey) => {
+  cy.intercept(
+    'PATCH',
+    `/web_api/v1/phases/${survey.phaseId}/custom_fields/update_all`
+  ).as('saveFields');
+  cy.get('form').submit();
+  cy.wait('@saveFields').its('response.statusCode').should('eq', 200);
+};
+
+// The survey's fields as saved now.
+export const savedFields = (survey: LogicSurvey) =>
+  adminRequest<CustomFieldsResponse>({
+    method: 'GET',
+    url: `web_api/v1/phases/${survey.phaseId}/custom_fields`,
+  }).then((response) => response.body);

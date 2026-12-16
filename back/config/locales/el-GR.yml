@@ -181,9 +181,36 @@ el-GR:
       last_name: Επώνυμο
       line_print_description: Παρακαλούμε σχεδιάστε μια διαδρομή στον παρακάτω χάρτη.
       linear_scale_print_description: Παρακαλώ γράψτε έναν αριθμό μεταξύ %{min_label} και %{max_label} μόνο
+      logic_condition_absent: <strong>Δεν</strong> απαντήσατε στην Ερώτηση %{question}.
+      logic_condition_answered_option: Απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}.
+      logic_condition_answered_other_than_option: Απαντήσατε στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Επιλέξατε όλα τα παρακάτω στην Ερώτηση %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Επιλέξατε τουλάχιστον ένα από αυτά για την Ερώτηση %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Απαντήσατε στην Ερώτηση %{question}, αλλά με κανένα από τα εξής: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Η απάντησή σας στην Ερώτηση %{question} ήταν ακριβώς <strong>%{value}</strong>.
+      logic_condition_number_gt: Η απάντησή σας στην Ερώτηση %{question} ήταν μεγαλύτερη από <strong>%{value}</strong>.
+      logic_condition_number_gte: Η απάντησή σας στην Ερώτηση %{question} ήταν <strong>%{value}</strong> ή περισσότερο.
+      logic_condition_number_lt: Η απάντησή σας στην Ερώτηση %{question} ήταν μικρότερη από <strong>%{value}</strong>.
+      logic_condition_number_lte: Η απάντησή σας στην Ερώτηση %{question} ήταν <strong>%{value}</strong> ή λιγότερο.
+      logic_condition_one_of: 'Η απάντησή σας στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{options}</strong>.'
+      logic_condition_present: Απαντήσατε στην Ερώτηση %{question}.
+      logic_condition_statement_absent: <strong>Δεν</strong> απαντήσατε στο «%{statement}» στην Ερώτηση %{question}.
+      logic_condition_statement_answered_option: Απαντήσατε <strong>%{option}</strong> για το «%{statement}» στην Ερώτηση %{question}.
+      logic_condition_statement_answered_other_than_option: Απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με κανένα από τα εξής: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Η απάντησή σας στο «%{statement}» στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Απαντήσατε «%{statement}» στην Ερώτηση %{question}.
+      logic_condition_ticked_none_of: 'Απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα εξής: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Επιλέξατε <strong>%{option}</strong> στην Ερώτηση %{question}.
+      logic_condition_ticked_other_than_option: Απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'Για την Ερώτηση %{question}, επιλέξατε κάτι διαφορετικό από: <strong>%{options}</strong>.'
       logic_go_to_section: Μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
+      logic_if_all_apply_end: 'Εάν ισχύουν για εσάς <strong>όλα</strong> τα παρακάτω, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις:'
+      logic_if_all_apply_go_to: 'Εάν ισχύουν για εσάς <strong>όλα</strong> τα παρακάτω, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>:'
       logic_if_answered_end: Αν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_answered_go_to: Αν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
+      logic_if_any_apply_end: 'Εάν ισχύει για εσάς <strong>τουλάχιστον ένα</strong> από αυτά, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις:'
+      logic_if_any_apply_go_to: 'Εάν ισχύει για εσάς <strong>τουλάχιστον ένα</strong> από αυτά, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>:'
       logic_if_not_answered_end: Αν δεν απαντήσατε στην Ερώτηση %{question}, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_not_answered_go_to: Αν δεν απαντήσατε στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
       logic_if_number_eq_end: Εάν η απάντησή σας στην Ερώτηση %{question} ήταν ακριβώς <strong>%{value}</strong>, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.
@@ -206,12 +233,17 @@ el-GR:
       logic_if_statement_none_of_go_to: 'Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής τιμές: <strong>%{values}</strong>, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.'
       logic_if_statement_present_end: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_statement_present_go_to: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
+      logic_if_this_applies_end: 'Εάν αυτό ισχύει για εσάς, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις:'
+      logic_if_this_applies_go_to: 'Εάν αυτό ισχύει για εσάς, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>:'
       logic_no_further_questions: Με βάση τις απαντήσεις σας, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_number_first_that_applies: Για την Ερώτηση %{question}, ακολουθήστε μόνο την πρώτη από αυτές τις οδηγίες που αντιστοιχεί στην απάντησή σας.
+      logic_rules_first_that_applies: Ακολουθήστε μόνο την πρώτη από αυτές τις οδηγίες που ισχύει για εσάς.
       logic_section: Ενότητα %{letter}
       logic_show_question_if_absent: Απαντήστε σε αυτή την ερώτηση μόνο εάν <strong>δεν</strong> απαντήσατε στην Ερώτηση %{question}.
+      logic_show_question_if_all_apply: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν ισχύουν για εσάς <strong>όλα</strong> τα παρακάτω:'
       logic_show_question_if_answered_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_question_if_answered_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Απαντήστε σε αυτήν την ερώτηση μόνο εάν ισχύει για εσάς <strong>τουλάχιστον ένα</strong> από τα παρακάτω:'
       logic_show_question_if_contains_all: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν επιλέξατε όλα τα παρακάτω για την Ερώτηση %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Απαντήστε σε αυτήν την ερώτηση μόνο εάν επιλέξατε τουλάχιστον ένα από αυτά για την Ερώτηση %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά με κανένα από τα: <strong>%{options}</strong>.'
@@ -232,8 +264,10 @@ el-GR:
       logic_show_question_if_ticked_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_question_if_ticked_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
       logic_show_section_if_absent: Συμπληρώστε αυτήν την ενότητα μόνο εάν <strong>δεν</strong> απαντήσατε στην Ερώτηση %{question}.
+      logic_show_section_if_all_apply: 'Συμπληρώστε αυτήν την ενότητα μόνο εάν ισχύουν για εσάς <strong>όλα</strong> τα παρακάτω:'
       logic_show_section_if_answered_option: Συμπληρώστε αυτήν την ενότητα μόνο εάν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}.
       logic_show_section_if_answered_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>όχι</strong> με <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Συμπληρώστε αυτή την ενότητα μόνο εάν ισχύει για εσάς <strong>τουλάχιστον ένα</strong> από αυτά:'
       logic_show_section_if_contains_all: 'Συμπληρώστε αυτή την ενότητα μόνο εάν επιλέξατε όλα τα παρακάτω για την Ερώτηση %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Συμπληρώστε αυτή την ενότητα μόνο εάν επιλέξατε τουλάχιστον ένα από αυτά για την Ερώτηση %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο εάν απαντήσατε στην Ερώτηση %{question}, αλλά με κανένα από τα: <strong>%{options}</strong>.'

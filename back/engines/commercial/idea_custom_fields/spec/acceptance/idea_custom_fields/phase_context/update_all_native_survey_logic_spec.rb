@@ -693,13 +693,22 @@ resource 'Idea Custom Fields' do
     context 'with logic the form builder cannot show' do
       let(:cat_jump) { jump(select_field, :one_of, [cat.id], goto: page3) }
 
-      example '[error] Rejects a group of conditions and persists nothing', document: false do
-        group = { 'when' => { 'any' => [cat_jump['when'], jump(select_field, :absent, goto: page3)['when']] }, 'goto' => page3.id }
+      example '[error] Rejects a group with a condition the builder cannot show', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        group = { 'when' => { 'any' => [cat_jump['when'], jump(select_field, :one_of, [cat.id, dog.id], goto: page3)['when']] }, 'goto' => page3.id }
         do_request form_params(page1 => { logic: { jumps: [group] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_condition', path: 'jumps.0.when' }] })
+        expect(logic_errors).to eq({ '0': [{ error: 'unsupported_value', path: 'jumps.0.when.any.1', value: [cat.id, dog.id] }] })
         expect(page1.reload.logic).to eq({})
+      end
+
+      example '[error] Rejects a group of more than 20 conditions', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request form_params(page3 => { logic: { display: { 'all' => Array.new(21) { cat_jump['when'] } } } })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '4': [{ error: 'too_many_conditions', path: 'display', value: 21 }] })
       end
 
       example '[error] Rejects a negated condition', document: false do
@@ -718,7 +727,7 @@ resource 'Idea Custom Fields' do
         assert_status 422
         expect(logic_errors).to eq({
           '3': [{ error: 'unsupported_condition', path: 'display' }],
-          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
+          '4': [{ error: 'unsupported_condition', path: 'display.any.1' }]
         })
         expect(logic_rows(custom_form)).to be_empty
       end
@@ -755,6 +764,28 @@ resource 'Idea Custom Fields' do
         assert_status 200
         expect(page1.reload.logic).to eq({ 'jumps' => jumps })
         expect(page2.reload.logic).to eq({ 'jumps' => [jump(scale_field, :none_of, [1, 2], goto: page3)] })
+      end
+
+      example 'Stores all or any of several conditions', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [
+          { 'when' => { 'all' => [cat_jump['when'], jump(select_field, :present, goto: page3)['when']] }, 'goto' => page3.id },
+          { 'when' => { 'any' => [jump(select_field, :absent, goto: 'end')['when'], cat_jump['when']] }, 'goto' => 'end' }
+        ]
+        display = { 'any' => [{ 'field' => select_field.id, 'op' => 'one_of', 'value' => [dog.id] }, { 'field' => scale_field.id, 'op' => 'absent' }] }
+        do_request form_params(page1 => { logic: { jumps: } }, page3 => { logic: { display: } })
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({ 'jumps' => jumps })
+        expect(page3.reload.logic).to eq({ 'display' => display })
+      end
+
+      example 'Drops a jump on several conditions without advanced survey logic', document: false do
+        group = { 'when' => { 'all' => [cat_jump['when'], jump(select_field, :present, goto: page3)['when']] }, 'goto' => page3.id }
+        do_request form_params(page1 => { logic: { jumps: [group, cat_jump] } })
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({ 'jumps' => [cat_jump] })
       end
     end
 

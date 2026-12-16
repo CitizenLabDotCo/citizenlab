@@ -131,11 +131,10 @@ const FormFields = ({
               <Drop
                 id={grouping.id}
                 type={fieldAreaDNDType}
-                data-cy={
-                  grouping.groupElement.key
-                    ? `e2e-page-drop-${grouping.groupElement.key}`
-                    : undefined
-                }
+                // Pages made in the builder have no key, only an id.
+                data-cy={`e2e-page-drop-${
+                  grouping.groupElement.key || grouping.id
+                }`}
               >
                 <Box height="100%">
                   {grouping.questions.length === 0 ? (

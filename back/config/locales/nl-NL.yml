@@ -181,9 +181,36 @@ nl-NL:
       last_name: Achternaam
       line_print_description: Teken een route op de kaart hieronder.
       linear_scale_print_description: Schrijf alleen een getal tussen %{min_label} en %{max_label}
+      logic_condition_absent: Je hebt vraag %{question} <strong>niet</strong> beantwoord.
+      logic_condition_answered_option: Je hebt <strong>%{option}</strong> geantwoord op Vraag %{question}.
+      logic_condition_answered_other_than_option: Je hebt vraag %{question} beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Je hebt al deze opties aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'Je hebt minstens één van deze aangevinkt voor vraag %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Je hebt Vraag %{question} beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Je antwoord op vraag %{question} was precies <strong>%{value}</strong>.
+      logic_condition_number_gt: Je antwoord op Vraag %{question} was meer dan <strong>%{value}</strong>.
+      logic_condition_number_gte: Je antwoord op vraag %{question} was <strong>%{value}</strong> of meer.
+      logic_condition_number_lt: Je antwoord op vraag %{question} was minder dan <strong>%{value}</strong>.
+      logic_condition_number_lte: Je antwoord op vraag %{question} was <strong>%{value}</strong> of minder.
+      logic_condition_one_of: 'Je antwoord op vraag %{question} was een van: <strong>%{options}</strong>.'
+      logic_condition_present: Je hebt vraag %{question} beantwoord.
+      logic_condition_statement_absent: Je hebt “%{statement}” <strong>niet</strong> beantwoord in vraag %{question}.
+      logic_condition_statement_answered_option: Je hebt <strong>%{option}</strong> geantwoord op “%{statement}” in vraag %{question}.
+      logic_condition_statement_answered_other_than_option: Je hebt “%{statement}” geantwoord bij Vraag %{question}, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Je hebt “%{statement}” geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Je antwoord op “%{statement}” in vraag %{question} was een van: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Je hebt “%{statement}” beantwoord in vraag %{question}.
+      logic_condition_ticked_none_of: 'Je hebt vraag %{question} beantwoord, maar geen van deze aangevinkt: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Je hebt <strong>%{option}</strong> aangevinkt bij Vraag %{question}.
+      logic_condition_ticked_other_than_option: Je hebt Vraag %{question} beantwoord, maar <strong>niet</strong> <strong>%{option}</strong> aangevinkt.
+      logic_condition_ticked_something_other_than: 'Bij Vraag %{question} heb je iets anders aangevinkt dan: <strong>%{options}</strong>.'
       logic_go_to_section: Ga vervolgens naar <strong>%{section}</strong>.
+      logic_if_all_apply_end: 'Als <strong>al</strong> deze op jou van toepassing zijn, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden:'
+      logic_if_all_apply_go_to: 'Als <strong>al</strong> deze op jou van toepassing zijn, ga dan vervolgens naar <strong>%{section}</strong>:'
       logic_if_answered_end: Als u <strong>%{option}</strong> heeft geantwoord bij vraag %{question}, hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_answered_go_to: Als u <strong>%{option}</strong> heeft geantwoord bij vraag %{question}, ga dan naar <strong>%{section}</strong>.
+      logic_if_any_apply_end: 'Als <strong>ten minste één</strong> van deze punten op jou van toepassing is, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden:'
+      logic_if_any_apply_go_to: 'Als <strong>ten minste één</strong> van deze punten op jou van toepassing is, ga dan nu naar <strong>%{section}</strong>:'
       logic_if_not_answered_end: Als u vraag %{question} niet heeft beantwoord, hoeft u <strong>geen</strong> verdere vragen te beantwoorden.
       logic_if_not_answered_go_to: Als u vraag %{question} niet heeft beantwoord, ga dan vervolgens naar <strong>%{section}</strong>.
       logic_if_number_eq_end: Als je antwoord op vraag %{question} precies <strong>%{value}</strong> was, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
@@ -206,12 +233,17 @@ nl-NL:
       logic_if_statement_none_of_go_to: 'Als je “%{statement}” hebt geantwoord bij Vraag %{question}, maar met geen van de volgende: <strong>%{values}</strong>, ga dan door naar <strong>%{section}</strong>.'
       logic_if_statement_present_end: Als je “%{statement}” hebt geantwoord bij Vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_statement_present_go_to: Als je “%{statement}” hebt geantwoord bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
+      logic_if_this_applies_end: 'Als dit op jou van toepassing is, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden:'
+      logic_if_this_applies_go_to: 'Als dit op jou van toepassing is, ga dan vervolgens naar <strong>%{section}</strong>:'
       logic_no_further_questions: Op basis van uw antwoorden hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_number_first_that_applies: Volg voor Vraag %{question} alleen de eerste van deze instructies die overeenkomt met je antwoord.
+      logic_rules_first_that_applies: Volg alleen de eerste van deze instructies die op jou van toepassing is.
       logic_section: Sectie %{letter}
       logic_show_question_if_absent: Beantwoord deze vraag alleen als je Vraag %{question} <strong>niet</strong> hebt beantwoord.
+      logic_show_question_if_all_apply: 'Beantwoord deze vraag alleen als <strong>al</strong> deze punten op jou van toepassing zijn:'
       logic_show_question_if_answered_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt geantwoord op Vraag %{question}.
       logic_show_question_if_answered_other_than_option: Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Beantwoord deze vraag alleen als <strong>minstens één</strong> van deze op jou van toepassing is:'
       logic_show_question_if_contains_all: 'Beantwoord deze vraag alleen als je al deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Beantwoord deze vraag alleen als je ten minste één van deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Beantwoord deze vraag alleen als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'
@@ -232,8 +264,10 @@ nl-NL:
       logic_show_question_if_ticked_option: Beantwoord deze vraag alleen als je <strong>%{option}</strong> hebt aangevinkt bij Vraag %{question}.
       logic_show_question_if_ticked_other_than_option: Beantwoord deze vraag alleen als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt.
       logic_show_section_if_absent: Vul dit gedeelte alleen in als je Vraag %{question} <strong>niet</strong> hebt beantwoord.
+      logic_show_section_if_all_apply: 'Vul dit gedeelte alleen in als <strong>al</strong> deze op jou van toepassing zijn:'
       logic_show_section_if_answered_option: Vul dit gedeelte alleen in als je <strong>%{option}</strong> hebt geantwoord bij Vraag %{question}.
       logic_show_section_if_answered_other_than_option: Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Vul dit onderdeel alleen in als <strong>ten minste één</strong> van deze punten op jou van toepassing is:'
       logic_show_section_if_contains_all: 'Vul dit gedeelte alleen in als je al deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Vul dit gedeelte alleen in als je ten minste één van deze opties hebt aangevinkt bij Vraag %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Vul dit gedeelte alleen in als je Vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>.'

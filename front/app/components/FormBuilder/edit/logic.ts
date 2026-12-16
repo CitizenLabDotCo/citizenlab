@@ -2,7 +2,7 @@ import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
 import { pruneCondition } from 'components/FormBuilder/displayConditions';
 
-import { isLeaf } from 'utils/formLogic/conditions';
+import { isLeaf, leaves, usesOnly } from 'utils/formLogic/conditions';
 import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
@@ -184,12 +184,34 @@ const withJumps = (logic: LogicType, jumps: Jump[]): LogicType => {
   return jumps.length > 0 ? { ...rest, jumps } : rest;
 };
 
+const usesQuestionsOffPage = (
+  fields: IFlatCustomField[],
+  pageId: string,
+  jump: Jump
+) => {
+  const questionIds = new Set(leaves(jump.when).map(({ field }) => field));
+  return (
+    questionIds.size > 1 &&
+    [...questionIds].some((id) => pageOf(fields, id)?.id !== pageId)
+  );
+};
+
+// A respondent can't leave a page without answering its required questions.
+const needsNoAnswerToRequired = (
+  fieldsById: Map<string, IFlatCustomField>,
+  jump: Jump
+) =>
+  leaves(jump.when).some(
+    ({ field, op }) => op === 'absent' && !!fieldsById.get(field)?.required
+  );
+
 // Drops what the pages' jumps use that is no longer in the form, as saving
 // does (FormLogic::Pruner): a jump on a deleted question or statement goes, a
-// deleted answer leaves its list. Saving also drops a jump on a question on
-// another page, and a "no answer" jump on a required question. The builder
-// keeps those until saving: saving first moves a moved question's jumps to its
-// new page, and the admin may make the question optional again.
+// deleted answer leaves its list, and a "no answer" jump on a required
+// question goes. Saving also drops a jump on a question on another page. The
+// builder keeps that one until saving, because saving first moves a moved
+// question's jumps to its new page. A jump on several questions that are no
+// longer all on its page can't move, so it goes right away.
 // Returns the same array when nothing changed.
 export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
   const fieldsById = new Map(fields.map((field) => [field.id, field]));
@@ -198,6 +220,8 @@ export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
     if (!isPage(field) || jumps.length === 0) return field;
 
     const pruned = jumps.flatMap((jump): Jump[] => {
+      if (usesQuestionsOffPage(fields, field.id, jump)) return [];
+      if (needsNoAnswerToRequired(fieldsById, jump)) return [];
       const when = pruneCondition(jump.when, fieldsById);
       if (when === null) return [];
       return [when === jump.when ? jump : { ...jump, when }];
@@ -282,7 +306,8 @@ export const followNewQuestionId = (
 };
 
 // Moves the question's jumps to its page, after the page's own, in the order
-// they had. Number rules can overlap, so their order decides which one wins.
+// they had. Number rules, and rules on several conditions, can overlap, so
+// their order decides which one wins.
 const moveJumpsInOrder = (
   fields: IFlatCustomField[],
   questionId: string,
@@ -291,7 +316,7 @@ const moveJumpsInOrder = (
   const moved = fields
     .filter((field) => isPage(field) && field.id !== page.id)
     .flatMap((field) =>
-      pageJumps(field).filter((jump) => isLeafOn(jump, questionId))
+      pageJumps(field).filter((jump) => usesOnly(jump.when, questionId))
     );
   return fields.map((field) => {
     if (!isPage(field)) return field;
@@ -302,7 +327,7 @@ const moveJumpsInOrder = (
       };
     }
     const jumps = pageJumps(field);
-    const kept = jumps.filter((jump) => !isLeafOn(jump, questionId));
+    const kept = jumps.filter((jump) => !usesOnly(jump.when, questionId));
     return kept.length === jumps.length
       ? field
       : { ...field, logic: withJumps(field.logic, kept) };
@@ -316,14 +341,17 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
     .reduce((result, question) => {
       const page = pageOf(result, question.id);
       if (!page) return result;
-      if (['number', 'matrix_linear_scale'].includes(question.input_type)) {
-        const misplaced = result.some(
-          (field) =>
-            isPage(field) &&
-            field.id !== page.id &&
-            pageJumps(field).some((jump) => isLeafOn(jump, question.id))
-        );
-        return misplaced ? moveJumpsInOrder(result, question.id, page) : result;
+      const misplacedJumps = result
+        .filter((field) => isPage(field) && field.id !== page.id)
+        .flatMap(pageJumps)
+        .filter((jump) => usesOnly(jump.when, question.id));
+      if (
+        ['number', 'matrix_linear_scale'].includes(question.input_type) ||
+        misplacedJumps.some((jump) => !isLeaf(jump.when))
+      ) {
+        return misplacedJumps.length > 0
+          ? moveJumpsInOrder(result, question.id, page)
+          : result;
       }
       const misplaced = result.some(
         (field) =>

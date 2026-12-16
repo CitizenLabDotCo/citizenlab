@@ -352,13 +352,13 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       result = save([
         params(page1), select_params, params(scale).merge(maximum: 5),
         params(text, { display: { field: scale.id, op: 'gte', value: 3 } }),
-        params(page2, { display: { field: scale.id, op: 'eq', value: 3 } }),
+        params(page2, { display: { all: [{ field: scale.id, op: 'present' }, { field: scale.id, op: 'eq', value: 3 }] } }),
         params(end_page)
       ])
 
       expect(result.errors).to include(
         '3' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'gte' }] },
-        '4' => { logic: [{ error: :unsupported_operator, path: 'display', value: 'eq' }] }
+        '4' => { logic: [{ error: :unsupported_operator, path: 'display.all.1', value: 'eq' }] }
       )
       expect(logic_rows(custom_form)).to be_empty
     end
@@ -366,13 +366,13 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     it 'refuses display conditions the builder cannot show, and saves nothing' do
       result = save([
         params(page1), select_params,
-        params(text, { display: { any: [{ field: select.id, op: 'present' }, { field: select.id, op: 'absent' }] } }),
+        params(text, { display: { any: [{ field: select.id, op: 'present' }, { field: select.id, op: 'contains_all', value: [select.options.first.id] }] } }),
         params(page2, { display: { field: select.id, op: 'contains_other_than', value: [select.options.first.id] } }),
         params(end_page)
       ])
 
       expect(result.errors).to include(
-        '2' => { logic: [{ error: :unsupported_condition, path: 'display' }] },
+        '2' => { logic: [{ error: :operator_not_supported, path: 'display.any.1', value: 'contains_all' }] },
         '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
       )
       expect(logic_rows(custom_form)).to be_empty
