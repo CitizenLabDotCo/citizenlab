@@ -367,6 +367,39 @@ describe('tidyLogic', () => {
     });
   });
 
+  it('moves a rule on several conditions of a question that moved, with its other rules in order', () => {
+    const either: Jump = {
+      when: {
+        any: [
+          { field: 'q1', op: 'one_of', value: ['q1-a'] },
+          { field: 'q1', op: 'absent' },
+        ],
+      },
+      goto: 'p3',
+    };
+    const answered: Jump = {
+      when: { field: 'q1', op: 'present' },
+      goto: 'end',
+    };
+    const both: Jump = {
+      when: {
+        all: [
+          { field: 'q1', op: 'present' },
+          { field: 'scale', op: 'present' },
+        ],
+      },
+      goto: 'p3',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({
+      jumps: [either, answered, both],
+    });
+
+    const result = tidyLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({ jumps: [both] });
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [either, answered] });
+  });
+
   it('moves the rules of a matrix that moved with their statements, in their order', () => {
     const safety: Jump = {
       when: { field: 'matrix', statement: 'safety', op: 'eq', value: 1 },

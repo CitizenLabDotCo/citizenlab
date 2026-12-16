@@ -8,10 +8,14 @@ import {
   leafStatement,
   sourceValues,
 } from 'components/FormBuilder/displayConditions';
+import {
+  ruleConditions,
+  ruleMatch,
+} from 'components/FormBuilder/edit/conditionGroups';
 import { leafValues } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Leaf, Operator } from 'utils/formLogic/types';
+import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
 import { getFieldNumbers } from '../utils';
 
@@ -82,6 +86,25 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
       : formatMessage(messages.summaryWithoutAnswers, { question, operator });
   };
 
+  // A rule's first condition, and how many more it has.
+  const ruleSummary = (
+    condition: Condition,
+    sources: IFlatCustomField[],
+    operatorLabel: (op: Operator, source: IFlatCustomField) => string
+  ) => {
+    const conditions = ruleConditions(condition);
+    const first = conditions?.at(0);
+    if (!conditions || !first) return undefined;
+    const summary = conditionSummary(first, sources, operatorLabel);
+    if (!summary || conditions.length === 1) return summary;
+    return formatMessage(
+      ruleMatch(condition) === 'all'
+        ? messages.summaryAndMore
+        : messages.summaryOrMore,
+      { condition: summary, count: conditions.length - 1 }
+    );
+  };
+
   // The label of a comparison on a number question, the same in jumps and
   // display conditions.
   const comparisonLabel = (op: Operator) => {
@@ -101,7 +124,7 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
     }
   };
 
-  return { pageLabel, conditionSummary, comparisonLabel, answerLabel };
+  return { pageLabel, ruleSummary, comparisonLabel, answerLabel };
 };
 
 export default useLogicLabels;

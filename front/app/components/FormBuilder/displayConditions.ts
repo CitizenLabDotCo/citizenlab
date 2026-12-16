@@ -11,18 +11,18 @@ import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearSc
 import { leaves } from 'utils/formLogic/conditions';
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 
-// A display condition shows a question or page only for some answers to an
-// earlier question. It's stored in the engine's format (see
+// A display condition shows a question or page only for some answers to
+// earlier questions. It's stored in the engine's format (see
 // back/lib/form_logic/README.md), with option ids.
 //
 // The engine's format is a tree: groups (`all`, `any`, `not`) hold other
 // conditions, and the ends of the tree are leaves, each a single condition on
 // one question ({ field, op, value }; on a matrix, also the `statement` whose
-// answer it checks). The builder only creates a single leaf,
-// and saving only accepts that, so a display condition is always one leaf for
-// now. The tree handling (`leaves`, `pruneCondition`) follows the engine
-// so it keeps working if groups are supported later; supporting them means
-// changing the builder and what saving accepts in the same change.
+// answer it checks). The builder creates a single leaf, or one `all` or `any`
+// group of leaves (edit/conditionGroups.ts), and saving only accepts those.
+// The tree handling (`leaves`, `pruneCondition`) follows the engine; `not` and
+// a group in a group would mean changing the builder and what saving accepts
+// in the same change.
 
 // Every operator the engine can evaluate for a question type, which is more
 // than the builder offers (see DISPLAY_OPERATORS).
@@ -190,24 +190,32 @@ export const displayConditionError = (
   if (!display) return undefined;
 
   const sources = displaySources(field, fields);
-  const conditionLeaves = leaves(display);
-  const sourceError = conditionLeaves.some((leaf) => {
-    const source = sources.find(({ id }) => id === leaf.field);
-    return (
-      !source ||
-      !logicOperators(source.input_type).includes(leaf.op) ||
-      (isMatrix(source) && !leafStatement(leaf, source))
-    );
-  });
-  if (sourceError) return 'source';
+  const errors = leaves(display).map((leaf) => displayLeafError(leaf, sources));
+  if (errors.includes('source')) return 'source';
+  return errors.includes('answers') ? 'answers' : undefined;
+};
 
-  const answersMissing = conditionLeaves.some((leaf) => {
-    if (!takesValues(leaf.op)) return false;
-    const source = sources.find(({ id }) => id === leaf.field);
-    if (source && isNumberQuestion(source)) return !isNumber(leaf.value);
-    return !Array.isArray(leaf.value) || leaf.value.length === 0;
-  });
-  return answersMissing ? 'answers' : undefined;
+// What is wrong with one condition of a display condition, given the
+// questions it can use.
+export const displayLeafError = (
+  leaf: Leaf,
+  sources: IFlatCustomField[]
+): DisplayConditionError | undefined => {
+  const source = sources.find(({ id }) => id === leaf.field);
+  if (
+    !source ||
+    !logicOperators(source.input_type).includes(leaf.op) ||
+    (isMatrix(source) && !leafStatement(leaf, source))
+  ) {
+    return 'source';
+  }
+  if (!takesValues(leaf.op)) return undefined;
+  if (isNumberQuestion(source)) {
+    return isNumber(leaf.value) ? undefined : 'answers';
+  }
+  return Array.isArray(leaf.value) && leaf.value.length > 0
+    ? undefined
+    : 'answers';
 };
 
 const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];

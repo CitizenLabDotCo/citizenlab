@@ -6,6 +6,8 @@ module BulkImportIdeas::Exporters
     NUMBER_JUMP_OPERATORS = %w[eq gt gte lt lte present absent].freeze
     # The jump conditions the form builder offers on a matrix statement, each printed as a line.
     STATEMENT_JUMP_OPERATORS = %w[eq none_of present absent].freeze
+    # The conditions the form builder offers, on any question, in a rule with several conditions.
+    CONDITION_OPERATORS = %w[one_of none_of eq contains_any contains_all contains_other_than present absent].freeze
 
     def initialize(printable_fields, all_fields, locale)
       @printable_fields = printable_fields
@@ -52,7 +54,7 @@ module BulkImportIdeas::Exporters
     end
 
     # Attach the display condition of each question and page, printed under its title. Only the
-    # conditions the form builder can make are printed: one condition on one earlier question.
+    # conditions the form builder can make are printed.
     def attach_display_instructions(fields)
       fields.each do |field|
         instruction = display_instruction(field, fields)
@@ -83,7 +85,11 @@ module BulkImportIdeas::Exporters
       return if page.nil?
 
       # The page default goes last: respondents follow it only when no question rule applies.
-      lines = page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+      lines = if page.jumps.any? { |jump| group?(jump['when']) }
+        rule_logic_instructions(page, field_hashes)
+      else
+        page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+      end
       lines << page_logic_instruction(page.next_target) if page.next_target
       lines.compact.join('<br>').presence
     end
@@ -115,6 +121,85 @@ module BulkImportIdeas::Exporters
         jump = @walker.matching_jump(jumps, answers)
         jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
       end
+    end
+
+    # The answers to several questions can't be listed, so on a page with a rule on several
+    # conditions, each rule gets its lines, in the order respondents follow them.
+    def rule_logic_instructions(page, field_hashes)
+      rules = page.jumps.filter_map { |jump| rule_logic_instruction(jump, field_hashes) }
+      return rules if rules.size < 2
+
+      ["<em>#{logic_t('logic_rules_first_that_applies')}</em>", *rules]
+    end
+
+    def rule_logic_instruction(jump, field_hashes)
+      condition = jump['when']
+      match = group?(condition) ? group_key(condition) : nil
+      conditions = condition_lines(match ? condition[match] : [condition], field_hashes)
+      return unless conditions
+
+      lead = { 'all' => 'if_all_apply', 'any' => 'if_any_apply', nil => 'if_this_applies' }.fetch(match)
+      return [logic_line("logic_#{lead}_end"), *conditions].join('<br>') if end_page?(jump['goto'])
+
+      label = @section_labels[jump['goto']]
+      label && [logic_line("logic_#{lead}_go_to", section: label), *conditions].join('<br>')
+    end
+
+    # One line per condition, or nil when one of them can't be printed.
+    def condition_lines(leaves, field_hashes)
+      lines = leaves.map { |leaf| condition_sentence(leaf, field_hashes) }
+      lines.map { |line| "&bull; <em>#{line}</em>" } if lines.any? && lines.all?
+    end
+
+    def condition_sentence(leaf, field_hashes)
+      return unless leaf.is_a?(Hash)
+
+      source = @questions[leaf['field']]
+      question_num = field_hashes.find { |f| f[:id] == leaf['field'] }&.dig(:question_number_int)
+      operator = leaf['op']
+      return unless source && question_num
+      return statement_condition_sentence(source, leaf, question_num) if leaf.key?('statement')
+      return logic_t("logic_condition_number_#{operator}", question: question_num, value: number_label(leaf['value'])) if FormLogic::Conditions.number_comparison?(operator, source.input_type)
+      return unless CONDITION_OPERATORS.include?(operator)
+      return logic_t("logic_condition_#{operator}", question: question_num) if %w[present absent].include?(operator)
+
+      labels = Array(leaf['value']).map { |value| value_label(source, value) }
+      return if labels.empty? || labels.any?(&:nil?)
+
+      logic_t("logic_condition_#{condition_variant(operator, labels.size, source)}", question: question_num, option: labels.first, options: labels.join(', '))
+    end
+
+    # A display condition's message, also for the operators only jumps use: `eq` on one scale
+    # value and `contains_other_than` on an older multiselect.
+    def condition_variant(operator, count, source)
+      return 'ticked_something_other_than' if operator == 'contains_other_than'
+
+      display_variant(operator == 'eq' ? 'one_of' : operator, count, source)
+    end
+
+    def statement_condition_sentence(source, leaf, question_num)
+      statement = statement_title(source, leaf['statement'])
+      operator = leaf['op']
+      return unless statement && STATEMENT_JUMP_OPERATORS.union(%w[one_of]).include?(operator)
+      return logic_t("logic_condition_statement_#{operator}", question: question_num, statement: statement) if %w[present absent].include?(operator)
+
+      labels = Array(leaf['value']).map { |value| scale_label(source, value) }
+      return if labels.empty?
+
+      variant = condition_variant(operator, labels.size, source)
+      logic_t("logic_condition_statement_#{variant}", question: question_num, statement: statement, option: labels.first, options: labels.join(', '))
+    end
+
+    def group?(condition)
+      condition.is_a?(Hash) && group_key(condition).present?
+    end
+
+    def group_key(condition)
+      %w[all any].find { |key| condition.key?(key) }
+    end
+
+    def logic_line(key, **params)
+      "<em>#{logic_t(key, **params)}</em>"
     end
 
     # A number question has too many answers to list, so each of its jumps gets a line, in the
@@ -230,11 +315,13 @@ module BulkImportIdeas::Exporters
       condition = @walker.display_condition(field[:id])
       return unless condition.is_a?(Hash)
 
+      subject = field[:input_type] == 'page' ? 'section' : 'question'
+      return group_display_instruction(subject, condition, field_hashes) if group?(condition)
+
       source = @questions[condition['field']]
       question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
       return unless source && question_num && FormLogic::Conditions.builder_display_operator?(condition['op'], source.input_type)
 
-      subject = field[:input_type] == 'page' ? 'section' : 'question'
       return statement_display_instruction(subject, source, condition, question_num) if condition.key?('statement')
       return "<em>#{logic_t("logic_show_#{subject}_if_#{condition['op']}", question: question_num)}</em>" if %w[present absent].include?(condition['op'])
       if FormLogic::Conditions.number_comparison?(condition['op'], source.input_type)
@@ -246,6 +333,20 @@ module BulkImportIdeas::Exporters
 
       key = "logic_show_#{subject}_if_#{display_variant(condition['op'], labels.size, source)}"
       "<em>#{logic_t(key, question: question_num, option: labels.first, options: labels.join(', '))}</em>"
+    end
+
+    def group_display_instruction(subject, condition, field_hashes)
+      match = group_key(condition)
+      leaves = condition[match]
+      return unless leaves.is_a?(Array) && leaves.all? { |leaf| builder_display_leaf?(leaf) }
+
+      conditions = condition_lines(leaves, field_hashes)
+      conditions && [logic_line("logic_show_#{subject}_if_#{match}_apply"), *conditions].join('<br>')
+    end
+
+    def builder_display_leaf?(leaf)
+      source = leaf.is_a?(Hash) && @questions[leaf['field']]
+      source.present? && FormLogic::Conditions.builder_display_operator?(leaf['op'], source.input_type)
     end
 
     def statement_display_instruction(subject, source, condition, question_num)
