@@ -27,7 +27,7 @@ RSpec.describe FormLogic::ReferenceWalker do
     }
   end
   let(:question_logic) do
-    { 'display' => { 'any' => [condition('colour', 'one_of', %w[red]), condition('tags', 'contains_any', %w[b])] }, 'required_if' => single('score', 'absent') }
+    { 'display' => { 'any' => [condition('colour', 'one_of', %w[red]), condition('tags', 'contains_any', %w[b]), condition('score', 'absent')] } }
   end
 
   describe '.references' do
@@ -88,78 +88,8 @@ RSpec.describe FormLogic::ReferenceWalker do
 
     it 'remaps question logic' do
       expect(described_class.remap(question_logic, { 'red' => 'r', 'score' => 's' })).to eq(
-        'display' => { 'any' => [condition('colour', 'one_of', %w[r]), condition('tags', 'contains_any', %w[b])] }, 'required_if' => single('s', 'absent')
+        'display' => { 'any' => [condition('colour', 'one_of', %w[r]), condition('tags', 'contains_any', %w[b]), condition('s', 'absent')] }
       )
-    end
-  end
-
-  describe '.drop_option' do
-    it 'removes the option from one_of, none_of and contains_any lists' do
-      expect(described_class.drop_option(page_logic, 'blue')['jumps'].first['when']).to eq(single('colour', 'one_of', %w[red]))
-      expect(described_class.drop_option(page_logic, 'b')['jumps'].pluck('goto')).to eq(%w[p3 p4])
-    end
-
-    it 'drops the whole rule, not just the condition, when one of its conditions becomes empty' do
-      expect(described_class.drop_option(question_logic, 'b')).to eq('required_if' => single('score', 'absent'))
-    end
-
-    it 'drops a rule whose list becomes empty' do
-      logic = { 'jumps' => [{ 'when' => single('colour', 'one_of', %w[red]), 'goto' => 'p3' }, { 'when' => single('colour', 'eq', 'x'), 'goto' => 'p4' }] }
-
-      expect(described_class.drop_option(logic, 'red')['jumps'].pluck('goto')).to eq(%w[p4])
-    end
-
-    it 'turns an excluding list that becomes empty into any answer' do
-      result = described_class.drop_option(page_logic, 'red')
-
-      expect(result['jumps'].pluck('goto')).to eq(%w[p3 end p4])
-      expect(result['jumps'].first['when']).to eq(single('colour', 'one_of', %w[blue]))
-      expect(result['jumps'].last['when']).to eq(single('colour', 'present'))
-      expect(described_class.drop_option({ 'display' => single('tags', 'contains_other_than', %w[a]) }, 'a')).to eq('display' => single('tags', 'present'))
-    end
-
-    it 'drops a contains_all rule entirely, because it can no longer hold' do
-      expect(described_class.drop_option(page_logic, 'a')['jumps'].pluck('goto')).to eq(%w[p3 p4])
-    end
-
-    it 'drops an any rule entirely when any condition becomes empty' do
-      result = described_class.drop_option(question_logic, 'red')
-
-      expect(result).to eq('required_if' => single('score', 'absent'))
-    end
-
-    it 'leaves what is not a rule of conditions as it is, for the Validator to refuse' do
-      bare = { 'field' => 'colour', 'op' => 'one_of', 'value' => %w[red] }
-      negated = { 'not' => single('colour', 'one_of', %w[red]) }
-
-      expect(described_class.drop_option({ 'display' => bare }, 'red')).to eq('display' => bare)
-      expect(described_class.drop_option({ 'display' => negated }, 'red')).to eq('display' => negated)
-    end
-
-    it 'leaves logic without the option alone' do
-      expect(described_class.drop_option(page_logic, 'zzz')).to eq(page_logic)
-    end
-
-    it 'removes jumps entirely when the last one goes' do
-      logic = { 'jumps' => [{ 'when' => single('colour', 'one_of', %w[red]), 'goto' => 'p3' }] }
-
-      expect(described_class.drop_option(logic, 'red')).to eq({})
-    end
-  end
-
-  describe '.drop_field' do
-    it 'drops every rule that uses the field' do
-      expect(described_class.drop_field(page_logic, 'score')['jumps'].pluck('goto')).to eq(%w[p3 p4])
-      expect(described_class.drop_field(question_logic, 'colour')).to eq('required_if' => single('score', 'absent'))
-    end
-
-    it 'drops jumps to a deleted page and clears a page default to it' do
-      expect(described_class.drop_field(page_logic, 'p3')['jumps'].pluck('goto')).to eq(%w[end p4])
-      expect(described_class.drop_field(page_logic, 'p2')).not_to have_key('next')
-    end
-
-    it 'can leave no logic at all' do
-      expect(described_class.drop_field({ 'next' => 'p2' }, 'p2')).to eq({})
     end
   end
 end

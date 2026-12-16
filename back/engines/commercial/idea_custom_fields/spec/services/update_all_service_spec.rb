@@ -357,8 +357,8 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
       ])
 
       expect(result.errors).to include(
-        '3' => { logic: [{ error: :unsupported_operator, path: 'display.all.0', value: 'gte' }] },
-        '4' => { logic: [{ error: :unsupported_operator, path: 'display.all.1', value: 'eq' }] }
+        '3' => { logic: [{ error: :operator_not_supported, path: 'display.all.0', value: 'gte' }] },
+        '4' => { logic: [{ error: :operator_not_supported, path: 'display.all.1', value: 'eq' }] }
       )
       expect(logic_rows(custom_form)).to be_empty
     end

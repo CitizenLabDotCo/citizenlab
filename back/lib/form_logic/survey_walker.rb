@@ -15,8 +15,8 @@ module FormLogic
   #   page when there is one.
   # - A page whose `display` doesn't match is skipped with its questions: it is not on the path,
   #   and its jumps and `next` don't count, so the walk goes on with the following page.
-  # - A jump on a question that is disabled or not in the form never matches, and a display or
-  #   required_if condition on one is left out.
+  # - A jump on a question that is disabled or not in the form never matches, and a display
+  #   condition on one is left out.
   # - Answers to questions with options are option keys; conditions list option ids. A key is
   #   looked up to its option's id before a condition is checked. Likewise, answers to a matrix
   #   are keyed by statement key, and conditions name statements by id.
@@ -156,9 +156,7 @@ module FormLogic
         walk.answers[id] = answers[id]
         seen[id] = condition_answer(id, answers[id])
       end
-      required = @questions[id].required == true ||
-                 (applies?(logic['required_if']) && Conditions.match?(logic['required_if'], seen))
-      walk.required_ids << id if required
+      walk.required_ids << id if @questions[id].required == true
     end
 
     # An answer as the conditions see it: option keys become option ids, and the statement keys

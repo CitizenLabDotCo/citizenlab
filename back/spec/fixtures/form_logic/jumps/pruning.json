@@ -410,8 +410,10 @@
                   "all": [
                     {
                       "field": "s",
-                      "op": "eq",
-                      "value": 5
+                      "op": "one_of",
+                      "value": [
+                        5
+                      ]
                     }
                   ]
                 },
@@ -422,8 +424,10 @@
                   "all": [
                     {
                       "field": "s",
-                      "op": "eq",
-                      "value": 3
+                      "op": "one_of",
+                      "value": [
+                        3
+                      ]
                     }
                   ]
                 },
@@ -453,8 +457,10 @@
               "all": [
                 {
                   "field": "s",
-                  "op": "eq",
-                  "value": 3
+                  "op": "one_of",
+                  "value": [
+                    3
+                  ]
                 }
               ]
             },
@@ -535,8 +541,10 @@
                   "all": [
                     {
                       "field": "s",
-                      "op": "eq",
-                      "value": 6
+                      "op": "one_of",
+                      "value": [
+                        6
+                      ]
                     }
                   ]
                 },
@@ -959,8 +967,10 @@
                     {
                       "field": "x",
                       "statement": "x-1",
-                      "op": "eq",
-                      "value": 6
+                      "op": "one_of",
+                      "value": [
+                        6
+                      ]
                     }
                   ]
                 },

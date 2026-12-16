@@ -73,11 +73,5 @@ RSpec.describe FormLogic::Field do
       expect(field('input_type' => 'page', 'key' => 'user_page')).to have_attributes(page?: true, user_page?: true)
       expect(field('input_type' => 'select', 'key' => 'form_end')).to have_attributes(page?: false, question?: true, form_end?: false)
     end
-
-    it 'gives the logic operators of its input type' do
-      expect(field('input_type' => 'select').logic_operators).to eq(%w[one_of none_of present absent])
-      expect(field('input_type' => 'text').logic_operators).to eq(%w[present absent])
-      expect(field('input_type' => 'unknown_type').logic_operators).to eq([])
-    end
   end
 end

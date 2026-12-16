@@ -425,7 +425,7 @@
       }
     },
     {
-      "description": "drops an is-equal-to condition on a scale value above the maximum",
+      "description": "drops a scale value above the maximum from a display condition",
       "fields": [
         {
           "id": "p1",
@@ -444,8 +444,10 @@
               "all": [
                 {
                   "field": "s",
-                  "op": "eq",
-                  "value": 4
+                  "op": "one_of",
+                  "value": [
+                    4
+                  ]
                 }
               ]
             }
@@ -459,8 +461,10 @@
               "all": [
                 {
                   "field": "s",
-                  "op": "eq",
-                  "value": 3
+                  "op": "one_of",
+                  "value": [
+                    3
+                  ]
                 }
               ]
             }
@@ -473,8 +477,10 @@
           "all": [
             {
               "field": "s",
-              "op": "eq",
-              "value": 3
+              "op": "one_of",
+              "value": [
+                3
+              ]
             }
           ]
         }

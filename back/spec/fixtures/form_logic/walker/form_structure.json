@@ -484,7 +484,7 @@
       }
     },
     {
-      "description": "looks option keys up for display and required_if",
+      "description": "looks option keys up for display",
       "form": {
         "fields": [
           {"id": "p1", "input_type": "page"},
@@ -498,8 +498,7 @@
             "id": "why",
             "input_type": "text",
             "logic": {
-              "display": {"all": [{"field": "colour", "op": "one_of", "value": ["red-id"]}]},
-              "required_if": {"all": [{"field": "colour", "op": "none_of", "value": ["blue-id"]}]}
+              "display": {"all": [{"field": "colour", "op": "one_of", "value": ["red-id"]}]}
             }
           }
         ]
@@ -508,7 +507,7 @@
       "expected": {
         "path": ["p1"],
         "visible_ids": ["colour", "why"],
-        "required_ids": ["colour", "why"],
+        "required_ids": ["colour"],
         "answers": {"colour": "red"}
       }
     },

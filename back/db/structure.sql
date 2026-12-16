@@ -69,6 +69,7 @@ ALTER TABLE IF EXISTS ONLY public.oauth_access_grants DROP CONSTRAINT IF EXISTS 
 ALTER TABLE IF EXISTS ONLY public.official_feedbacks DROP CONSTRAINT IF EXISTS fk_rails_b4a1624855;
 ALTER TABLE IF EXISTS ONLY public.custom_field_options DROP CONSTRAINT IF EXISTS fk_rails_b48da9e6c7;
 ALTER TABLE IF EXISTS ONLY public.baskets DROP CONSTRAINT IF EXISTS fk_rails_b3d04c10d5;
+ALTER TABLE IF EXISTS ONLY public.form_logic_next_pages DROP CONSTRAINT IF EXISTS fk_rails_b1a6cd146b;
 ALTER TABLE IF EXISTS ONLY public.phases DROP CONSTRAINT IF EXISTS fk_rails_b0efe660f5;
 ALTER TABLE IF EXISTS ONLY public.analysis_tags DROP CONSTRAINT IF EXISTS fk_rails_afc2d02258;
 ALTER TABLE IF EXISTS ONLY public.idea_exposures DROP CONSTRAINT IF EXISTS fk_rails_ad985054f0;
@@ -78,6 +79,7 @@ ALTER TABLE IF EXISTS ONLY public.files_previews DROP CONSTRAINT IF EXISTS fk_ra
 ALTER TABLE IF EXISTS ONLY public.memberships DROP CONSTRAINT IF EXISTS fk_rails_aaf389f138;
 ALTER TABLE IF EXISTS ONLY public.sms_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a7e0804608;
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_a7a91f1df3;
+ALTER TABLE IF EXISTS ONLY public.form_logic_next_pages DROP CONSTRAINT IF EXISTS fk_rails_a71127d136;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS fk_rails_a5c3527604;
 ALTER TABLE IF EXISTS ONLY public.webhooks_deliveries DROP CONSTRAINT IF EXISTS fk_rails_a3793c8571;
 ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rails_a2cfad997d;
@@ -193,6 +195,7 @@ ALTER TABLE IF EXISTS ONLY public.notifications DROP CONSTRAINT IF EXISTS fk_rai
 ALTER TABLE IF EXISTS ONLY public.ideas DROP CONSTRAINT IF EXISTS fk_rails_0e5b472696;
 ALTER TABLE IF EXISTS ONLY public.invites DROP CONSTRAINT IF EXISTS fk_rails_0b6ac3e1da;
 ALTER TABLE IF EXISTS ONLY public.project_files DROP CONSTRAINT IF EXISTS fk_rails_092f3b7f98;
+ALTER TABLE IF EXISTS ONLY public.form_logic_next_pages DROP CONSTRAINT IF EXISTS fk_rails_0770dd8e2a;
 ALTER TABLE IF EXISTS ONLY public.invites DROP CONSTRAINT IF EXISTS fk_rails_06b2d7a3a8;
 ALTER TABLE IF EXISTS ONLY public.internal_comments DROP CONSTRAINT IF EXISTS fk_rails_04be8cf6ba;
 ALTER TABLE IF EXISTS ONLY public.events DROP CONSTRAINT IF EXISTS fk_rails_0434b48643;
@@ -409,6 +412,9 @@ DROP INDEX IF EXISTS public.index_groups_permissions_on_permission_id;
 DROP INDEX IF EXISTS public.index_groups_permissions_on_group_id;
 DROP INDEX IF EXISTS public.index_groups_on_slug;
 DROP INDEX IF EXISTS public.index_global_topics_on_include_in_onboarding;
+DROP INDEX IF EXISTS public.index_form_logic_next_pages_on_target_page_id;
+DROP INDEX IF EXISTS public.index_form_logic_next_pages_on_page_id;
+DROP INDEX IF EXISTS public.index_form_logic_next_pages_on_form_id;
 DROP INDEX IF EXISTS public.index_form_logic_jumps_on_target_page_id;
 DROP INDEX IF EXISTS public.index_form_logic_jumps_on_page_id_and_position;
 DROP INDEX IF EXISTS public.index_form_logic_jumps_on_form_id;
@@ -662,6 +668,7 @@ ALTER TABLE IF EXISTS ONLY public.groups_projects DROP CONSTRAINT IF EXISTS grou
 ALTER TABLE IF EXISTS ONLY public.groups DROP CONSTRAINT IF EXISTS groups_pkey;
 ALTER TABLE IF EXISTS ONLY public.groups_permissions DROP CONSTRAINT IF EXISTS groups_permissions_pkey;
 ALTER TABLE IF EXISTS ONLY public.global_topics DROP CONSTRAINT IF EXISTS global_topics_pkey;
+ALTER TABLE IF EXISTS ONLY public.form_logic_next_pages DROP CONSTRAINT IF EXISTS form_logic_next_pages_pkey;
 ALTER TABLE IF EXISTS ONLY public.form_logic_jumps DROP CONSTRAINT IF EXISTS form_logic_jumps_pkey;
 ALTER TABLE IF EXISTS ONLY public.form_logic_field_rules DROP CONSTRAINT IF EXISTS form_logic_field_rules_pkey;
 ALTER TABLE IF EXISTS ONLY public.form_logic_conditions DROP CONSTRAINT IF EXISTS form_logic_conditions_pkey;
@@ -840,6 +847,7 @@ DROP TABLE IF EXISTS public.groups_projects;
 DROP TABLE IF EXISTS public.groups_permissions;
 DROP TABLE IF EXISTS public.groups;
 DROP TABLE IF EXISTS public.global_topics;
+DROP TABLE IF EXISTS public.form_logic_next_pages;
 DROP TABLE IF EXISTS public.form_logic_jumps;
 DROP TABLE IF EXISTS public.form_logic_field_rules;
 DROP TABLE IF EXISTS public.form_logic_conditions;
@@ -3012,7 +3020,7 @@ CREATE TABLE public.form_logic_field_rules (
     match character varying DEFAULT 'all'::character varying NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT form_logic_field_rules_action CHECK (((action)::text = ANY ((ARRAY['display'::character varying, 'required_if'::character varying])::text[]))),
+    CONSTRAINT form_logic_field_rules_action CHECK (((action)::text = 'display'::text)),
     CONSTRAINT form_logic_field_rules_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[])))
 );
 
@@ -3033,6 +3041,22 @@ CREATE TABLE public.form_logic_jumps (
     updated_at timestamp(6) without time zone NOT NULL,
     CONSTRAINT form_logic_jumps_match CHECK (((match)::text = ANY ((ARRAY['all'::character varying, 'any'::character varying])::text[]))),
     CONSTRAINT form_logic_jumps_target CHECK (((target_page_id IS NOT NULL) <> target_end))
+);
+
+
+--
+-- Name: form_logic_next_pages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.form_logic_next_pages (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    form_id uuid NOT NULL,
+    page_id uuid NOT NULL,
+    target_page_id uuid,
+    target_end boolean DEFAULT false NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT form_logic_next_pages_target CHECK (((target_page_id IS NOT NULL) <> target_end))
 );
 
 
@@ -6356,6 +6380,14 @@ ALTER TABLE ONLY public.form_logic_jumps
 
 
 --
+-- Name: form_logic_next_pages form_logic_next_pages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_next_pages
+    ADD CONSTRAINT form_logic_next_pages_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: global_topics global_topics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8214,6 +8246,27 @@ CREATE INDEX index_form_logic_jumps_on_target_page_id ON public.form_logic_jumps
 
 
 --
+-- Name: index_form_logic_next_pages_on_form_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_next_pages_on_form_id ON public.form_logic_next_pages USING btree (form_id);
+
+
+--
+-- Name: index_form_logic_next_pages_on_page_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_form_logic_next_pages_on_page_id ON public.form_logic_next_pages USING btree (page_id);
+
+
+--
+-- Name: index_form_logic_next_pages_on_target_page_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_form_logic_next_pages_on_target_page_id ON public.form_logic_next_pages USING btree (target_page_id);
+
+
+--
 -- Name: index_global_topics_on_include_in_onboarding; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9732,6 +9785,14 @@ ALTER TABLE ONLY public.invites
 
 
 --
+-- Name: form_logic_next_pages fk_rails_0770dd8e2a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_next_pages
+    ADD CONSTRAINT fk_rails_0770dd8e2a FOREIGN KEY (form_id) REFERENCES public.custom_forms(id) ON DELETE CASCADE;
+
+
+--
 -- Name: project_files fk_rails_092f3b7f98; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10652,6 +10713,14 @@ ALTER TABLE ONLY public.groups_permissions
 
 
 --
+-- Name: form_logic_next_pages fk_rails_a71127d136; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_next_pages
+    ADD CONSTRAINT fk_rails_a71127d136 FOREIGN KEY (page_id) REFERENCES public.custom_fields(id) ON DELETE CASCADE;
+
+
+--
 -- Name: ideas fk_rails_a7a91f1df3; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10721,6 +10790,14 @@ ALTER TABLE ONLY public.analysis_tags
 
 ALTER TABLE ONLY public.phases
     ADD CONSTRAINT fk_rails_b0efe660f5 FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: form_logic_next_pages fk_rails_b1a6cd146b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.form_logic_next_pages
+    ADD CONSTRAINT fk_rails_b1a6cd146b FOREIGN KEY (target_page_id) REFERENCES public.custom_fields(id) ON DELETE RESTRICT;
 
 
 --
@@ -11210,6 +11287,8 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216140000'),
+('20261216130000'),
 ('20261216120000'),
 ('20261215150000'),
 ('20261215120000'),

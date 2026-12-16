@@ -6,7 +6,7 @@ module FormLogic
   # the field's logic, e.g. "jumps.0.when.all.1". Each condition gets at most one error.
   class Validator
     PAGE_KEYS = %w[jumps next display].freeze
-    QUESTION_KEYS = %w[display required_if].freeze
+    QUESTION_KEYS = %w[display].freeze
     JUMP_KEYS = %w[when goto].freeze
     UNSUPPORTED_KEYS = %w[all any not].freeze
     OPTION_OPERATORS = Conditions::LIST_OPERATORS
@@ -112,7 +112,7 @@ module FormLogic
       source = @fields.find { |field| field.id == condition['field'] }
       code, value = statement_error(source, condition)
       return @errors << error(code, path, value) if code
-      return @errors << error(:operator_not_supported, path, operator) unless source.logic_operators.include?(operator)
+      return @errors << error(:operator_not_supported, path, operator) unless Conditions.operators_for(source.input_type).include?(operator)
 
       code, value = value_error(source, operator, condition['value'])
       @errors << error(code, path, value) if code
@@ -138,14 +138,13 @@ module FormLogic
       [:unknown_statement, condition['statement']] unless source.statement_ids.include?(condition['statement'])
     end
 
-    # Returns [code, value] or nil.
+    # Returns [code, value] or nil. The operators left compare a number question's answer.
     def value_error(source, operator, value)
       return value.nil? ? nil : [:invalid_value, value] if Conditions.valueless?(operator)
       return list_error(source, value) if OPTION_OPERATORS.include?(operator)
-      # Any number a respondent can type: negative, zero or with decimals.
-      return Conditions.number?(value) ? nil : [:invalid_value, value] if source.input_type == 'number'
 
-      [:invalid_value, value] unless scale_value?(source, value)
+      # Any number a respondent can type: negative, zero or with decimals.
+      Conditions.number?(value) ? nil : [:invalid_value, value]
     end
 
     def list_error(source, value)

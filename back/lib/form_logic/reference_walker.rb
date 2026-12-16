@@ -1,18 +1,16 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Every rewrite of ids inside one field's logic: copies, temporary ids from the form builder,
-  # deleted options, questions and pages. References only live in fixed places (a condition's
-  # `field` and `statement`, the option ids in a list `value`, a jump's `goto`, a page's `next`),
-  # so one walker serves all of them. Never changes its input.
+  # Reads and rewrites the references inside one field's logic: the ids a copy maps, the rules on
+  # the questions a respondent sees, and what FormLogic::Pruner drops. References only live in
+  # fixed places (a condition's `field` and `statement`, the option ids in a list `value`, a
+  # jump's `goto`, a page's `next`), so one walker serves all of them. Never changes its input.
   #
-  # A rule (a jump, `display` or `required_if`) that loses one of its conditions is dropped as a
+  # A rule (a jump or a `display`) that loses one of its conditions is dropped as a
   # whole, rather than reinterpreted: removing a condition from an `all` would make it broader, and
-  # removing one from an `any` would change what it means. The exception is an
-  # excluding list (`none_of`, `contains_other_than`): an answer for a deleted option counts as
-  # any other answer, so the option just leaves the list, and an emptied list means any answer.
+  # removing one from an `any` would change what it means.
   module ReferenceWalker
-    RULE_KEYS = %w[display required_if].freeze
+    RULE_KEYS = %w[display].freeze
 
     module_function
 
@@ -35,31 +33,10 @@ module FormLogic
       end
     end
 
-    def drop_option(logic, option_id)
-      rewrite(logic) do |rule|
-        map_conditions(rule) do |condition|
-          next condition unless list_value?(condition) && condition['value'].include?(option_id)
-          next nil if condition['op'] == 'contains_all'
-
-          values = condition['value'] - [option_id]
-          next condition.merge('value' => values) if values.any?
-
-          Conditions::EXCLUDING_OPERATORS.include?(condition['op']) ? Conditions.any_answer(condition) : nil
-        end
-      end
-    end
-
     # Only the rules on the given questions, for those who see only those questions.
     def keep_questions(logic, question_ids)
       rewrite(logic) do |rule|
         map_conditions(rule) { |condition| question_ids.include?(condition['field']) ? condition : nil }
-      end
-    end
-
-    # A deleted question or page.
-    def drop_field(logic, field_id)
-      rewrite(logic, page: ->(target) { target == field_id ? nil : target }) do |rule|
-        map_conditions(rule) { |condition| condition['field'] == field_id ? nil : condition }
       end
     end
 

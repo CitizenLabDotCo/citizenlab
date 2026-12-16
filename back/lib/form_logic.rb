@@ -27,9 +27,4 @@ module FormLogic
 
     fields.each_with_object({}) { |field, logic| logic[field.id] = field.logic if field.logic.present? }
   end
-
-  # answers: { field id => answer }
-  def self.walk(fields, answers, logic = nil)
-    walker(fields, logic).walk(answers)
-  end
 end
