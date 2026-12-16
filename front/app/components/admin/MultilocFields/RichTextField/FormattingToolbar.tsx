@@ -71,6 +71,14 @@ const ALIGN_ICONS: Record<Align, IconName> = {
   right: 'align-right-14',
 };
 
+// The text style menu shows the icon of the style in use: the paragraph mark
+// for normal text, the level for a title or a subtitle.
+const HEADING_ICONS: Record<Heading, IconName> = {
+  title: 'heading-1-14',
+  subtitle: 'heading-2-14',
+  normal: 'pilcrow-14',
+};
+
 const HEADINGS: Heading[] = ['title', 'subtitle', 'normal'];
 const ALIGNS: Align[] = ['left', 'center', 'right'];
 
@@ -214,7 +222,11 @@ const FormattingToolbar = ({
     >
       {!compactToolbar && !limitedTextFormatting && (
         <MenuTrigger>
-          <RichTextToolbarButton text={headingLabels[active.heading]} hasMenu />
+          <RichTextToolbarButton
+            icon={HEADING_ICONS[active.heading]}
+            aria-label={headingLabels[active.heading]}
+            hasMenu
+          />
           <Menu
             selectionMode="single"
             selectedKeys={new Set([active.heading])}
