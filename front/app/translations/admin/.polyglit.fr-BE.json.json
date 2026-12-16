@@ -9504,6 +9504,11 @@
     "verified_at": "2026-11-17T10:36:16.989707Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-16T10:42:31.448339Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.daysLeft": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",

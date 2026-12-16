@@ -1936,7 +1936,7 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.contentWarnings": "Contenus signalés",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase": "Copier vers ou retirer de la phase",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyToPhase": "Copier vers une phase",
-  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed": "Impossible de charger ces décomptes.",
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.countsLoadFailed": "Impossible de charger les chiffres.",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.daysLeft": "{days, plural, one {# jour restant} other {# jours restants}}",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.delete": "Supprimer",
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.deleteTermExplanation3": "Vous perdrez toutes les données associées à {inputTerm, select, idea {cette idée,} option {cette option,} project {ce projet,} question {cette question,} issue {ce problème,} contribution {cette contribution,} proposal {cette proposition,} initiative {cette initiative,} petition {cette pétition,} comment {ce commentaire,} response {cette réponse,} suggestion {cette suggestion,} topic {ce thème,} post {cette publication,} story {ce témoignage,} observation {cette observation,} statement {cette affirmation,} other {cette contribution,}} notamment les commentaires, les réactions et les votes. Cette action est irréversible.",
