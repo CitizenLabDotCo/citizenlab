@@ -19,7 +19,6 @@
 #  resource_id                    :uuid
 #  hidden                         :boolean          default(FALSE), not null
 #  maximum                        :integer
-#  logic                          :jsonb            not null
 #  select_count_enabled           :boolean          default(FALSE), not null
 #  maximum_select_count           :integer
 #  minimum_select_count           :integer
@@ -100,6 +99,8 @@ class CustomField < ApplicationRecord
   PAGE_LAYOUTS = %w[default map].freeze
   QUESTION_CATEGORIES = %w[quality_of_life service_delivery governance_and_trust other].freeze
   LINEAR_SCALE_MAX_RANGE = (2..11)
+  # An English value edited in place is not re-translated, so a reworded title gets a new key.
+  MAIN_CONTENT_TITLE_KEYS = { 'issue' => 'title1' }.freeze
 
   validates :resource_type, presence: true, inclusion: { in: FIELDABLE_TYPES }
   validates(
@@ -198,8 +199,12 @@ class CustomField < ApplicationRecord
     super
   end
 
+  # Rebuilt when the input type changes, however it was written (setter, update_columns, rollback).
   def input_type_strategy
-    @input_type_strategy ||= "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
+    return @input_type_strategy if @input_type_strategy && @input_type_strategy_type == input_type
+
+    @input_type_strategy_type = input_type
+    @input_type_strategy = "InputTypeStrategy::#{input_type.camelize}".constantize.new(self)
   end
 
   def includes_other_option?
@@ -317,7 +322,8 @@ class CustomField < ApplicationRecord
   # Special behaviour for the title page
   def title_multiloc
     if code == 'title_page'
-      key = "custom_forms.categories.main_content.#{input_term}.title"
+      leaf = MAIN_CONTENT_TITLE_KEYS.fetch(input_term, 'title')
+      key = "custom_forms.categories.main_content.#{input_term}.#{leaf}"
       MultilocService.new.i18n_to_multiloc key
     else
       super

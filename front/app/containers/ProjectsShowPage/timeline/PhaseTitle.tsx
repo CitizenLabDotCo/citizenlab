@@ -147,7 +147,9 @@ const PhaseTitle = ({
     // like Weglot replace multi-node blocks, which stops React updates showing.
     const startTime = dates.start_at ? formatTime(dates.start_at) : '';
     const endTime = dates.end_at ? ` ${formatTime(dates.end_at)}` : '';
-    const multiDayDateLine = `${startDate ?? ''} ${startTime} - ${endDate}${endTime}`;
+    const multiDayDateLine = `${
+      startDate ?? ''
+    } ${startTime} - ${endDate}${endTime}`;
 
     return (
       <Container

@@ -1,0 +1,741 @@
+{
+  "description": "Matrix statements: a condition names a statement by id and checks its scale answer; answers are keyed by statement key.",
+  "cases": [
+    {
+      "description": "a jump on a statement matches that statement's answer, keyed by statement key",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "eq",
+                    "value": 1
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 1,
+          "cleanliness": 4
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 1,
+            "cleanliness": 4
+          }
+        }
+      }
+    },
+    {
+      "description": "a jump on a statement ignores the other statements' answers",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "eq",
+                    "value": 1
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 3,
+          "cleanliness": 1
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 3,
+            "cleanliness": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "any other answer matches another value of the statement",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "none_of",
+                    "value": [
+                      1
+                    ]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 2
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "any other answer doesn't match when the statement is unanswered",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "none_of",
+                    "value": [
+                      1
+                    ]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "cleanliness": 2
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "cleanliness": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "no answer matches a statement left out of a partly answered matrix",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "absent"
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "cleanliness": 2
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "cleanliness": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "no answer matches when the matrix is unanswered",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "absent"
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {},
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {}
+      }
+    },
+    {
+      "description": "any answer matches an answered statement",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-safety",
+                    "op": "present"
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 5
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 5
+          }
+        }
+      }
+    },
+    {
+      "description": "a display condition on a statement shows the question for a listed value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page"
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text",
+            "logic": {
+              "display": {
+                "field": "m",
+                "statement": "s-safety",
+                "op": "one_of",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 2
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "a display condition on a statement hides the question for another value",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page"
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text",
+            "logic": {
+              "display": {
+                "field": "m",
+                "statement": "s-safety",
+                "op": "one_of",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 4
+        },
+        "q2": "left behind"
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "visible_ids": [
+          "m"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 4
+          }
+        }
+      }
+    },
+    {
+      "description": "a statement the matrix no longer has is unanswered",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "field": "m",
+                    "statement": "s-gone",
+                    "op": "absent"
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "m",
+            "key": "matrix",
+            "input_type": "matrix_linear_scale",
+            "maximum": 5,
+            "required": false,
+            "matrix_statements": [
+              {
+                "id": "s-safety",
+                "key": "safety"
+              },
+              {
+                "id": "s-clean",
+                "key": "cleanliness"
+              }
+            ]
+          },
+          {
+            "id": "q2",
+            "input_type": "text"
+          },
+          {
+            "id": "p2",
+            "input_type": "page"
+          },
+          {
+            "id": "p3",
+            "input_type": "page"
+          }
+        ]
+      },
+      "answers": {
+        "m": {
+          "safety": 1
+        }
+      },
+      "expected": {
+        "path": [
+          "p1",
+          "p3"
+        ],
+        "visible_ids": [
+          "m",
+          "q2"
+        ],
+        "required_ids": [],
+        "answers": {
+          "m": {
+            "safety": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import { InputTerm, ParticipationMethod } from 'api/phases/types';
 import PhaseActionAccessRow, {
   AccessOnlyAction,
 } from 'containers/Admin/projects/_shared/components/PhaseActionAccessRow';
-import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActionMessages';
+import phaseActionMessages from 'containers/Admin/projects/_shared/components/phaseActions/messages';
 import usePhaseInputTerm from 'containers/Admin/projects/_shared/components/usePhaseInputTerm';
 
 import useApiErrorText from 'components/admin/MultilocFields/useApiErrorText';

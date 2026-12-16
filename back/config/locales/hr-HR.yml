@@ -116,6 +116,7 @@ hr-HR:
           title: Koja je vaša inicijativa?
         issue:
           title: Šta je vaša tema ?
+          title1: U čemu je problem?
         observation:
           title: Koje je vaše opažanje?
         option:
@@ -186,7 +187,28 @@ hr-HR:
       logic_if_answered_go_to: Ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}, sljedeće idite na <strong>%{section}</strong>.
       logic_if_not_answered_end: Ako niste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_not_answered_go_to: Ako niste odgovorili na pitanje %{question}, prijeđite na <strong>%{section}</strong>.
+      logic_if_number_eq_end: Ako je vaš odgovor na pitanje %{question} bio točno <strong>%{value}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_eq_go_to: Ako je vaš odgovor na pitanje %{question} bio točno <strong>%{value}</strong>, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_number_gt_end: Ako je vaš odgovor na pitanje %{question} bio veći od <strong>%{value}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_gt_go_to: Ako je vaš odgovor na pitanje %{question} bio veći od <strong>%{value}</strong>, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_number_gte_end: Ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili više, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_gte_go_to: Ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili više, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_number_lt_end: Ako je vaš odgovor na pitanje %{question} bio manji od <strong>%{value}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_lt_go_to: Ako je vaš odgovor na pitanje %{question} bio manji od <strong>%{value}</strong>, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_number_lte_end: Ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili manje, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_lte_go_to: Ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili manje, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_number_present_end: Ako ste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_number_present_go_to: Ako ste odgovorili na pitanje %{question}, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_statement_absent_end: Ako niste odgovorili s „%{statement}” na %{question}. pitanje, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_statement_absent_go_to: Ako niste odgovorili s „%{statement}” na %{question}. pitanje, zatim idite na <strong>%{section}</strong>.
+      logic_if_statement_eq_end: Ako ste odgovorili <strong>%{value}</strong> za „%{statement}” u %{question}. pitanju, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_statement_eq_go_to: Ako ste odgovorili <strong>%{value}</strong> za „%{statement}” u %{question}. pitanju, zatim idite na <strong>%{section}</strong>.
+      logic_if_statement_none_of_end: 'Ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali bez ijedne od sljedećih vrijednosti: <strong>%{values}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.'
+      logic_if_statement_none_of_go_to: 'Ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali bez ijedne od sljedećih vrijednosti: <strong>%{values}</strong>, zatim idite na <strong>%{section}</strong>.'
+      logic_if_statement_present_end: Ako ste na %{question}. pitanje odgovorili s „%{statement}”, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_statement_present_go_to: Ako ste na %{question}. pitanje odgovorili s „%{statement}”, zatim idite na <strong>%{section}</strong>.
       logic_no_further_questions: Na temelju vaših odgovora, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_number_first_that_applies: Za pitanje %{question}, slijedite samo prvu od ovih uputa koja odgovara vašem odgovoru.
       logic_section: Odjeljak %{letter}
       logic_show_question_if_absent: Odgovorite na ovo pitanje samo ako <strong>niste</strong> odgovorili na Pitanje %{question}.
       logic_show_question_if_answered_option: Odgovorite na ovo pitanje samo ako ste odgovorili <strong>%{option}</strong> za Pitanje %{question}.
@@ -194,8 +216,19 @@ hr-HR:
       logic_show_question_if_contains_all: 'Odgovorite na ovo pitanje samo ako ste označili sve navedeno za Pitanje %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Odgovorite na ovo pitanje samo ako ste označili barem jedan od ovih odgovora za pitanje %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Odgovorite na ovo pitanje samo ako ste odgovorili na Pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Odgovorite na ovo pitanje samo ako je vaš odgovor na pitanje %{question} bio točno <strong>%{value}</strong>.
+      logic_show_question_if_number_gt: Odgovorite na ovo pitanje samo ako je vaš odgovor na pitanje %{question} bio veći od <strong>%{value}</strong>.
+      logic_show_question_if_number_gte: Odgovorite na ovo pitanje samo ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili više.
+      logic_show_question_if_number_lt: Odgovorite na ovo pitanje samo ako je vaš odgovor na pitanje %{question} bio manji od <strong>%{value}</strong>.
+      logic_show_question_if_number_lte: Odgovorite na ovo pitanje samo ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili manje.
       logic_show_question_if_one_of: 'Odgovorite na ovo pitanje samo ako je vaš odgovor na Pitanje %{question} bio jedan od: <strong>%{options}</strong>.'
       logic_show_question_if_present: Odgovorite na ovo pitanje samo ako ste odgovorili na Pitanje %{question}.
+      logic_show_question_if_statement_absent: Na ovo pitanje odgovorite samo ako <strong>niste</strong> odgovorili s „%{statement}” na %{question}. pitanje.
+      logic_show_question_if_statement_answered_option: Na ovo pitanje odgovorite samo ako ste odgovorili <strong>%{option}</strong> za „%{statement}” u %{question}. pitanju.
+      logic_show_question_if_statement_answered_other_than_option: Na ovo pitanje odgovorite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali <strong>ne</strong> s <strong>%{option}</strong>.
+      logic_show_question_if_statement_none_of: 'Na ovo pitanje odgovorite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali bez ijedne od sljedećih opcija: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Na ovo pitanje odgovorite samo ako je vaš odgovor na „%{statement}” u %{question}. pitanju bio jedan od: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Na ovo pitanje odgovorite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”.
       logic_show_question_if_ticked_none_of: 'Odgovorite na ovo pitanje samo ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Odgovorite na ovo pitanje samo ako ste označili <strong>%{option}</strong> za Pitanje %{question}.
       logic_show_question_if_ticked_other_than_option: Odgovorite na ovo pitanje samo ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>.
@@ -205,8 +238,19 @@ hr-HR:
       logic_show_section_if_contains_all: 'Popunite ovaj odjeljak samo ako ste označili sve navedeno za Pitanje %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Popunite ovaj odjeljak samo ako ste označili barem jedno od navedenog za Pitanje %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Popunite ovaj odjeljak samo ako ste odgovorili na Pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Ispunite ovaj odjeljak samo ako je vaš odgovor na pitanje %{question} bio točno <strong>%{value}</strong>.
+      logic_show_section_if_number_gt: Popunite ovaj odjeljak samo ako je vaš odgovor na pitanje %{question} bio veći od <strong>%{value}</strong>.
+      logic_show_section_if_number_gte: Ispunite ovaj odjeljak samo ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili više.
+      logic_show_section_if_number_lt: Popunite ovaj odjeljak samo ako je vaš odgovor na pitanje %{question} bio manji od <strong>%{value}</strong>.
+      logic_show_section_if_number_lte: Popunite ovaj odjeljak samo ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili manje.
       logic_show_section_if_one_of: 'Popunite ovaj odjeljak samo ako je vaš odgovor na Pitanje %{question} bio jedan od: <strong>%{options}</strong>.'
       logic_show_section_if_present: Popunite ovaj odjeljak samo ako ste odgovorili na Pitanje %{question}.
+      logic_show_section_if_statement_absent: Ovaj odjeljak ispunite samo ako <strong>niste</strong> odgovorili s „%{statement}” na %{question}. pitanje.
+      logic_show_section_if_statement_answered_option: Ovaj odjeljak ispunite samo ako ste odgovorili <strong>%{option}</strong> za „%{statement}” u %{question}. pitanju.
+      logic_show_section_if_statement_answered_other_than_option: Ovaj odjeljak ispunite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali <strong>ne</strong> s <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: 'Ovaj odjeljak ispunite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”, ali bez ijedne od sljedećih opcija: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Ovaj odjeljak ispunite samo ako je vaš odgovor na „%{statement}” u %{question}. pitanju bio jedan od: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Ovaj odjeljak ispunite samo ako ste na %{question}. pitanje odgovorili s „%{statement}”.
       logic_show_section_if_ticked_none_of: 'Ispunite ovaj odjeljak samo ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Popunite ovaj odjeljak samo ako ste označili <strong>%{option}</strong> za Pitanje %{question}.
       logic_show_section_if_ticked_other_than_option: Ispunite ovaj odjeljak samo ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>.

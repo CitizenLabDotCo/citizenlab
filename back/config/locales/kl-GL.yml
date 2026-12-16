@@ -143,6 +143,7 @@ kl-GL:
           title: Suna suliniutigaajuk?
         issue:
           title: Suna ajornartorsiutaava?
+          title1: Sunaana ajornartorsiutit?
         observation:
           title: Sunaana maluginiakkat?
         option:
@@ -214,7 +215,28 @@ kl-GL:
       logic_if_answered_go_to: Apeqqummi %{question}-mi <strong>%{option}</strong> akigukku, tulliullugu <strong>%{section}</strong>-mut ingerlagit.
       logic_if_not_answered_end: Apeqqut %{question} akisimanngikkukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
       logic_if_not_answered_go_to: Apeqqut %{question} akisimanngikkukku, tullianik <strong>%{section}</strong>-imut ingerlagit.
+      logic_if_number_eq_end: Apeqqut %{question}-mut akissutit eqqorluarlugu <strong>%{value}</strong>-uppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_eq_go_to: Apeqqut %{question}-mut akissutit tassaappat <strong>%{value}</strong>, tullianik <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_number_gt_end: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit anneruppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_gt_go_to: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit anneruppat, tulliani <strong>%{section}</strong>-mut ingerlassavutit.
+      logic_if_number_gte_end: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit anneruppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_gte_go_to: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit anneruppat, tulliani <strong>%{section}</strong>-mut ingerlassavutit.
+      logic_if_number_lt_end: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit minneruppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_lt_go_to: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit minneruppat, tullianik <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_number_lte_end: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit minneruppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_lte_go_to: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit minneruppat, tulliani <strong>%{section}</strong>-mut ingerlassavutit.
+      logic_if_number_present_end: Apeqqut %{question} akigukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_number_present_go_to: Apeqqut %{question} akigukku, tullianik <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_statement_absent_end: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
+      logic_if_statement_absent_go_to: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, tullianik <strong>%{section}</strong>-mut nuugit.
+      logic_if_statement_eq_end: Apeqqut %{question}-mi “%{statement}”-mut <strong>%{value}</strong> akisimagukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
+      logic_if_statement_eq_go_to: Apeqqut %{question}-mi “%{statement}”-mut <strong>%{value}</strong> akisimagukku, tullianik <strong>%{section}</strong>-mut nuugit.
+      logic_if_statement_none_of_end: 'Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{values}</strong>, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.'
+      logic_if_statement_none_of_go_to: 'Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{values}</strong>, tullianik <strong>%{section}</strong>-mut nuugit.'
+      logic_if_statement_present_end: Apeqqut %{question}-mi “%{statement}” akisimagukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
+      logic_if_statement_present_go_to: Apeqqut %{question}-mi “%{statement}” akisimagukku, tullianik <strong>%{section}</strong>-mut nuugit.
       logic_no_further_questions: Akissutitit tunngavigalugit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_number_first_that_applies: Apeqqut %{question}-mut tunngatillugu, ilitsersuutit akissunnut naapertuuttut siullersaat kisiat maliguk.
       logic_section: Immikkoortoq %{letter}
       logic_show_question_if_absent: Apeqqut %{question} <strong>akisimanngikkukku</strong> aatsaat apeqqut manna akissavat.
       logic_show_question_if_answered_option: Apeqqut %{question}-mut <strong>%{option}</strong> akissutigisimagukku aatsaat apeqqut manna akissavat.
@@ -222,8 +244,19 @@ kl-GL:
       logic_show_question_if_contains_all: 'Apeqqut %{question}-mut ukua tamakkerlugit toqqarsimagukkit aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Apeqqut una taamaallaat akiguk Apeqqut %{question}-mut ukuninnga minnerpaamik ataatsimik nalunaaqutsiisimaguit: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Apeqqut %{question} akisimagukku, kisianni ukua arlaannaalluunniit akisimanngikkukku aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
+      logic_show_question_if_number_eq: Apeqqut una taamaallaat akissavat, Apeqqut %{question}-mut akissutit eqqorluarlugu <strong>%{value}</strong>-uppat.
+      logic_show_question_if_number_gt: Apeqqut una taamaallaat akissavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit anneruppat.
+      logic_show_question_if_number_gte: Apeqqut una taamaallaat akissavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit anneruppat.
+      logic_show_question_if_number_lt: Apeqqut una taamaallaat akissavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit minneruppat.
+      logic_show_question_if_number_lte: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit minneruppat, aatsaat apeqqut una akissavat.
       logic_show_question_if_one_of: 'Apeqqut %{question}-mut akissutit ukua arlaattut ippat aatsaat apeqqut manna akissavat: <strong>%{options}</strong>.'
       logic_show_question_if_present: Apeqqut %{question} akisimagukku aatsaat apeqqut manna akissavat.
+      logic_show_question_if_statement_absent: Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}” <strong>akisimanngikkukku</strong>.
+      logic_show_question_if_statement_answered_option: Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}”-mut <strong>%{option}</strong> akisimagukku.
+      logic_show_question_if_statement_answered_other_than_option: Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni <strong>%{option}</strong> <strong>atunngikkukku</strong>.
+      logic_show_question_if_statement_none_of: 'Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}”-mut akissutit ukua akornanniippat: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Apeqqut una taamaallaat akiukku Apeqqut %{question}-mi “%{statement}” akisimagukku.
       logic_show_question_if_ticked_none_of: 'Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat apeqqut manna akissavat.
       logic_show_question_if_ticked_other_than_option: Apeqqut una taamaallaat akiuk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.
@@ -233,8 +266,19 @@ kl-GL:
       logic_show_section_if_contains_all: 'Apeqqut %{question}-mut ukua tamakkerlugit toqqarsimagukkit aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Apeqqut %{question}-mut ukua arlaat ikinnerpaamik ataaseq toqqarsimagukku aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Apeqqut %{question} akisimagukku, kisianni ukua arlaannaalluunniit akisimanngikkukku aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
+      logic_show_section_if_number_eq: Apeqqut %{question}-mut akissutit tassaappat <strong>%{value}</strong>, aatsaat immikkoortoq una immersussavat.
+      logic_show_section_if_number_gt: Immikkoortoq una taamaallaat immersussavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit anneruppat.
+      logic_show_section_if_number_gte: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit anneruppat, aatsaat immikkoortoq una immersussavat.
+      logic_show_section_if_number_lt: Immikkoortoq una taamaallaat immersussavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-mit minneruppat.
+      logic_show_section_if_number_lte: Immikkoortoq una taamaallaat immersussavat, Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit minneruppat.
       logic_show_section_if_one_of: 'Apeqqut %{question}-mut akissutit ukua arlaattut ippat aatsaat immikkoortoq manna immersussavat: <strong>%{options}</strong>.'
       logic_show_section_if_present: Apeqqut %{question} akisimagukku aatsaat immikkoortoq manna immersussavat.
+      logic_show_section_if_statement_absent: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}” <strong>akisimanngikkukku</strong>.
+      logic_show_section_if_statement_answered_option: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}”-mut <strong>%{option}</strong> akisimagukku.
+      logic_show_section_if_statement_answered_other_than_option: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni <strong>%{option}</strong> <strong>atunngikkukku</strong>.
+      logic_show_section_if_statement_none_of: 'Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}” akisimagukku, kisianni ukua akornanniinngippata: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}”-mut akissutit ukua akornanniippat: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Immikkoortoq una taamaallaat immersuguk Apeqqut %{question}-mi “%{statement}” akisimagukku.
       logic_show_section_if_ticked_none_of: 'Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni uku toqqarsimanngikkukkit: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Apeqqut %{question}-mut <strong>%{option}</strong> toqqarsimagukku aatsaat immikkoortoq manna immersussavat.
       logic_show_section_if_ticked_other_than_option: Immikkoortoq una taamaallaat immersuguk, apeqqut %{question} akisimagukku, kisianni <strong>%{option}</strong> <strong>toqqarsimanngikkukku</strong>.

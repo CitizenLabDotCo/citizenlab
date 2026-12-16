@@ -7,6 +7,7 @@ import {
   fontSizes,
   colors,
   Title,
+  invisibleA11yText,
 } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 import { Multiloc } from 'typings';
@@ -23,7 +24,6 @@ import SearchInput from 'components/UI/SearchInput';
 import { ScreenReaderOnly } from 'utils/a11y';
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
-import { isNilOrError } from 'utils/helperUtils';
 import { useSearch } from 'utils/router';
 
 import { PublicationTab } from '../..';
@@ -84,6 +84,11 @@ const FiltersLabel = styled.div`
   font-size: ${fontSizes.base}px;
   color: ${colors.textSecondary};
   transform: translateY(-1px);
+
+  /* Below this width the label doesn't fit next to the tabs in long-text locales such as French */
+  @media (max-width: 1000px) {
+    ${invisibleA11yText()}
+  }
 `;
 
 const MobileFilters = styled.div`
@@ -128,7 +133,6 @@ const Header = ({
 }: Props) => {
   const { data: appConfiguration } = useAppConfiguration();
   const isSmallerThanPhone = useBreakpoint('phone');
-  const isSmallerThanTablet = useBreakpoint('tablet');
   const { data: topics } = useGlobalTopics({ forHomepageFilter: true });
   const { data: areas } = useAreas({ forHomepageFilter: true });
   const localize = useLocalize();
@@ -155,7 +159,7 @@ const Header = ({
     [onChangeSearch]
   );
 
-  if (isNilOrError(appConfiguration)) return null;
+  if (!appConfiguration) return null;
 
   const fallback = formatMessage(messages.currentlyWorkingOn);
   const currentlyWorkingOn = localize(currentlyWorkingOnText, {
@@ -172,11 +176,7 @@ const Header = ({
       selectedTopics,
       selectedAreas,
     });
-  const showFiltersLabel = getShowFiltersLabel(
-    topics?.data,
-    areas?.data,
-    isSmallerThanTablet
-  );
+  const showFiltersLabel = getShowFiltersLabel(topics?.data, areas?.data);
 
   const handleOnChangeTopics = (selectedTopics: string[]) => {
     setSelectedTopics(selectedTopics);

@@ -14,11 +14,14 @@ import { CLError, IOption, RHFErrors } from 'typings';
 
 import Error, { TFieldName } from 'components/UI/Error';
 
+import { isOptionLocked, toggleSelection } from 'utils/selectionLimit';
+
 interface Props extends Omit<SelectProps, 'onChange'> {
   name: string;
   options: IOption[];
   scrollErrorIntoView?: boolean;
   title: string;
+  maxSelections?: number;
   'aria-required'?: boolean;
 }
 
@@ -50,6 +53,7 @@ const CheckboxMultiSelect = ({
   options,
   scrollErrorIntoView,
   disabled,
+  maxSelections,
   'aria-required': ariaRequired,
 }: Props) => {
   const {
@@ -76,6 +80,15 @@ const CheckboxMultiSelect = ({
         name={name}
         control={control}
         render={({ field: { ref }, fieldState }) => {
+          const isOptionDisabled = (value?: string) =>
+            disabled || isOptionLocked(checkedOptions, value, maxSelections);
+          // The form focuses this option when the question is invalid. Past a
+          // lowered maximum, the first option can be locked, and a disabled
+          // checkbox can't take focus.
+          const focusTarget =
+            options.find((option) => !isOptionDisabled(option.value)) ??
+            options[0];
+
           return (
             <Box
               display="block"
@@ -86,58 +99,71 @@ const CheckboxMultiSelect = ({
               aria-invalid={fieldState.error ? true : undefined}
               aria-describedby={ariaDescribedBy}
             >
-              {options.map((option, index) => (
-                <StyledBox
-                  mb="12px"
-                  border={
-                    checkedOptions.includes(option.value)
-                      ? `2px solid ${
-                          disabled ? colors.grey400 : theme.colors.tenantPrimary
-                        }`
-                      : `1px solid ${
-                          disabled ? colors.grey400 : theme.colors.borderDark
-                        }`
-                  }
-                  key={option.value}
-                  borderRadius="3px"
-                  selected={checkedOptions.includes(option.value)}
-                  $disabled={disabled}
-                >
-                  <CheckboxWithLabel
-                    size="20px"
-                    padding="18px 20px 18px 20px"
-                    checkedColor={'tenantPrimary'}
-                    label={
-                      <Text m="0px" color="black">
-                        {option.label}
-                      </Text>
-                    }
-                    ariaLabel={option.label}
-                    checked={checkedOptions.includes(option.value)}
-                    usePrimaryBorder={false}
-                    disabled={disabled}
-                    setRef={index === 0 ? (el) => ref(el) : undefined}
-                    ariaInvalid={!!fieldState.error}
-                    ariaDescribedBy={ariaDescribedBy}
-                    onChange={() => {
-                      // Checkbox still calls onChange on click when disabled
-                      if (disabled) return;
+              {options.map((option) => {
+                const optionDisabled = isOptionDisabled(option.value);
 
-                      if (checkedOptions.includes(option.value)) {
+                return (
+                  <StyledBox
+                    mb="12px"
+                    border={
+                      checkedOptions.includes(option.value)
+                        ? `2px solid ${
+                            optionDisabled
+                              ? colors.grey400
+                              : theme.colors.tenantPrimary
+                          }`
+                        : `1px solid ${
+                            optionDisabled
+                              ? colors.grey400
+                              : theme.colors.borderDark
+                          }`
+                    }
+                    key={option.value}
+                    borderRadius="3px"
+                    selected={checkedOptions.includes(option.value)}
+                    $disabled={optionDisabled}
+                  >
+                    <CheckboxWithLabel
+                      size="20px"
+                      padding="18px 20px 18px 20px"
+                      checkedColor={'tenantPrimary'}
+                      label={
+                        <Text m="0px" color="black">
+                          {option.label}
+                        </Text>
+                      }
+                      ariaLabel={option.label}
+                      checked={checkedOptions.includes(option.value)}
+                      usePrimaryBorder={false}
+                      disabled={optionDisabled}
+                      setRef={
+                        option.value === focusTarget.value
+                          ? (el) => ref(el)
+                          : undefined
+                      }
+                      ariaInvalid={!!fieldState.error}
+                      ariaDescribedBy={ariaDescribedBy}
+                      onChange={() => {
+                        // Checkbox still calls onChange on click when disabled
+                        if (optionDisabled) return;
+
                         setValue(
                           name,
-                          checkedOptions.filter(
-                            (value: string) => value !== option.value
+                          toggleSelection(
+                            checkedOptions,
+                            option.value,
+                            maxSelections
                           )
                         );
-                      } else {
-                        setValue(name, [...checkedOptions, option.value]);
-                      }
-                      trigger(name);
-                    }}
-                  />
-                </StyledBox>
-              ))}
+                        // Only clear an error that is already shown. A minimum
+                        // checked on every click would show an error, and
+                        // scroll to it, while people are choosing.
+                        if (errors) trigger(name);
+                      }}
+                    />
+                  </StyledBox>
+                );
+              })}
             </Box>
           );
         }}

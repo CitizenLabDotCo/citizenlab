@@ -140,6 +140,35 @@ RSpec.describe CustomField do
           "Missing InputTypeStrategy class for '#{input_type}'. Expected #{strategy_class_name} to exist."
       end
     end
+
+    it 'follows a change of input type' do
+      field = create(:custom_field_point)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+
+      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+      expect(field).to be_valid
+    end
+
+    it 'follows an input type written without the setter' do
+      field = create(:custom_field_point)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+
+      field.update_columns(input_type: 'multipoint')
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+    end
+
+    it 'fails on a field with no input type' do
+      expect { described_class.new.input_type_strategy }.to raise_error(NoMethodError)
+    end
+
+    it 'follows the input type back on reload' do
+      field = create(:custom_field_point)
+      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
+
+      expect(field.reload.input_type_strategy).to be_a InputTypeStrategy::Point
+    end
   end
 
   describe '#logic?' do
@@ -483,6 +512,54 @@ RSpec.describe CustomField do
       )
       expected_english_title = 'What is your question?'
       expect(page.title_multiloc['en']).to eq expected_english_title
+    end
+
+    it 'returns a title that mentions the issue term, not the comment term, when the input term is issue' do
+      # The spec fixtures override this key, so read the shipped en.yml only.
+      allow(I18n.config).to receive_messages(
+        load_path: [Rails.root.join('config/locales/en.yml').to_s],
+        backend: I18n::Backend::Simple.new
+      )
+
+      project = create(:project_with_current_phase, current_phase_attrs: { input_term: 'issue' })
+      resource = build(:custom_form, participation_context: project)
+      page = described_class.new(
+        resource: resource,
+        input_type: 'page',
+        code: 'title_page',
+        title_multiloc: { en: 'anything' }
+      )
+      expect(page.title_multiloc['en']).to eq 'What is your issue?'
+    end
+
+    it 'reads the issue term title from the renumbered key and the other terms from the title key' do
+      issue_page = described_class.new(resource: build(:custom_form), input_type: 'page', code: 'title_page')
+      issue_page.define_singleton_method(:input_term) { 'issue' }
+      idea_page = described_class.new(resource: build(:custom_form), input_type: 'page', code: 'title_page')
+      idea_page.define_singleton_method(:input_term) { 'idea' }
+
+      allow(MultilocService).to receive(:new).and_return(multiloc_service = instance_double(MultilocService, i18n_to_multiloc: {}))
+      issue_page.title_multiloc
+      idea_page.title_multiloc
+
+      expect(multiloc_service).to have_received(:i18n_to_multiloc).with('custom_forms.categories.main_content.issue.title1')
+      expect(multiloc_service).to have_received(:i18n_to_multiloc).with('custom_forms.categories.main_content.idea.title')
+    end
+
+    it 'returns a title that names its own input term, for every input term' do
+      allow(I18n.config).to receive_messages(
+        load_path: [Rails.root.join('config/locales/en.yml').to_s],
+        backend: I18n::Backend::Simple.new
+      )
+
+      titles = Phase::INPUT_TERMS.index_with do |input_term|
+        project = create(:project_with_current_phase, current_phase_attrs: { input_term: input_term })
+        resource = build(:custom_form, participation_context: project)
+        page = described_class.new(resource: resource, input_type: 'page', code: 'title_page', title_multiloc: { en: 'anything' })
+        page.title_multiloc['en']
+      end
+
+      expect(titles).to eq(Phase::INPUT_TERMS.index_with { |input_term| "What is your #{input_term}?" })
     end
 
     it 'returns a title containing the last phase input term if there is not a current ideation/budget phase' do

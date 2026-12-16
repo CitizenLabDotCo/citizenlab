@@ -8,7 +8,9 @@ import useProjectById from 'api/projects/useProjectById';
 
 import { useIntl } from 'utils/cl-intl';
 
+import inputManagerMessages from '../InputManager/messages';
 import OfflineCollection from '../InputManager/SideColumn/OfflineCollection';
+import OfflineFormsButton from '../InputManager/SideColumn/OfflineFormsButton';
 import InsightsSkeleton from '../WorkspaceSkeleton/InsightsSkeleton';
 
 import EmptyState from './EmptyState';
@@ -200,9 +202,23 @@ const ViewContent = ({ phase, view, children }: Props) => {
 
   return (
     <>
-      {/* The actions column, before the dashboard, shows only the small notebook. */}
       <div className={styles.sidePanel}>
-        <EmptyState size="small" illustrated />
+        {/* A survey has no Manage view, so Insights is the only place to
+            import its paper forms, and that matters most before any
+            response comes in online. */}
+        {phase.attributes.participation_method === 'native_survey' ? (
+          <div className={styles.sideActions}>
+            <OfflineFormsButton
+              projectId={phase.relationships.project.data.id}
+              phaseId={phase.id}
+              participationMethod="native_survey"
+              label={formatMessage(inputManagerMessages.importPaperForm)}
+              cardIcon="upload-16"
+            />
+          </div>
+        ) : (
+          <EmptyState size="small" illustrated />
+        )}
       </div>
       <div className={styles.main}>{emptyState}</div>
     </>

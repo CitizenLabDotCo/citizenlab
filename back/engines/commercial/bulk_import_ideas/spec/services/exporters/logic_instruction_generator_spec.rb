@@ -255,6 +255,93 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    context 'jumps on a number question' do
+      let!(:number_field) do
+        create(:custom_field_number, resource: custom_form, title_multiloc: { 'en' => 'How old are you?' }).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      def number_instructions
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == number_field.id }[:logic_instructions].split('<br>')
+      end
+
+      it 'describes each jump in the order respondents follow them, after saying the first that matches applies' do
+        store_logic(custom_form, page1.id => { 'jumps' => [
+          jump(number_field, :lt, 18, goto: page2),
+          jump(number_field, :lte, 64.5, goto: 'end'),
+          jump(number_field, :gt, 99.0, goto: page2),
+          jump(number_field, :gte, -1, goto: page2),
+          jump(number_field, :eq, 0, goto: 'end'),
+          jump(number_field, :present, goto: page2),
+          jump(number_field, :absent, goto: 'end')
+        ] })
+
+        expect(number_instructions).to eq [
+          '<em>For Question 2, follow only the first of these instructions that matches your answer.</em>',
+          '<em>If your answer to Question 2 was less than <strong>18</strong>, go to <strong>Section B</strong> next.</em>',
+          '<em>If your answer to Question 2 was <strong>64.5</strong> or less, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If your answer to Question 2 was more than <strong>99</strong>, go to <strong>Section B</strong> next.</em>',
+          '<em>If your answer to Question 2 was <strong>-1</strong> or more, go to <strong>Section B</strong> next.</em>',
+          '<em>If your answer to Question 2 was exactly <strong>0</strong>, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered Question 2, go to <strong>Section B</strong> next.</em>',
+          '<em>If you did not answer Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+
+      it 'describes a single jump without saying which one applies first' do
+        store_logic(custom_form, page1.id => { 'jumps' => [jump(number_field, :gte, 65, goto: 'end')] })
+
+        expect(number_instructions).to eq [
+          '<em>If your answer to Question 2 was <strong>65</strong> or more, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+    end
+
+    context 'jumps on a matrix question' do
+      let!(:matrix) do
+        create(:custom_field_matrix_linear_scale, resource: custom_form).tap { |field| field.insert_at(select_field.ordering + 1) }
+      end
+      let(:animals) { matrix.matrix_statements.first }
+      let(:bicycles) { matrix.matrix_statements.last }
+
+      def matrix_instructions
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == matrix.id }[:logic_instructions].split('<br>')
+      end
+
+      it 'describes each jump on a statement in the order respondents follow them, with the column label or number' do
+        store_logic(custom_form, page1.id => { 'jumps' => [
+          statement_jump(animals, :eq, 1, goto: 'end'),
+          statement_jump(bicycles, :none_of, [3, 5], goto: page2),
+          statement_jump(bicycles, :absent, goto: 'end')
+        ] })
+
+        expect(matrix_instructions).to eq [
+          '<em>For Question 2, follow only the first of these instructions that matches your answer.</em>',
+          '<em>If you answered <strong>Strongly disagree</strong> for “We should send more animals into space” in Question 2, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered “We should ride our bicycles more often” in Question 2, but with none of: <strong>3, Strongly agree</strong>, go to <strong>Section B</strong> next.</em>',
+          '<em>If you did not answer “We should ride our bicycles more often” in Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+
+      it 'escapes the statement' do
+        animals.update!(title_multiloc: { 'en' => 'Cats & dogs' })
+        store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :present, goto: page2)] })
+
+        expect(matrix_instructions).to eq [
+          '<em>If you answered “Cats &amp; dogs” in Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+    end
+
     context 'jumps to a later page' do
       let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
 
@@ -353,10 +440,10 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
 
-    def display_instruction(field, condition)
+    def display_instruction(field, condition, locale: 'en')
       store_field_logic(field, { 'display' => condition })
       fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
-      described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, 'en').attach_display_instructions(fields)
+      described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, locale).attach_display_instructions(fields)
       fields.find { |f| f[:id] == field.id }[:display_instruction]
     end
 
@@ -409,6 +496,39 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         .to eq '<em>Only answer this question if you answered Question 2, but <strong>did not</strong> tick <strong>B</strong>.</em>'
       expect(display_instruction(page2, { 'field' => multiselect.id, 'op' => 'none_of', 'value' => options.map(&:id) }))
         .to eq '<em>Only fill in this section if you answered Question 2, but ticked none of: <strong>A, B</strong>.</em>'
+    end
+
+    it 'describes a comparison on a number question' do
+      number = create(:custom_field_number, resource: custom_form, title_multiloc: { 'en' => 'Age' })
+      number.insert_at(2)
+
+      expect(display_instruction(text_field, { 'field' => number.id, 'op' => 'lt', 'value' => 18 }))
+        .to eq '<em>Only answer this question if your answer to Question 2 was less than <strong>18</strong>.</em>'
+      expect(display_instruction(page2, { 'field' => number.id, 'op' => 'gte', 'value' => 2.5 }))
+        .to eq '<em>Only fill in this section if your answer to Question 2 was <strong>2.5</strong> or more.</em>'
+    end
+
+    it 'describes a condition on a matrix statement' do
+      matrix = create(:custom_field_matrix_linear_scale, resource: custom_form)
+      matrix.insert_at(2)
+      statement = matrix.matrix_statements.first
+      condition = { 'field' => matrix.id, 'statement' => statement.id }
+
+      expect(display_instruction(text_field, condition.merge('op' => 'one_of', 'value' => [1, 2])))
+        .to eq '<em>Only answer this question if your answer to “We should send more animals into space” in Question 2 was one of: <strong>Strongly disagree, 2</strong>.</em>'
+      expect(display_instruction(page2, condition.merge('op' => 'none_of', 'value' => [5])))
+        .to eq '<em>Only fill in this section if you answered “We should send more animals into space” in Question 2, but <strong>not</strong> with <strong>Strongly agree</strong>.</em>'
+      expect(display_instruction(text_field, condition.merge('op' => 'absent')))
+        .to eq '<em>Only answer this question if you <strong>did not</strong> answer “We should send more animals into space” in Question 2.</em>'
+    end
+
+    it "writes the number of a comparison as the form's language does" do
+      number = create(:custom_field_number, resource: custom_form)
+      number.insert_at(2)
+      condition = { 'field' => number.id, 'op' => 'gt', 'value' => 1250.5 }
+
+      expect(display_instruction(text_field, condition)).to include '<strong>1,250.5</strong>'
+      expect(display_instruction(text_field, condition, locale: 'nl-BE')).to include '<strong>1.250,5</strong>'
     end
 
     it 'leaves out conditions the form builder does not make' do

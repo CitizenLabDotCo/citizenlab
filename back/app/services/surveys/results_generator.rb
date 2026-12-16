@@ -155,7 +155,7 @@ module Surveys
 
       return @survey_has_logic if defined?(@survey_has_logic)
 
-      @survey_has_logic = @form.persisted? && FormLogicRule.exists?(form_id: @form.id)
+      @survey_has_logic = @form.persisted? && FormLogic::Store.any?(@form)
     end
 
     # Build a hash of field IDs to an array of input IDs that will have actually seen field based on logic
@@ -358,9 +358,7 @@ module Surveys
       field_key = additional_text_question_key || field.key
       CustomFieldAnswer.where(custom_field: field, key: field_key)
         .where(answerable_id: inputs(field))
-        # Remove all sequences of one or more whitespace characters (including spaces, newlines, tabs),
-        # then check the result is not empty. TRIM would not handle newlines correctly.
-        .where("regexp_replace(value #>> '{}', '[[:space:]]+', '', 'g') != ''")
+        .with_text
         .pluck(:value)
         .map { { answer: it.to_s } }
         .sort_by { |a| a[:answer] }

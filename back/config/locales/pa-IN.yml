@@ -116,6 +116,7 @@ pa-IN:
           title: ਤੁਹਾਡੀ ਪਹਿਲ ਕੀ ਹੈ?
         issue:
           title: ਤੁਹਾਡੀ ਟਿੱਪਣੀ ਕੀ ਹੈ?
+          title1: ਤੁਹਾਡਾ ਮਸਲਾ ਕੀ ਹੈ?
         observation:
           title: ਤੁਹਾਡਾ ਨਿਰੀਖਣ ਕੀ ਹੈ?
         option:
@@ -185,7 +186,28 @@ pa-IN:
       logic_if_answered_go_to: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ <strong>%{option}</strong> ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
       logic_if_not_answered_end: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਨਹੀਂ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
       logic_if_not_answered_go_to: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਨਹੀਂ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_eq_end: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਬਿਲਕੁਲ <strong>%{value}</strong> ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_eq_go_to: ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਬਿਲਕੁਲ <strong>%{value}</strong> ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_gt_end: ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਵੱਧ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਹੋਰ ਕਿਸੇ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_gt_go_to: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਵੱਧ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_gte_end: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_gte_go_to: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_lt_end: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਘੱਟ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_lt_go_to: ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਘੱਟ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_lte_end: ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਘੱਟ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਹੋਰ ਕਿਸੇ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_lte_go_to: ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਘੱਟ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_number_present_end: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਵੀ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_number_present_go_to: ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_statement_absent_end: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_statement_absent_go_to: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_statement_eq_end: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ <strong>%{value}</strong> ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_statement_eq_go_to: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ <strong>%{value}</strong> ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
+      logic_if_statement_none_of_end: 'ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਨਹੀਂ: <strong>%{values}</strong>, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।'
+      logic_if_statement_none_of_go_to: "ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਨਹੀਂ: <strong>%{values}</strong>, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।"
+      logic_if_statement_present_end: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_if_statement_present_go_to: ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਤਾਂ ਅੱਗੇ <strong>%{section}</strong> 'ਤੇ ਜਾਓ।
       logic_no_further_questions: ਤੁਹਾਡੇ ਜਵਾਬਾਂ ਦੇ ਅਧਾਰ 'ਤੇ, ਤੁਹਾਨੂੰ ਅੱਗੇ ਕਿਸੇ ਹੋਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ ਦੀ <strong>ਲੋੜ ਨਹੀਂ</strong> ਹੈ।
+      logic_number_first_that_applies: ਪ੍ਰਸ਼ਨ %{question} ਲਈ, ਇਹਨਾਂ ਹਦਾਇਤਾਂ ਵਿੱਚੋਂ ਸਿਰਫ਼ ਪਹਿਲੀ ਦੀ ਪਾਲਣਾ ਕਰੋ ਜੋ ਤੁਹਾਡੇ ਜਵਾਬ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਹੈ।
       logic_section: ਸੈਕਸ਼ਨ %{letter}
       logic_show_question_if_absent: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਹੈ।
       logic_show_question_if_answered_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
@@ -193,8 +215,19 @@ pa-IN:
       logic_show_question_if_contains_all: "ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਸਾਰਿਆਂ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
       logic_show_question_if_contains_any: 'ਇਸ ਸਵਾਲ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਲਈ ਇਹਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਨੂੰ ਚੁਣਿਆ ਹੈ: <strong>%{options}</strong>।'
       logic_show_question_if_none_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_question_if_number_eq: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਬਿਲਕੁਲ <strong>%{value}</strong> ਸੀ।
+      logic_show_question_if_number_gt: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਵੱਧ ਸੀ।
+      logic_show_question_if_number_gte: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ ਸੀ।
+      logic_show_question_if_number_lt: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਘੱਟ ਸੀ।
+      logic_show_question_if_number_lte: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਹੀ ਦਿਓ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਘੱਟ ਸੀ।
       logic_show_question_if_one_of: 'ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
       logic_show_question_if_present: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_question_if_statement_absent: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਸੀ।
+      logic_show_question_if_statement_answered_option: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ <strong>%{option}</strong> ਜਵਾਬ ਦਿੱਤਾ ਸੀ।
+      logic_show_question_if_statement_answered_other_than_option: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ <strong>%{option}</strong> <strong>ਨਹੀਂ</strong>।
+      logic_show_question_if_statement_none_of: 'ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_question_if_statement_one_of: 'ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
+      logic_show_question_if_statement_present: ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ।
       logic_show_question_if_ticked_none_of: "ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ 'ਤੇ ਨਿਸ਼ਾਨ ਨਹੀਂ ਲਗਾਇਆ: <strong>%{options}</strong>।"
       logic_show_question_if_ticked_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਉੱਤਰ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
       logic_show_question_if_ticked_other_than_option: ਇਸ ਪ੍ਰਸ਼ਨ ਦਾ ਜਵਾਬ ਸਿਰਫ਼ ਉਦੋਂ ਦਿਓ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ <strong>ਨਹੀਂ ਲਗਾਇਆ</strong>।
@@ -204,8 +237,19 @@ pa-IN:
       logic_show_section_if_contains_all: "ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਸਾਰਿਆਂ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
       logic_show_section_if_contains_any: "ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਇਹਨਾਂ ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ: <strong>%{options}</strong>।"
       logic_show_section_if_none_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨਾਲ ਵੀ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_section_if_number_eq: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਹੀ ਭਰੋ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਬਿਲਕੁਲ <strong>%{value}</strong> ਸੀ।
+      logic_show_section_if_number_gt: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਵੱਧ ਸੀ।
+      logic_show_section_if_number_gte: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਹੀ ਭਰੋ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ ਸੀ।
+      logic_show_section_if_number_lt: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਤੋਂ ਘੱਟ ਸੀ।
+      logic_show_section_if_number_lte: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਸਵਾਲ %{question} ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ <strong>%{value}</strong> ਜਾਂ ਇਸ ਤੋਂ ਘੱਟ ਸੀ।
       logic_show_section_if_one_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਪ੍ਰਸ਼ਨ %{question} ਲਈ ਤੁਹਾਡਾ ਉੱਤਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
       logic_show_section_if_present: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਉੱਤਰ ਦਿੱਤਾ ਹੈ।
+      logic_show_section_if_statement_absent: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ <strong>ਨਹੀਂ</strong> ਦਿੱਤਾ ਸੀ।
+      logic_show_section_if_statement_answered_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ <strong>%{option}</strong> ਜਵਾਬ ਦਿੱਤਾ ਸੀ।
+      logic_show_section_if_statement_answered_other_than_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ <strong>%{option}</strong> <strong>ਨਹੀਂ</strong>।
+      logic_show_section_if_statement_none_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਨਹੀਂ: <strong>%{options}</strong>।'
+      logic_show_section_if_statement_one_of: 'ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਲਈ ਤੁਹਾਡਾ ਜਵਾਬ ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸੀ: <strong>%{options}</strong>।'
+      logic_show_section_if_statement_present: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਸਵਾਲ %{question} ਵਿੱਚ “%{statement}” ਜਵਾਬ ਦਿੱਤਾ ਸੀ।
       logic_show_section_if_ticked_none_of: "ਇਸ ਭਾਗ ਨੂੰ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ 'ਤੇ ਨਿਸ਼ਾਨ ਨਹੀਂ ਲਗਾਇਆ: <strong>%{options}</strong>।"
       logic_show_section_if_ticked_option: ਇਹ ਸੈਕਸ਼ਨ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਲਈ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਇਆ ਹੈ।
       logic_show_section_if_ticked_other_than_option: ਇਸ ਭਾਗ ਨੂੰ ਸਿਰਫ਼ ਉਦੋਂ ਭਰੋ ਜੇਕਰ ਤੁਸੀਂ ਪ੍ਰਸ਼ਨ %{question} ਦਾ ਜਵਾਬ ਦਿੱਤਾ ਹੈ, ਪਰ <strong>%{option}</strong> 'ਤੇ ਨਿਸ਼ਾਨ <strong>ਨਹੀਂ ਲਗਾਇਆ</strong>।

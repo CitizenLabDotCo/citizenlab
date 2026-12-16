@@ -59,6 +59,26 @@ describe MultiTenancy::Templates::TenantSerializer do
       end
     end
 
+    it 'round-trips survey logic on a matrix statement into a new tenant' do
+      form = create(:custom_form, participation_context: create(:native_survey_phase))
+      page = create(:custom_field_page, resource: form, key: 'page_with_logic')
+      matrix = create(:custom_field_matrix_linear_scale, resource: form, key: 'matrix_with_logic')
+      create(:custom_field_form_end_page, resource: form)
+      statement = matrix.matrix_statements.last
+      store_field_logic(page, { 'jumps' => [statement_jump(statement, :eq, 2, goto: 'end')] })
+      template = tenant_serializer.run(deserializer_format: true)
+
+      tenant = create(:tenant, locales: AppConfiguration.instance.settings('core', 'locales'))
+      tenant.switch do
+        MultiTenancy::Templates::TenantDeserializer.new.deserialize(template)
+
+        new_statement = CustomField.find_by!(key: 'matrix_with_logic').matrix_statements.find_by!(key: statement.key)
+        expect(CustomField.find_by!(key: 'page_with_logic').logic).to eq(
+          { 'jumps' => [statement_jump(new_statement, :eq, 2, goto: 'end')] }
+        )
+      end
+    end
+
     it "doesn't include title_multiloc for NavBarItems without custom copy" do
       create(:nav_bar_item, code: 'home', title_multiloc: nil)
       template = tenant_serializer.run(deserializer_format: true)
@@ -312,7 +332,7 @@ describe MultiTenancy::Templates::TenantSerializer do
       page = create(:custom_field_page, resource: form, key: 'page_with_logic')
       create(:custom_field_form_end_page, resource: form)
       store_logic(form, page.id => { next: 'end' })
-      expect(FormLogicRule.where(jump_from_page_id: page.id)).to exist
+      expect(FormLogicJump.where(page_id: page.id)).to exist
 
       template = tenant_serializer.run(deserializer_format: true)
 

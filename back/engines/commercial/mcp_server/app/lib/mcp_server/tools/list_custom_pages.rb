@@ -7,16 +7,27 @@ class McpServer::Tools::ListCustomPages < McpServer::BaseTool
   def description
     <<~DESC.squish
       Lists the platform's custom pages (user-created global static pages) for the CustomPages
-      homepage widget. Returns each page's id, title and slug.
+      homepage widget. Returns each page's id, title and slug. With project_id, lists that
+      project's own pages instead: their layouts can be edited with update_custom_page_layout,
+      but the CustomPages widget does not take them.
     DESC
   end
 
-  def input_schema = { properties: { **PAGINATION_SCHEMA } }
+  def input_schema
+    {
+      properties: {
+        project_id: { type: 'string', description: "List this project's pages instead of the global ones." },
+        **PAGINATION_SCHEMA
+      }
+    }
+  end
 
   class Runner < McpServer::BaseTool::Runner
     def run
-      # Only global, user-created pages — the widget offers nothing else.
-      scope = policy_scope(StaticPage).where(project_id: nil, code: 'custom').order(:created_at, :id)
+      # User-created pages only: global ones (all the widget offers) or the given project's.
+      scope = policy_scope(StaticPage)
+        .where(project_id: params[:project_id], code: 'custom')
+        .order(:created_at, :id)
 
       paginated_response(
         'custom_pages',

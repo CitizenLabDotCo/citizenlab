@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { trackEventByName } from 'utils/analytics';
+import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
 import { SEARCHABLE_OPTION_COUNT } from '../constants';
@@ -44,7 +45,7 @@ jest.mock('utils/analytics', () => ({
 
 // No server-side draft for anonymous users — intermediate page submits no-op
 let mockDraftIdeaQuery: {
-  data?: { data: { id?: string } };
+  data?: { data: { id?: string; attributes?: Record<string, unknown> } };
   isLoading: boolean;
   isSuccess: boolean;
   isPlaceholderData: boolean;
@@ -168,20 +169,27 @@ const customFields = [
   },
 ];
 
-let mockCustomFieldsQuery: { data?: typeof customFields; isLoading: boolean } =
-  {
-    data: customFields,
-    isLoading: false,
-  };
+let mockCustomFieldsQuery: {
+  data?: Record<string, unknown>[];
+  isLoading: boolean;
+} = {
+  data: customFields,
+  isLoading: false,
+};
 
 jest.mock(
   'api/custom_fields/useCustomFields',
   () => () => mockCustomFieldsQuery
 );
 
+let mockSearch: Record<string, string> = {};
 jest.mock('utils/router', () => ({
   useLocation: () => ({ pathname: '/projects/my-project/survey' }),
-  useSearch: () => ({}),
+  useSearch: () => mockSearch,
+}));
+
+jest.mock('utils/cl-router/updateSearchParams', () => ({
+  updateSearchParams: jest.fn(),
 }));
 
 jest.mock('utils/permissions/rules/projectPermissions', () => ({
@@ -283,7 +291,11 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
     );
   });
 
-  const renderWithDropdown = (inputType: string) => {
+  const renderWithDropdown = (
+    inputType: string,
+    maximum?: number,
+    minimum?: number
+  ) => {
     mockCustomFieldsQuery = {
       data: [
         customFields[0],
@@ -292,6 +304,8 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           input_type: inputType,
           required: false,
           dropdown_layout: true,
+          maximum_select_count: maximum,
+          minimum_select_count: minimum,
           options: Array.from(
             { length: SEARCHABLE_OPTION_COUNT },
             (_, index) => ({
@@ -302,7 +316,7 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           ),
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -330,6 +344,30 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
       expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
     }
   );
+
+  it('does not show the minimum error while choosing in a dropdown', async () => {
+    const user = userEvent.setup();
+    renderWithDropdown('multiselect', undefined, 2);
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: 'Option 1' }));
+
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
+  });
+
+  it('locks the other multiselect dropdown options at the maximum', async () => {
+    const user = userEvent.setup();
+    renderWithDropdown('multiselect', 1);
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: 'Option 1' }));
+    await user.click(screen.getByRole('combobox'));
+
+    expect(screen.getByRole('option', { name: 'Option 2' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
 
   // A search that matches nothing leaves the dropdown with no option to pick,
   // so it does nothing with the Enter it is given.
@@ -362,7 +400,7 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
           maximum: 5,
         },
         ...customFields.slice(2),
-      ] as typeof customFields,
+      ],
       isLoading: false,
     };
 
@@ -393,6 +431,373 @@ describe('SurveyForm — anonymous multi-page persistence', () => {
       'aria-checked',
       'false'
     );
+  });
+});
+
+describe('SurveyForm — image choice over-selection', () => {
+  beforeEach(() => {
+    mockCustomFieldsQuery = { data: customFields, isLoading: false };
+  });
+
+  // The error for too many choices renders below the tile grid, out of sight
+  // on a long grid. Locking the other tiles at the maximum means it can't
+  // happen.
+  it('locks the other tiles at the maximum, so Next can continue', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        {
+          ...customFields[1],
+          input_type: 'multiselect_image',
+          required: false,
+          maximum_select_count: 2,
+          options: ['a', 'b', 'c', 'd'].map((key) => ({
+            id: `option-${key}`,
+            key,
+            title_multiloc: { en: `Option ${key}` },
+          })),
+        },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    const checkboxes = await screen.findAllByRole('checkbox');
+    await user.click(checkboxes[0]);
+    await user.click(checkboxes[1]);
+    await user.click(checkboxes[2]);
+
+    expect(checkboxes[2]).not.toBeChecked();
+    expect(checkboxes[2]).toBeDisabled();
+    expect(checkboxes[3]).toBeDisabled();
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    expect(await screen.findByText(/Question Two/i)).toBeInTheDocument();
+  });
+});
+
+describe('SurveyForm — scrolling to an invalid answer', () => {
+  const renderWithImageQuestion = ({
+    minimum,
+    maximum,
+  }: {
+    minimum?: number;
+    maximum?: number;
+  }) => {
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        {
+          ...customFields[1],
+          id: 'q-text',
+          key: 'question_text',
+          title_multiloc: { en: 'Text Question' },
+          required: false,
+        },
+        {
+          ...customFields[1],
+          id: 'q-image',
+          key: 'question_image',
+          input_type: 'multiselect_image',
+          required: false,
+          minimum_select_count: minimum,
+          maximum_select_count: maximum,
+          options: ['a', 'b', 'c'].map((key) => ({
+            id: `option-${key}`,
+            key,
+            title_multiloc: { en: `Option ${key}` },
+          })),
+        },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+  };
+
+  // Scrolling to the whole question could leave an error below a tall grid
+  // out of sight, so the last scroll, the one the page ends on, has to target
+  // the error.
+  const expectScrolledToError = () => {
+    const error = screen.getByTestId('error-message');
+    const lastScrolled = jest
+      .mocked(Element.prototype.scrollIntoView)
+      .mock.contexts.at(-1);
+    expect(lastScrolled instanceof Node && error.contains(lastScrolled)).toBe(
+      true
+    );
+    expect(screen.queryByText(/Question Two/i)).not.toBeInTheDocument();
+  };
+
+  // The minimum is only checked on Next, so picking too few shows no error yet.
+  const selectTooFew = async (user: ReturnType<typeof userEvent.setup>) => {
+    const checkboxes = await screen.findAllByRole('checkbox');
+    await user.click(checkboxes[0]);
+    expect(screen.queryByTestId('error-message')).not.toBeInTheDocument();
+    jest.mocked(Element.prototype.scrollIntoView).mockClear();
+  };
+
+  it('does not show or scroll to the minimum error while choosing', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('clears the minimum error as soon as enough options are picked', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+    await user.click(screen.getByRole('button', { name: /next/i }));
+    await screen.findByTestId('error-message');
+
+    await user.click(screen.getAllByRole('checkbox')[1]);
+
+    await waitFor(() =>
+      expect(screen.queryByTestId('error-message')).not.toBeInTheDocument()
+    );
+  });
+
+  it('scrolls to the error when Next fails validation', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expectScrolledToError());
+  });
+
+  it('scrolls to the error when Enter in a text question fails validation', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ minimum: 2 });
+    await selectTooFew(user);
+
+    await user.type(screen.getByLabelText(/Text Question/i), '{Enter}');
+
+    await waitFor(() => expectScrolledToError());
+  });
+
+  it.each(['select', 'multiselect'])(
+    'scrolls to the empty Other text of a %s question when Next fails',
+    async (inputType) => {
+      const user = userEvent.setup();
+      mockCustomFieldsQuery = {
+        data: [
+          customFields[0],
+          {
+            ...customFields[1],
+            input_type: inputType,
+            required: false,
+            options: ['a', 'other'].map((key) => ({
+              id: `option-${key}`,
+              key,
+              title_multiloc: { en: `Option ${key}` },
+            })),
+          },
+          ...customFields.slice(2),
+        ],
+        isLoading: false,
+      };
+      render(
+        <SurveyForm
+          projectId="project-1"
+          phaseId="phase-1"
+          participationMethod="native_survey"
+        />
+      );
+
+      await user.click(await screen.findByLabelText('Option other'));
+      jest.mocked(Element.prototype.scrollIntoView).mockClear();
+      await user.click(await screen.findByRole('textbox'));
+      await user.tab();
+      await screen.findByTestId('error-message');
+      // An error shown when leaving the box doesn't move the page.
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: /next/i }));
+
+      await waitFor(() => expectScrolledToError());
+      expect(screen.getByRole('textbox')).toHaveFocus();
+    }
+  );
+
+  it('scrolls to an error that only appears on submit', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = { data: customFields, isLoading: false };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    await screen.findByLabelText(/Question One/i);
+    jest.mocked(Element.prototype.scrollIntoView).mockClear();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expectScrolledToError());
+  });
+
+  it('goes only to the first invalid question when several fail', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        customFields[1],
+        {
+          ...customFields[1],
+          id: 'q-image',
+          key: 'question_image',
+          title_multiloc: { en: 'Image Question' },
+          input_type: 'multiselect_image',
+          required: false,
+          minimum_select_count: 2,
+          options: ['a', 'b', 'c'].map((key) => ({
+            id: `option-${key}`,
+            key,
+            title_multiloc: { en: `Option ${key}` },
+          })),
+        },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    await user.click((await screen.findAllByRole('checkbox'))[0]);
+    jest.mocked(Element.prototype.scrollIntoView).mockClear();
+    jest.mocked(Element.prototype.scrollTo).mockClear();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId('error-message')).toHaveLength(2)
+    );
+    const firstError = document.querySelector(
+      '[data-question-id="q1"] [data-testid="error-message"]'
+    );
+    await waitFor(() =>
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    );
+    // Neither the errors nor a scroll to the top compete with it.
+    jest
+      .mocked(Element.prototype.scrollIntoView)
+      .mock.contexts.forEach((element) => expect(element).toBe(firstError));
+    expect(Element.prototype.scrollTo).not.toHaveBeenCalled();
+  });
+
+  // The rating field renders a hidden input before its slider.
+  it('focuses the slider of a required rating question', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'rating', maximum: 5 },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    await screen.findByRole('slider');
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expect(screen.getByRole('slider')).toHaveFocus());
+  });
+
+  // An admin can lower the maximum after answers were saved. The options
+  // the respondent didn't pick are then locked, so focus has to skip them.
+  it('focuses a picked option when a saved answer is over the maximum', async () => {
+    const user = userEvent.setup();
+    const noDraft = mockDraftIdeaQuery;
+    mockDraftIdeaQuery = {
+      ...noDraft,
+      data: { data: { attributes: { question_image: ['b', 'c'] } } },
+    };
+    try {
+      renderWithImageQuestion({ maximum: 1 });
+      const checkboxes = await screen.findAllByRole('checkbox');
+      expect(checkboxes[0]).toBeDisabled();
+
+      await user.click(screen.getByRole('button', { name: /next/i }));
+
+      await waitFor(() => expect(checkboxes[1]).toHaveFocus());
+    } finally {
+      mockDraftIdeaQuery = noDraft;
+    }
+  });
+
+  // The date picker's only control is a button.
+  it('focuses the picker of a required date question', async () => {
+    const user = userEvent.setup();
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'date' },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+    const picker = await waitFor(() => {
+      const button = document.querySelector('.e2e-date-single-picker-input');
+      expect(button).toBeInTheDocument();
+      return button;
+    });
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await waitFor(() => expect(picker).toHaveFocus());
+  });
+
+  it('still moves on when the selection is within the maximum', async () => {
+    const user = userEvent.setup();
+    renderWithImageQuestion({ maximum: 2 });
+    const checkboxes = await screen.findAllByRole('checkbox');
+    await user.click(checkboxes[0]);
+    await user.click(checkboxes[1]);
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+
+    expect(await screen.findByText(/Question Two/i)).toBeInTheDocument();
   });
 });
 
@@ -458,5 +863,98 @@ describe('SurveyForm — survey_started', () => {
       'survey_started',
       expect.objectContaining({ resumed: true })
     );
+  });
+});
+
+describe('SurveyForm — an answer carried by the link', () => {
+  const noDraft = {
+    data: undefined,
+    isLoading: false,
+    isSuccess: true,
+    isPlaceholderData: false,
+    dataUpdatedAt: 1,
+  };
+
+  beforeEach(() => {
+    mockAddIdea.mockClear();
+    jest.mocked(updateSearchParams).mockClear();
+    mockDraftIdeaQuery = noDraft;
+    mockCustomFieldsQuery = {
+      data: [
+        customFields[0],
+        { ...customFields[1], input_type: 'sentiment_linear_scale' },
+        ...customFields.slice(2),
+      ],
+      isLoading: false,
+    };
+    mockSearch = { answer_field_id: 'q1', answer_value: '4' };
+  });
+
+  afterEach(() => {
+    mockSearch = {};
+  });
+
+  it('opens with that answer selected and sends it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(
+      await screen.findByRole('button', { name: '4 out of 5', pressed: true })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /next/i }));
+    await user.type(
+      await screen.findByLabelText(/Question Two/i),
+      'page-2-answer'
+    );
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await waitFor(() => expect(mockAddIdea).toHaveBeenCalledTimes(1));
+    expect(mockAddIdea).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestBody: expect.objectContaining({ question_one: 4 }),
+      })
+    );
+  });
+
+  it('shows that answer over an earlier one in a saved draft', async () => {
+    mockDraftIdeaQuery = {
+      ...noDraft,
+      data: { data: { id: 'draft-1', attributes: { question_one: 2 } } },
+    };
+
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(
+      await screen.findByRole('button', { name: '4 out of 5', pressed: true })
+    ).toBeInTheDocument();
+  });
+
+  it('takes the answer out of the address', () => {
+    render(
+      <SurveyForm
+        projectId="project-1"
+        phaseId="phase-1"
+        participationMethod="native_survey"
+      />
+    );
+
+    expect(updateSearchParams).toHaveBeenCalledWith({
+      answer_field_id: undefined,
+      answer_value: undefined,
+    });
   });
 });

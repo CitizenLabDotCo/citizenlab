@@ -1,0 +1,1128 @@
+{
+  "description": "How saving (FormLogic::Pruner) and the form builder (pruneJumps, after every change) drop what a page's jumps use that is no longer in the form. `expected` is each page's jumps after saving; `builder_expected`, when given, what the builder keeps until then.",
+  "cases": [
+    {
+      "description": "keeps jumps whose answers all still exist",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "q-a"
+                  ]
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            "goto": "p3"
+          },
+          {
+            "when": {
+              "field": "q",
+              "op": "none_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a deleted option",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-gone"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "drops a deleted option from a jump's list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a",
+                    "q-gone"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "turns any-other-answer into is-answered when the other answers are all gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "q-gone"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "present"
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "turns includes-something-other-than into is-answered when its answers are all gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "m",
+                  "op": "contains_other_than",
+                  "value": [
+                    "m-gone"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "m",
+              "op": "present"
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops an includes-all-of jump when one of its answers is gone",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "m",
+                  "op": "contains_all",
+                  "value": [
+                    "m-a",
+                    "m-gone"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "drops a jump on a scale value above the maximum",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "s",
+                  "op": "eq",
+                  "value": 5
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "s",
+                  "op": "eq",
+                  "value": 3
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s",
+          "input_type": "linear_scale",
+          "maximum": 3
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "s",
+              "op": "eq",
+              "value": 3
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a scale value above the maximum from a jump's list",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "s",
+                  "op": "none_of",
+                  "value": [
+                    2,
+                    5
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s",
+          "input_type": "linear_scale",
+          "maximum": 3
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "s",
+              "op": "none_of",
+              "value": [
+                2
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a sentiment value above the maximum",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "s",
+                  "op": "eq",
+                  "value": 6
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s",
+          "input_type": "sentiment_linear_scale",
+          "maximum": 5
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "keeps number comparisons, which have no answers to lose",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "n",
+                  "op": "gt",
+                  "value": 100
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "n",
+                  "op": "eq",
+                  "value": 7
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "n",
+              "op": "gt",
+              "value": 100
+            },
+            "goto": "p3"
+          },
+          {
+            "when": {
+              "field": "n",
+              "op": "eq",
+              "value": 7
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a question that is not in the form",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "gone",
+                  "op": "gt",
+                  "value": 100
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "n",
+                  "op": "present"
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "n",
+          "input_type": "number"
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "n",
+              "op": "present"
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a page",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "p2",
+                  "op": "present"
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "keeps a jump on a matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "x",
+                  "statement": "x-1",
+                  "op": "eq",
+                  "value": 1
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "x",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "x-1",
+              "key": "clean"
+            },
+            {
+              "id": "x-2",
+              "key": "safe"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "x",
+              "statement": "x-1",
+              "op": "eq",
+              "value": 1
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a deleted matrix statement",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "x",
+                  "statement": "x-gone",
+                  "op": "eq",
+                  "value": 1
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "x",
+                  "statement": "x-2",
+                  "op": "absent"
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "x",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "x-1",
+              "key": "clean"
+            },
+            {
+              "id": "x-2",
+              "key": "safe"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "x",
+              "statement": "x-2",
+              "op": "absent"
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a whole matrix, which the builder no longer offers",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "x",
+                  "op": "present"
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "x",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "x-1",
+              "key": "clean"
+            },
+            {
+              "id": "x-2",
+              "key": "safe"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "drops a matrix value above the maximum",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "x",
+                  "statement": "x-1",
+                  "op": "eq",
+                  "value": 6
+                },
+                "goto": "p3"
+              },
+              {
+                "when": {
+                  "field": "x",
+                  "statement": "x-1",
+                  "op": "one_of",
+                  "value": [
+                    5,
+                    6
+                  ]
+                },
+                "goto": "p2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "x",
+          "input_type": "matrix_linear_scale",
+          "maximum": 5,
+          "matrix_statements": [
+            {
+              "id": "x-1",
+              "key": "clean"
+            },
+            {
+              "id": "x-2",
+              "key": "safe"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "x",
+              "statement": "x-1",
+              "op": "one_of",
+              "value": [
+                5
+              ]
+            },
+            "goto": "p2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a whole group when one of its parts goes",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "all": [
+                    {
+                      "field": "q",
+                      "op": "one_of",
+                      "value": [
+                        "q-a"
+                      ]
+                    },
+                    {
+                      "field": "gone",
+                      "op": "present"
+                    }
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      }
+    },
+    {
+      "description": "keeps a jump on a disabled question, which validation reports",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ],
+          "enabled": false
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a jump on a question on another page when saving; the builder keeps it, so moving a question doesn't lose its jumps before saving moves them",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      },
+      "builder_expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    },
+    {
+      "description": "drops a no-answer jump on a required question when saving; the builder keeps it, so making a question required and back doesn't lose it",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page",
+          "logic": {
+            "jumps": [
+              {
+                "when": {
+                  "field": "q",
+                  "op": "absent"
+                },
+                "goto": "p3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "p2",
+          "input_type": "page"
+        },
+        {
+          "id": "p3",
+          "input_type": "page"
+        }
+      ],
+      "expected": {
+        "p1": []
+      },
+      "builder_expected": {
+        "p1": [
+          {
+            "when": {
+              "field": "q",
+              "op": "absent"
+            },
+            "goto": "p3"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -36,6 +36,8 @@ jest.mock('utils/cl-react-query/fetcher', () => ({
   __esModule: true,
   default: (args: FetcherArgs) => mockFetcher(args),
   HttpError: jest.requireActual('utils/cl-react-query/fetcher').HttpError,
+  isGatewayTimeout: jest.requireActual('utils/cl-react-query/fetcher')
+    .isGatewayTimeout,
 }));
 
 jest.mock('utils/auth/signedInCookie', () => ({
@@ -299,6 +301,12 @@ describe('impact tracking: failed requests', () => {
 
     expect(pageViewsSent()).toEqual(expect.arrayContaining(['/en/projects']));
     expect(upgradeCount()).toBe(1);
+  });
+
+  it('ignores a page view that fails with a gateway timeout', () => {
+    const timeout = new HttpError('Gateway timeout', 504);
+
+    expect(() => ignoreExpectedErrors(timeout)).not.toThrow();
   });
 
   it('still surfaces other HTTP errors', () => {

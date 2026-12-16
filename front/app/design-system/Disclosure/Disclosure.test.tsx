@@ -2,7 +2,8 @@ import React from 'react';
 
 import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
-import Menu, { MenuItem } from '../Menu';
+import IconButton from '../IconButton';
+import Menu, { MenuItem, MenuTrigger } from '../Menu';
 
 import Disclosure from '.';
 
@@ -88,4 +89,66 @@ it('keeps a button header with a disabled reason focusable and inert', async () 
   await user.keyboard('{Enter}');
   await user.click(trigger);
   expect(onPress).not.toHaveBeenCalled();
+});
+
+it('keeps its actions out of the toggle and marks a highlighted card', async () => {
+  const user = userEvent.setup();
+  const onAction = jest.fn();
+
+  render(
+    <Disclosure
+      title="Go to Ending"
+      leading={<span>1</span>}
+      isHighlighted
+      data-cy="rule"
+      actions={
+        <MenuTrigger>
+          <IconButton icon="more-horizontal-16" aria-label="Rule actions" />
+          <Menu aria-label="Rule actions" onAction={onAction}>
+            <MenuItem id="delete">Delete</MenuItem>
+          </Menu>
+        </MenuTrigger>
+      }
+    >
+      Fields
+    </Disclosure>
+  );
+
+  const toggle = screen.getByRole('button', { name: '1 Go to Ending' });
+  const actions = screen.getByRole('button', { name: 'Rule actions' });
+  expect(toggle).not.toContainElement(actions);
+  expect(document.querySelector('[data-cy="rule"]')).toHaveAttribute(
+    'data-highlighted'
+  );
+
+  await user.click(actions);
+  await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+  expect(onAction).toHaveBeenCalledWith('delete');
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+});
+
+it('marks a danger button header and still runs its action', async () => {
+  const user = userEvent.setup();
+  const onPress = jest.fn();
+
+  render(
+    <Disclosure
+      header="button"
+      title="Delete survey results"
+      actionIcon="trash-2-16"
+      tone="danger"
+      onPress={onPress}
+      data-cy="delete-results"
+    />
+  );
+
+  const trigger = screen.getByRole('button', { name: 'Delete survey results' });
+  expect(trigger).toHaveAttribute('data-tone', 'danger');
+  expect(trigger).toHaveAttribute('data-cy', 'delete-results');
+
+  await user.click(trigger);
+  expect(onPress).toHaveBeenCalledTimes(1);
 });

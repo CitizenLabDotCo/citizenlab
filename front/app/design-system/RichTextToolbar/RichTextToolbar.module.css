@@ -23,6 +23,45 @@
   margin-right: var(--gv-space-4);
 }
 
+/* The full set of tools in a translated editor (Figma Translated editor · full
+   toolbar): the picker and the count in a 36 row, the tools in a 36 row under it. */
+.toolbar[data-stacked] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.languageRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--gv-size-36);
+  padding: 0 var(--gv-space-8) 0 0;
+  border-bottom: var(--gv-border-width-1) solid var(--gv-border-subtle);
+}
+
+.languageRow > :first-child {
+  align-self: stretch;
+}
+
+.languageEnd {
+  margin-left: auto;
+}
+
+.stackedTools {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gv-space-2);
+  min-height: var(--gv-size-36);
+  /* 4 above and below a 28 tool is the 36 row; a tool that wraps keeps the same air. */
+  padding: var(--gv-space-4) var(--gv-space-8);
+}
+
 .tools {
   display: flex;
   flex: 1;
@@ -42,7 +81,7 @@
   align-items: center;
   justify-content: center;
   width: var(--gv-size-28);
-  height: 24px;
+  height: var(--gv-size-28);
   border-radius: var(--gv-radius-6);
   cursor: pointer;
   transition: background-color var(--gv-motion-duration-fast)
@@ -72,6 +111,9 @@
   /* A global svg { fill: currentColor } rule overrides the Icon's fill="none". */
   fill: none;
   flex-shrink: 0;
+  /* Drawn at 14; shown at 16 so the tools are easy to see and hit. The strokes scale with them. */
+  width: var(--gv-size-16);
+  height: var(--gv-size-16);
   color: var(--gv-icon-secondary);
 }
 

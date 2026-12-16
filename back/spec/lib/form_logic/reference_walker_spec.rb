@@ -24,18 +24,24 @@ RSpec.describe FormLogic::ReferenceWalker do
   describe '.references' do
     it 'lists every field, option and page the logic points to' do
       expect(described_class.references(page_logic)).to eq(
-        fields: %w[colour tags score], options: %w[red blue a b], pages: %w[p3 p4 p2]
+        fields: %w[colour tags score], statements: [], options: %w[red blue a b], pages: %w[p3 p4 p2]
       )
-      expect(described_class.references(question_logic)).to eq(fields: %w[colour tags score], options: %w[red b], pages: [])
+      expect(described_class.references(question_logic)).to eq(fields: %w[colour tags score], statements: [], options: %w[red b], pages: [])
     end
 
     it 'does not count end, numbers or null targets' do
       expect(described_class.references('jumps' => [{ 'when' => leaf('s', 'one_of', [1, 2]), 'goto' => 'end' }], 'next' => nil))
-        .to eq(fields: %w[s], options: [], pages: [])
+        .to eq(fields: %w[s], statements: [], options: [], pages: [])
+    end
+
+    it 'lists the matrix statements conditions name' do
+      logic = { 'display' => leaf('matrix', 'one_of', [1]).merge('statement' => 'safety') }
+
+      expect(described_class.references(logic)).to eq(fields: %w[matrix], statements: %w[safety], options: [], pages: [])
     end
 
     it 'is empty for no logic' do
-      expect(described_class.references({})).to eq(fields: [], options: [], pages: [])
+      expect(described_class.references({})).to eq(fields: [], statements: [], options: [], pages: [])
     end
   end
 
@@ -50,6 +56,14 @@ RSpec.describe FormLogic::ReferenceWalker do
           { 'when' => leaf('colour2', 'none_of', %w[red2]), 'goto' => 'p4' }
         ],
         'next' => 'p2b'
+      )
+    end
+
+    it 'replaces the statement of a matrix condition' do
+      logic = { 'display' => leaf('matrix', 'one_of', [1]).merge('statement' => 'safety') }
+
+      expect(described_class.remap(logic, { 'matrix' => 'matrix2', 'safety' => 'safety2' })).to eq(
+        'display' => leaf('matrix2', 'one_of', [1]).merge('statement' => 'safety2')
       )
     end
 

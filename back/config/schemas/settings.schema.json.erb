@@ -836,7 +836,7 @@
         "type": "object",
         "title": "Project Backoffice Redesign",
         "description": "Show the project back office as a single three-pane workspace instead of a page per setting.",
-        "early_access": "internal",
+        "early_access": "general",
         "development": true,
         "additionalProperties": false,
         "required": ["allowed", "enabled"],
@@ -1291,6 +1291,18 @@
         }
       },
 
+      "survey_widget": {
+        "type": "object",
+        "title": "Survey Widget",
+        "description": "Admins can generate a widget that shows one Community Monitor question, to embed on external websites.",
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": false},
+          "enabled": { "type": "boolean", "default": true}
+        }
+      },
+
       "common_ground": {
         "type": "object",
         "title": "Common ground",
@@ -1699,6 +1711,18 @@
             "default": "friendly",
             "admin_writable": true
           }
+        }
+      },
+
+      "impact_stats": {
+        "type": "object",
+        "title": "Impact stats",
+        "description": "Makes the platform's Impact stats figures (counts of participants, inputs, comments, votes, events and projects, over the projects any visitor can see) public, for widgets that use them and the stats variables in HTML blocks. When off, they show no figures. This should be active by default, and only disabled if a customer decides they do not want these stats publicly accessible (when active, anyone can get these figures from the platform, even if no page shows them).",
+        "additionalProperties": false,
+        "required": ["allowed", "enabled"],
+        "properties": {
+          "allowed": { "type": "boolean", "default": true },
+          "enabled": { "type": "boolean", "default": true }
         }
       }
     },

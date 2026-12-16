@@ -14,7 +14,8 @@
 
 /* The ring goes round the whole card when its header has focus. */
 .card:has(> .trigger[data-focus-visible]),
-.card:has(> .heading > .trigger[data-focus-visible]) {
+.card:has(> .heading > .trigger[data-focus-visible]),
+.card:has(> .headerRow > .heading > .trigger[data-focus-visible]) {
   outline: var(--gv-border-width-focus) solid var(--gv-border-focused);
   outline-offset: var(--gv-focus-ring-offset);
 }
@@ -106,6 +107,62 @@
 /* An open card reads as one surface: its header never fills. */
 .card[data-expanded] > .heading > .trigger {
   background: none;
+}
+
+/* With actions, the toggle and the actions share one header row, which fills
+   as a whole when the toggle is hovered or pressed. */
+.headerRow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  transition-property: background-color;
+  transition-duration: var(--gv-motion-duration-fast);
+  transition-timing-function: var(--gv-motion-easing-standard);
+}
+
+.headerRow > .heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerRow > .heading > .trigger {
+  padding-inline-end: var(--gv-space-4);
+  background: none;
+}
+
+.card:not([data-expanded])
+  > .headerRow:has(> .heading > .trigger[data-hovered]) {
+  background: var(--gv-surface-hovered);
+}
+
+.card:not([data-expanded])
+  > .headerRow:has(> .heading > .trigger[data-pressed]) {
+  background: var(--gv-surface-pressed);
+}
+
+.rowActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline-end: var(--gv-space-8);
+}
+
+.leading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gv-space-8);
+  color: var(--gv-icon-primary);
+}
+
+/* After the hover and open rules, so a highlighted header stays tinted. */
+.card[data-highlighted] {
+  border-color: var(--gv-border-selected);
+}
+
+.card[data-highlighted] > .heading > .trigger,
+.card[data-highlighted] > .headerRow {
+  background: var(--gv-surface-selected-row);
 }
 
 .title {
@@ -204,6 +261,11 @@
 .trigger[data-reason][data-hovered] .iconBox,
 .trigger[data-reason][data-pressed] .iconBox {
   color: var(--gv-icon-tertiary);
+}
+
+/* There is no danger icon token; the danger text token is the same red. */
+.trigger[data-tone='danger'] .iconBox {
+  color: var(--gv-text-danger);
 }
 
 .chevron {

@@ -116,6 +116,7 @@ tr-TR:
           title: Girişiminiz nedir?
         issue:
           title: Sorununuz nedir?
+          title1: Sorununuz nedir?
         observation:
           title: Gözleminiz nedir?
         option:
@@ -185,7 +186,28 @@ tr-TR:
       logic_if_answered_go_to: '%{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_not_answered_end: '%{question} numaralı soruyu yanıtlamadıysanız, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
       logic_if_not_answered_go_to: '%{question} numaralı soruyu yanıtlamadıysanız, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_eq_end: '%{question}. soruya verdiğiniz yanıt tam olarak <strong>%{value}</strong> ise başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_eq_go_to: '%{question}. soruya verdiğiniz yanıt tam olarak <strong>%{value}</strong> ise, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_gt_end: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden fazla ise, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_gt_go_to: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden büyükse sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_gte_end: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha fazlaysa başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_gte_go_to: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha fazlaysa sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_lt_end: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden küçükse başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_lt_go_to: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden az ise, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_lte_end: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha az ise, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_lte_go_to: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha azsa sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_number_present_end: '%{question}. soruyu yanıtladıysanız başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_number_present_go_to: '%{question}. soruyu yanıtladıysanız, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_statement_absent_end: '%{question}. Sorudaki “%{statement}” ifadesine cevap vermediyseniz, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>.'
+      logic_if_statement_absent_go_to: '%{question}. Sorudaki “%{statement}” ifadesine cevap vermediyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_statement_eq_end: '%{question}. Sorudaki “%{statement}” ifadesine <strong>%{value}</strong> cevabını verdiyseniz, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>.'
+      logic_if_statement_eq_go_to: '%{question}. Sorudaki “%{statement}” ifadesine <strong>%{value}</strong> cevabını verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_statement_none_of_end: '%{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak şu değerlerden hiçbiriyle değilse, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>: <strong>%{values}</strong>.'
+      logic_if_statement_none_of_go_to: '%{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak şu değerlerden hiçbiriyle değilse, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin: <strong>%{values}</strong>.'
+      logic_if_statement_present_end: '%{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>.'
+      logic_if_statement_present_go_to: '%{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_no_further_questions: Yanıtlarınıza bağlı olarak, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.
+      logic_number_first_that_applies: '%{question}. soru için, bu talimatlardan yalnızca yanıtınızla eşleşen ilkini uygulayın.'
       logic_section: Bölüm %{letter}
       logic_show_question_if_absent: Bu soruyu yalnızca Soru %{question}'u <strong>yanıtlamadıysanız</strong> yanıtlayın.
       logic_show_question_if_answered_option: Bu soruyu yalnızca Soru %{question} için <strong>%{option}</strong> cevabını verdiyseniz yanıtlayın.
@@ -193,8 +215,19 @@ tr-TR:
       logic_show_question_if_contains_all: 'Bu soruyu yalnızca Soru %{question} için şunların tümünü işaretlediyseniz yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Bu soruyu yalnızca %{question}. Soru için şunlardan en az birini işaretlediyseniz yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: "Bu soruyu yalnızca Soru %{question}'u yanıtladıysanız ancak şunlardan hiçbiriyle değilse yanıtlayın: <strong>%{options}</strong>."
+      logic_show_question_if_number_eq: Bu soruyu yalnızca %{question}. soruya verdiğiniz yanıt tam olarak <strong>%{value}</strong> ise yanıtlayın.
+      logic_show_question_if_number_gt: Bu soruyu yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden büyükse yanıtlayın.
+      logic_show_question_if_number_gte: Bu soruyu yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha fazlaysa yanıtlayın.
+      logic_show_question_if_number_lt: Bu soruyu yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden küçükse yanıtlayın.
+      logic_show_question_if_number_lte: Bu soruyu yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha az ise yanıtlayın.
       logic_show_question_if_one_of: 'Bu soruyu yalnızca Soru %{question} cevabınız şunlardan biriyse yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_present: Bu soruyu yalnızca Soru %{question}'u yanıtladıysanız yanıtlayın.
+      logic_show_question_if_statement_absent: Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine <strong>cevap vermediyseniz</strong> yanıtlayın.
+      logic_show_question_if_statement_answered_option: Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine <strong>%{option}</strong> cevabını verdiyseniz yanıtlayın.
+      logic_show_question_if_statement_answered_other_than_option: Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak <strong>%{option}</strong> ile <strong>değilse</strong> yanıtlayın.
+      logic_show_question_if_statement_none_of: 'Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak şu seçeneklerden hiçbiriyle değilse yanıtlayın: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_one_of: 'Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine verdiğiniz cevap şunlardan biriyse yanıtlayın: <strong>%{options}</strong>.'
+      logic_show_question_if_statement_present: Bu soruyu yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz yanıtlayın.
       logic_show_question_if_ticked_none_of: 'Bu soruyu yalnızca %{question}. soruyu yanıtladıysanız ancak şunların hiçbirini işaretlemediyseniz yanıtlayın: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Bu soruyu yalnızca Soru %{question} için <strong>%{option}</strong> seçeneğini işaretlediyseniz yanıtlayın.
       logic_show_question_if_ticked_other_than_option: Bu soruyu yalnızca %{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> yanıtlayın.
@@ -204,8 +237,19 @@ tr-TR:
       logic_show_section_if_contains_all: 'Bu bölümü yalnızca Soru %{question} için şunların tümünü işaretlediyseniz doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Bu bölümü yalnızca Soru %{question} için şunlardan en az birini işaretlediyseniz doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: "Bu bölümü yalnızca Soru %{question}'u yanıtladıysanız ancak şunlardan hiçbiriyle değilse doldurun: <strong>%{options}</strong>."
+      logic_show_section_if_number_eq: Bu bölümü yalnızca %{question}. soruya verdiğiniz yanıt tam olarak <strong>%{value}</strong> ise doldurun.
+      logic_show_section_if_number_gt: Bu bölümü yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden büyükse doldurun.
+      logic_show_section_if_number_gte: Bu bölümü yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha fazla ise doldurun.
+      logic_show_section_if_number_lt: Bu bölümü yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> değerinden küçükse doldurun.
+      logic_show_section_if_number_lte: Bu bölümü yalnızca %{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha azsa doldurun.
       logic_show_section_if_one_of: 'Bu bölümü yalnızca Soru %{question} cevabınız şunlardan biriyse doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_present: Bu bölümü yalnızca Soru %{question}'u yanıtladıysanız doldurun.
+      logic_show_section_if_statement_absent: Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine <strong>cevap vermediyseniz</strong> doldurun.
+      logic_show_section_if_statement_answered_option: Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine <strong>%{option}</strong> cevabını verdiyseniz doldurun.
+      logic_show_section_if_statement_answered_other_than_option: Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak <strong>%{option}</strong> ile <strong>değilse</strong> doldurun.
+      logic_show_section_if_statement_none_of: 'Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz ancak şu seçeneklerden hiçbiriyle değilse doldurun: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_one_of: 'Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine verdiğiniz cevap şunlardan biriyse doldurun: <strong>%{options}</strong>.'
+      logic_show_section_if_statement_present: Bu bölümü yalnızca %{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz doldurun.
       logic_show_section_if_ticked_none_of: 'Bu bölümü yalnızca %{question}. soruyu yanıtladıysanız ancak şunların hiçbirini işaretlemediyseniz doldurun: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Bu bölümü yalnızca Soru %{question} için <strong>%{option}</strong> seçeneğini işaretlediyseniz doldurun.
       logic_show_section_if_ticked_other_than_option: Bu bölümü yalnızca %{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> doldurun.

@@ -66,6 +66,9 @@ export const createQuill = (
       blotFormatter:
         !noImages || !noVideos
           ? {
+              // Stored as a % of the editor width, so a resized video also
+              // fits narrower screens.
+              resize: { useRelativeSize: true },
               image: {
                 altTitleModalOptions: {
                   labels: {

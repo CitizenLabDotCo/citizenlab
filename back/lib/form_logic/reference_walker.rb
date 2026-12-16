@@ -3,8 +3,8 @@
 module FormLogic
   # Every rewrite of ids inside one field's logic: copies, temporary ids from the form builder,
   # deleted options, questions and pages. References only live in fixed places (a condition's
-  # `field`, the option ids in a list `value`, a jump's `goto`, a page's `next`), so one
-  # walker serves all of them. Never changes its input.
+  # `field` and `statement`, the option ids in a list `value`, a jump's `goto`, a page's `next`),
+  # so one walker serves all of them. Never changes its input.
   #
   # A rule (a jump, `display` or `required_if`) that loses part of its condition is dropped as a
   # whole, rather than reinterpreted: removing a part of an `all` would make it broader, and
@@ -17,7 +17,7 @@ module FormLogic
     module_function
 
     def references(logic)
-      refs = { fields: [], options: [], pages: [] }
+      refs = { fields: [], statements: [], options: [], pages: [] }
       each_condition(logic) { |condition| collect(condition, refs) }
       refs[:pages].concat(targets(logic))
       refs.transform_values(&:uniq)
@@ -28,6 +28,7 @@ module FormLogic
       rewrite(logic, page: ->(target) { target == END_TARGET ? target : map.call(target) }) do |condition|
         map_leaves(condition) do |leaf|
           remapped = leaf.merge('field' => map.call(leaf['field']))
+          remapped['statement'] = map.call(leaf['statement']) if leaf.key?('statement')
           remapped['value'] = leaf['value'].map { |v| v.is_a?(String) ? map.call(v) : v } if list_value?(leaf)
           remapped
         end
@@ -116,6 +117,7 @@ module FormLogic
 
     def collect(leaf, refs)
       refs[:fields] << leaf['field'] if leaf['field']
+      refs[:statements] << leaf['statement'] if leaf['statement']
       refs[:options].concat(leaf['value'].grep(String)) if list_value?(leaf)
     end
 

@@ -472,6 +472,111 @@ resource 'Idea Custom Fields' do
       end
     end
 
+    context 'with a number question' do
+      let!(:number_field) { create(:custom_field_number, resource: custom_form, required: false) }
+      let(:number_jumps) do
+        [
+          jump(number_field, :lt, 18, goto: page3),
+          jump(number_field, :lte, 64.5, goto: 'end'),
+          jump(number_field, :eq, 100, goto: page3),
+          jump(number_field, :absent, goto: 'end')
+        ]
+      end
+
+      def number_request(jumps)
+        form_params(page2 => { logic: { jumps: } }).tap do |request|
+          request[:custom_fields].insert(4, field_params(number_field))
+        end
+      end
+
+      example 'Stores comparisons on it in the order sent, with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => number_jumps })
+      end
+
+      example 'Drops jumps on it without advanced survey logic', document: false do
+        do_request number_request(number_jumps)
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
+
+      example '[error] Rejects a comparison with a value that is not a number', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        do_request number_request([jump(number_field, :gt, '18', goto: page3)])
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'invalid_value', path: 'jumps.0.when', value: '18' }] })
+      end
+    end
+
+    context 'with a matrix question' do
+      let!(:matrix_field) { create(:custom_field_matrix_linear_scale, resource: custom_form, required: false) }
+      let(:statement) { matrix_field.matrix_statements.first }
+      let(:other_statement) { matrix_field.matrix_statements.last }
+
+      def matrix_params(statements = matrix_field.matrix_statements)
+        field_params(matrix_field, matrix_statements: statements.map { |s| { id: s.id, title_multiloc: s.title_multiloc } })
+      end
+
+      def matrix_request(page2_logic: nil, page3_logic: nil, statements: matrix_field.matrix_statements)
+        overrides = {}
+        overrides[page2] = { logic: page2_logic } if page2_logic
+        overrides[page3] = { logic: page3_logic } if page3_logic
+        form_params(overrides).tap { |request| request[:custom_fields].insert(4, matrix_params(statements)) }
+      end
+
+      example 'Stores jumps and a display condition on its statements with advanced survey logic', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [statement_jump(statement, :eq, 1, goto: 'end'), statement_jump(other_statement, :none_of, [4, 5], goto: page3)]
+        display = { 'field' => matrix_field.id, 'statement' => statement.id, 'op' => 'one_of', 'value' => [1, 2] }
+        do_request matrix_request(page2_logic: { jumps: }, page3_logic: { display: })
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => jumps })
+        expect(page3.reload.logic).to eq({ 'display' => display })
+      end
+
+      example 'Stores a jump on a statement created in the same request', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        new_id = '00000000-0000-4000-8000-0000000000c1'
+        request = matrix_request(page2_logic: { jumps: [{ when: { field: matrix_field.id, statement: new_id, op: 'present' }, goto: 'end' }] })
+        request[:custom_fields][4][:matrix_statements] << { id: new_id, title_multiloc: { en: 'New statement' } }
+        do_request request
+
+        assert_status 200
+        expect(page2.reload.logic['jumps'].sole['when']).to eq('field' => matrix_field.id, 'statement' => new_id, 'op' => 'present')
+      end
+
+      example 'Drops jumps on it without advanced survey logic', document: false do
+        do_request matrix_request(page2_logic: { jumps: [statement_jump(statement, :eq, 1, goto: 'end')] })
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({})
+      end
+
+      example 'Drops a jump on a statement deleted in the same request, and one on the whole matrix', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [statement_jump(statement, :eq, 1, goto: 'end'), jump(matrix_field, :present, goto: 'end'), statement_jump(other_statement, :absent, goto: page3)]
+        do_request matrix_request(page2_logic: { jumps: }, statements: [other_statement])
+
+        assert_status 200
+        expect(page2.reload.logic).to eq({ 'jumps' => [statement_jump(other_statement, :absent, goto: page3)] })
+      end
+
+      example '[error] Rejects a statement of another question', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        leaf = { 'field' => scale_field.id, 'statement' => statement.id, 'op' => 'present' }
+        do_request matrix_request(page2_logic: { jumps: [{ 'when' => leaf, 'goto' => 'end' }] })
+
+        assert_status 422
+        expect(logic_errors).to eq({ '2': [{ error: 'statement_not_allowed', path: 'jumps.0.when', value: statement.id }] })
+      end
+    end
+
     example 'Drops a jump on a new multiselect question', document: false do
       multiselect_id = '00000000-0000-4000-8000-0000000000b1'
       option_id = '00000000-0000-4000-8000-00000000000a'
@@ -615,7 +720,7 @@ resource 'Idea Custom Fields' do
           '3': [{ error: 'unsupported_condition', path: 'display' }],
           '4': [{ error: 'unsupported_condition', path: 'display.any.1' }, { error: 'unsupported_condition', path: 'display' }]
         })
-        expect(FormLogicRule.where(form: custom_form)).to be_empty
+        expect(logic_rows(custom_form)).to be_empty
       end
 
       example '[error] Rejects a comparison on a scale', document: false do

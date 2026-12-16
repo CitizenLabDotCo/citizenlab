@@ -1,6 +1,9 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { Condition, Jump, Leaf, PageTarget } from 'utils/formLogic/types';
+import { pruneCondition } from 'components/FormBuilder/displayConditions';
+
+import { isLeaf } from 'utils/formLogic/conditions';
+import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -20,23 +23,17 @@ const MULTIPLE_CHOICE_TYPES = ['multiselect', 'multiselect_image'];
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
 
-const isLeaf = (condition: Condition): condition is Leaf =>
-  typeof condition === 'object' &&
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  condition !== null &&
-  'op' in condition &&
-  typeof condition.field === 'string';
-
 const pageJumps = (page: IFlatCustomField): Jump[] =>
   Array.isArray(page.logic.jumps) ? page.logic.jumps : [];
 
 // The question and answer a jump is a rule for, or undefined when the builder
-// can't show it as one.
+// can't show it as one. Jumps on a matrix statement only exist in the logic
+// modal, which shows them as they are.
 const parseRule = (
   jump: Jump
 ): { question: string; answer: RuleAnswer } | undefined => {
   const when = jump.when;
-  if (!isLeaf(when)) return undefined;
+  if (!isLeaf(when) || when.statement !== undefined) return undefined;
   const { field: question, op, value } = when;
 
   switch (op) {
@@ -68,6 +65,9 @@ const parseRule = (
 const isRuleOf = (jump: Jump, questionId: string) =>
   parseRule(jump)?.question === questionId;
 
+const isLeafOn = (jump: Jump, questionId: string) =>
+  isLeaf(jump.when) && jump.when.field === questionId;
+
 const endPageId = (fields: IFlatCustomField[]) =>
   fields.find((field) => isPage(field) && field.key === 'form_end')?.id;
 
@@ -77,7 +77,7 @@ export const shownTarget = (
   target: PageTarget | null | undefined
 ) => (target === END ? endPageId(fields) ?? END : target ?? undefined);
 
-const storedTarget = (fields: IFlatCustomField[], target: string) =>
+export const storedTarget = (fields: IFlatCustomField[], target: string) =>
   target === endPageId(fields) ? END : target;
 
 // The page a field is on: the last page before it, or the field itself.
@@ -154,8 +154,10 @@ const ruleCondition = (
   return { field, op: multiple ? 'contains_any' : 'one_of', value: [answer] };
 };
 
-// Rules are checked farthest target first, as the survey form always did.
-// Jumps the builder can't show as rules keep their place before them.
+// Without the advanced_survey_logic feature, a page's rules are checked
+// farthest target first, as the survey form always did. Jumps the builder
+// can't show as rules keep their place before them. With the feature, the
+// admin orders the rules, so the builder keeps the order it gets.
 const sortJumps = (fields: IFlatCustomField[], jumps: Jump[]) => {
   const pageIds = fields.filter(isPage).map((page) => page.id);
   const distance = (jump: Jump) =>
@@ -167,12 +169,52 @@ const sortJumps = (fields: IFlatCustomField[], jumps: Jump[]) => {
   ];
 };
 
+export const sortJumpsFarthestFirst = (
+  fields: IFlatCustomField[]
+): IFlatCustomField[] =>
+  fields.map((field) => {
+    const jumps = pageJumps(field);
+    return isPage(field) && jumps.length > 1
+      ? { ...field, logic: withJumps(field.logic, sortJumps(fields, jumps)) }
+      : field;
+  });
+
 const withJumps = (logic: LogicType, jumps: Jump[]): LogicType => {
   const { jumps: _, ...rest } = logic;
   return jumps.length > 0 ? { ...rest, jumps } : rest;
 };
 
-// Replaces the question's rules. They are stored on the question's page.
+// Drops what the pages' jumps use that is no longer in the form, as saving
+// does (FormLogic::Pruner): a jump on a deleted question or statement goes, a
+// deleted answer leaves its list. Saving also drops a jump on a question on
+// another page, and a "no answer" jump on a required question. The builder
+// keeps those until saving: saving first moves a moved question's jumps to its
+// new page, and the admin may make the question optional again.
+// Returns the same array when nothing changed.
+export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
+  const fieldsById = new Map(fields.map((field) => [field.id, field]));
+  const result = fields.map((field) => {
+    const jumps = pageJumps(field);
+    if (!isPage(field) || jumps.length === 0) return field;
+
+    const pruned = jumps.flatMap((jump): Jump[] => {
+      const when = pruneCondition(jump.when, fieldsById);
+      if (when === null) return [];
+      return [when === jump.when ? jump : { ...jump, when }];
+    });
+    if (
+      pruned.every((jump, i) => jump === jumps[i]) &&
+      pruned.length === jumps.length
+    ) {
+      return field;
+    }
+    return { ...field, logic: withJumps(field.logic, pruned) };
+  });
+  return result.every((field, i) => field === fields[i]) ? fields : result;
+};
+
+// Replaces the question's rules. They are stored on the question's page,
+// where its first rule was, or after the page's other jumps.
 export const setQuestionRules = (
   fields: IFlatCustomField[],
   questionId: string,
@@ -193,37 +235,78 @@ export const setQuestionRules = (
     const kept = jumps.filter((jump) => !isRuleOf(jump, questionId));
     const added = field.id === page.id ? newJumps : [];
     if (added.length === 0 && kept.length === jumps.length) return field;
+    const first = jumps.findIndex((jump) => isRuleOf(jump, questionId));
+    const at = first === -1 ? kept.length : first;
     return {
       ...field,
-      logic: withJumps(field.logic, sortJumps(fields, [...kept, ...added])),
+      logic: withJumps(field.logic, [
+        ...kept.slice(0, at),
+        ...added,
+        ...kept.slice(at),
+      ]),
     };
   });
 };
 
-// A type switch gives the question a new id. Its rules follow it, rebuilt for
-// its new type, unless it became multiple choice: a new multiple choice
-// question can't have rules.
+const SINGLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
+  contains_any: 'one_of',
+  contains_other_than: 'none_of',
+};
+
+// A type switch gives the question a new id. Its jumps follow it, in their
+// place, unless it became multiple choice: a new multiple choice question
+// can't have jumps. A multiple choice question that becomes single choice
+// keeps its answers with the single choice operators.
 export const followNewQuestionId = (
-  before: IFlatCustomField[],
-  after: IFlatCustomField[],
+  fields: IFlatCustomField[],
   oldId: string,
   newId: string
 ): IFlatCustomField[] => {
-  const rules = questionRules(before, oldId);
-  if (rules.length === 0) return after;
+  const question = fields.find((field) => field.id === newId);
+  const dropped =
+    !question || MULTIPLE_CHOICE_TYPES.includes(question.input_type);
 
-  const cleared = after.map((field) => {
-    if (!isPage(field)) return field;
+  return fields.map((field) => {
     const jumps = pageJumps(field);
-    const kept = jumps.filter((jump) => !isRuleOf(jump, oldId));
+    if (!isPage(field) || !jumps.some((jump) => isLeafOn(jump, oldId))) {
+      return field;
+    }
+    const followed = jumps.flatMap((jump): Jump[] => {
+      if (!isLeafOn(jump, oldId)) return [jump];
+      if (dropped || !isLeaf(jump.when)) return [];
+      const op = SINGLE_CHOICE_OPERATORS[jump.when.op] ?? jump.when.op;
+      return [{ ...jump, when: { ...jump.when, field: newId, op } }];
+    });
+    return { ...field, logic: withJumps(field.logic, followed) };
+  });
+};
+
+// Moves the question's jumps to its page, after the page's own, in the order
+// they had. Number rules can overlap, so their order decides which one wins.
+const moveJumpsInOrder = (
+  fields: IFlatCustomField[],
+  questionId: string,
+  page: IFlatCustomField
+): IFlatCustomField[] => {
+  const moved = fields
+    .filter((field) => isPage(field) && field.id !== page.id)
+    .flatMap((field) =>
+      pageJumps(field).filter((jump) => isLeafOn(jump, questionId))
+    );
+  return fields.map((field) => {
+    if (!isPage(field)) return field;
+    if (field.id === page.id) {
+      return {
+        ...field,
+        logic: withJumps(field.logic, [...pageJumps(field), ...moved]),
+      };
+    }
+    const jumps = pageJumps(field);
+    const kept = jumps.filter((jump) => !isLeafOn(jump, questionId));
     return kept.length === jumps.length
       ? field
       : { ...field, logic: withJumps(field.logic, kept) };
   });
-  const question = cleared.find((field) => field.id === newId);
-  return question && !MULTIPLE_CHOICE_TYPES.includes(question.input_type)
-    ? setQuestionRules(cleared, newId, rules)
-    : cleared;
 };
 
 // Moves the rules of questions that were moved to another page to that page.
@@ -232,10 +315,20 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
     .filter((field) => !isPage(field))
     .reduce((result, question) => {
       const page = pageOf(result, question.id);
+      if (!page) return result;
+      if (['number', 'matrix_linear_scale'].includes(question.input_type)) {
+        const misplaced = result.some(
+          (field) =>
+            isPage(field) &&
+            field.id !== page.id &&
+            pageJumps(field).some((jump) => isLeafOn(jump, question.id))
+        );
+        return misplaced ? moveJumpsInOrder(result, question.id, page) : result;
+      }
       const misplaced = result.some(
         (field) =>
           isPage(field) &&
-          field.id !== page?.id &&
+          field.id !== page.id &&
           pageJumps(field).some((jump) => isRuleOf(jump, question.id))
       );
       return misplaced
@@ -282,7 +375,7 @@ export const removeLogicTargeting = (
     return { ...field, logic: next === page.id ? rest : { ...rest, next } };
   });
 
-// The page's jumps go to the page that gets its questions.
+// The page's jumps go to the page that gets its questions, after its own.
 export const moveJumps = (
   fields: IFlatCustomField[],
   from: IFlatCustomField,
@@ -294,10 +387,7 @@ export const moveJumps = (
     field.id === toId
       ? {
           ...field,
-          logic: withJumps(
-            field.logic,
-            sortJumps(fields, [...pageJumps(field), ...jumps])
-          ),
+          logic: withJumps(field.logic, [...pageJumps(field), ...jumps]),
         }
       : field
   );

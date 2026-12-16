@@ -58,8 +58,16 @@ RSpec.describe FormLogic::Validator do
     expect(errors_for(logic)).to eq({})
   end
 
-  it 'accepts a jump on a question from an earlier page' do
-    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq({})
+  it 'rejects a jump on a question from an earlier page' do
+    expect(errors_for(page_jump(leaf('colour', 'present'), 'the-end', on: 'p2'))).to eq(
+      'p2' => [{ error: :source_not_on_page, path: 'jumps.0.when', value: 'colour' }]
+    )
+  end
+
+  it 'rejects a jump with one of its conditions on a question from an earlier page' do
+    logic = page_jump({ 'any' => [leaf('later', 'present'), leaf('colour', 'present')] }, 'the-end', on: 'p2')
+
+    expect(errors_for(logic)).to eq('p2' => [{ error: :source_not_on_page, path: 'jumps.0.when.any.1', value: 'colour' }])
   end
 
   describe 'shape' do
@@ -319,6 +327,63 @@ RSpec.describe FormLogic::Validator do
       fields[3] = question('score', 'linear_scale')
 
       expect(errors_for(page_jump(leaf('score', 'gt', 50)))).to eq({})
+    end
+
+    it 'accepts any number for a number question, and only a number' do
+      fields[3] = question('score', 'number')
+      logic = { 'p1' => { 'jumps' => [
+        { 'when' => leaf('score', 'lt', -2.5), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gte', 0), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'eq', 1_000_000), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'gt', '18'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'lte'), 'goto' => 'p3' },
+        { 'when' => leaf('score', 'one_of', [18]), 'goto' => 'p3' }
+      ] } }
+
+      expect(errors_for(logic)['p1']).to eq([
+        { error: :invalid_value, path: 'jumps.3.when', value: '18' },
+        { error: :invalid_value, path: 'jumps.4.when', value: nil },
+        { error: :operator_not_supported, path: 'jumps.5.when', value: 'one_of' }
+      ])
+    end
+  end
+
+  describe 'matrix statements' do
+    before do
+      fields[3] = FormLogic::Field.from_h(
+        'id' => 'score', 'key' => 'score', 'input_type' => 'matrix_linear_scale', 'maximum' => 5,
+        'matrix_statements' => [{ 'id' => 'safety-id', 'key' => 'safety' }]
+      )
+    end
+
+    def statement_leaf(op, value = :none, statement: 'safety-id')
+      leaf('score', op, value).merge('statement' => statement)
+    end
+
+    it 'accepts a condition on a statement with values on its scale' do
+      logic = page_jump(statement_leaf('eq', 5)).merge('later' => { 'display' => statement_leaf('one_of', [1, 2]) })
+
+      expect(errors_for(logic)).to eq({})
+    end
+
+    it 'refuses a condition on the whole matrix' do
+      expect(errors_for(page_jump(leaf('score', 'present')))['p1']).to eq([{ error: :statement_missing, path: 'jumps.0.when' }])
+    end
+
+    it 'refuses a statement the matrix does not have' do
+      expect(errors_for(page_jump(statement_leaf('present', statement: 'other-id')))['p1']).to eq(
+        [{ error: :unknown_statement, path: 'jumps.0.when', value: 'other-id' }]
+      )
+    end
+
+    it 'refuses a statement on another question' do
+      expect(errors_for(page_jump(leaf('colour', 'present').merge('statement' => 'safety-id')))['p1']).to eq(
+        [{ error: :statement_not_allowed, path: 'jumps.0.when', value: 'safety-id' }]
+      )
+    end
+
+    it 'refuses values off the scale' do
+      expect(errors_for(page_jump(statement_leaf('eq', 6)))['p1']).to eq([{ error: :invalid_value, path: 'jumps.0.when', value: 6 }])
     end
   end
 end

@@ -28,13 +28,10 @@ export const getShowFilters = ({
 
 export const getShowFiltersLabel = (
   topics: IGlobalTopicData[] | NilOrError,
-  areas: IAreaData[] | NilOrError,
-  smallerThanTablet: boolean
+  areas: IAreaData[] | NilOrError
 ) => {
-  return (
-    !(
-      (isNilOrError(topics) || topics.length === 0) &&
-      (isNilOrError(areas) || areas.length === 0)
-    ) && !smallerThanTablet
+  return !(
+    (isNilOrError(topics) || topics.length === 0) &&
+    (isNilOrError(areas) || areas.length === 0)
   );
 };

@@ -1,0 +1,107 @@
+import { IFlatCustomField } from 'api/custom_fields/types';
+
+import useLocalize from 'hooks/useLocalize';
+
+import {
+  isNumber,
+  isNumberQuestion,
+  leafStatement,
+  sourceValues,
+} from 'components/FormBuilder/displayConditions';
+import { leafValues } from 'components/FormBuilder/edit/jumps';
+
+import { useIntl } from 'utils/cl-intl';
+import { Leaf, Operator } from 'utils/formLogic/types';
+
+import { getFieldNumbers } from '../utils';
+
+import messages from './messages';
+
+// The words the modal uses for pages and conditions.
+const useLogicLabels = (fields: IFlatCustomField[]) => {
+  const { formatMessage, formatList, formatNumber } = useIntl();
+  const localize = useLocalize();
+  const fieldNumbers = getFieldNumbers(fields);
+
+  const pageLabel = (page: IFlatCustomField) => {
+    if (page.key === 'form_end') return formatMessage(messages.ending);
+    const title = localize(page.title_multiloc);
+    const number = fieldNumbers[page.id];
+    return title
+      ? formatMessage(messages.pageTitle, { number, title })
+      : formatMessage(messages.untitledPage, { number });
+  };
+
+  // An answer a condition can list: an option's title, or a scale value, with
+  // its label on a matrix.
+  const answerLabel = ({
+    value,
+    option,
+    scaleLabel,
+  }: ReturnType<typeof sourceValues>[number]) => {
+    if (option) return localize(option.title_multiloc);
+    const label = scaleLabel ? localize(scaleLabel) : '';
+    return label
+      ? formatMessage(messages.scaleValueWithLabel, { number: value, label })
+      : value.toString();
+  };
+
+  // The question of a condition, with the statement on a matrix.
+  const conditionQuestion = (leaf: Leaf, source: IFlatCustomField) => {
+    const question = localize(source.title_multiloc);
+    const statement = leafStatement(leaf, source);
+    return statement
+      ? formatMessage(messages.questionStatement, {
+          question,
+          statement: localize(statement.title_multiloc),
+        })
+      : question;
+  };
+
+  const conditionSummary = (
+    leaf: Leaf,
+    sources: IFlatCustomField[],
+    operatorLabel: (op: Operator, source: IFlatCustomField) => string
+  ) => {
+    const source = sources.find(({ id }) => id === leaf.field);
+    if (!source) return undefined;
+    const picked = leafValues(leaf);
+    const answers = isNumberQuestion(source)
+      ? picked.filter(isNumber).map((value) => formatNumber(value))
+      : sourceValues(source)
+          .filter(({ value }) => picked.includes(value))
+          .map(answerLabel);
+    const question = conditionQuestion(leaf, source);
+    const operator = operatorLabel(leaf.op, source);
+    return answers.length > 0
+      ? formatMessage(messages.summary, {
+          question,
+          operator,
+          answers: formatList(answers, { type: 'disjunction' }),
+        })
+      : formatMessage(messages.summaryWithoutAnswers, { question, operator });
+  };
+
+  // The label of a comparison on a number question, the same in jumps and
+  // display conditions.
+  const comparisonLabel = (op: Operator) => {
+    switch (op) {
+      case 'lt':
+        return formatMessage(messages.isLessThan);
+      case 'lte':
+        return formatMessage(messages.isAtMost);
+      case 'gt':
+        return formatMessage(messages.isMoreThan);
+      case 'gte':
+        return formatMessage(messages.isAtLeast);
+      case 'eq':
+        return formatMessage(messages.isEqualTo);
+      default:
+        return undefined;
+    }
+  };
+
+  return { pageLabel, conditionSummary, comparisonLabel, answerLabel };
+};
+
+export default useLogicLabels;

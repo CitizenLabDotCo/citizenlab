@@ -43,10 +43,13 @@ module DecidimImporter
       #   `*@example.org` email are faked; the avatar, free-text bio/personal URL and free-text
       #   demographic answers are removed; only the gender/birthyear aggregates are kept. Accounts are
       #   still *filtered* on their real email (spam domains) — only the stored values are anonymised.
-      def initialize(rows, ref_map, extra_text_field_keys: [], anonymize_users: false, **)
+      # @param platform_locales [Array<String>] the Go Vocal locales the import adds to the tenant (see
+      #   {AppConfigMapper#mapped_locales}). Empty when the export doesn't say which ones it offers.
+      def initialize(rows, ref_map, extra_text_field_keys: [], anonymize_users: false, platform_locales: [], **)
         super(rows, ref_map, **)
         @extra_text_field_keys = extra_text_field_keys
         @anonymize_users = anonymize_users
+        @platform_locales = platform_locales
       end
 
       def run
@@ -67,7 +70,7 @@ module DecidimImporter
 
         attributes = {
           'email' => email,
-          'locale' => locale_mapper.map(row[COLUMNS[:locale]]),
+          'locale' => user_locale(row),
           'bio_multiloc' => bio_multiloc(row),
           'unique_code' => uid,
           'registration_completed_at' => timestamp(row[COLUMNS[:created_at]]),
@@ -117,6 +120,15 @@ module DecidimImporter
           register_answer(user, key, value, custom_field: ref_map.fetch("decidim-userfield-#{key}"))
         end
         seen_users_by_email[email_key] = user
+      end
+
+      # A Decidim user's locale can be one the organization doesn't offer, but `User` only accepts the
+      # platform's locales, and a single invalid user aborts the whole import.
+      def user_locale(row)
+        locale = locale_mapper.map(row[COLUMNS[:locale]])
+        return locale if @platform_locales.empty? || @platform_locales.include?(locale)
+
+        primary_locale
       end
 
       def seen_users_by_email

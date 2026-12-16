@@ -150,6 +150,7 @@ describe ProjectCopyService do
       page2 = create(:custom_field_page, resource: form)
       create(:custom_field_form_end_page, resource: form)
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')], 'next' => page2.id })
+      store_field_logic(page2, { 'display' => { 'field' => select_field.id, 'op' => 'present' } })
 
       template = service.export project, local_copy: true
       copied_project = service.import(template, local_copy: true)
@@ -157,7 +158,26 @@ describe ProjectCopyService do
       copied_form = copied_project.phases.first.custom_form
       copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
       expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
-      expect(FormLogicRule.where(form_id: copied_form.id).count).to eq(2)
+      expect(copied_page2.logic).to eq({ 'display' => { 'field' => copied_select.id, 'op' => 'present' } })
+      expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(2)
+      expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
+    end
+
+    it 'copies survey logic on matrix statements' do
+      project = create(:single_phase_native_survey_project)
+      form = create(:custom_form, participation_context: project.phases.first)
+      page1 = create(:custom_field_page, resource: form)
+      matrix = create(:custom_field_matrix_linear_scale, resource: form)
+      create(:custom_field_page, resource: form)
+      create(:custom_field_form_end_page, resource: form)
+      store_field_logic(page1, { 'jumps' => [statement_jump(matrix.matrix_statements.last, :eq, 2, goto: 'end')] })
+
+      copied_project = service.import(service.export(project, local_copy: true), local_copy: true)
+
+      copied_page1, copied_matrix = copied_project.phases.first.custom_form.custom_fields.to_a
+      copied_statement = copied_matrix.matrix_statements.find_by!(key: matrix.matrix_statements.last.key)
+      expect(copied_statement.id).not_to eq matrix.matrix_statements.last.id
+      expect(copied_page1.logic).to eq({ 'jumps' => [statement_jump(copied_statement, :eq, 2, goto: 'end')] })
     end
 
     describe 'point fields' do
@@ -746,22 +766,27 @@ describe ProjectCopyService do
     end
 
     context 'when project is in a space' do
-      it 'copies the space_id if copying locally' do
-        space = create(:space)
-        project = create(:project, space:)
-        template = service.export project, local_copy: true
+      it 'sets the given space_id' do
+        project = create(:project, space: create(:space))
+        dest_space = create(:space)
+        template = service.export project, local_copy: true, space_id: dest_space.id
         copied_project = service.import template, local_copy: true
 
-        expect(copied_project.space_id).to eq space.id
+        expect(copied_project.space_id).to eq dest_space.id
       end
 
-      it 'does not copy the space_id if not copying locally' do
-        space = create(:space)
-        project = create(:project, space:)
-        template = service.export project, local_copy: false
-        copied_project = service.import template, local_copy: false
+      context 'when no space_id is given' do
+        where(:local_copy) { [true, false] }
 
-        expect(copied_project.space_id).to be_nil
+        with_them do
+          it 'does not copy the space_id' do
+            project = create(:project, space: create(:space))
+            template = service.export project, local_copy: local_copy
+            copied_project = service.import template, local_copy: local_copy
+
+            expect(copied_project.space_id).to be_nil
+          end
+        end
       end
     end
 

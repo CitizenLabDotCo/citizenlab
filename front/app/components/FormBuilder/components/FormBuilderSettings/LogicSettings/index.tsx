@@ -4,7 +4,6 @@ import { Box, colors } from '@citizenlab/cl2-component-library';
 
 import { LogicType, IFlatCustomField } from 'api/custom_fields/types';
 
-import useFeatureFlag from 'hooks/useFeatureFlag';
 import useLocale from 'hooks/useLocale';
 
 import {
@@ -23,7 +22,6 @@ import { isNilOrError } from 'utils/helperUtils';
 import messages from '../../messages';
 import { FieldEditor } from '../fieldEditor';
 
-import DisplayConditionInput from './DisplayConditionInput';
 import { PageRuleInput } from './PageRuleInput';
 import { Answer, QuestionRuleInput } from './QuestionRuleInput';
 import { supportsJumps } from './supportsJumps';
@@ -60,12 +58,9 @@ const LogicSettings = ({
     editor.touch('logic');
   };
 
-  const displayConditionsEnabled = useFeatureFlag({
-    name: 'advanced_survey_logic',
-  });
-  const jumps = supportsJumps(field, fields, {
-    advancedLogic: displayConditionsEnabled,
-  });
+  // This panel is only shown without advanced survey logic, which uses the
+  // logic modal instead.
+  const jumps = supportsJumps(field, fields, { advancedLogic: false });
 
   // For Select Field
   let answers: Answer[] | undefined =
@@ -77,12 +72,7 @@ const LogicSettings = ({
         })
       : undefined;
   // For scale fields
-  if (
-    jumps &&
-    ['linear_scale', 'rating', 'sentiment_linear_scale'].includes(
-      field.input_type
-    )
-  ) {
+  if (jumps && ['linear_scale', 'rating'].includes(field.input_type)) {
     const linearScaleOptionArray = Array.from(
       { length: linearScaleMaximum },
       (_, i) => i + 1
@@ -109,14 +99,6 @@ const LogicSettings = ({
 
   return (
     <>
-      {displayConditionsEnabled && builderConfig?.isLogicEnabled && (
-        <DisplayConditionInput
-          field={field}
-          fields={fields}
-          onLogicChange={onLogicChange}
-          validationError={validationError}
-        />
-      )}
       {field.input_type === 'page' ? (
         <>
           <Box mb="24px">

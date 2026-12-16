@@ -68,7 +68,7 @@ resource 'Projects' do
       assert_status 200
       expect(json_response_body[:projects].first.keys).to match_array %i[
         id title description_html description_preview slug folder_id href visible_to images
-        created_at updated_at ideas_count comments_count map_center_geojson publication_status
+        created_at updated_at ideas_count comments_count followers_count map_center_geojson publication_status
       ]
     end
 
@@ -198,6 +198,15 @@ resource 'Projects' do
     example_request 'Returns the project in the default locale' do
       assert_status 200
       expect(json_response_body[:project]).to include({ id: id })
+    end
+
+    context 'when the project has followers' do
+      before { create_list(:follower, 2, followable: project) }
+
+      example_request 'Returns the number of followers', document: false do
+        assert_status 200
+        expect(json_response_body[:project]).to include({ followers_count: 2 })
+      end
     end
 
     context 'when the description is authored on the Content Builder' do

@@ -62,13 +62,18 @@ describe('supportsJumps', () => {
     'ranking',
     'text',
     'sentiment_linear_scale',
+    'number',
+    'matrix_linear_scale',
   ] as const)('is false for a %s field', (inputType) => {
     expect(supports(field(inputType))).toBe(false);
   });
 
-  it('is true for a sentiment field with advanced survey logic', () => {
-    expect(supports(field('sentiment_linear_scale'), false, true)).toBe(true);
-  });
+  it.each(['sentiment_linear_scale', 'number', 'matrix_linear_scale'] as const)(
+    'is true for a %s field with advanced survey logic',
+    (inputType) => {
+      expect(supports(field(inputType), false, true)).toBe(true);
+    }
+  );
 
   it('is false for the end page', () => {
     expect(supports(field('page', { key: 'form_end' }))).toBe(false);

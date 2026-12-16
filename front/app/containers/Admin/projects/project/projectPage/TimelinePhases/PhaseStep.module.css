@@ -62,6 +62,8 @@
 
 .title {
   composes: smallStrong from '../../../../../../design-system/typography.module.css';
+  /* A title with no spaces would otherwise run under the options button. */
+  overflow-wrap: anywhere;
   color: var(--gv-text-primary);
 }
 

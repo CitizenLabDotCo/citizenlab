@@ -3,6 +3,8 @@ import { ImageSizes, Multiloc } from 'typings';
 import { ICustomFieldInputType } from 'api/custom_fields/types';
 
 import { Keys } from 'utils/cl-react-query/types';
+import { Condition } from 'utils/formLogic/types';
+import { END } from 'utils/formLogic/walkSurvey';
 
 import surveyResultsKeys from './keys';
 
@@ -23,6 +25,8 @@ export interface Answer {
 export type MultilocAnswer = {
   title_multiloc: Multiloc;
   image?: ImageSizes;
+  // The option's id, which logic conditions list, when the survey has logic.
+  id?: string;
 };
 
 export interface AnswerMultilocs {
@@ -51,7 +55,8 @@ type BaseResult = {
   questionResponseCount: number;
   questionNumber: number;
   pageNumber: number | null;
-  logic?: ResultLogic;
+  // Only on pages, when the survey has logic.
+  logic?: PageResultLogic;
   numberResponses?: { answer: number }[];
 
   // Defined for text questions,
@@ -62,17 +67,24 @@ type BaseResult = {
 export type RankingsCounts = Record<string, Record<string, number>>;
 export type AverageRankings = Record<string, string>;
 
-export type ResultLogic = {
-  nextPageNumber?: number;
-  numQuestionsSkipped?: number;
-  answer?: Record<string, OptionLogic>;
+// Where a jump or a page's next page leads in the results: a page, with its
+// number, or the survey end, which has no page in the results.
+export type ResultTarget = { numQuestionsSkipped: number } & (
+  | { goto: typeof END }
+  | { goto: string; nextPageNumber: number }
+);
+
+export type ResultJump = ResultTarget & { when: Condition };
+
+// A page's jumps and next page, in the engine's format (as the form builder
+// has them), with where each leads.
+export type PageResultLogic = {
+  jumps: ResultJump[];
+  next: ResultTarget | null;
 };
 
-export type OptionLogic = ResultLogic & {
-  id?: string;
-  nextPageNumber?: number;
-  numQuestionsSkipped?: number;
-};
+// A jump with its filter reference: "<page id>:<index>".
+export type QuestionJump = ResultJump & { ref: string };
 
 export interface MatrixLinearScaleAnswer {
   answer: string | number | null;
@@ -142,7 +154,11 @@ export interface SurveyResultsType {
 }
 
 export interface LogicConfig {
-  toggleLogicIds: (optionId: string) => void;
+  // Jumps are referred to as "<page id>:<index>", a page's next page as
+  // "<page id>:next".
+  toggleLogicIds: (ref: string) => void;
   filterLogicIds: string[];
   isLoading: boolean;
+  // The jumps of the question's page that only use that question, in order.
+  questionJumps: (questionId: string) => QuestionJump[];
 }

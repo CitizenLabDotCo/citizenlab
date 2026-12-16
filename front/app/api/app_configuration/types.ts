@@ -187,6 +187,7 @@ export interface IAppConfigurationSettings {
   community_monitor?: AppConfigurationFeature & {
     project_id: string;
   };
+  survey_widget?: AppConfigurationFeature;
   data_repository_transcription?: AppConfigurationFeature;
   data_repository_ai_analysis?: AppConfigurationFeature;
   project_planning_calendar?: AppConfigurationFeature;
@@ -217,6 +218,7 @@ export interface IAppConfigurationSettings {
   themed_widgets?: AppConfigurationFeature & {
     widget_theme: 'friendly' | 'calm' | 'civic';
   };
+  impact_stats?: AppConfigurationFeature;
 }
 
 export type TAppConfigurationSettingCore = keyof IAppConfigurationSettingsCore;
