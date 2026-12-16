@@ -4,10 +4,7 @@ import { API_PATH, locales } from 'containers/App/constants';
 
 import { pageChanges$, virtualPageViews$ } from 'utils/analytics';
 import { hasSignedInCookie } from 'utils/auth/signedInCookie';
-import fetcher, {
-  HttpError,
-  isGatewayTimeout,
-} from 'utils/cl-react-query/fetcher';
+import fetcher, { HttpError } from 'utils/cl-react-query/fetcher';
 import { getRoutePattern } from 'utils/getRoutePattern';
 import { ModuleConfiguration } from 'utils/moduleUtils';
 
@@ -32,13 +29,18 @@ const isNetworkError = (error: unknown) =>
 const isMissingSession = (error: unknown) =>
   error instanceof HttpError && error.status === 404;
 
+// The server is down or failing (500, 502, 503, 504, ...). The fetcher has
+// either reported it already or it was a dropped connection; rethrowing only
+// adds an unhandled rejection.
+const isServerError = (error: unknown) =>
+  error instanceof HttpError && error.status >= 500;
+
 // Losing a tracking call to any of these is expected; rethrow anything else.
-// The fetcher already reports a gateway timeout.
 export const ignoreExpectedErrors = (error: unknown) => {
   if (
     isNetworkError(error) ||
     isMissingSession(error) ||
-    isGatewayTimeout(error)
+    isServerError(error)
   ) {
     return;
   }
