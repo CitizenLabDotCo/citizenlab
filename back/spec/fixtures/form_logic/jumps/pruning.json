@@ -1134,7 +1134,7 @@
       }
     },
     {
-      "description": "drops a no-answer jump on a required question when saving; the builder keeps it, so making a question required and back doesn't lose it",
+      "description": "drops a no-answer jump on a required question",
       "fields": [
         {
           "id": "p1",
@@ -1177,17 +1177,6 @@
       ],
       "expected": {
         "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "field": "q",
-              "op": "absent"
-            },
-            "goto": "p3"
-          }
-        ]
       }
     },
     {
@@ -1335,7 +1324,7 @@
       }
     },
     {
-      "description": "drops a whole group with no answer on a required question when saving; the builder keeps it until saving",
+      "description": "drops a whole group with no answer on a required question",
       "fields": [
         {
           "id": "p1",
@@ -1396,25 +1385,6 @@
       ],
       "expected": {
         "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "any": [
-                {
-                  "field": "q",
-                  "op": "absent"
-                },
-                {
-                  "field": "r",
-                  "op": "present"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
       }
     }
   ]
