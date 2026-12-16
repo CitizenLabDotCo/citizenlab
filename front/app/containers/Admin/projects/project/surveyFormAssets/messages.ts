@@ -93,6 +93,18 @@ export default defineMessages({
     id: 'app.containers.AdminPage.ProjectEdit.survey.point',
     defaultMessage: 'Location',
   },
+  multipoint: {
+    id: 'app.containers.AdminPage.ProjectEdit.survey.multipoint',
+    defaultMessage: 'Location',
+  },
+  line: {
+    id: 'app.containers.AdminPage.ProjectEdit.survey.line',
+    defaultMessage: 'Route',
+  },
+  polygon: {
+    id: 'app.containers.AdminPage.ProjectEdit.survey.polygon',
+    defaultMessage: 'Area',
+  },
   file_upload: {
     id: 'app.containers.AdminPage.ProjectEdit.survey.file_upload',
     defaultMessage: 'File upload',
