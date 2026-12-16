@@ -1,6 +1,7 @@
 import { IIdeaQueryParameters } from 'api/ideas/types';
 
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
+import { publishedSince } from '../InputManager/inputDate';
 import { ManagerFilters } from '../InputManager/useManagerParams';
 
 // These shape how the list shows its inputs, not which inputs it holds.
@@ -70,6 +71,7 @@ export const responseResultsFilters = (
     filters.channels.length > 0 ||
     filters.autoTags.length > 0 ||
     !!filters.likelySpam ||
+    !!filters.inputDate ||
     filters.ids.length > 0;
 
   if (!isFiltered) return undefined;
@@ -79,6 +81,7 @@ export const responseResultsFilters = (
     channels: filters.channels.length > 0 ? filters.channels : undefined,
     auto_tags: filters.autoTags.length > 0 ? filters.autoTags : undefined,
     likely_spam: filters.likelySpam || undefined,
+    published_at_from: filters.inputDate && publishedSince(filters.inputDate),
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
 };

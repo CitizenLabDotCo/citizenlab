@@ -47,6 +47,27 @@ const openFilter = async (categories: FilterCategory[]) => {
 };
 
 describe('FilterMenu', () => {
+  it('words the counts as asked, e.g. in responses on a survey', async () => {
+    const user = userEvent.setup();
+    const source = category({
+      key: 'channel',
+      label: 'Source',
+      options: [{ value: 'paper', label: 'Paper form', count: 2 }],
+    });
+    render(
+      <FilterMenu
+        categories={[source]}
+        formatCount={(count) => `${count} responses`}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Source' }));
+
+    expect(screen.getByText('2 responses')).toBeInTheDocument();
+    expect(screen.queryByText('2 ideas')).not.toBeInTheDocument();
+  });
+
   it('lists the tags and the auto tags under one Tags entry', async () => {
     const user = await openFilter([status, tags, autoTags]);
 

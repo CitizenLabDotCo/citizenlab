@@ -30,11 +30,13 @@ import { isChannelOn } from '../InputManager/channels';
 import ChannelsCard from '../InputManager/Channels/ChannelsCard';
 import FilterMenu from '../InputManager/FilterMenu';
 import FilterChips from '../InputManager/FilterMenu/FilterChips';
+import { publishedSince } from '../InputManager/inputDate';
 import inputManagerMessages from '../InputManager/messages';
 import SearchToggle from '../InputManager/SearchToggle';
 import Card from '../InputManager/SideColumn/Card';
 import OfflineFormsButton from '../InputManager/SideColumn/OfflineFormsButton';
 import useAutoTagLabels from '../InputManager/useAutoTagLabels';
+import useInputDateCounts from '../InputManager/useInputDateCounts';
 import useListedIdeas from '../InputManager/useListedIdeas';
 import useListNavigation from '../InputManager/useListNavigation';
 import useManagerParams from '../InputManager/useManagerParams';
@@ -98,6 +100,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     channels: filters.channels,
     auto_tags: filters.autoTags,
     likely_spam: filters.likelySpam || undefined,
+    published_at_from: filters.inputDate && publishedSince(filters.inputDate),
     ideas: filters.ids.length > 0 ? filters.ids : undefined,
   };
   const {
@@ -111,6 +114,7 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
   } = useListedIdeas({ ...filterParameters, sort });
   const { data: phaseCounts } = useIdeasFilterCounts(scope);
   const { data: filteredCounts } = useIdeasFilterCounts(filterParameters);
+  const inputDateCounts = useInputDateCounts(scope);
   const { data: fields } = useCustomFields({
     projectId: project.id,
     phaseId: phase.id,
@@ -150,12 +154,14 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
     filters,
     setFilters,
     counts: filteredCounts?.data.attributes,
+    inputDateCounts,
   });
   const isFiltered =
     !!searchTerm ||
     filters.channels.length > 0 ||
     filters.autoTags.length > 0 ||
     !!filters.likelySpam ||
+    !!filters.inputDate ||
     filters.ids.length > 0;
 
   const selection = useSelection(listedResponses, filterParameters);
@@ -390,7 +396,12 @@ const SurveyResponseManager = ({ project, phase }: Props) => {
               onChange={setSearchTerm}
               resultCount={filteredTotal ?? 0}
             />
-            <FilterMenu categories={categories} />
+            <FilterMenu
+              categories={categories}
+              formatCount={(count) =>
+                formatMessage(messages.responseCount, { count })
+              }
+            />
             <span className={styles.divider}>
               <Divider orientation="vertical" />
             </span>

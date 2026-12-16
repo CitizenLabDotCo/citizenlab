@@ -19,13 +19,15 @@ import { FilterCategory, FilterCategoryKey } from './useFilterCategories';
 
 interface Props {
   categories: FilterCategory[];
+  /** Words a count, e.g. "3 responses". By default in the phase's term. */
+  formatCount?: (count: number) => string;
 }
 
 // The project's tags and the auto tags share one entry, "Tags", each with
 // its own options.
 const TAG_KEYS: FilterCategoryKey[] = ['tags', 'autoTags'];
 
-const FilterMenu = ({ categories }: Props) => {
+const FilterMenu = ({ categories, formatCount }: Props) => {
   const { formatMessage } = useIntl();
   const { termCount } = useInputTermLabels();
   const hasActiveFilters = categories.some((category) => category.isActive);
@@ -89,7 +91,7 @@ const FilterMenu = ({ categories }: Props) => {
           selectionMode={category.multiple ? 'multiple' : 'single'}
           emptyLabel={category.emptyLabel}
           search={category.search}
-          formatCount={termCount}
+          formatCount={formatCount ?? termCount}
           placement={inGroup ? 'parent side' : undefined}
         />
       </SubmenuTrigger>

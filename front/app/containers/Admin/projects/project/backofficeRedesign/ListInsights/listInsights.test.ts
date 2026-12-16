@@ -1,4 +1,5 @@
 import { FilterCategory } from '../InputManager/FilterMenu/useFilterCategories';
+import { publishedSince } from '../InputManager/inputDate';
 import { ManagerFilters } from '../InputManager/useManagerParams';
 
 import {
@@ -122,8 +123,18 @@ describe('responseResultsFilters', () => {
       channels: ['paper', 'phone'],
       auto_tags: ['parks'],
       likely_spam: true,
+      published_at_from: undefined,
       ideas: ['response-1'],
     });
+  });
+
+  it('carries the input date as the start of its stretch of time', () => {
+    const filters = responseResultsFilters(
+      { ...NO_FILTERS, inputDate: 'last_30_days' },
+      undefined
+    );
+
+    expect(filters?.published_at_from).toEqual(publishedSince('last_30_days'));
   });
 
   it('leaves out the filters that are not set', () => {
@@ -134,6 +145,7 @@ describe('responseResultsFilters', () => {
       channels: ['paper'],
       auto_tags: undefined,
       likely_spam: undefined,
+      published_at_from: undefined,
       ideas: undefined,
     });
   });

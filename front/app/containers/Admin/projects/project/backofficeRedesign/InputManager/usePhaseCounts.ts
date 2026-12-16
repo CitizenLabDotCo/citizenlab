@@ -4,8 +4,9 @@ import useIdeasFilterCounts from 'api/ideas_filter_counts/useIdeasFilterCounts';
 
 import { UNASSIGNED } from 'components/admin/PostManager/useAssigneeOptions';
 
-import { InputDatePreset, publishedSince } from './inputDate';
+import { InputDatePreset } from './inputDate';
 import { recentSince } from './recent';
+import useInputDateCounts from './useInputDateCounts';
 
 type Scope = Pick<IIdeaQueryParameters, 'projects' | 'phase' | 'transitive'>;
 
@@ -66,23 +67,7 @@ const usePhaseCounts = (scope: Scope) => {
     ...scope,
     commented_after: recentSince(),
   });
-  // One request per preset of the Input date filter.
-  const lastWeek = useIdeasFilterCounts({
-    ...scope,
-    published_at_from: publishedSince('last_7_days'),
-  });
-  const lastMonth = useIdeasFilterCounts({
-    ...scope,
-    published_at_from: publishedSince('last_30_days'),
-  });
-  const lastQuarter = useIdeasFilterCounts({
-    ...scope,
-    published_at_from: publishedSince('last_3_months'),
-  });
-  const lastYear = useIdeasFilterCounts({
-    ...scope,
-    published_at_from: publishedSince('last_year'),
-  });
+  const byInputDate = useInputDateCounts(scope);
 
   // The warnings, new inputs, new comments and input date counts are
   // optional; the others are all needed. Failed until a retry is under way,
@@ -103,12 +88,7 @@ const usePhaseCounts = (scope: Scope) => {
       warnings.data,
       newInputs.data,
       commented.data,
-      {
-        last_7_days: lastWeek.data?.data.attributes.total,
-        last_30_days: lastMonth.data?.data.attributes.total,
-        last_3_months: lastQuarter.data?.data.attributes.total,
-        last_year: lastYear.data?.data.attributes.total,
-      }
+      byInputDate
     ),
     failed,
     retry,
