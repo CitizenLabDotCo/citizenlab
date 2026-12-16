@@ -248,7 +248,7 @@ export const jumpConflicts = (
       );
   });
 
-export type JumpError = 'target' | 'answers';
+type JumpError = 'target' | 'answers';
 
 // What is wrong with a jump the modal can show: a target that isn't after the
 // page, or a condition whose operator needs answers without any.

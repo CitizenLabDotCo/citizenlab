@@ -127,20 +127,16 @@ RSpec.describe FormLogic::Store do
   describe '.write! and .read' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it 'round-trips display and required_if rules as one rule per action' do
+    it 'round-trips a display rule' do
       logic = {
         satisfied.id => {
-          'display' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'present' }] },
-          'required_if' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [daily.id] }, { 'field' => often.id, 'op' => 'absent' }] }
+          'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'absent' }] }
         }
       }
 
       described_class.write!(form, fields, logic)
 
-      expect(rows.map { |row| row.slice(:action, :match) }).to contain_exactly(
-        { action: 'display', match: 'all' },
-        { action: 'required_if', match: 'any' }
-      )
+      expect(rows.map { |row| row.slice(:action, :match) }).to eq([{ action: 'display', match: 'any' }])
       expect(described_class.read(form)).to eq(logic)
     end
 

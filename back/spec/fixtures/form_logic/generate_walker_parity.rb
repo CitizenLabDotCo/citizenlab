@@ -106,9 +106,8 @@ class GenerateWalkerParity
         logic['jumps'] = Array.new(rand(0..3)) { { 'when' => rule(questions), 'goto' => targets.sample } } if rand < 0.7
         logic['next'] = targets.sample if rand < 0.4
         logic['display'] = rule(questions) if rand < 0.25
-      else
-        logic['display'] = rule(questions) if rand < 0.3
-        logic['required_if'] = rule(questions) if rand < 0.2
+      elsif rand < 0.3
+        logic['display'] = rule(questions)
       end
       field['logic'] = logic if logic.any?
     end

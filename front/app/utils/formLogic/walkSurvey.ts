@@ -319,13 +319,7 @@ class SurveyWalker {
       walk.answers[id] = answers[id];
       seen[id] = this.conditionAnswer(question, answers[id]);
     }
-    if (
-      question?.required === true ||
-      (this.applies(logic.required_if) &&
-        matches(logic.required_if as Rule, seen))
-    ) {
-      walk.requiredIds.push(id);
-    }
+    if (question?.required === true) walk.requiredIds.push(id);
   }
 
   // An answer as the conditions see it: option keys become option ids, and the statement keys

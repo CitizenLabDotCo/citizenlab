@@ -6,12 +6,10 @@ module IdeaCustomFields
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
     # Saving accepts exactly the logic the form builder can show and edit, also from the API and
-    # MCP, so admins never get logic they can't see or change: the operators of
-    # FormLogic::Conditions.builder_operator?, the same in jumps and display conditions. The
-    # engine can run more (gt/gte/lt/lte on scales); none of it is
-    # supported for now. To support one, add it to the builder and allow it here in the same
-    # change, so the two always match.
-    # A rule has at most this many conditions.
+    # MCP, so admins never get logic they can't see or change. FormLogic::Validator checks the
+    # operators of each question type (back/lib/form_logic/operators.json), which the builder
+    # offers too; to support another, change both in the same change.
+    # A rule has at most this many conditions, as in the builder.
     MAX_CONDITIONS = 20
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
@@ -404,66 +402,27 @@ module IdeaCustomFields
       # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field, logic: {}).tap { |f| f.enabled = true } }
       errors = FormLogic::Validator.new(engine_fields, logic).call
-      fields_by_id = fields.index_by(&:id)
       logic.each do |field_id, field_logic|
-        field = fields_by_id[field_id]
-        next unless field && field_logic.is_a?(Hash)
+        next unless field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
-        field_errors += display_errors(field_logic, fields_by_id)
-        (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
+        field_errors = rules_of(field_logic).filter_map { |rule, path| too_many_conditions_error(rule, path) }
+        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
       end
       errors
     end
 
-    # A jump's conditions must be ones the builder can show: each with an operator the builder
-    # offers, and at most MAX_CONDITIONS of them. Malformed rules are left to FormLogic::Validator.
-    def jump_errors(page_logic, fields_by_id)
-      return [] unless page_logic['jumps'].is_a?(Array)
-
-      page_logic['jumps'].each_with_index.flat_map do |jump, index|
-        next [] unless jump.is_a?(Hash)
-
-        rule_errors(jump['when'], "jumps.#{index}.when", fields_by_id)
-      end
+    # [rule, path] for each jump and the display rule. Malformed ones are left to FormLogic::Validator.
+    def rules_of(field_logic)
+      jumps = field_logic['jumps'].is_a?(Array) ? field_logic['jumps'] : []
+      rules = jumps.each_with_index.filter_map { |jump, index| [jump['when'], "jumps.#{index}.when"] if jump.is_a?(Hash) }
+      rules << [field_logic['display'], 'display']
     end
 
-    # A display rule must be one the builder's "Show this question/page when" control can show.
-    def display_errors(field_logic, fields_by_id)
-      rule_errors(field_logic['display'], 'display', fields_by_id)
-    end
+    def too_many_conditions_error(rule, path)
+      return unless FormLogic::Conditions.rule?(rule)
 
-    # Errors as { error:, path:, value: }.
-    def rule_errors(rule, path, fields_by_id)
-      return [] unless FormLogic::Conditions.rule?(rule)
-
-      match = FormLogic::Conditions.match_of(rule)
-      conditions = FormLogic::Conditions.conditions_of(rule)
-      errors = conditions.each_with_index.filter_map do |condition, index|
-        next unless FormLogic::Conditions.condition?(condition)
-
-        code, value = operator_error(condition, source_type(condition, fields_by_id))
-        next unless code
-
-        { error: code, path: "#{path}.#{match}.#{index}" }.merge(value.nil? ? {} : { value: value })
-      end
-      errors.unshift({ error: :too_many_conditions, path: path, value: conditions.size }) if conditions.size > MAX_CONDITIONS
-      errors
-    end
-
-    # [code, value] or nil. Unknown operators are left to FormLogic::Validator.
-    def operator_error(condition, input_type)
-      operator = condition['op']
-      return unless FormLogic::Conditions::OPERATORS.include?(operator)
-      return if FormLogic::Conditions.builder_operator?(operator, input_type)
-
-      [:unsupported_operator, operator]
-    end
-
-    # The input type of the condition's question; nil when it isn't in the form (the Validator
-    # reports that).
-    def source_type(condition, fields_by_id)
-      fields_by_id[condition['field']]&.input_type
+      count = FormLogic::Conditions.conditions_of(rule).size
+      { error: :too_many_conditions, path: path, value: count } if count > MAX_CONDITIONS
     end
 
     # Jumps on sentiment, number and matrix questions need advanced survey logic; the other

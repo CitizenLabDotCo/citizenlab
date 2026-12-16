@@ -700,7 +700,7 @@ resource 'Idea Custom Fields' do
         do_request form_params(page2 => { logic: { jumps: [{ 'when' => { 'any' => conditions }, 'goto' => page3.id }] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.any.1', value: 'gte' }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'operator_not_supported', path: 'jumps.0.when.any.1', value: 'gte' }] })
         expect(page2.reload.logic).to eq({})
       end
 
@@ -748,7 +748,7 @@ resource 'Idea Custom Fields' do
         do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :gte, 3, goto: page3)] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.all.0', value: 'gte' }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'operator_not_supported', path: 'jumps.0.when.all.0', value: 'gte' }] })
       end
 
       example 'Stores a jump on several answers, like a display condition', document: false do
@@ -772,7 +772,7 @@ resource 'Idea Custom Fields' do
         do_request form_params(page2 => { logic: { jumps: [jump(scale_field, :eq, 3, goto: page3)] } })
 
         assert_status 422
-        expect(logic_errors).to eq({ '2': [{ error: 'unsupported_operator', path: 'jumps.0.when.all.0', value: 'eq' }] })
+        expect(logic_errors).to eq({ '2': [{ error: 'operator_not_supported', path: 'jumps.0.when.all.0', value: 'eq' }] })
       end
 
       example 'Stores the conditions the builder makes', document: false do

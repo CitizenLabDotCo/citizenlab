@@ -193,11 +193,6 @@ const scaleQuestion = (
   maximum: 5,
 });
 
-export const linearScaleQuestion = (params: {
-  title: string;
-  rules?: RuleParams[];
-}) => scaleQuestion('linear_scale', params);
-
 export const ratingQuestion = (params: {
   title: string;
   rules?: RuleParams[];

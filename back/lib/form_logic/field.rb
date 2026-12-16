@@ -77,11 +77,6 @@ module FormLogic
     def statement_ids
       statements.map(&:id)
     end
-
-    def logic_operators
-      strategy = "InputTypeStrategy::#{input_type.to_s.camelize}".safe_constantize
-      strategy && strategy < InputTypeStrategy::Base ? strategy.new(nil).logic_operators : []
-    end
   end
 
   Option = Struct.new(:id, :key, keyword_init: true)
