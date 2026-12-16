@@ -4,7 +4,10 @@ import { API_PATH, locales } from 'containers/App/constants';
 
 import { pageChanges$, virtualPageViews$ } from 'utils/analytics';
 import { hasSignedInCookie } from 'utils/auth/signedInCookie';
-import fetcher, { HttpError } from 'utils/cl-react-query/fetcher';
+import fetcher, {
+  HttpError,
+  isGatewayTimeout,
+} from 'utils/cl-react-query/fetcher';
 import { getRoutePattern } from 'utils/getRoutePattern';
 import { ModuleConfiguration } from 'utils/moduleUtils';
 
@@ -29,9 +32,16 @@ const isNetworkError = (error: unknown) =>
 const isMissingSession = (error: unknown) =>
   error instanceof HttpError && error.status === 404;
 
-// Losing a tracking call to either is expected; rethrow anything else.
+// Losing a tracking call to any of these is expected; rethrow anything else.
+// The fetcher already reports a gateway timeout.
 export const ignoreExpectedErrors = (error: unknown) => {
-  if (isNetworkError(error) || isMissingSession(error)) return;
+  if (
+    isNetworkError(error) ||
+    isMissingSession(error) ||
+    isGatewayTimeout(error)
+  ) {
+    return;
+  }
   throw error;
 };
 
