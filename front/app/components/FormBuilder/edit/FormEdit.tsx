@@ -48,7 +48,10 @@ import { updateSearchParams } from 'utils/cl-router/updateSearchParams';
 import { useSearch } from 'utils/router';
 
 import { DragAndDrop, Drop } from '../components/DragAndDrop';
-import { pageDNDType } from '../components/FormFields/constants';
+import {
+  fieldAreaDNDType,
+  pageDNDType,
+} from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
 import {
   followNewDisplaySource,
@@ -85,6 +88,7 @@ import {
   applyDrop,
   createValidationSchema,
   createNewField,
+  getNestedGroupData,
   transformFieldForSubmission,
 } from './utils';
 import {
@@ -398,6 +402,34 @@ const FormEdit = ({
     setFields(pruneLogic(dropped.fields));
     if (dropped.selectId) select(dropped.selectId);
   };
+
+  // See e2eMoveQuestion.ts. An effect, because it installs a function on
+  // window for Cypress, which is outside React.
+  useEffect(() => {
+    if (!window.Cypress) return;
+    window.__formBuilderMoveQuestion = (questionId, pageId) => {
+      const groups = getNestedGroupData(fields);
+      const from = groups.find(({ questions }) =>
+        questions.some(({ id }) => id === questionId)
+      );
+      const to = groups.find(({ id }) => id === pageId);
+      if (!from || !to || from === to) return;
+      reorderFields({
+        draggableId: questionId,
+        type: fieldAreaDNDType,
+        reason: 'DROP',
+        mode: 'FLUID',
+        source: {
+          droppableId: from.id,
+          index: from.questions.findIndex(({ id }) => id === questionId),
+        },
+        destination: { droppableId: to.id, index: to.questions.length },
+      });
+    };
+    return () => {
+      delete window.__formBuilderMoveQuestion;
+    };
+  });
 
   return (
     <Box

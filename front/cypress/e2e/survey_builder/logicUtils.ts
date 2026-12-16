@@ -1,5 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 
+import '../../../app/components/FormBuilder/edit/e2eMoveQuestion';
+
 import { setSurveyFields } from '../native_survey/utils';
 
 type Multiloc = Record<string, string>;
@@ -338,10 +340,9 @@ export const goToPreviousPage = () => {
   cy.dataCy('e2e-previous-page').click();
 };
 
-// Drags a question into the middle of a page of the builder. A late
-// custom_fields refetch can make the form builder drop the drag (see
-// addSurveyField in utils.ts), so it is tried again until the question is on
-// the page.
+// Moves a question to the end of another page of the builder, as a drop
+// would. Mouse drags between pages are unreliable in Cypress, so this goes
+// through the builder's e2e hook (app/components/FormBuilder/edit/e2eMoveQuestion.ts).
 export const moveQuestionToPage = (
   survey: LogicSurvey,
   question: string,
@@ -349,21 +350,13 @@ export const moveQuestionToPage = (
 ) => {
   const questionId = fieldByTitle(survey.fields, question).id;
   const page = fieldByTitle(survey.fields, pageTitle);
-  const target = `[data-cy="e2e-page-drop-${page.attributes.key || page.id}"]`;
-  const attemptDrag = (attemptsLeft: number) => {
-    cy.dragToolboxItemTo(`[data-rfd-draggable-id="${questionId}"]`, target);
-    cy.wait(500);
-    cy.get(target).then(($page) => {
-      if ($page.find(`[data-rfd-draggable-id="${questionId}"]`).length === 0) {
-        expect(
-          attemptsLeft,
-          'drag attempts before the question moved'
-        ).to.be.greaterThan(0);
-        attemptDrag(attemptsLeft - 1);
-      }
-    });
-  };
-  attemptDrag(4);
+  cy.window()
+    .its('__formBuilderMoveQuestion')
+    .should('be.a', 'function')
+    .then((move) => move?.(questionId, page.id));
+  cy.get(`[data-cy="e2e-page-drop-${page.attributes.key || page.id}"]`)
+    .find(`[data-rfd-draggable-id="${questionId}"]`)
+    .should('exist');
 };
 
 export const saveSurveyBuilder = (survey: LogicSurvey) => {
