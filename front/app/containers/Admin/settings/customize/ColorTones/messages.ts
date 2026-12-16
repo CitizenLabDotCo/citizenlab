@@ -39,26 +39,6 @@ export default defineMessages({
     defaultMessage:
       'Two sample widgets with your colors and theme. Each widget stays in one color family, and your Secondary color is the accent.',
   },
-  lightBlockTitle2: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle2',
-    defaultMessage: 'A city that <u>answers back</u>',
-  },
-  registeredResidents: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.registeredResidents',
-    defaultMessage: 'Registered residents',
-  },
-  projectsOpenNow: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.projectsOpenNow',
-    defaultMessage: 'Projects open now',
-  },
-  ideasAndVotes: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.ideasAndVotes',
-    defaultMessage: 'Ideas and votes',
-  },
-  exploreProjects: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.exploreProjects',
-    defaultMessage: 'Explore projects',
-  },
   darkBlockTitle: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.darkBlockTitle',
     defaultMessage: 'What the city promised',
@@ -103,11 +83,6 @@ export default defineMessages({
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.buttonOnDeepWidget',
     defaultMessage: 'Button on the Deep-colored widget',
   },
-  checksBelowMinimum2: {
-    id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum2',
-    defaultMessage:
-      '{count, plural, one {# check} other {# checks}} below {minimum, number} : 1',
-  },
   belowMinimum2: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum2',
     defaultMessage: 'Below {minimum, number} : 1.',
@@ -123,5 +98,19 @@ export default defineMessages({
   ratio: {
     id: 'app.containers.AdminPage.SettingsPage.ColorTones.ratio',
     defaultMessage: '{ratio} : 1',
+  },
+  checksBelowMinimum3: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum3',
+    defaultMessage:
+      '{count, plural, one {# check is} other {# checks are}} below the minimum',
+  },
+  greyText: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.greyText',
+    defaultMessage: 'Grey text in the widgets, in every Color option',
+  },
+  calmGreyHeading2: {
+    id: 'app.containers.AdminPage.SettingsPage.ColorTones.calmGreyHeading2',
+    defaultMessage:
+      'Grey heading words in the Calm theme, in every Color option',
   },
 });

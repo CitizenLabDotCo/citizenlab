@@ -1,9 +1,6 @@
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
-// No web fonts yet: each theme's serif is the system one, and the platform's font is the
-// sans. A platform with its own font uses it everywhere.
-const SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
-const PLATFORM_FONT = 'inherit';
+import { getThemeFonts } from 'components/admin/ContentBuilder/Widgets/_themed/fonts';
 
 export type SampleTheme = {
   blockRadius: string;
@@ -13,28 +10,24 @@ export type SampleTheme = {
   bodyFont: string;
 };
 
+type SampleShape = Omit<SampleTheme, 'headingFont' | 'bodyFont'>;
+
 // The sizes are the design's own, so they do not come from stylingConsts.
-const SAMPLE_THEMES: Record<WidgetTheme, SampleTheme> = {
+const SAMPLE_SHAPES: Record<WidgetTheme, SampleShape> = {
   friendly: {
     blockRadius: '20px',
     cardRadius: '12px',
     buttonRadius: '999px',
-    headingFont: PLATFORM_FONT,
-    bodyFont: PLATFORM_FONT,
   },
   calm: {
     blockRadius: '24px',
     cardRadius: '16px',
     buttonRadius: '12px',
-    headingFont: PLATFORM_FONT,
-    bodyFont: SERIF,
   },
   civic: {
     blockRadius: '12px',
     cardRadius: '8px',
     buttonRadius: '8px',
-    headingFont: SERIF,
-    bodyFont: PLATFORM_FONT,
   },
 };
 
@@ -42,12 +35,11 @@ export const getSampleTheme = (
   widgetTheme: WidgetTheme,
   hasCustomFont: boolean
 ): SampleTheme => {
-  const sampleTheme = SAMPLE_THEMES[widgetTheme];
-  if (!hasCustomFont) return sampleTheme;
+  const fonts = getThemeFonts(widgetTheme, hasCustomFont);
 
   return {
-    ...sampleTheme,
-    headingFont: PLATFORM_FONT,
-    bodyFont: PLATFORM_FONT,
+    ...SAMPLE_SHAPES[widgetTheme],
+    headingFont: fonts.display,
+    bodyFont: fonts.text,
   };
 };

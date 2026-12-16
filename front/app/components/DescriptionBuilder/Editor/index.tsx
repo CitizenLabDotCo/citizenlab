@@ -18,6 +18,7 @@ import Selection from 'components/admin/ContentBuilder/Widgets/Selection';
 import Spotlight from 'components/admin/ContentBuilder/Widgets/Spotlight';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
 import WhiteSpace from 'components/admin/ContentBuilder/Widgets/WhiteSpace';
@@ -56,6 +57,7 @@ const Editor: React.FC<EditorProps> = ({
         AccordionMultiloc,
         WhiteSpace,
         ThemedDivider,
+        ThemedImpactStats,
         InfoWithAccordions,
         ImageTextCards,
         ButtonMultiloc,

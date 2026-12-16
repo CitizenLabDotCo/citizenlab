@@ -6,7 +6,11 @@ module ContentBuilder
     # them, so WidgetSpecs and HomepageWidgetSpecs both merge these in.
     module ThemedWidgetSpecs
       SPECS = {
-        'ThemedDivider' => {}
+        'ThemedDivider' => {},
+        'ThemedImpactStats' => {
+          'multilocs' => %w[eyebrowMultiloc titleMultiloc titleHighlightMultiloc footnoteMultiloc],
+          'enums' => { 'colorScheme' => %w[light soft dark accent] }
+        }
       }.freeze
     end
   end

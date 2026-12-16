@@ -10,21 +10,30 @@ import {
   colors,
 } from '@citizenlab/cl2-component-library';
 
+import { WidgetTheme } from 'hooks/useWidgetTheme';
+
+import { lowestGreyContrast } from 'components/admin/ContentBuilder/Widgets/_themed/colorSchemes';
+import { WidgetPalette } from 'components/admin/ContentBuilder/Widgets/_themed/palette';
+
 import { ScreenReaderOnly } from 'utils/a11y';
 import { FormattedMessage, useIntl } from 'utils/cl-intl';
 import { contrastRatio } from 'utils/colorTones';
 
 import CheckRow from './CheckRow';
 import messages from './messages';
-import { Check, MIN_CONTRAST, Palette } from './types';
+import { Check, MIN_CONTRAST, MIN_LARGE_TEXT_CONTRAST, Palette } from './types';
 
 interface Props {
   palette: Palette;
+  widgetPalette: WidgetPalette;
+  widgetTheme: WidgetTheme;
 }
 
-// The colour pairs the sample blocks use for text and buttons, and the text colour on
-// both Soft tones, as a block can sit in either colour family.
-const ContrastChecks = ({ palette }: Props) => {
+// The colour pairs the sample blocks use for text and buttons, plus a label on a Primary
+// button, which no sample shows, and the text colour on both Soft tones, as a block can sit
+// in either colour family. The widgets also draw grey text, the text colour mixed into their
+// panel, checked over every Color option.
+const ContrastChecks = ({ palette, widgetPalette, widgetTheme }: Props) => {
   const { formatMessage } = useIntl();
   const { primary, secondary, text } = palette;
 
@@ -66,7 +75,23 @@ const ContrastChecks = ({ palette }: Props) => {
       ...fixPrimary,
     },
   ];
-  const failing = checks.filter(({ ratio }) => ratio < MIN_CONTRAST).length;
+  checks.push({
+    name: messages.greyText,
+    ratio: lowestGreyContrast(widgetPalette, widgetTheme, 'small'),
+    ...fixText,
+  });
+  // Only Calm greys the opening words of a heading.
+  if (widgetTheme === 'calm') {
+    checks.push({
+      name: messages.calmGreyHeading2,
+      ratio: lowestGreyContrast(widgetPalette, widgetTheme, 'heading'),
+      minimum: MIN_LARGE_TEXT_CONTRAST,
+      ...fixText,
+    });
+  }
+  const failing = checks.filter(
+    ({ ratio, minimum = MIN_CONTRAST }) => ratio < minimum
+  ).length;
 
   return (
     <CollapsibleContainer
@@ -80,8 +105,8 @@ const ContrastChecks = ({ palette }: Props) => {
               <Icon name="alert-circle" fill={colors.error} />
               <Text as="span" m="0px" color="error" fontWeight="normal">
                 <FormattedMessage
-                  {...messages.checksBelowMinimum2}
-                  values={{ count: failing, minimum: MIN_CONTRAST }}
+                  {...messages.checksBelowMinimum3}
+                  values={{ count: failing }}
                 />
               </Text>
             </Box>

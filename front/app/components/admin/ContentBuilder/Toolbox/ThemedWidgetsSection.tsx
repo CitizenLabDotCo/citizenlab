@@ -4,12 +4,14 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 
 import DraggableElement from 'components/admin/ContentBuilder/Toolbox/DraggableElement';
 import Section from 'components/admin/ContentBuilder/Toolbox/Section';
+import ThemedImpactStatsElement from 'components/admin/ContentBuilder/Toolbox/ThemedImpactStatsElement';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
 
 import { useIntl } from 'utils/cl-intl';
 
-// Shared by the four public builders' toolboxes. The widgets themselves render whether or not
-// the feature is on; only adding new ones depends on it.
+// Shared by the four public builders' toolboxes. Only adding widgets depends on the feature: a
+// stored one still renders when it is off, but live figures are not counted then, so an Impact
+// stats widget with one shows nothing.
 const ThemedWidgetsSection = () => {
   const { formatMessage } = useIntl();
   const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
@@ -24,6 +26,7 @@ const ThemedWidgetsSection = () => {
         icon="minus"
         label={formatMessage(ThemedDivider.craft.custom.title)}
       />
+      <ThemedImpactStatsElement />
     </Section>
   );
 };

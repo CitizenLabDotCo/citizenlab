@@ -17,6 +17,7 @@ import ImageTextCards from 'components/admin/ContentBuilder/Widgets/ImageTextCar
 import PageLink from 'components/admin/ContentBuilder/Widgets/PageLink';
 import TextMultiloc from 'components/admin/ContentBuilder/Widgets/TextMultiloc';
 import ThemedDivider from 'components/admin/ContentBuilder/Widgets/ThemedDivider';
+import ThemedImpactStats from 'components/admin/ContentBuilder/Widgets/ThemedImpactStats';
 import ThreeColumn from 'components/admin/ContentBuilder/Widgets/ThreeColumn';
 import TwoColumn from 'components/admin/ContentBuilder/Widgets/TwoColumn';
 import WhiteSpace from 'components/admin/ContentBuilder/Widgets/WhiteSpace';
@@ -57,6 +58,7 @@ const Editor = ({ onNodesChange, isPreview, children }: EditorProps) => {
           AccordionMultiloc,
           WhiteSpace,
           ThemedDivider,
+          ThemedImpactStats,
           InfoWithAccordions,
           RichTextMultiloc,
           HtmlBlockMultiloc,

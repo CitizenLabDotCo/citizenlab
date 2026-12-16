@@ -1,12 +1,13 @@
 import React, { lazy, Suspense } from 'react';
 
-import { Box, colors } from '@citizenlab/cl2-component-library';
+import { colors } from '@citizenlab/cl2-component-library';
 import {
   Editor as CraftEditor,
   SerializedNodes,
   Resolver,
 } from '@craftjs/core';
 
+import CollapsingWhenEmptyBox from 'components/admin/ContentBuilder/CollapsingWhenEmptyBox';
 import { useVerticalRhythmMargin } from 'components/admin/ContentBuilder/verticalRhythm';
 import { ScopedDndContext } from 'components/admin/ResourceList/SortableList';
 
@@ -26,7 +27,9 @@ type EditorProps = {
 const PlainDiv = ({ render }) => {
   const marginTop = useVerticalRhythmMargin();
 
-  return <Box mt={marginTop}>{render}</Box>;
+  return (
+    <CollapsingWhenEmptyBox mt={marginTop}>{render}</CollapsingWhenEmptyBox>
+  );
 };
 
 const LazyRenderNode = ({ render }: { render: React.ReactNode }) => (
@@ -44,6 +47,7 @@ const Editor: React.FC<EditorProps> = ({
   return (
     <CraftEditor
       resolver={resolver}
+      enabled={!isPreview}
       indicator={{
         success: colors.green300,
         error: 'red',

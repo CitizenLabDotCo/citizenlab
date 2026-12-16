@@ -10,6 +10,7 @@ import React, { StrictMode, useEffect } from 'react';
 
 import 'assets/css/reset.min.css';
 import 'assets/fonts/fonts.css';
+import 'assets/fonts/themed/themed-fonts.css';
 import 'tippy.js/dist/tippy.css';
 import 'tippy.js/themes/light.css';
 

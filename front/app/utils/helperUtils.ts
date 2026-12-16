@@ -20,6 +20,13 @@ export function isError(obj: any): obj is Error {
   return obj instanceof Error;
 }
 
+// For values read from stored JSON, such as craft.js props, which the types cannot vouch for.
+export const isMultiloc = (value: unknown): value is Multiloc =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((entry) => typeof entry === 'string');
+
 export function isEmptyMultiloc(multiloc: Multiloc) {
   let validTranslation = false;
 

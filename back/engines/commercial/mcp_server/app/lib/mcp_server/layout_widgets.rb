@@ -67,6 +67,30 @@ class McpServer::LayoutWidgets
         name starts with Themed, or the user asks for one. Creating one needs the 'themed_widgets'
         feature; one already on the page can be moved or deleted without it.
     DOC
+    'ThemedImpactStats' => <<~DOC,
+      ThemedImpactStats — two to four of the platform's headline figures with a heading, one of
+        the themed widgets.
+        props: {"eyebrowMultiloc":{...},"titleMultiloc":{...},"titleHighlightMultiloc":{...},
+        "footnoteMultiloc":{...},"colorScheme":"light"|"soft"|"dark"|"accent",
+        "stats":[{"figure":"participants","labelMultiloc":{...},"sublineMultiloc":{...}},
+        {"figure":"inputs_accepted","labelMultiloc":{...}}]}
+        custom: {"title":{"id":"app.components.admin.ContentBuilder.Widgets.ThemedImpactStats.impactStatsTitle","defaultMessage":"Impact stats"}}
+        Every multiloc is optional. titleHighlightMultiloc is the title's last words,
+        highlighted in the theme's style (a marker, full colour or italics).
+        figure is one of: participants, ideas, survey_responses, comments, online_votes,
+        offline_votes, events_held, event_registrations, projects_open, projects_finished,
+        inputs_accepted, inputs_with_official_response. Each figure at most once; they are
+        drawn in that order, whatever order is sent. Numbers cannot be typed. A label left out
+        falls back to the figure's name.
+        The figures always count the whole platform, on every page, and are counted again
+        every few minutes. A widget whose figures cannot be shown renders nothing for
+        visitors. It is drawn in the platform's widget theme, as ThemedDivider is: send no
+        theme or size. colorScheme picks one of four colour combinations, all made from the
+        platform's Branding colours: light, soft, dark (a dark panel) or accent (the secondary
+        colour). Leave it out unless the user asks for one: the widget then takes its theme's
+        default and follows a theme change. Send no other colour. Creating one needs the
+        'themed_widgets' feature.
+    DOC
     'AboutBox' => <<~DOC,
       AboutBox — project participation box (the actions a visitor can take). props: {"hideParticipationAvatars":false,"hiddenOptionIds":["<phase id>"],"collapsedButtonTitleMultiloc":{"<locale>":"label"}}
         All optional; collapsedButtonTitleMultiloc labels the button shown when several options collapse.
