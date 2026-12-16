@@ -37,16 +37,13 @@ const parseRule = (
   const { field: question, op, value } = when;
 
   switch (op) {
+    // An option id, or a scale value.
     case 'one_of':
     case 'contains_any':
       return Array.isArray(value) &&
         value.length === 1 &&
-        typeof value[0] === 'string'
-        ? { question, answer: value[0] }
-        : undefined;
-    case 'eq':
-      return Number.isInteger(value)
-        ? { question, answer: value as number }
+        (typeof value[0] === 'string' || Number.isInteger(value[0]))
+        ? { question, answer: value[0] as RuleAnswer }
         : undefined;
     case 'none_of':
     case 'contains_other_than':
@@ -150,7 +147,6 @@ const ruleCondition = (
       value: explicit,
     };
   }
-  if (typeof answer === 'number') return { field, op: 'eq', value: answer };
   return { field, op: multiple ? 'contains_any' : 'one_of', value: [answer] };
 };
 

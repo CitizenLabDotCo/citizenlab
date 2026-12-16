@@ -10,7 +10,7 @@ import { Condition, Jump, Operator } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
-  DISPLAY_OPERATORS,
+  BUILDER_OPERATORS,
   DisplayConditionError,
   NUMBER_OPERATORS,
   displayConditionError,
@@ -86,16 +86,15 @@ const toField = (field: FixtureField) =>
 
 describe('form logic parity with the backend', () => {
   describe('display/operators.json', () => {
-    const { operators, builder_display_operators, builder_number_operators } =
-      fixture<{
-        operators: Record<string, Operator[]>;
-        builder_display_operators: Operator[];
-        builder_number_operators: Operator[];
-      }>('display/operators');
+    const { operators, builder_operators, builder_number_operators } = fixture<{
+      operators: Record<string, Operator[]>;
+      builder_operators: Operator[];
+      builder_number_operators: Operator[];
+    }>('display/operators');
 
     it('offers exactly the display operators saving accepts', () => {
-      expect([...DISPLAY_OPERATORS].sort()).toEqual(
-        [...builder_display_operators].sort()
+      expect([...BUILDER_OPERATORS].sort()).toEqual(
+        [...builder_operators].sort()
       );
     });
 

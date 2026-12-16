@@ -244,14 +244,11 @@ function makeGroup(
 ): NestedGroupingStructure {
   const jumps: Jump[] = questions.flatMap((question) =>
     (rulesOfQuestion.get(question.id) ?? []).map((rule, index) => ({
-      when:
-        typeof rule.if === 'number'
-          ? { field: question.id, op: 'eq' as const, value: rule.if }
-          : {
-              field: question.id,
-              op: 'one_of' as const,
-              value: [rule.if ?? `option-${index}`],
-            },
+      when: {
+        field: question.id,
+        op: 'one_of' as const,
+        value: [rule.if ?? `option-${index}`],
+      },
       goto: rule.goto_page_id,
     }))
   );

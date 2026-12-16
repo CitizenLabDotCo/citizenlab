@@ -25,7 +25,7 @@ import { Condition, Leaf, Operator } from 'utils/formLogic/types';
 // in the same change.
 
 // Every operator the engine can evaluate for a question type, which is more
-// than the builder offers (see DISPLAY_OPERATORS).
+// than the builder offers (see BUILDER_OPERATORS).
 
 // Mirrors InputTypeStrategy#logic_operators on the backend, which checks them;
 // the shared parity fixtures keep the two in step.
@@ -66,46 +66,48 @@ const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
 export const logicOperators = (inputType: ICustomFieldInputType) =>
   OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
 
-// The operators the builder offers for a display condition. The engine also
-// supports `contains_other_than`, and comparisons on scales, but the builder
-// doesn't offer them yet, so saving refuses them too: the builder and what
-// saving accepts must always match. To offer one, add it here and to
-// FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
-// change (the shared parity fixture fails until both match).
-type DisplayOperator =
+// The operators the builder offers, in jumps and display conditions alike,
+// on the question types that support them (logicOperators). The engine also
+// supports comparisons on scales, but the builder doesn't offer them yet, so
+// saving refuses them too: the builder and what saving accepts must always
+// match. To offer one, add it here and to
+// FormLogic::Conditions::BUILDER_OPERATORS on the backend in the same change
+// (the shared parity fixture fails until both match).
+type BuilderOperator =
   | 'one_of'
   | 'none_of'
   | 'contains_any'
   | 'contains_all'
+  | 'contains_other_than'
   | 'present'
   | 'absent';
 
-export const DISPLAY_OPERATORS: DisplayOperator[] = [
+export const BUILDER_OPERATORS: BuilderOperator[] = [
   'one_of',
   'none_of',
   'contains_any',
   'contains_all',
+  'contains_other_than',
   'present',
   'absent',
 ];
 
-// The comparisons the builder offers only for a number question, in display
-// conditions and jumps alike. Scales support them too, but the builder picks
-// scale points there instead. Mirrors
+// The comparisons the builder offers only for a number question. Scales
+// support them too, but the builder picks scale points there instead. Mirrors
 // FormLogic::Conditions::BUILDER_NUMBER_OPERATORS (same parity fixture).
 export const NUMBER_OPERATORS: Operator[] = ['lt', 'lte', 'gt', 'gte', 'eq'];
 
 export const isNumberQuestion = (field: IFlatCustomField) =>
   field.input_type === 'number';
 
-// The operators of the source's type that the builder offers.
-const isDisplayOperator = (op: Operator) =>
-  DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
+const isBuilderOperator = (op: Operator) =>
+  BUILDER_OPERATORS.some((builderOperator) => builderOperator === op);
 
-export const displayOperators = (source: IFlatCustomField): Operator[] =>
+// The operators of the source's type that the builder offers.
+export const builderOperators = (source: IFlatCustomField): Operator[] =>
   isNumberQuestion(source)
     ? [...NUMBER_OPERATORS, 'present', 'absent']
-    : logicOperators(source.input_type).filter(isDisplayOperator);
+    : logicOperators(source.input_type).filter(isBuilderOperator);
 
 // Whether the condition compares a number question's answer with one number.
 export const comparesNumber = (op: Operator, source: IFlatCustomField) =>
@@ -167,7 +169,7 @@ export const displaySources = (
       (source) =>
         source.input_type !== 'page' &&
         source.enabled !== false &&
-        displayOperators(source).length > 0
+        builderOperators(source).length > 0
     );
 };
 

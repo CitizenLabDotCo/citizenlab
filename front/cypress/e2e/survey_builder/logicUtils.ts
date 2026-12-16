@@ -103,7 +103,6 @@ const ruleCondition = (
       ? { field, op: 'none_of', value: explicit }
       : { field, op: 'present' };
   }
-  if (typeof rule.if === 'number') return { field, op: 'eq', value: rule.if };
   return { field, op: 'one_of', value: [rule.if] };
 };
 

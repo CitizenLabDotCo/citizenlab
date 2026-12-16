@@ -4,7 +4,7 @@ import { Condition } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
 import {
-  displayOperators,
+  builderOperators,
   displaySources,
   displayConditionError,
   followNewDisplaySource,
@@ -42,22 +42,32 @@ const withDisplay = (
   display: Condition
 ): IFlatCustomField => ({ ...field, logic: { ...field.logic, display } });
 
-describe('displayOperators', () => {
+describe('builderOperators', () => {
   it('follows the operators the backend allows for the type', () => {
-    expect(displayOperators(select)).toEqual([
+    expect(builderOperators(select)).toEqual([
       'one_of',
       'none_of',
       'present',
       'absent',
     ]);
-    expect(displayOperators(scale)).toEqual([
+    expect(builderOperators(scale)).toEqual([
       'one_of',
       'none_of',
       'present',
       'absent',
     ]);
-    expect(displayOperators(text)).toEqual(['present', 'absent']);
-    expect(displayOperators(checkbox)).toEqual([]);
+    expect(
+      builderOperators(makeCustomField({ id: 'm', input_type: 'multiselect' }))
+    ).toEqual([
+      'contains_any',
+      'contains_all',
+      'none_of',
+      'contains_other_than',
+      'present',
+      'absent',
+    ]);
+    expect(builderOperators(text)).toEqual(['present', 'absent']);
+    expect(builderOperators(checkbox)).toEqual([]);
   });
 });
 

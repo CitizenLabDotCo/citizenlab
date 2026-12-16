@@ -194,7 +194,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         store_logic(custom_form, page1.id => { 'jumps' => [
           jump(select_field, :none_of, [select_field.options.first.id], goto: 'end'),
           jump(select_field, :absent, goto: 'end'),
-          jump(scale_field, :eq, 1, goto: 'end'),
+          jump(scale_field, :one_of, [1], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
       end
@@ -236,8 +236,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       before do
         store_logic(custom_form, page1.id => { 'jumps' => [
-          jump(sentiment_field, :eq, 1, goto: 'end'),
-          jump(sentiment_field, :eq, 5, goto: page2)
+          jump(sentiment_field, :one_of, [1], goto: 'end'),
+          jump(sentiment_field, :one_of, [5], goto: page2)
         ] })
       end
 
@@ -374,7 +374,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       it 'describes each jump on a statement in the order respondents follow them, with the column label or number' do
         store_logic(custom_form, page1.id => { 'jumps' => [
-          statement_jump(animals, :eq, 1, goto: 'end'),
+          statement_jump(animals, :one_of, [1], goto: 'end'),
           statement_jump(bicycles, :none_of, [3, 5], goto: page2),
           statement_jump(bicycles, :absent, goto: 'end')
         ] })
@@ -387,12 +387,42 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ]
       end
 
+      it 'lists the columns of a jump on several of them' do
+        store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :one_of, [1, 2], goto: page2)] })
+
+        expect(matrix_instructions).to eq [
+          '<em>If your answer to “We should send more animals into space” in Question 2 was one of: <strong>Strongly disagree, 2</strong>, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+
       it 'escapes the statement' do
         animals.update!(title_multiloc: { 'en' => 'Cats & dogs' })
         store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :present, goto: page2)] })
 
         expect(matrix_instructions).to eq [
           '<em>If you answered “Cats &amp; dogs” in Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+    end
+
+    context 'a jump on ticking several options' do
+      let!(:multiselect) do
+        create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      it 'describes it as a rule, since no single answer matches it' do
+        options = multiselect.options.order(:ordering)
+        store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :contains_all, options.map(&:id), goto: page2)] })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You ticked all of these for Question 2: <strong>A, B</strong>.</em>'
         ]
       end
     end
@@ -540,6 +570,15 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         .to eq '<em>Only answer this question if you ticked <strong>B</strong> for Question 2.</em>'
       expect(display_instruction(text_field, { 'field' => scale.id, 'op' => 'one_of', 'value' => [4, 5] }))
         .to eq '<em>Only answer this question if your answer to Question 3 was one of: <strong>4, 5</strong>.</em>'
+    end
+
+    it 'describes a condition on ticking an option not in the list' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+      multiselect.insert_at(2)
+      options = multiselect.options.order(:ordering)
+
+      expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'contains_other_than', 'value' => [options.first.id] }))
+        .to eq '<em>Only answer this question if, for Question 2, you ticked something other than: <strong>A</strong>.</em>'
     end
 
     it 'describes options that were not ticked on an answered multiple choice question' do

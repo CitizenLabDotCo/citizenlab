@@ -73,8 +73,8 @@ describe('Survey logic on a matrix statement (respondent form)', () => {
               when: {
                 field: matrixId,
                 statement: cleanlinessId,
-                op: 'eq',
-                value: 1,
+                op: 'one_of',
+                value: [1],
               },
               goto: cleaningPageId,
             },

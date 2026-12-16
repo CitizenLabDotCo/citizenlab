@@ -12,7 +12,7 @@ import { Key } from 'design-system/types';
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import {
-  displayOperators,
+  builderOperators,
   displaySources,
 } from 'components/FormBuilder/displayConditions';
 import {
@@ -105,7 +105,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
 
   const addDisplay = (field: IFlatCustomField) => {
     const source = displaySources(field, fields).at(0);
-    const op = source ? displayOperators(source).at(0) : undefined;
+    const op = source ? builderOperators(source).at(0) : undefined;
     if (!source || !op) return;
     changeDisplay(field.id, leafFor(source, op));
     setExpandedDisplays([...expandedDisplays, field.id]);

@@ -149,7 +149,10 @@ describe('Survey logic in the builder', () => {
         expect(
           fieldByTitle(body, 'Page one').attributes.logic.jumps
         ).to.have.deep.members([
-          { when: { field: visit.id, op: 'eq', value: 5 }, goto: goodVisit.id },
+          {
+            when: { field: visit.id, op: 'one_of', value: [5] },
+            goto: goodVisit.id,
+          },
           { when: { field: visit.id, op: 'absent' }, goto: 'end' },
         ]);
       });

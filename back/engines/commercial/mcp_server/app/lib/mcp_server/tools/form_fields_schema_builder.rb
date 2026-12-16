@@ -204,40 +204,35 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           skipped with its questions, and its jumps and `next` don't count. The condition uses
           a question before the field (for a page, a question on an earlier page); the end page
           can't have one. It is only saved when the platform has the advanced survey logic
-          feature; otherwise it is dropped on save. Each condition takes one of the forms the
-          form builder shows: select `one_of` or `none_of` (answered, but not with any of these; never
-          matches an unanswered question) with a list of option ids; multiselect
-          and multiselect_image `contains_any`, `contains_all` or `none_of` (answered, but
-          none of these ticked) with a list of option ids;
+          feature; otherwise it is dropped on save.
+
+          A condition is { "field": "<question_id>", "op": "<operator>", "value": ... }, the same
+          in `display` and jumps, in one of the forms the form builder shows: select `one_of` or
+          `none_of` (answered, but not with any of these; never matches an unanswered question)
+          with a list of option ids; multiselect and multiselect_image `contains_any`,
+          `contains_all`, `none_of` (answered, but none of these ticked) or `contains_other_than`
+          (ticked at least one option not in the list) with a list of option ids;
           linear_scale, rating and sentiment_linear_scale `one_of` or `none_of` with a list of
           numbers from 1 to `maximum`; number `eq`, `gt`, `gte`, `lt` or `lte` with a single
           number (decimals and negative numbers allowed); any question but a checkbox `present`
           (answered) or `absent` (not answered), without a value. A condition on a
           matrix_linear_scale is on one of its statements: add "statement": "<statement_id>",
-          then it works like a linear_scale; the whole matrix can't be a condition.
+          then it works like a linear_scale; the whole matrix can't be a condition. Other
+          operators are refused.
 
-          A jump's condition is one { "field": "<question_id>", "op": "<operator>", "value": ... }, in
-          one of the forms the form builder shows. Select: `one_of` with a list of exactly one
-          option id (that answer), or `none_of` with a list of option ids (any other answer).
-          Linear_scale, rating and sentiment_linear_scale: `eq` with a number from 1 to
-          `maximum` (that answer), or
-          `none_of` with a list of such numbers (any other answer). Number: `eq`, `gt`, `gte`,
-          `lt` or `lte` with a single number; these can overlap, and the first jump in the list
-          that matches wins. Any of them: `present` (any answer) or `absent` (no answer), without
-          a value. Matrix_linear_scale: like a linear_scale, on one statement named by
-          "statement": "<statement_id>". Jumps on sentiment_linear_scale, number and
+          A jump's conditions use questions on its page. Jumps can overlap: the first jump in
+          the list that matches wins. Jumps on sentiment_linear_scale, number and
           matrix_linear_scale are only saved with the advanced survey logic feature; otherwise
-          they are dropped on save.
-          Older multiselect questions that
-          already have jumps keep supporting them, with `contains_any` (one option) and
-          `contains_other_than` in place of `one_of` and `none_of`; other multiselects can't
-          have jumps. Other operators are refused.
+          they are dropped on save. Older multiselect questions that already have jumps keep
+          supporting them; other multiselects can't have jumps.
 
           Both a jump and `display` can instead combine 2 to 20 such conditions:
           { "all": [<condition>, ...] } matches when every one does, { "any": [<condition>, ...] }
-          when at least one does. A jump's conditions all use questions on its page. Only one
-          level: a group inside a group, and `not`, are refused. Jumps with a group are only
-          saved with the advanced survey logic feature; otherwise they are dropped on save.
+          when at least one does. Only one level: a group inside a group, and `not`, are refused.
+
+          Without the advanced survey logic feature, a jump is only saved when it is a single
+          condition with `one_of` or `contains_any` on one answer, `none_of`,
+          `contains_other_than`, `present` or `absent`; other jumps are dropped on save.
 
           A new page, option or statement is referenced by the id it's created with. Options and
           statements that no longer exist, values off the scale and a jump on `absent` for a required question are

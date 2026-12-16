@@ -325,7 +325,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
     it 'saves a display condition and jumps on a sentiment question' do
       sentiment = create(:custom_field_sentiment_linear_scale, resource: custom_form)
       condition = { 'field' => sentiment.id, 'op' => 'one_of', 'value' => [1, 2] }
-      jumps = [{ 'when' => { 'field' => sentiment.id, 'op' => 'eq', 'value' => 5 }, 'goto' => 'end' }]
+      jumps = [{ 'when' => { 'field' => sentiment.id, 'op' => 'one_of', 'value' => [5] }, 'goto' => 'end' }]
 
       result = save([params(page1, { jumps: jumps }), select_params, params(sentiment), params(text, { display: condition }), params(page2), params(end_page)])
 
@@ -373,7 +373,7 @@ RSpec.describe IdeaCustomFields::UpdateAllService do
 
       expect(result.errors).to include(
         '2' => { logic: [{ error: :operator_not_supported, path: 'display.any.1', value: 'contains_all' }] },
-        '3' => { logic: include({ error: :unsupported_operator, path: 'display', value: 'contains_other_than' }) }
+        '3' => { logic: [{ error: :operator_not_supported, path: 'display', value: 'contains_other_than' }] }
       )
       expect(logic_rows(custom_form)).to be_empty
     end

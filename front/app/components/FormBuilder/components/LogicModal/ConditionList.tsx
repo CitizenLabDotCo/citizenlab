@@ -13,6 +13,7 @@ import {
   ruleMatch,
   withConditions,
 } from 'components/FormBuilder/edit/conditionGroups';
+import { leafFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
 import { Condition, Leaf, Operator } from 'utils/formLogic/types';
@@ -26,9 +27,6 @@ type Props = {
   // The questions the conditions can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  operatorLabel: (op: Operator, source: IFlatCustomField) => string;
-  takesSeveralValues: (op: Operator) => boolean;
-  leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
   onChange: (condition: Condition) => void;
   errorsFor: (leaf: Leaf) => { questionError?: string; answersError?: string };
 };
@@ -39,9 +37,6 @@ const ConditionList = ({
   condition,
   sources,
   operators,
-  operatorLabel,
-  takesSeveralValues,
-  leafFor,
   onChange,
   errorsFor,
 }: Props) => {
@@ -93,9 +88,6 @@ const ConditionList = ({
           leaf={leaf}
           sources={sources}
           operators={operators}
-          operatorLabel={operatorLabel}
-          takesSeveralValues={takesSeveralValues}
-          leafFor={leafFor}
           onChange={(next) =>
             update(conditions.map((c, i) => (i === index ? next : c)))
           }

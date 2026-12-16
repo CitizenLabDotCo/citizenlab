@@ -19,8 +19,8 @@ RSpec.describe FormLogic do
       expect(operators.keys).to match_array(input_types)
     end
 
-    it 'lets saving accept exactly the display operators the builder offers' do
-      expect(FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).to match_array(fixture.call('display/operators')['builder_display_operators'])
+    it 'lets saving accept exactly the operators the builder offers' do
+      expect(FormLogic::Conditions::BUILDER_OPERATORS).to match_array(fixture.call('display/operators')['builder_operators'])
     end
 
     it 'lets saving accept exactly the number comparisons the builder offers' do

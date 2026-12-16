@@ -33,14 +33,15 @@ module FormLogic
     # "Any answer except these": with nothing left to except, any answer (`present`) matches,
     # still not an unanswered question.
     EXCLUDING_OPERATORS = %w[none_of contains_other_than].freeze
-    # The operators the form builder offers for a display condition (plus BUILDER_NUMBER_OPERATORS
-    # on a number question, see builder_display_operator?), and so the only ones saving accepts
-    # and the printed form describes. The engine supports more; offering one means adding
-    # it here and to DISPLAY_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
-    # (the shared fixture spec/fixtures/form_logic/display/operators.json checks both).
-    BUILDER_DISPLAY_OPERATORS = %w[one_of none_of contains_any contains_all present absent].freeze
-    # The comparisons the builder offers only for a number question, in display conditions and
-    # jumps alike. Scales support them too, but the builder picks scale points there instead.
+    # The operators the form builder offers, for jumps and display conditions alike (plus
+    # BUILDER_NUMBER_OPERATORS on a number question, see builder_operator?), each on the input
+    # types whose logic_operators include it. Saving accepts only these, and the printed form
+    # describes them. The engine supports more; offering one means adding it here and to
+    # BUILDER_OPERATORS in front/app/components/FormBuilder/displayConditions.ts (the shared
+    # fixture spec/fixtures/form_logic/display/operators.json checks both).
+    BUILDER_OPERATORS = %w[one_of none_of contains_any contains_all contains_other_than present absent].freeze
+    # The comparisons the builder offers only for a number question. Scales support them too,
+    # but the builder picks scale points there instead.
     # Mirrored by NUMBER_OPERATORS in front/app/components/FormBuilder/displayConditions.ts
     # (checked by the same fixture).
     BUILDER_NUMBER_OPERATORS = %w[eq gt gte lt lte].freeze
@@ -54,10 +55,10 @@ module FormLogic
       leaf.except('value').merge('op' => 'present')
     end
 
-    # Whether the builder offers the operator for a display condition on a question of this input
-    # type.
-    def builder_display_operator?(operator, input_type)
-      BUILDER_DISPLAY_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
+    # Whether the builder offers the operator on a question of this input type, given that the
+    # type supports it (see InputTypeStrategy#logic_operators).
+    def builder_operator?(operator, input_type)
+      BUILDER_OPERATORS.include?(operator) || number_comparison?(operator, input_type)
     end
 
     def number_comparison?(operator, input_type)
