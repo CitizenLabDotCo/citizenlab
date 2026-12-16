@@ -15134,6 +15134,11 @@
     "verified_at": "2026-10-28T09:59:34.453200Z",
     "verified_by": "Jelena"
   },
+  "app.containers.Admin.projects.project.resetDataModalDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:05:17.758394Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.project.resetDataModalTitle": {
     "state": "verified",
     "verified_at": "2026-10-28T09:59:34.453200Z",
@@ -19393,6 +19398,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.Project.confirmation.description2": {
+    "state": "verified",
+    "verified_at": "2026-12-16T08:05:17.758394Z",
+    "verified_by": "Jelena"
   },
   "app.containers.AdminPage.Project.confirmation.no": {
     "state": "verified",
