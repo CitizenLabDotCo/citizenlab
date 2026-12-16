@@ -76,6 +76,7 @@ module MultiTenancy
           CustomFieldOptionImage => serialize_records(CustomFieldOptionImage),
           CustomFieldMatrixStatement => serialize_records(CustomFieldMatrixStatement),
           FormLogicJump => serialize_records(FormLogicJump),
+          FormLogicNextPage => serialize_records(FormLogicNextPage),
           FormLogicFieldRule => serialize_records(FormLogicFieldRule),
           FormLogicCondition => serialize_records(FormLogicCondition),
           FormLogicConditionOption => serialize_records(FormLogicConditionOption),

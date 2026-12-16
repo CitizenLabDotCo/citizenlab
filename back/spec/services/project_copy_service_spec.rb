@@ -159,7 +159,8 @@ describe ProjectCopyService do
       copied_page1, copied_select, copied_page2 = copied_form.custom_fields.to_a
       expect(copied_page1.logic).to eq({ 'jumps' => [jump(copied_select, :one_of, [copied_select.options.first.id], goto: 'end')], 'next' => copied_page2.id })
       expect(copied_page2.logic).to eq({ 'display' => { 'all' => [{ 'field' => copied_select.id, 'op' => 'present' }] } })
-      expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(2)
+      expect(FormLogicJump.where(form_id: copied_form.id).count).to eq(1)
+      expect(FormLogicNextPage.where(form_id: copied_form.id).count).to eq(1)
       expect(FormLogicFieldRule.where(form_id: copied_form.id).count).to eq(1)
     end
 

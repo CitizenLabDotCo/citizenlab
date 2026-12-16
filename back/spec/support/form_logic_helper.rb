@@ -17,9 +17,9 @@ module FormLogicHelper
     field.reload
   end
 
-  # The form's jumps and field rules.
+  # The form's jumps, next pages and field rules.
   def logic_rows(form)
-    FormLogicJump.where(form_id: form.id).to_a + FormLogicFieldRule.where(form_id: form.id).to_a
+    [FormLogicJump, FormLogicNextPage, FormLogicFieldRule].flat_map { |model| model.where(form_id: form.id).to_a }
   end
 
   # The condition that `field` matches `op` and `value`, to put in a group.
