@@ -37,7 +37,7 @@ const ResetParticipationData = () => {
         <Title id="reset-data-modal-title" variant="h3">
           {formatMessage(messages.confirmationTitle)}
         </Title>
-        <Text>{formatMessage(messages.confirmationDescription)}</Text>
+        <Text>{formatMessage(messages.confirmationDescription2)}</Text>
         <Box display="flex" justifyContent="flex-end" gap="12px">
           <Button
             buttonStyle="secondary-outlined"

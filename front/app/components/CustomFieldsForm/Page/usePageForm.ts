@@ -18,6 +18,7 @@ const usePageForm = ({
   defaultValues,
   otherTextOptional,
   getVisibleQuestions,
+  shouldFocusError = true,
 }: {
   pageQuestions: IFlatCustomField[];
   defaultValues?: FormValues;
@@ -25,6 +26,7 @@ const usePageForm = ({
   // Survey logic can hide questions of the page, depending on the answers.
   // Hidden questions are not validated, so they are never required.
   getVisibleQuestions?: (values: FieldValues) => IFlatCustomField[];
+  shouldFocusError?: boolean;
 }) => {
   const [showFormFeedback, setShowFormFeedback] = useState(false);
   const { formatMessage } = useIntl();
@@ -48,7 +50,7 @@ const usePageForm = ({
           )
       : yupResolver(schemaFor(pageQuestions)),
     defaultValues,
-    shouldFocusError: true,
+    shouldFocusError,
   });
 
   return {

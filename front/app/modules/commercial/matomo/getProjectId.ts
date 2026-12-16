@@ -6,7 +6,8 @@ import { queryClient } from 'utils/cl-react-query/queryClient';
 
 const projectPathRegex =
   /(\/(?<prefix_segment>[^/]+))?\/projects\/(?<slug_or_id>[^/?#]+)/;
-const ideasPathRegex = /\/ideas\/(?<slug>[^/?#]+)/;
+// `/ideas/edit/<id>` is the idea edit page (it takes an id, not a slug)
+const ideasPathRegex = /\/ideas\/(?!edit\/)(?<slug>[^/?#]+)/;
 
 const getProjectIdFromProjectSlug = async (slug: string) => {
   try {
@@ -39,10 +40,14 @@ async function getIdea(slug: string) {
 }
 
 async function getProjectIdFromIdeaSlug(slug: string) {
-  const idea = await getIdea(slug);
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  return idea?.data.relationships?.project?.data?.id;
+  try {
+    const idea = await getIdea(slug);
+    // TODO: Fix this the next time the file is edited.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return idea?.data.relationships?.project?.data?.id;
+  } catch {
+    return null;
+  }
 }
 
 async function extractProjectIdFromIdeaPath(path: string) {

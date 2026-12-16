@@ -461,6 +461,26 @@ export function quillEditedContent(
       max-width: 100%;
     }
 
+    /* Without a height (or with the relative "auto" the editor writes when a
+       video is resized), an iframe falls back to the browser default of 150px. */
+    iframe:not([height]),
+    iframe[height="auto"] {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Left and right videos stay narrower so that text can wrap around them. */
+    iframe:not([width]):not([data-align="left"]):not([data-align="right"]):not(.ql-iframe-align-left):not(.ql-iframe-align-right) {
+      width: 100%;
+    }
+
+    iframe[data-align="left"]:not([width]),
+    iframe[data-align="right"]:not([width]),
+    iframe.ql-iframe-align-left:not([width]),
+    iframe.ql-iframe-align-right:not([width]) {
+      width: var(--resize-width, 50%);
+    }
+
     [class^="ql-image-align-"],
     [class^="ql-iframe-align-"] {
       display: block;

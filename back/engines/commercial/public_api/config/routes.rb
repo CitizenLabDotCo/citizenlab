@@ -63,6 +63,7 @@ PublicApi::Engine.routes.draw do
 
     namespace :insights do
       resources :visits, only: [:index]
+      resources :traffic_sources, only: [:index]
     end
   end
 end

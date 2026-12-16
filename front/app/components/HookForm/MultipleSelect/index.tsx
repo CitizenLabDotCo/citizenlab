@@ -12,9 +12,18 @@ interface Props
   extends Omit<MultipleSelectComponentProps, 'onChange' | 'value'> {
   name: string;
   scrollErrorIntoView?: boolean;
+  // Validate on submit instead of on every change, then re-validate only to
+  // clear an error that is already shown. Forms that never submit, such as
+  // the widget builder, rely on validation on change to show their errors.
+  deferValidation?: boolean;
 }
 
-const MultipleSelect = ({ name, scrollErrorIntoView, ...rest }: Props) => {
+const MultipleSelect = ({
+  name,
+  scrollErrorIntoView,
+  deferValidation,
+  ...rest
+}: Props) => {
   const {
     trigger,
     setValue,
@@ -54,7 +63,7 @@ const MultipleSelect = ({ name, scrollErrorIntoView, ...rest }: Props) => {
                     shouldDirty: true,
                   }
                 );
-                trigger(name);
+                if (!deferValidation || errors) trigger(name);
               }}
             />
           );

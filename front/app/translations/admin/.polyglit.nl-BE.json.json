@@ -309,6 +309,21 @@
     "verified_at": "2026-03-19T12:38:02.160105Z",
     "verified_by": "Luuc"
   },
+  "app.components.Admin.Campaigns.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:01:14.620319Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.Admin.Campaigns.sendStillRunning": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:01:14.620319Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.Admin.Campaigns.sendUnconfirmed": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:01:14.620319Z",
+    "verified_by": "Luuc"
+  },
   "app.components.Admin.Campaigns.sent": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.517997Z",
@@ -15594,6 +15609,11 @@
     "verified_at": "2026-10-27T13:41:32.903181Z",
     "verified_by": "Luuc"
   },
+  "app.containers.Admin.projects.project.resetDataModalDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:01:42.946468Z",
+    "verified_by": "Luuc"
+  },
   "app.containers.Admin.projects.project.resetDataModalTitle": {
     "state": "verified",
     "verified_at": "2026-10-27T13:41:32.903181Z",
@@ -20038,6 +20058,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.517997Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.Project.confirmation.description2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T21:01:42.946468Z",
+    "verified_by": "Luuc"
   },
   "app.containers.AdminPage.Project.confirmation.no": {
     "state": "verified",
