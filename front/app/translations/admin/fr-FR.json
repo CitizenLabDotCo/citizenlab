@@ -1727,7 +1727,7 @@
   "app.containers.Admin.projects.all.new.Projects.Table.anyone": "Tout le monde",
   "app.containers.Admin.projects.all.new.Projects.Table.archived": "Archivé",
   "app.containers.Admin.projects.all.new.Projects.Table.currentPhase": "Phase en cours",
-  "app.containers.Admin.projects.all.new.Projects.Table.daysLeft2": "Il reste {days, plural, no {{days} jours} one {{days} jour} other {{days} jours}",
+  "app.containers.Admin.projects.all.new.Projects.Table.daysLeft2": "Il reste {days, plural, no {{days} jours} one {{days} jour} other {{days} jours}}",
   "app.containers.Admin.projects.all.new.Projects.Table.daysToStart2": "{days, plural, no {{days} jours} one {{days} jour} other {{days} jours}} pour commencer",
   "app.containers.Admin.projects.all.new.Projects.Table.discoverability": "Référencement :",
   "app.containers.Admin.projects.all.new.Projects.Table.draft": "Brouillon",
