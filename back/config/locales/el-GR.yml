@@ -227,10 +227,14 @@ el-GR:
       logic_if_number_present_go_to: Αν απαντήσατε στην Ερώτηση %{question}, μεταβείτε στην ενότητα <strong>%{section}</strong> στη συνέχεια.
       logic_if_statement_absent_end: Εάν δεν απαντήσατε «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_statement_absent_go_to: Εάν δεν απαντήσατε «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
+      logic_if_statement_answered_option_end: Αν απαντήσατε <strong>%{value}</strong> στο «%{statement}» στην Ερώτηση %{question}, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.
+      logic_if_statement_answered_option_go_to: Αν απαντήσατε <strong>%{value}</strong> στο «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
       logic_if_statement_eq_end: Εάν απαντήσατε <strong>%{value}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_statement_eq_go_to: Εάν απαντήσατε <strong>%{value}</strong> για τη δήλωση «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
       logic_if_statement_none_of_end: 'Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής τιμές: <strong>%{values}</strong>, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.'
       logic_if_statement_none_of_go_to: 'Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, αλλά με καμία από τις εξής τιμές: <strong>%{values}</strong>, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.'
+      logic_if_statement_one_of_end: 'Αν η απάντησή σας στο «%{statement}» στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{values}</strong>, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις.'
+      logic_if_statement_one_of_go_to: 'Αν η απάντησή σας στο «%{statement}» στην Ερώτηση %{question} ήταν μία από τις εξής: <strong>%{values}</strong>, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.'
       logic_if_statement_present_end: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, <strong>δεν χρειάζεται</strong> να απαντήσετε σε άλλες ερωτήσεις.
       logic_if_statement_present_go_to: Εάν απαντήσατε «%{statement}» στην Ερώτηση %{question}, μεταβείτε στη συνέχεια στην ενότητα <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Εάν αυτό ισχύει για εσάς, <strong>δεν</strong> χρειάζεται να απαντήσετε σε άλλες ερωτήσεις:'
@@ -263,6 +267,7 @@ el-GR:
       logic_show_question_if_ticked_none_of: 'Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Απαντήστε σε αυτή την ερώτηση μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_question_if_ticked_other_than_option: Απαντήστε σε αυτή την ερώτηση μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Απαντήστε σε αυτήν την ερώτηση μόνο εάν, στην Ερώτηση %{question}, επιλέξατε κάτι διαφορετικό από: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Συμπληρώστε αυτήν την ενότητα μόνο εάν <strong>δεν</strong> απαντήσατε στην Ερώτηση %{question}.
       logic_show_section_if_all_apply: 'Συμπληρώστε αυτήν την ενότητα μόνο εάν ισχύουν για εσάς <strong>όλα</strong> τα παρακάτω:'
       logic_show_section_if_answered_option: Συμπληρώστε αυτήν την ενότητα μόνο εάν απαντήσατε <strong>%{option}</strong> στην Ερώτηση %{question}.
@@ -287,6 +292,7 @@ el-GR:
       logic_show_section_if_ticked_none_of: 'Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά δεν επιλέξατε κανένα από τα: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Συμπληρώστε αυτή την ενότητα μόνο εάν επιλέξατε <strong>%{option}</strong> για την Ερώτηση %{question}.
       logic_show_section_if_ticked_other_than_option: Συμπληρώστε αυτή την ενότητα μόνο αν απαντήσατε στην Ερώτηση %{question}, αλλά <strong>δεν</strong> επιλέξατε το <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Συμπληρώστε αυτήν την ενότητα μόνο εάν, στην Ερώτηση %{question}, επιλέξατε κάτι διαφορετικό από: <strong>%{options}</strong>.'
       matrix_print_description: Για κάθε σειρά, σημειώστε έναν κύκλο με σταυρό για να υποδείξετε την προτίμησή σας.
       multipoint_print_description: Παρακαλούμε σημειώστε ένα X στον παρακάτω χάρτη για κάθε τοποθεσία που θέλετε να προσθέσετε.
       optional: προαιρετικό

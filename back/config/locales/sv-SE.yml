@@ -227,10 +227,14 @@ sv-SE:
       logic_if_number_present_go_to: Om du svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_statement_absent_end: Om du inte svarade ”%{statement}” på fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_statement_absent_go_to: Om du inte svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_statement_answered_option_end: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question} behöver du <strong>inte</strong> svara på fler frågor.
+      logic_if_statement_answered_option_go_to: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question}, gå vidare till <strong>%{section}</strong>.
       logic_if_statement_eq_end: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_statement_eq_go_to: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_statement_none_of_end: 'Om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{values}</strong>, behöver du <strong>inte</strong> svara på fler frågor.'
       logic_if_statement_none_of_go_to: 'Om du svarade ”%{statement}” på fråga %{question}, men med inget av: <strong>%{values}</strong>, gå till <strong>%{section}</strong> härnäst.'
+      logic_if_statement_one_of_end: 'Om ditt svar på ”%{statement}” i fråga %{question} var ett av följande: <strong>%{values}</strong> behöver du <strong>inte</strong> svara på fler frågor.'
+      logic_if_statement_one_of_go_to: 'Om ditt svar på ”%{statement}” i fråga %{question} var ett av följande: <strong>%{values}</strong>, gå vidare till <strong>%{section}</strong>.'
       logic_if_statement_present_end: Om du svarade ”%{statement}” på fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_statement_present_go_to: Om du svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_this_applies_end: 'Om detta stämmer in på dig behöver du <strong>inte</strong> svara på fler frågor:'
@@ -263,6 +267,7 @@ sv-SE:
       logic_show_question_if_ticked_none_of: 'Svara endast på denna fråga om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Besvara endast den här frågan om du markerade <strong>%{option}</strong> för fråga %{question}.
       logic_show_question_if_ticked_other_than_option: Svara endast på denna fråga om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Svara endast på den här frågan om du i fråga %{question} kryssade i något annat än: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Fyll endast i detta avsnitt om du <strong>inte</strong> besvarade fråga %{question}.
       logic_show_section_if_all_apply: 'Fyll endast i detta avsnitt om <strong>alla</strong> dessa gäller dig:'
       logic_show_section_if_answered_option: Fyll endast i detta avsnitt om du svarade <strong>%{option}</strong> på fråga %{question}.
@@ -287,6 +292,7 @@ sv-SE:
       logic_show_section_if_ticked_none_of: 'Fyll endast i detta avsnitt om du svarade på fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Fyll endast i det här avsnittet om du markerade <strong>%{option}</strong> för fråga %{question}.
       logic_show_section_if_ticked_other_than_option: Fyll endast i detta avsnitt om du svarade på fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Fyll endast i det här avsnittet om du i fråga %{question} kryssade i något annat än: <strong>%{options}</strong>.'
       matrix_print_description: För varje rad markerar du en cirkel med ett kryss för att ange din preferens.
       multipoint_print_description: Vänligen rita ett X på kartan nedan för varje plats du vill lägga till.
       optional: valfri

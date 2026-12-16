@@ -229,10 +229,14 @@ lt-LT:
       logic_if_number_present_go_to: Jei atsakėte į klausimą %{question}, toliau eikite į dalį <strong>%{section}</strong>.
       logic_if_statement_absent_end: Jei į %{question} klausimą neatsakėte „%{statement}“, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_if_statement_absent_go_to: Jei į %{question} klausimą neatsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
+      logic_if_statement_answered_option_end: Jei %{question} klausime į teiginį „%{statement}“ atsakėte <strong>%{value}</strong>, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
+      logic_if_statement_answered_option_go_to: Jei %{question} klausime į teiginį „%{statement}“ atsakėte <strong>%{value}</strong>, toliau eikite į skiltį <strong>%{section}</strong>.
       logic_if_statement_eq_end: Jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{value}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_if_statement_eq_go_to: Jei į %{question} klausimo dalį „%{statement}“ atsakėte <strong>%{value}</strong>, toliau eikite į <strong>%{section}</strong>.
       logic_if_statement_none_of_end: 'Jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{values}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.'
       logic_if_statement_none_of_go_to: 'Jei į %{question} klausimą atsakėte „%{statement}“, bet nepasirinkote nė vieno iš: <strong>%{values}</strong>, toliau eikite į <strong>%{section}</strong>.'
+      logic_if_statement_one_of_end: 'Jei jūsų atsakymas į %{question} klausimo teiginį „%{statement}“ buvo vienas iš: <strong>%{values}</strong>, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.'
+      logic_if_statement_one_of_go_to: 'Jei jūsų atsakymas į %{question} klausimo teiginį „%{statement}“ buvo vienas iš: <strong>%{values}</strong>, toliau eikite į skiltį <strong>%{section}</strong>.'
       logic_if_statement_present_end: Jei į %{question} klausimą atsakėte „%{statement}“, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_if_statement_present_go_to: Jei į %{question} klausimą atsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Jei tai jums tinka, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus:'
@@ -265,6 +269,7 @@ lt-LT:
       logic_show_question_if_ticked_none_of: 'Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Atsakykite į šį klausimą tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
       logic_show_question_if_ticked_other_than_option: Atsakykite į šį klausimą tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Į šį klausimą atsakykite tik tuo atveju, jei %{question} klausime pažymėjote ką nors kita nei: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Šį skyrių pildykite tik tuo atveju, jei <strong>neatsakėte</strong> į klausimą %{question}.
       logic_show_section_if_all_apply: 'Šią skiltį pildykite tik tada, jei jums tinka <strong>visos</strong> šios sąlygos:'
       logic_show_section_if_answered_option: Šį skyrių pildykite tik tuo atveju, jei į klausimą %{question} atsakėte <strong>%{option}</strong>.
@@ -289,6 +294,7 @@ lt-LT:
       logic_show_section_if_ticked_none_of: 'Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Užpildykite šią skiltį tik tuo atveju, jei į klausimą %{question} pažymėjote <strong>%{option}</strong>.
       logic_show_section_if_ticked_other_than_option: Užpildykite šią skiltį tik tada, jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Šią skiltį pildykite tik tuo atveju, jei %{question} klausime pažymėjote ką nors kita nei: <strong>%{options}</strong>.'
       matrix_print_description: Kiekvienoje eilutėje kryželiu pažymėkite po vieną apskritimą ir taip išreikškite savo pageidavimą.
       multipoint_print_description: Žemiau esančiame žemėlapyje pažymėkite X kiekvienai vietai, kurią norite pridėti.
       optional: pasirinktinai
