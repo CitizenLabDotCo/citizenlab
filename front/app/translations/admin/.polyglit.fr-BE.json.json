@@ -9509,6 +9509,11 @@
     "verified_at": "2026-12-16T10:32:39.683233Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyOrRemovePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-16T11:15:27.567111Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.copyToPhase": {
     "state": "verified",
     "verified_at": "2026-11-17T10:36:16.989707Z",
@@ -9672,6 +9677,11 @@
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.isAnyOf": {
     "state": "verified",
     "verified_at": "2026-12-16T10:32:39.683233Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.backofficeRedesign.InputManager.keepsOnePhase": {
+    "state": "verified",
+    "verified_at": "2026-12-16T11:15:27.567111Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.backofficeRedesign.InputManager.listDisplay": {
