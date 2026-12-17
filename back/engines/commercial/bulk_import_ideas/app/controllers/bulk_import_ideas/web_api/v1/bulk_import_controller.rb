@@ -165,10 +165,10 @@ module BulkImportIdeas
     # The export endpoint is public, so the locale param is only used when it is
     # a locale of the platform. Anything else (blank, unknown, array) is ignored.
     def export_locale
-      requested_locale = params[:locale]
-      supported = requested_locale.is_a?(String) && AppConfiguration.instance.settings('core', 'locales').include?(requested_locale)
+      locale = params[:locale]
+      return locale if AppConfiguration.instance.settings('core', 'locales').include?(locale)
 
-      supported ? requested_locale : (current_user&.locale || Locale.default.to_s)
+      current_user&.locale || Locale.default.to_s
     end
 
     def parser_locale
