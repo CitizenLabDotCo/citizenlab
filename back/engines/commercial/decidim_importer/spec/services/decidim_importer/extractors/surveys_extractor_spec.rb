@@ -68,6 +68,34 @@ RSpec.describe DecidimImporter::Extractors::SurveysExtractor do
     expect(extractor.skipped.first[:reason]).to include('matrix_multiple')
   end
 
+  describe 'free-text answer options' do
+    def option(id, free_text: false)
+      { 'id' => id, 'body' => { 'fr' => "O#{id}" }, 'free_text' => free_text }
+    end
+
+    def options_of(key)
+      field = records('custom_field').find { |f| f.attributes['key'] == key }
+      records('custom_field_option').select { |o| o.attributes['custom_field_ref'].equal?(field.attributes) }
+        .map { |o| o.attributes.values_at('key', 'other', 'ordering') }
+    end
+
+    it 'makes the first one the "other" option, last, and notes the others' do
+      extractor = described_class.new([component([
+        question(11, 'single_option', 'answer_options' => [option(1, free_text: true), option(2), option(3, free_text: true)])
+      ])], ref_map, locale_mapper: mapper, primary_locale: 'fr-FR')
+      extractor.run
+
+      expect(options_of('field_11')).to eq([['option_2', nil, 0], ['option_3', nil, 1], ['other', true, 2]])
+      expect(extractor.adjusted).to eq([{ uid: "#{component_uid}-q11", note: '1 more free-text options imported as plain options (one "other" option per question)' }])
+    end
+
+    it 'keeps them plain on a ranking, which has no "other" option' do
+      run([question(14, 'sorting', 'answer_options' => [option(1, free_text: true), option(2)])])
+
+      expect(options_of('field_14')).to eq([['option_1', nil, 0], ['option_2', nil, 1]])
+    end
+  end
+
   it 'maps matrix_single to a matrix_linear_scale: columns as scale points, rows as placeholders' do
     columns = [{ 'id' => 1, 'body' => { 'fr' => 'Oui' } }, { 'id' => 2, 'body' => { 'fr' => 'Non' } }]
     run([question(20, 'matrix_single', 'matrix_rows_count' => 3, 'answer_options' => columns)])
