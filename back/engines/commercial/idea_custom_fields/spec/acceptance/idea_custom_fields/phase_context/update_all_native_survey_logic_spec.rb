@@ -86,23 +86,24 @@ resource 'Idea Custom Fields' do
       expect(page1.reload.logic).to eq({ 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')], 'next' => 'end' })
     end
 
-    example 'Drops the no-answer jump of a required select without an error', document: false do
+    example 'Keeps the no-answer jump of a required select', document: false do
       jumps = [jump(select_field, :one_of, [cat.id], goto: page3), jump(select_field, :absent, goto: page2)]
       do_request form_params(select_field => { required: true }, page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.first] })
+      expect(page1.reload.logic).to eq({ 'jumps' => jumps })
     end
 
-    example 'Drops unknown options from a jump, and a jump left without options, without an error', document: false do
+    example 'Drops every jump on an unknown option, also with known options, without an error', document: false do
       jumps = [
         jump(select_field, :one_of, %w[unknown-option-1], goto: page3),
-        jump(select_field, :one_of, ['unknown-option-2', dog.id], goto: page3)
+        jump(select_field, :one_of, ['unknown-option-2', dog.id], goto: page3),
+        jump(select_field, :one_of, [dog.id], goto: 'end')
       ]
       do_request form_params(page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(stored_values(page1)).to eq [dog.id]
+      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.third] })
     end
 
     example 'Drops the jump on an option deleted in the same request', document: false do
@@ -145,14 +146,14 @@ resource 'Idea Custom Fields' do
       expect(stored_values(page2)).to eq [1]
     end
 
-    example 'Drops the no-answer jump of a linear scale that is made required', document: false do
+    example 'Keeps the no-answer jump of a linear scale that is made required', document: false do
       jumps = [jump(scale_field, :one_of, [2], goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
       store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { required: true }, page2 => { logic: { jumps: } })
 
       assert_status 200
       expect(scale_field.reload.required).to be true
-      expect(page2.reload.logic).to eq({ 'jumps' => [jumps.first, jumps.third] })
+      expect(page2.reload.logic).to eq({ 'jumps' => jumps })
     end
 
     example 'Drops the linear scale jumps above a lowered maximum', document: false do
@@ -414,12 +415,12 @@ resource 'Idea Custom Fields' do
         expect(stored_values(page2)).to eq [1]
       end
 
-      example 'Drops the no-answer jump of a rating question that is made required', document: false do
+      example 'Keeps the no-answer jump of a rating question that is made required', document: false do
         jumps = [jump(rating_field, :absent, goto: page3), jump(rating_field, :present, goto: 'end')]
         do_request rating_request(required: true, page2_logic: { jumps: })
 
         assert_status 200
-        expect(page2.reload.logic).to eq({ 'jumps' => [jumps.second] })
+        expect(page2.reload.logic).to eq({ 'jumps' => jumps })
       end
 
       example 'Drops the rating jumps above a lowered maximum', document: false do
