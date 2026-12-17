@@ -21,8 +21,15 @@ RSpec.describe FormLogic::Conditions do
       expect(listed).to eq(listed.uniq)
     end
 
+    it 'names jump sources that have a strategy, each once' do
+      sources = definition['jump_sources'].values.flatten
+
+      expect(sources - input_types).to be_empty
+      expect(sources).to eq(sources.uniq)
+    end
+
     it 'uses only operators the engine evaluates' do
-      lists = definition.except('description', 'operators', 'by_input_type').values
+      lists = definition.except('description', 'operators', 'by_input_type', 'jump_sources').values
       used = (lists + definition['by_input_type'].pluck('operators')).flatten
 
       expect(used.uniq - described_class::OPERATORS).to be_empty

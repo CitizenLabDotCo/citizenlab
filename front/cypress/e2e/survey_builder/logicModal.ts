@@ -43,10 +43,20 @@ export const pickInSelect = (
   closeList();
 };
 
+// A Select closes on a pick, a MultiSelect only on Escape. The list fades in
+// from opacity 0, so a `:visible` check can miss one that just opened, and
+// focus can sit outside it after a re-render: Escape goes to the list itself.
 const closeList = () => {
   cy.get('body').then(($body) => {
-    if ($body.find('[role="listbox"]:visible').length > 0) {
-      cy.focused().type('{esc}');
+    if (
+      $body.find('[role="listbox"][aria-multiselectable="true"]').length > 0
+    ) {
+      cy.get('[role="listbox"]').should('be.visible').trigger('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        keyCode: 27,
+        eventConstructor: 'KeyboardEvent',
+      });
     }
   });
   cy.get('[role="listbox"]').should('not.exist');

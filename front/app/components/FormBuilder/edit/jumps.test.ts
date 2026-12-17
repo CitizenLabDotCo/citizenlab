@@ -82,11 +82,16 @@ describe('jumpSources', () => {
     ]);
   });
 
-  it('leaves out multiple choice questions without jumps', () => {
-    const fields = [page('p1'), choice('multi', 'multiselect'), page('p2')];
+  it.each(['multiselect', 'multiselect_image'] as const)(
+    'includes %s questions without jumps',
+    (inputType) => {
+      const fields = [page('p1'), choice('multi', inputType), page('p2')];
 
-    expect(jumpSources(fields, 'p1')).toEqual([]);
-  });
+      expect(jumpSources(fields, 'p1').map((field) => field.id)).toEqual([
+        'multi',
+      ]);
+    }
+  );
 });
 
 describe('jumpOperators', () => {
@@ -180,6 +185,19 @@ describe('newJump', () => {
   it('uses the first question and goes to the page after the next one', () => {
     expect(newJump(form(), 'p1')).toEqual(
       jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p3')
+    );
+  });
+
+  it('starts a rule on a multiple choice question with its first answer', () => {
+    const fields = [
+      page('p1'),
+      choice('multi', 'multiselect'),
+      page('p2'),
+      page('p3'),
+    ];
+
+    expect(newJump(fields, 'p1')).toEqual(
+      jump({ field: 'multi', op: 'contains_any', value: ['multi-a'] }, 'p3')
     );
   });
 
