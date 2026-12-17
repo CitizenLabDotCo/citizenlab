@@ -11,9 +11,11 @@ import {
 } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
-import { FormattedMessage, useIntl } from 'utils/cl-intl';
+import { FormattedMessage } from 'utils/cl-intl';
 
+import { isFailing } from './getContrastChecks';
 import messages from './messages';
+import Ratio from './Ratio';
 import { Check, MIN_CONTRAST } from './types';
 
 // Td has no prop for it; the ratio lines up with the check's name, not its help text.
@@ -38,9 +40,8 @@ interface Props {
 }
 
 const CheckRow = ({ check }: Props) => {
-  const { formatNumber } = useIntl();
   const minimum = check.minimum ?? MIN_CONTRAST;
-  const fails = check.ratio < minimum;
+  const fails = isFailing(check);
 
   // Focusing a colour field opens its picker.
   const goToField = () => {
@@ -54,19 +55,6 @@ const CheckRow = ({ check }: Props) => {
     });
     field?.focus({ preventScroll: true });
   };
-
-  const ratio = (
-    <FormattedMessage
-      {...messages.ratio}
-      values={{
-        // Rounded down, so a ratio just under the minimum does not read as the minimum.
-        ratio: formatNumber(Math.floor(check.ratio * 10) / 10, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }),
-      }}
-    />
-  );
 
   return (
     <Tr>
@@ -107,7 +95,7 @@ const CheckRow = ({ check }: Props) => {
           color={fails ? colors.error : colors.textSecondary}
         >
           {fails && <Icon name="alert-circle" fill={colors.error} />}
-          {ratio}
+          <Ratio ratio={check.ratio} />
         </Box>
       </RatioCell>
     </Tr>
