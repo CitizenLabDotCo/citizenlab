@@ -87,13 +87,14 @@ type Props = {
   opensLogic: boolean;
   // Only given when the row shows logic.
   logicContext?: LogicContext;
-  // The only page besides the end page, which can't be deleted.
-  isOnlyPage: boolean;
+  // A page that can't be deleted: the only page besides the end page, or the
+  // first page while it has questions, which would have no page before them.
+  isLockedPage: boolean;
   // Some rule or page default goes to this page.
   hasLinkedLogic: boolean;
-  // The page has rules, which move with its questions to this page when it's
-  // deleted.
-  pageRulesMoveTo?: 'previous' | 'next';
+  // The page has jumps, which move with its questions to the previous page
+  // when it's deleted.
+  pageHasJumps: boolean;
   // Rules use the question, so deleting it deletes them.
   usedInLogic: boolean;
   builderConfig: ResolvedFormBuilderConfig;
@@ -110,9 +111,9 @@ export const FormField = memo(
     hasOverlappingRules,
     opensLogic,
     logicContext,
-    isOnlyPage,
+    isLockedPage,
     hasLinkedLogic,
-    pageRulesMoveTo,
+    pageHasJumps,
     usedInLogic,
     builderConfig,
     actions,
@@ -132,7 +133,7 @@ export const FormField = memo(
 
     const isFieldGrouping = field.input_type === 'page';
     const shouldShowDelete =
-      !isOnlyPage &&
+      !isLockedPage &&
       // TODO: Fix this the next time the file is edited.
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       !field?.constraints?.locks?.deletion;
@@ -160,11 +161,12 @@ export const FormField = memo(
     const logicExplanations = [
       ...(usedInLogic ? [logicDeletionMessages.questionUsedInLogic] : []),
       ...(hasLinkedLogic ? [logicDeletionMessages.rulesGoToPage] : []),
-      ...(pageRulesMoveTo === 'previous'
-        ? [logicDeletionMessages.rulesMoveToPreviousPage]
+      ...(pageHasJumps ? [logicDeletionMessages.rulesMoveToPreviousPage] : []),
+      ...(isFieldGrouping && field.logic.next
+        ? [logicDeletionMessages.pageNextDeleted]
         : []),
-      ...(pageRulesMoveTo === 'next'
-        ? [logicDeletionMessages.rulesMoveToNextPage]
+      ...(isFieldGrouping && field.logic.display
+        ? [logicDeletionMessages.pageDisplayDeleted]
         : []),
     ];
 

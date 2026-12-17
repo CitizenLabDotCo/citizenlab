@@ -15,6 +15,7 @@ import {
 } from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
+import { isEmptyFirstPage } from '../../edit/state';
 import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
 import { Drag, Drop } from '../DragAndDrop';
 import { getFieldNumbers } from '../utils';
@@ -73,9 +74,6 @@ const FormFields = ({
   ).length;
 
   const lastPage = fields.length > 0 ? fields[fields.length - 1] : undefined;
-  // Deleting the first page moves its questions to the next page, deleting
-  // another page to the previous one.
-  const firstPageId = fields.find((field) => field.input_type === 'page')?.id;
   const userFieldsInFormNotice = builderConfig.getUserFieldsNotice;
 
   const renderField = (field: IFlatCustomField) => {
@@ -104,15 +102,13 @@ const FormFields = ({
         }
         opensLogic={opensLogic}
         logicContext={showsLogic ? logicContext : undefined}
-        isOnlyPage={field.input_type === 'page' && realPageCount === 1}
-        hasLinkedLogic={isPage && hasLogicTargeting(fields, field)}
-        pageRulesMoveTo={
-          isPage && hasPageJumps(field)
-            ? field.id === firstPageId
-              ? 'next'
-              : 'previous'
-            : undefined
+        isLockedPage={
+          isPage &&
+          (realPageCount === 1 ||
+            (field.id === fields[0]?.id && !isEmptyFirstPage(fields, field.id)))
         }
+        hasLinkedLogic={isPage && hasLogicTargeting(fields, field)}
+        pageHasJumps={isPage && hasPageJumps(field)}
         usedInLogic={!isPage && !field.code && idsInLogic.has(field.id)}
         builderConfig={builderConfig}
         actions={actions}

@@ -30,10 +30,15 @@ export default defineMessages({
     defaultMessage:
       'This page has logic. Its questions and all their rules will move to the previous page.',
   },
-  rulesMoveToNextPage: {
-    id: 'app.components.formBuilder.logicDeletionModal.rulesMoveToNextPage',
+  pageNextDeleted: {
+    id: 'app.components.formBuilder.logicDeletionModal.pageNextDeleted',
     defaultMessage:
-      'This page has logic. Its questions and all their rules will move to the next page.',
+      "This page has a 'next page' rule. Deleting the page also deletes that rule.",
+  },
+  pageDisplayDeleted: {
+    id: 'app.components.formBuilder.logicDeletionModal.pageDisplayDeleted',
+    defaultMessage:
+      'This page is shown or hidden by logic. Deleting the page also deletes that rule. Its questions will then show whenever the previous page shows.',
   },
   confirmQuestion: {
     id: 'app.components.formBuilder.logicDeletionModal.confirmQuestion',

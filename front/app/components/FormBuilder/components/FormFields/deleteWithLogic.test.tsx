@@ -74,14 +74,29 @@ const jump = (field: string, goto: string): Jump => ({
 });
 
 // Rows: p1, q1, p2, q2, p3, end.
-const form = ({ p1 = [], p2 = [] }: { p1?: Jump[]; p2?: Jump[] }) => [
+const form = ({
+  p1 = [],
+  p2 = [],
+  p2Logic = {},
+}: {
+  p1?: Jump[];
+  p2?: Jump[];
+  p2Logic?: IFlatCustomField['logic'];
+}) => [
   makeCustomField({ id: 'p1', input_type: 'page', logic: { jumps: p1 } }),
   choice('q1'),
-  makeCustomField({ id: 'p2', input_type: 'page', logic: { jumps: p2 } }),
+  makeCustomField({
+    id: 'p2',
+    input_type: 'page',
+    logic: { jumps: p2, ...p2Logic },
+  }),
   choice('q2'),
   makeCustomField({ id: 'p3', input_type: 'page' }),
   makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
 ];
+
+const deleteItem = (index: number) =>
+  within(byDataCy('e2e-field-row')[index]).queryByTestId('moreOptionsButton');
 
 const renderCanvas = (fields: IFlatCustomField[]) =>
   render(
@@ -115,8 +130,10 @@ const RULES_GO_HERE =
   'Some rules go to this page. Deleting it also deletes those rules.';
 const RULES_MOVE_UP =
   'This page has logic. Its questions and all their rules will move to the previous page.';
-const RULES_MOVE_DOWN =
-  'This page has logic. Its questions and all their rules will move to the next page.';
+const PAGE_NEXT =
+  "This page has a 'next page' rule. Deleting the page also deletes that rule.";
+const PAGE_DISPLAY =
+  'This page is shown or hidden by logic. Deleting the page also deletes that rule. Its questions will then show whenever the previous page shows.';
 
 describe('Deleting a field that logic uses', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -171,19 +188,42 @@ describe('Deleting a field that logic uses', () => {
     expect(screen.queryByText(RULES_GO_HERE)).not.toBeInTheDocument();
   });
 
-  it('warns that the rules of the first page move to the next page', async () => {
-    renderCanvas(form({ p1: [jump('q1', 'end')] }));
-
-    await deleteRow(0);
-    expect(screen.getByText(RULES_MOVE_DOWN)).toBeInTheDocument();
-  });
-
-  it('explains both when rules go to the page and leave from it', async () => {
-    renderCanvas(form({ p1: [jump('q1', 'p2')], p2: [jump('q2', 'end')] }));
+  it("warns that a page's 'next page' rule is deleted with it", async () => {
+    renderCanvas(form({ p2Logic: { next: 'end' } }));
 
     await deleteRow(2);
-    expect(screen.getByText(RULES_GO_HERE)).toBeInTheDocument();
-    expect(screen.getByText(RULES_MOVE_UP)).toBeInTheDocument();
+    expect(screen.getByText(PAGE_NEXT)).toBeInTheDocument();
+    expect(actions.onDeletePageAndLogic).not.toHaveBeenCalled();
+
+    await confirm();
+    expect(actions.onDeletePageAndLogic).toHaveBeenCalledWith('p2');
+  });
+
+  it("warns that a page's show/hide rule is deleted with it", async () => {
+    renderCanvas(
+      form({ p2Logic: { display: { all: [{ field: 'q1', op: 'present' }] } } })
+    );
+
+    await deleteRow(2);
+    expect(screen.getByText(PAGE_DISPLAY)).toBeInTheDocument();
+  });
+
+  it('explains everything that happens to the logic of a page, one sentence each', async () => {
+    renderCanvas(
+      form({
+        p1: [jump('q1', 'p2')],
+        p2: [jump('q2', 'end')],
+        p2Logic: {
+          next: 'end',
+          display: { all: [{ field: 'q1', op: 'present' }] },
+        },
+      })
+    );
+
+    await deleteRow(2);
+    [RULES_GO_HERE, RULES_MOVE_UP, PAGE_NEXT, PAGE_DISPLAY].forEach((text) =>
+      expect(screen.getByText(text)).toBeInTheDocument()
+    );
   });
 
   it('deletes a page without logic right away', async () => {
@@ -191,5 +231,19 @@ describe('Deleting a field that logic uses', () => {
 
     await deleteRow(4);
     expect(actions.onDeletePageAndLogic).toHaveBeenCalledWith('p3');
+  });
+
+  it('does not offer to delete the first page while it has questions', () => {
+    renderCanvas(form({}));
+
+    expect(deleteItem(0)).not.toBeInTheDocument();
+    expect(deleteItem(2)).toBeInTheDocument();
+  });
+
+  it('deletes an empty first page', async () => {
+    renderCanvas(form({}).filter((field) => field.id !== 'q1'));
+
+    await deleteRow(0);
+    expect(actions.onDeletePageAndLogic).toHaveBeenCalledWith('p1');
   });
 });
