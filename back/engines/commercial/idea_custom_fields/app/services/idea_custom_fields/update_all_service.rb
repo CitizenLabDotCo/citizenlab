@@ -427,20 +427,20 @@ module IdeaCustomFields
       { error: :too_many_conditions, path: path, value: count } if count > MAX_CONDITIONS
     end
 
-    # Jumps on sentiment, number, matrix and multiple choice questions need advanced survey logic;
-    # select, scale and rating questions had jumps before that feature existed.
+    # Which questions and pages can have jumps: FormLogic::Conditions::JUMP_SOURCES (operators.json).
     def supports_jumps?(field)
-      return false unless field.supports_logic?
-      return advanced_survey_logic? if %w[sentiment_linear_scale number matrix_linear_scale].include?(field.input_type)
-      return advanced_survey_logic? || legacy_multiselect_jumps?(field) if MULTIPLE_CHOICE_TYPES.include?(field.input_type)
+      sources = FormLogic::Conditions::JUMP_SOURCES
+      return true if sources['always'].include?(field.input_type)
+      return false unless sources['advanced'].include?(field.input_type)
 
-      true
+      advanced_survey_logic? || legacy_multiselect_jumps?(field)
     end
 
     # Multiple choice questions created before jumps on them were discontinued keep the jumps they
     # already have without advanced survey logic.
     def legacy_multiselect_jumps?(field)
-      field.persisted? &&
+      MULTIPLE_CHOICE_TYPES.include?(field.input_type) &&
+        field.persisted? &&
         field.created_at.present? &&
         field.created_at < LEGACY_MULTISELECT_JUMPS_CUTOFF &&
         FormLogicCondition.where.not(jump_id: nil).exists?(source_field_id: field.id)

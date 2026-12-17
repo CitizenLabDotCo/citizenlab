@@ -21,10 +21,6 @@ module InputTypeStrategy
       Utils.to_number(value)
     end
 
-    def supports_logic?
-      true
-    end
-
     # Plain decimal notation only: Integer() and Float() would also accept Ruby
     # literals such as "1_963", "0x7AB" or "1e3".
     DECIMAL_FORMAT = /\A[-+]?\d+(\.\d+)?\z/

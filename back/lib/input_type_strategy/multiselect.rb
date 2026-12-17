@@ -6,10 +6,6 @@ module InputTypeStrategy
       true
     end
 
-    def supports_logic?
-      true
-    end
-
     def supports_other_option?
       true
     end

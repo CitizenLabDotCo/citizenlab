@@ -109,10 +109,6 @@ module InputTypeStrategy
       false
     end
 
-    def supports_logic?
-      false
-    end
-
     # The JSON schema for a single value, permissive by default.
     def json_schema
       {}

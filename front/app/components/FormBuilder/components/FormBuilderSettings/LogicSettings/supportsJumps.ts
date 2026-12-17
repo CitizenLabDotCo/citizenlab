@@ -1,6 +1,7 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { conditionsOf } from 'utils/formLogic/conditions';
+import { JUMP_SOURCES } from 'utils/formLogic/operators';
 import { Jump } from 'utils/formLogic/types';
 
 const usedByAJump = (fields: IFlatCustomField[], fieldId: string) =>
@@ -13,35 +14,24 @@ const usedByAJump = (fields: IFlatCustomField[], fieldId: string) =>
       )
   );
 
-// Whether rules can send respondents to another page from this field. Any
-// question or page can have a display condition.
+// Whether rules can send respondents to another page from this field
+// (jump_sources in operators.json). Any question or page can have a display
+// condition.
 export const supportsJumps = (
   field: IFlatCustomField,
   fields: IFlatCustomField[],
   { advancedLogic }: { advancedLogic: boolean }
 ) => {
-  if (field.input_type === 'page') return field.key !== 'form_end';
-  if (['linear_scale', 'select', 'rating'].includes(field.input_type)) {
-    return true;
-  }
-  // Newer trigger types; their rules can overlap, so they also need the logic
-  // modal's rule order (and for matrix, its statement picker).
-  if (
-    ['sentiment_linear_scale', 'number', 'matrix_linear_scale'].includes(
-      field.input_type
-    )
-  ) {
-    return advancedLogic;
-  }
-
-  if (!['multiselect', 'multiselect_image'].includes(field.input_type)) {
-    return false;
-  }
+  if (field.key === 'form_end') return false;
+  if (JUMP_SOURCES.always.includes(field.input_type)) return true;
+  if (!JUMP_SOURCES.advanced.includes(field.input_type)) return false;
   // Without advanced logic, multiple choice questions created before
   // 2026-01-18 keep the jumps they already have (UpdateAllService's
   // legacy_multiselect_jumps?).
   return (
     advancedLogic ||
-    (field.created_at < '2026-01-18' && usedByAJump(fields, field.id))
+    (['multiselect', 'multiselect_image'].includes(field.input_type) &&
+      field.created_at < '2026-01-18' &&
+      usedByAJump(fields, field.id))
   );
 };
