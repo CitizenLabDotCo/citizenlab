@@ -52,7 +52,7 @@ module BulkImportIdeas
       include_logic = params[:include_logic] == 'true'
 
       service = form_exporter_service.new(@phase, locale, personal_data_enabled, include_logic:)
-      file = service.export # This service is failing
+      file = service.export
 
       send_not_found and return unless file
 
