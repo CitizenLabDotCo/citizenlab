@@ -15,7 +15,7 @@ module AdminApi
       def update
         CommunityMonitorSurveyChange.new(survey_params, activity_payload: asked_by).call
         render json: { survey: CommunityMonitorSurvey.new.to_h }
-      rescue CommunityMonitorSurveyChange::Refused => e
+      rescue Refused => e
         render_error (e.code == 'stale' ? :conflict : :unprocessable_entity), e.code, details: e.details
       end
 

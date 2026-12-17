@@ -13,16 +13,6 @@ module AdminApi
     # in the same way.
     COPIED = %w[maximum ask_follow_up] + (1..5).map { |step| "linear_scale_label_#{step}_multiloc" }
 
-    class Refused < StandardError
-      attr_reader :code, :details
-
-      def initialize(code, details = nil)
-        @code = code
-        @details = details
-        super(code)
-      end
-    end
-
     # @param survey [Hash] `fields_last_updated_at` and `questions`
     # @param activity_payload [Hash] who asked, for the activity of the form
     def initialize(survey, activity_payload:, phase: CommunityMonitorService.new.phase)

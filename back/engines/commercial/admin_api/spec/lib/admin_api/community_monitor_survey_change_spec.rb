@@ -64,13 +64,13 @@ describe AdminApi::CommunityMonitorSurveyChange do
 
   it 'refuses with `no_survey` without a phase' do
     expect { change([new_question], phase: nil).call }
-      .to raise_error(described_class::Refused) { |error| expect(error.code).to eq 'no_survey' }
+      .to raise_error(AdminApi::Refused) { |error| expect(error.code).to eq 'no_survey' }
   end
 
   it 'refuses with `invalid` and saves nothing when one question is wrong' do
     questions = [{ id: safety.id, enabled: false }, { id: new_id, category: 'other' }]
 
-    expect { change(questions).call }.to raise_error(described_class::Refused) { |error|
+    expect { change(questions).call }.to raise_error(AdminApi::Refused) { |error|
       expect(error.code).to eq 'invalid'
       expect(error.details).to eq('1' => { title_multiloc: [{ error: 'blank' }] })
     }
@@ -81,7 +81,7 @@ describe AdminApi::CommunityMonitorSurveyChange do
     elsewhere = create(:custom_field_sentiment_linear_scale, resource: create(:custom_form))
     questions = [{ id: safety.id, enabled: false }, { id: elsewhere.id, title_multiloc: { en: 'A' }, category: 'other' }]
 
-    expect { change(questions).call }.to raise_error(described_class::Refused) { |error|
+    expect { change(questions).call }.to raise_error(AdminApi::Refused) { |error|
       expect(error.details).to eq('1' => { id: [{ error: 'taken' }] })
     }
   end
