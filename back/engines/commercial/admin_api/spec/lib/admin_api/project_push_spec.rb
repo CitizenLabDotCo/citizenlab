@@ -68,14 +68,44 @@ describe AdminApi::ProjectPush do
     end
   end
 
-  it 'adds the role to an invitation that is still open, and sends it again' do
+  it 'adds the role to an invitation that is still open, and renews it and sends it again' do
     invitee = create(:invited_user, email: 'ann@example.com')
+    invitee.invitee_invite.update!(created_at: 29.days.ago, send_invite_email: false)
 
     answer = nil
     expect { answer = push }.to have_enqueued_job(LogActivityJob).with(invitee.invitee_invite, 'resent', nil, nil)
 
     expect(answer[:pusher]).to eq 'invited'
     expect(invitee.reload.roles).to include('type' => 'project_moderator', 'project_id' => answer[:project])
+    expect(invitee.invitee_invite.reload).to have_attributes(created_at: be_within(1.minute).of(Time.current), send_invite_email: true)
+  end
+
+  it 'gives no role, and takes no seat, when the platform has no free moderator seat' do
+    config = AppConfiguration.instance
+    config.settings['core'].merge!('maximum_moderators_number' => 0, 'additional_moderators_number' => 0)
+    config.save!
+    ann = create(:user, email: 'ann@example.com')
+
+    expect(push[:pusher]).to eq 'no_seat'
+    expect(push(pusher: { 'email' => 'new@example.com' })[:pusher]).to eq 'no_seat'
+    expect(ann.reload.roles).to eq []
+    expect(User.find_by_cimail('new@example.com')).to be_nil
+    expect(AppConfiguration.instance.settings('core', 'additional_moderators_number')).to eq 0
+    expect(Project.count).to eq 2
+  end
+
+  it 'answers moderator for an admin, who needs no role or seat' do
+    admin = create(:admin, email: 'ann@example.com')
+    admin.update!(email_confirmed_at: nil)
+
+    expect(push[:pusher]).to eq 'moderator'
+    expect(admin.reload.roles).to eq [{ 'type' => 'admin' }]
+  end
+
+  it 'takes a blank placement as one on the timeline' do
+    plan[:phases] = [{ title_multiloc: { 'en' => 'Ideas' }, participation_method: 'ideation', placement_type: nil, start_at: '2027-03-01' }]
+
+    expect(Project.find(push[:project]).phases.sole.placement_type).to eq 'on_timeline'
   end
 
   it 'makes the phases in the order of their dates, whatever the order of the plan' do

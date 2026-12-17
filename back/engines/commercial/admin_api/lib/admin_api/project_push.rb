@@ -24,8 +24,7 @@ module AdminApi
       @pusher = pusher.is_a?(Hash) ? pusher.stringify_keys : {}
     end
 
-    # @return [Hash] `project` (the id) and `pusher`: `moderator`, `invited`, or
-    #   `not_added` for an account that may not get the role (see #moderator)
+    # @return [Hash] `project` (the id) and `pusher` (see #answer)
     # @raise [Refused] with the code `no_person`, `invalid` or `conflict`
     def call
       raise Refused, 'no_person' unless email
@@ -33,14 +32,20 @@ module AdminApi
       validate!
       ActiveRecord::Base.transaction do
         user = User.find_by_cimail(email)
-        moderator = moderator(user)
+        answer = answer(user)
+        moderator = user if %w[moderator invited].include?(answer)
         project = create_project(moderator)
         # In the order of their dates: Engage checks a phase against the phases saved before it.
         @params['phases'].each_with_index.sort_by { |phase, index| [date(phase['start_at']), index] }.each do |phase, index|
           create(phase_record(project, phase), SideFxPhaseService, moderator, "phases.#{index}")
         end
         @params['events'].to_a.each_with_index { |event, index| create(event_record(project, event), SideFxEventService, moderator, "events.#{index}") }
-        { project: project.id, pusher: pusher!(project, user, moderator) }
+        if moderator
+          welcome!(moderator)
+        elsif answer == 'invited'
+          invite!(project)
+        end
+        { project: project.id, pusher: answer }
       end
     rescue ActiveRecord::RecordNotUnique
       raise Refused, 'conflict'
@@ -55,25 +60,37 @@ module AdminApi
       value.strip if value.is_a?(String) && value.include?('@')
     end
 
-    # Compass vouches for the address, not for the account that has it: an account
-    # gets the role only when its owner proved the address (a confirmation, also
-    # through SSO, or the invitation that the address will get), and is not blocked.
-    def moderator(user)
-      return if user.nil? || user.blocked?
+    # What the person who pushed gets: `moderator`, `invited` (a new or an open invitation
+    # with the role), `not_added` or `no_seat` (the draft is made, an admin gives access).
+    # Compass vouches for the address, not for the account that has it: an account gets
+    # the role only when its owner proved the address (a confirmation, also through SSO,
+    # or the invitation that the address got), and is not blocked. Like an admin in
+    # Engage, a push takes no moderator seat beyond those of the plan.
+    def answer(user)
+      return seat_free?(nil) ? 'invited' : 'no_seat' unless user
+      return 'not_added' if user.blocked?
+      return 'moderator' if user.admin?
+      return 'not_added' unless user.email_confirmed_at.present? || (user.invite_pending? && user.invitee_invite)
+      return 'no_seat' unless seat_free?(user)
 
-      user if user.invite_pending? || user.email_confirmed_at.present?
+      user.invite_pending? ? 'invited' : 'moderator'
     end
 
-    def pusher!(project, user, moderator)
-      return invite!(project) unless user
-      return 'not_added' unless moderator
+    def seat_free?(user)
+      !UserExceedsSeatsService.new({ 'seat_type' => 'moderator', 'user_id' => user&.id, 'user_email' => email }).execute
+    end
 
-      # The project side effects add the role without the side effects of a user: the notification and the seats.
-      SideFxUserService.new.after_update(moderator, nil) if moderator.roles_previously_changed?
-      return 'moderator' unless moderator.invite_pending?
+    # The project side effects add the role without the side effects of a user: the notification and the seats.
+    def welcome!(user)
+      SideFxUserService.new.after_update(user, nil) if user.roles_previously_changed?
+      renew!(user.invitee_invite) if user.invite_pending?
+    end
 
-      LogActivityJob.perform_later(moderator.invitee_invite, 'resent', nil, nil) if moderator.invitee_invite
-      'invited'
+    # The invitation runs its days again from the push, and is sent again: also one that
+    # an admin made without email, since the person asked for access by pushing.
+    def renew!(invite)
+      invite.update!(created_at: Time.current, send_invite_email: true)
+      LogActivityJob.perform_later(invite, 'resent', nil, nil)
     end
 
     def locales = @locales ||= AppConfiguration.instance.settings('core', 'locales')
@@ -109,7 +126,7 @@ module AdminApi
       errors = unknown(phase, PHASE)
       errors[:title_multiloc] = [{ error: 'blank' }] if title(phase).blank?
       errors[:participation_method] = [{ error: method_error(phase['participation_method']) }] if method_error(phase['participation_method'])
-      errors[:placement_type] = [{ error: 'invalid' }] if phase.key?('placement_type') && Phase::PLACEMENT_TYPES.exclude?(phase['placement_type'])
+      errors[:placement_type] = [{ error: 'invalid' }] if phase['placement_type'].present? && Phase::PLACEMENT_TYPES.exclude?(phase['placement_type'])
       errors[:start_at] = [{ error: 'invalid' }] unless date(phase['start_at'])
       errors[:end_at] = [{ error: 'invalid' }] if phase['end_at'].present? && !date(phase['end_at'])
       errors
@@ -229,7 +246,6 @@ module AdminApi
         'email' => email, 'first_name' => first_name, 'last_name' => last_name,
         'roles' => [{ 'type' => 'project_moderator', 'project_id' => project.id }]
       }])
-      'invited'
     rescue Invites::FailedError => e
       raise Refused.new('invalid', { 'pusher' => e.errors.map { |error| { error: error.error_key.to_s } } })
     end
