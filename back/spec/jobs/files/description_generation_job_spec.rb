@@ -77,6 +77,16 @@ RSpec.describe Files::DescriptionGenerationJob do
     end
   end
 
+  describe 'when the file is deleted before the job runs' do
+    it 'drops the job without raising' do
+      file = create_ai_file
+      serialized_job = described_class.new(file).serialize
+      file.destroy!
+
+      expect { ActiveJob::Base.execute(serialized_job) }.not_to raise_error
+    end
+  end
+
   describe '#perform_later' do
     context 'with tracking', :active_job_que_adapter do
       it 'creates a tracker with the correct attributes' do

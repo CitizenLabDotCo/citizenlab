@@ -9,6 +9,9 @@ module Files
     # This matches the priority used by other analysis jobs in the system
     self.priority = 45
 
+    # The file was deleted while the job was queued: there is nothing to describe.
+    discard_on ActiveJob::DeserializationError
+
     # @param file [Files::File] The file to generate descriptions for
     def perform(file)
       Files::DescriptionGenerator.new.generate_descriptions!(file)
