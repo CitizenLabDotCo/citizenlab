@@ -15,7 +15,7 @@ module AdminApi
       end
 
       # POST /admin_api/v2/tenants/:tenant_id/projects
-      # The person in `act` pushed the plan: they become a moderator, or get an invitation.
+      # The person in `act` pushed the plan: `pusher` says whether they became a moderator, got an invitation, or neither.
       def create
         pushed = ProjectPush.new(project_params, pusher: pusher).call
         render status: :created, json: { project: ProjectList.new(ids: [pushed[:project]]).to_h[:projects].first, pusher: pushed[:pusher] }

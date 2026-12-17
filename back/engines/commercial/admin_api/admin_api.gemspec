@@ -21,6 +21,7 @@ Gem::Specification.new do |s|
   s.add_dependency 'graphql', '~> 2.3'
   s.add_dependency 'idea_custom_fields'
   s.add_dependency 'kaminari', '~> 1.2'
+  s.add_dependency 'mcp_server'
   s.add_dependency 'multi_tenancy'
   s.add_dependency 'rails', '~> 7.2'
   s.add_dependency 'ros-apartment', '>=2.9.0'

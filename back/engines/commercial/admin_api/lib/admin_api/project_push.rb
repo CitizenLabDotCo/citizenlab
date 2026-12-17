@@ -4,7 +4,8 @@ module AdminApi
   # Makes an unpublished draft project from a participation plan of Compass: its
   # title, description, areas, phases and events. The person who pushed it
   # becomes a moderator of the project, or gets an invitation with that role when
-  # the platform does not know their email. After the push, the project is
+  # the platform does not know their email (see #moderator for an account that
+  # gets neither). After the push, the project is
   # changed in Engage only: Compass never pushes the same plan again, so a push
   # has no key that makes a second one return the first.
   class ProjectPush
@@ -43,6 +44,8 @@ module AdminApi
       end
     rescue ActiveRecord::RecordNotUnique
       raise Refused, 'conflict'
+    rescue ActiveRecord::RecordInvalid => e
+      raise Refused.new('invalid', { e.record.class.name.underscore => e.record.errors.details })
     end
 
     private
@@ -53,12 +56,12 @@ module AdminApi
     end
 
     # Compass vouches for the address, not for the account that has it: an account
-    # gets the role only when its owner proved the address (a confirmation, SSO, or
-    # the invitation that the address will get), and is not blocked.
+    # gets the role only when its owner proved the address (a confirmation, also
+    # through SSO, or the invitation that the address will get), and is not blocked.
     def moderator(user)
       return if user.nil? || user.blocked?
 
-      user if user.invite_pending? || user.email_confirmed_at.present? || user.sso?
+      user if user.invite_pending? || user.email_confirmed_at.present?
     end
 
     def pusher!(project, user, moderator)
@@ -136,9 +139,8 @@ module AdminApi
 
     def areas_known?
       ids = @params['area_ids'] || []
+      # A malformed id is cast to nil, so it counts as unknown.
       ids.is_a?(Array) && ids.all?(String) && Area.where(id: ids).count == ids.uniq.size
-    rescue ActiveRecord::StatementInvalid
-      false
     end
 
     # Only the languages of the platform, without blanks.

@@ -124,6 +124,21 @@ describe AdminApi::ProjectPush do
     expect(Project.count).to eq 0
   end
 
+  it 'refuses an area id that is not a uuid' do
+    expect { push(plan.merge(area_ids: ['abc'])) }.to raise_error(AdminApi::Refused) { expect(_1.details).to eq('area_ids' => [{ error: 'invalid' }]) }
+  end
+
+  it 'refuses, and keeps nothing, when the account of the person no longer passes the validations of a user' do
+    create(:user, email: 'ann@example.com')
+    allow_any_instance_of(User).to receive(:save!).and_wrap_original do |original, *_args|
+      original.receiver.errors.add(:locale, :inclusion)
+      raise ActiveRecord::RecordInvalid, original.receiver
+    end
+
+    expect { push }.to raise_error(AdminApi::Refused) { expect(_1.details).to eq('user' => { locale: [{ error: :inclusion }] }) }
+    expect(Project.count).to eq 0
+  end
+
   it 'refuses a method whose feature the platform does not have' do
     SettingsService.new.deactivate_feature!('polls')
 
