@@ -31,7 +31,8 @@ RSpec.describe DecidimImporter::Extractors::SurveyResponsesExtractor do
     [
       question('decidim--forms--question--10', 'short_answer'),
       question('decidim--forms--question--11', 'single_option',
-        'answer_options' => [opt('decidim--forms--answer-option--20'), opt('decidim--forms--answer-option--21')]),
+        'answer_options' => [opt('decidim--forms--answer-option--20'),
+          opt('decidim--forms--answer-option--21').merge('free_text' => true)]),
       question('decidim--forms--question--12', 'multiple_option',
         'answer_options' => [opt('decidim--forms--answer-option--22'), opt('decidim--forms--answer-option--23')]),
       question('decidim--forms--question--13', 'sorting',
@@ -118,7 +119,7 @@ RSpec.describe DecidimImporter::Extractors::SurveyResponsesExtractor do
     expect(answers(idea)).to eq('field_10' => 'Bonjour')
   end
 
-  it 'encodes single and multiple choice as option keys, with custom_body as the _other companion' do
+  it 'encodes single and multiple choice as option keys, the free-text option as other with its _other companion' do
     field = ref_map.register("#{component_uid}-field-decidim--forms--question--11", DecidimImporter::Record.new('custom_field', { 'key' => 'field_11' }))
     row = answer_row(
       'decidim--forms--question--11' => [choice('decidim--forms--answer-option--21', custom_body: 'Autre chose')].to_json,
@@ -128,12 +129,22 @@ RSpec.describe DecidimImporter::Extractors::SurveyResponsesExtractor do
     idea = extract([row]).first
     values = answers(idea)
 
-    expect(values['field_11']).to eq('option_21')
+    expect(values['field_11']).to eq('other')
     expect(values['field_11_other']).to eq('Autre chose')
     expect(values['field_12']).to eq(%w[option_22 option_23])
     # The option answer and its _other companion both reference the question's field.
     field_11_answers = answer_records(idea).select { |r| r.attributes['key'].start_with?('field_11') }
     expect(field_11_answers.map { |r| r.attributes['custom_field_ref'] }).to all(be(field.attributes))
+  end
+
+  it 'leaves out a text typed with an option that is not the "other" option' do
+    row = answer_row(
+      'decidim--forms--question--12' => [choice('decidim--forms--answer-option--22', custom_body: 'Texte')].to_json
+    )
+    values = answers(extract([row]).first)
+
+    expect(values['field_12']).to eq(%w[option_22])
+    expect(values).not_to have_key('field_12_other')
   end
 
   it 'orders a ranking answer by position' do

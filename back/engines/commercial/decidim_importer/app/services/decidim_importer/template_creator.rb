@@ -291,10 +291,11 @@ module DecidimImporter
       @private_space_members_extractor&.skipped || []
     end
 
-    # Folders and projects imported with a change the admins should know about (an untitled folder, a
-    # private space's visibility).
+    # Folders, projects and survey questions imported with a change the admins should know about (an
+    # untitled folder, a private space's visibility, extra free-text options).
     def adjusted_records
-      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || [])
+      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || []) +
+        (@surveys_extractor&.adjusted || [])
     end
 
     private

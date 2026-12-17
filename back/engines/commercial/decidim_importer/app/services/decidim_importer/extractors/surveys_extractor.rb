@@ -24,6 +24,8 @@ module DecidimImporter
         'matrix_single' => 'matrix_linear_scale'
       }.freeze
       OPTION_INPUT_TYPES = %w[select multiselect ranking].freeze
+      # The option input types with an "other" option (the `supports_other_option?` ones).
+      OTHER_OPTION_INPUT_TYPES = %w[select multiselect].freeze
       MATRIX_INPUT_TYPE = 'matrix_linear_scale'
       # Go Vocal linear/matrix scales support 2–11 scale points.
       LINEAR_SCALE_RANGE = (2..11)
@@ -74,7 +76,7 @@ module DecidimImporter
         field.reference('resource', form)
         ref_map.register("#{component_uid}-field-#{question['id']}", field)
 
-        build_options(field, component_uid, question) if OPTION_INPUT_TYPES.include?(input_type)
+        build_options(field, component_uid, question, input_type) if OPTION_INPUT_TYPES.include?(input_type)
         true
       end
 
@@ -156,17 +158,36 @@ module DecidimImporter
         ref_map.register(ref_key, page)
       end
 
-      def build_options(field, component_uid, question)
-        Array(question['answer_options']).each_with_index do |option, index|
-          attributes = {
-            'key' => SurveyKeys.option_key(option['id']),
-            'title_multiloc' => multiloc(option['body']),
-            'ordering' => index
-          }
-          record = Record.new('custom_field_option', attributes)
+      # A free-text answer option becomes the field's "other" option, placed last as the Go Vocal form
+      # builder keeps it. A ranking has no "other" option, so its free-text options stay plain.
+      def build_options(field, component_uid, question, input_type)
+        options = Array(question['answer_options'])
+        other = SurveyKeys.other_option(question) if OTHER_OPTION_INPUT_TYPES.include?(input_type)
+        note_extra_free_text_options(component_uid, question, options) if other
+        options = options.reject { |option| option.equal?(other) } << other if other
+        options.each_with_index do |option, index|
+          record = Record.new('custom_field_option', option_attributes(option, index, other: option.equal?(other)))
           record.reference('custom_field', field)
           ref_map.register("#{component_uid}-option-#{option['id']}", record)
         end
+      end
+
+      def option_attributes(option, index, other:)
+        attributes = {
+          'key' => other ? SurveyKeys::OTHER_OPTION_KEY : SurveyKeys.option_key(option['id']),
+          'title_multiloc' => multiloc(option['body']),
+          'ordering' => index
+        }
+        attributes['other'] = true if other
+        attributes
+      end
+
+      def note_extra_free_text_options(component_uid, question, options)
+        extra = options.count { |option| truthy?(option['free_text']) } - 1
+        return unless extra.positive?
+
+        adjust("#{component_uid}-q#{question['id']}",
+          "#{extra} more free-text options imported as plain options (one \"other\" option per question)")
       end
     end
   end

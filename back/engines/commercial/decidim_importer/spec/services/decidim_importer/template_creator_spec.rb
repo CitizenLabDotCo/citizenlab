@@ -353,6 +353,19 @@ RSpec.describe DecidimImporter::TemplateCreator do
         expect(anonymous.answer_for_key('field_10')&.value).to eq('Reponse sans auteur connu')
       end
 
+      it 'imports a free-text answer option as the field\'s "other" option, keeping its text answers' do
+        survey_phase = project.phases.find_by(participation_method: 'native_survey')
+        multiselect = survey_phase.custom_form.custom_fields.find_by(input_type: 'multiselect')
+
+        expect(multiselect.options.order(:ordering).map { |o| [o.key, o.other] })
+          .to eq([['option_102', false], ['option_103', false], ['other', true]])
+        expect(multiselect.other_option_text_field&.key).to eq('field_12_other')
+
+        response = Idea.where(creation_phase: survey_phase).order(:created_at).last
+        expect(response.answer_for_key('field_12')&.value).to eq(['other'])
+        expect(response.answer_for_key('field_12_other')&.value).to eq('Trottinette')
+      end
+
       it 'resolves the posting permission of a native_survey phase from the global permission' do
         survey_phase = project.phases.find_by(participation_method: 'native_survey')
         # The phase gets no permission of its own until an admin overrides the
