@@ -13926,7 +13926,7 @@
   },
   "app.containers.Admin.projects.project.publishArchiveTitle": {
     "state": "verified",
-    "verified_at": "2026-10-28T16:04:54.365190Z",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishButton": {
@@ -14006,8 +14006,8 @@
   },
   "app.containers.Admin.projects.project.publishMissingScheduleTitle": {
     "state": "verified",
-    "verified_at": "2026-10-28T13:09:38.034320Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishMissingTitle": {
     "state": "verified",
@@ -14121,8 +14121,8 @@
   },
   "app.containers.Admin.projects.project.publishStateScheduledAt": {
     "state": "verified",
-    "verified_at": "2026-09-16T19:26:50.578477Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishWhoCanFind": {
     "state": "verified",
@@ -21297,6 +21297,26 @@
   "app.containers.AdminPage.ProjectPages.viewPage": {
     "state": "verified",
     "verified_at": "2026-11-17T16:43:18.369655Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonText": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonTextInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitleInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectTimeline.allowMultipleResponsesDescription": {
