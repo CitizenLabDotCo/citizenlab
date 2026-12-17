@@ -52,6 +52,12 @@ class CustomFieldAnswer < ApplicationRecord
   validate :value_has_no_nils
   validate :validate_built_in_value
 
+  # The birth years a `birthyear` answer accepts. Also used by the Decidim importer to leave out the
+  # ones this would reject.
+  def self.valid_birthyear?(value)
+    value.is_a?(Integer) && (1900...Time.zone.now.year).cover?(value)
+  end
+
   private
 
   def value_has_no_nils
@@ -63,7 +69,7 @@ class CustomFieldAnswer < ApplicationRecord
     when 'gender'
       errors.add(:value, :inclusion) if User::GENDERS.exclude?(value)
     when 'birthyear'
-      errors.add(:value, :invalid) if !value.is_a?(Integer) || !(1900...Time.zone.now.year).cover?(value)
+      errors.add(:value, :invalid) unless self.class.valid_birthyear?(value)
     when 'domicile'
       errors.add(:value, :inclusion) if value != 'outside' && !Area.exists?(id: value)
     end

@@ -130,6 +130,23 @@ RSpec.describe DecidimImporter::Extractors::UsersExtractor do
     expect(gender_answer.attributes['custom_field_ref']).to be(gender_field.attributes)
   end
 
+  it 'leaves out and counts the birth years Go Vocal would reject' do
+    extractor = described_class.new(
+      [
+        row('uid' => 'decidim-user-1', 'extended_data' => '{"date_of_birth":"2075-01-01"}'),
+        row('uid' => 'decidim-user-2', 'email' => 'b@example.fr', 'extended_data' => '{"date_of_birth":"0024-03-02"}'),
+        row('uid' => 'decidim-user-3', 'email' => 'c@example.fr', 'extended_data' => '{"date_of_birth":"1985-06-15"}')
+      ],
+      ref_map, locale_mapper: mapper, primary_locale: 'fr-FR'
+    )
+    future, ancient, valid = extractor.run
+
+    expect(answer_pairs(future)).to be_empty
+    expect(answer_pairs(ancient)).to be_empty
+    expect(answer_pairs(valid)).to contain_exactly(['birthyear', 1985])
+    expect(extractor.dropped_birthyears).to eq 2
+  end
+
   it 'copies configured extra text fields out of extended_data as answers' do
     rows = [row('extended_data' => '{"gender":"female","phone_number":"+33123","postal_code":"75001"}')]
     user = extract(rows, extra_text_field_keys: %w[phone_number postal_code]).first
