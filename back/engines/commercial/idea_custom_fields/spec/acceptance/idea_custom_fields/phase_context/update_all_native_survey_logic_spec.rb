@@ -577,16 +577,55 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example 'Drops a jump on a new multiselect question', document: false do
-      multiselect_id = '00000000-0000-4000-8000-0000000000b1'
-      option_id = '00000000-0000-4000-8000-00000000000a'
-      request = form_params(page1 => { logic: { jumps: [{ when: { all: [{ field: multiselect_id, op: 'contains_any', value: [option_id] }] }, goto: page3.id }] } })
-      request[:custom_fields].insert(2, {
-        id: multiselect_id,
-        input_type: 'multiselect',
-        title_multiloc: { en: 'New multiselect' },
-        options: [{ id: option_id, title_multiloc: { en: 'A' } }]
-      })
+    context 'with a new multiselect question' do
+      let(:multiselect_id) { '00000000-0000-4000-8000-0000000000b1' }
+      let(:option_a) { '00000000-0000-4000-8000-00000000000a' }
+      let(:option_b) { '00000000-0000-4000-8000-00000000000b' }
+
+      def multiselect_request(jumps)
+        form_params(page1 => { logic: { jumps: } }).tap do |request|
+          request[:custom_fields].insert(2, {
+            id: multiselect_id,
+            input_type: 'multiselect',
+            title_multiloc: { en: 'New multiselect' },
+            options: [{ id: option_a, title_multiloc: { en: 'A' } }, { id: option_b, title_multiloc: { en: 'B' } }]
+          })
+        end
+      end
+
+      def multiselect_jump(op, values, goto:)
+        { 'when' => { 'all' => [{ 'field' => multiselect_id, 'op' => op, 'value' => values }] }, 'goto' => goto }
+      end
+
+      example 'Drops its jumps without advanced survey logic', document: false do
+        do_request multiselect_request([multiselect_jump('contains_any', [option_a], goto: page3.id)])
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({})
+      end
+
+      example 'Stores its jumps with advanced survey logic, in their order', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [
+          multiselect_jump('contains_all', [option_a, option_b], goto: 'end'),
+          multiselect_jump('contains_any', [option_a], goto: page3.id),
+          multiselect_jump('none_of', [option_a], goto: page2.id),
+          {
+            'when' => { 'any' => [{ 'field' => multiselect_id, 'op' => 'contains_other_than', 'value' => [option_a] }, logic_condition(select_field, :one_of, [cat.id])] },
+            'goto' => page3.id
+          }
+        ]
+        do_request multiselect_request(jumps)
+
+        assert_status 200
+        expect(response_logic(page1)).to eq({ 'jumps' => jumps })
+      end
+    end
+
+    example 'Drops a new jump on a multiselect question created before multiselect logic was discontinued without jumps', document: false do
+      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)).tap { |field| field.insert_at(2) }
+      request = form_params(page1 => { logic: { jumps: [jump(multiselect_field, :contains_any, [multiselect_field.options.first.id], goto: page3)] } })
+      request[:custom_fields].insert(2, field_params(multiselect_field))
       do_request request
 
       assert_status 200

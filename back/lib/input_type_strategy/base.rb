@@ -139,16 +139,5 @@ module InputTypeStrategy
     protected
 
     attr_reader :custom_field
-
-    # Logic on multiselect questions is no longer offered, but questions created
-    # before that keep the jumps they already had.
-    LEGACY_MULTISELECT_LOGIC_CUTOFF = Time.utc(2026, 1, 18)
-
-    def legacy_multiselect_logic?
-      custom_field.created_at.present? &&
-        custom_field.created_at < LEGACY_MULTISELECT_LOGIC_CUTOFF &&
-        custom_field.persisted? &&
-        FormLogicCondition.where.not(jump_id: nil).exists?(source_field_id: custom_field.id)
-    end
   end
 end

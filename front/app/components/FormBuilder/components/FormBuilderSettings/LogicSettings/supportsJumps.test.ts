@@ -72,7 +72,13 @@ describe('supportsJumps', () => {
     expect(supports(field(inputType))).toBe(false);
   });
 
-  it.each(['sentiment_linear_scale', 'number', 'matrix_linear_scale'] as const)(
+  it.each([
+    'sentiment_linear_scale',
+    'number',
+    'matrix_linear_scale',
+    'multiselect',
+    'multiselect_image',
+  ] as const)(
     'is true for a %s field with advanced survey logic',
     (inputType) => {
       expect(supports(field(inputType), false, true)).toBe(true);
@@ -102,6 +108,37 @@ describe('supportsJumps', () => {
         true
       )
     ).toBe(false);
+  });
+
+  it('is true for an old multiselect field whose rule has several conditions', () => {
+    const question = field('multiselect', {
+      created_at: '2025-01-01T00:00:00.000Z',
+    });
+    const [page, , nextPage] = formOf(question);
+    const fields: IFlatCustomField[] = [
+      {
+        ...page,
+        logic: {
+          jumps: [
+            {
+              when: {
+                all: [
+                  { field: question.id, op: 'contains_any', value: ['a'] },
+                  { field: question.id, op: 'contains_all', value: ['b'] },
+                ],
+              },
+              goto: 'page-2',
+            },
+          ],
+        },
+      },
+      question,
+      nextPage,
+    ];
+
+    expect(supportsJumps(question, fields, { advancedLogic: false })).toBe(
+      true
+    );
   });
 
   it('is false for an old multiselect field without rules', () => {

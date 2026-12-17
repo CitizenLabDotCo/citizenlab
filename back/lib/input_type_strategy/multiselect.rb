@@ -7,7 +7,7 @@ module InputTypeStrategy
     end
 
     def supports_logic?
-      legacy_multiselect_logic?
+      true
     end
 
     def supports_other_option?

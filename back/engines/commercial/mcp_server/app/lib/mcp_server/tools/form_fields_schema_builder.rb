@@ -226,10 +226,10 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           operators are refused.
 
           A jump's conditions use questions on its page. Jumps can overlap: the first jump in
-          the list that matches wins. Jumps on sentiment_linear_scale, number and
-          matrix_linear_scale are only saved with the advanced survey logic feature; otherwise
-          they are dropped on save. Older multiselect questions that already have jumps keep
-          supporting them; other multiselects can't have jumps.
+          the list that matches wins. Jumps on sentiment_linear_scale, number,
+          matrix_linear_scale, multiselect and multiselect_image are only saved with the advanced
+          survey logic feature; otherwise they are dropped on save, except on older multiselect
+          questions that already have jumps.
 
           Without the advanced survey logic feature, a jump is only saved when it has a single
           condition with `one_of` or `contains_any` on one answer, `none_of`,

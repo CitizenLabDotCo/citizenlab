@@ -22,8 +22,8 @@ import {
   newJump,
   pageQuestions,
   setJumps,
-  usesQuestion,
 } from 'components/FormBuilder/edit/jumps';
+import { usesQuestion } from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
 import { Rule, Jump } from 'utils/formLogic/types';
