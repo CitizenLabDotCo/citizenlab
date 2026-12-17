@@ -44,14 +44,49 @@ describe AdminApi::ProjectPush do
     expect(event.start_at.in_time_zone(Time.zone).to_date.to_s).to eq '2027-03-14'
   end
 
-  it 'makes the person who pushed a moderator when the platform knows their email' do
+  it 'makes the person who pushed a moderator when they confirmed their email, as the admin UI would tell them' do
     ann = create(:user, email: 'Ann@Example.com')
 
-    answer = push
+    answer = nil
+    expect { answer = push }.to have_enqueued_job(LogActivityJob).with(ann, 'project_moderation_rights_received', nil, anything, payload: { project_id: anything })
 
     expect(answer[:pusher]).to eq 'moderator'
     expect(UserRoleService.new.can_moderate_project?(Project.find(answer[:project]), ann.reload)).to be true
     expect(Invite.count).to eq 0
+  end
+
+  it 'gives no role to an account whose owner never proved the email, or that is blocked' do
+    unconfirmed = create(:user, email: 'ann@example.com').tap { _1.update!(email_confirmed_at: nil) }
+    blocked = create(:user, email: 'bob@example.com', block_end_at: 1.day.from_now)
+
+    [unconfirmed, blocked].each do |user|
+      answer = push(pusher: { 'email' => user.email })
+
+      expect(answer[:pusher]).to eq 'not_added'
+      expect(Project.find(answer[:project]).admin_publication.publication_status).to eq 'draft'
+      expect(UserRoleService.new.can_moderate_project?(Project.find(answer[:project]), user.reload)).to be false
+    end
+  end
+
+  it 'adds the role to an invitation that is still open, and sends it again' do
+    invitee = create(:invited_user, email: 'ann@example.com')
+
+    answer = nil
+    expect { answer = push }.to have_enqueued_job(LogActivityJob).with(invitee.invitee_invite, 'resent', nil, nil)
+
+    expect(answer[:pusher]).to eq 'invited'
+    expect(invitee.reload.roles).to include('type' => 'project_moderator', 'project_id' => answer[:project])
+  end
+
+  it 'makes the phases in the order of their dates, whatever the order of the plan' do
+    plan[:phases] = [
+      { title_multiloc: { 'en' => 'Vote' }, participation_method: 'voting', start_at: '2027-05-01' },
+      { title_multiloc: { 'en' => 'Your ideas' }, participation_method: 'ideation', start_at: '2027-03-01', end_at: '2027-04-30' }
+    ]
+
+    project = Project.find(push[:project])
+
+    expect(project.phases.order(:start_at).map { [_1.participation_method, _1.end_date&.to_s] }).to eq [%w[ideation 2027-04-30], ['voting', nil]]
   end
 
   it 'invites the person who pushed, as a moderator of the project, when the platform does not know them' do

@@ -5,7 +5,8 @@ module AdminApi
   # title, description, areas, phases and events. The person who pushed it
   # becomes a moderator of the project, or gets an invitation with that role when
   # the platform does not know their email. After the push, the project is
-  # changed in Engage only: Compass never pushes the same plan again.
+  # changed in Engage only: Compass never pushes the same plan again, so a push
+  # has no key that makes a second one return the first.
   class ProjectPush
     PROJECT = %w[title_multiloc description_multiloc area_ids phases events].freeze
     PHASE = %w[title_multiloc participation_method placement_type start_at end_at].freeze
@@ -22,20 +23,26 @@ module AdminApi
       @pusher = pusher.is_a?(Hash) ? pusher.stringify_keys : {}
     end
 
-    # @return [Hash] `project` (the id) and `pusher` (`moderator` or `invited`)
-    # @raise [Refused] with the code `no_person` or `invalid`
+    # @return [Hash] `project` (the id) and `pusher`: `moderator`, `invited`, or
+    #   `not_added` for an account that may not get the role (see #moderator)
+    # @raise [Refused] with the code `no_person`, `invalid` or `conflict`
     def call
       raise Refused, 'no_person' unless email
 
       validate!
       ActiveRecord::Base.transaction do
         user = User.find_by_cimail(email)
-        project = create_project(user)
-        @params['phases'].each_with_index { |phase, index| create(phase_record(project, phase), SideFxPhaseService, user, "phases.#{index}") }
-        @params['events'].to_a.each_with_index { |event, index| create(event_record(project, event), SideFxEventService, user, "events.#{index}") }
-        invite!(project) unless user
-        { project: project.id, pusher: user ? 'moderator' : 'invited' }
+        moderator = moderator(user)
+        project = create_project(moderator)
+        # In the order of their dates: Engage checks a phase against the phases saved before it.
+        @params['phases'].each_with_index.sort_by { |phase, index| [date(phase['start_at']), index] }.each do |phase, index|
+          create(phase_record(project, phase), SideFxPhaseService, moderator, "phases.#{index}")
+        end
+        @params['events'].to_a.each_with_index { |event, index| create(event_record(project, event), SideFxEventService, moderator, "events.#{index}") }
+        { project: project.id, pusher: pusher!(project, user, moderator) }
       end
+    rescue ActiveRecord::RecordNotUnique
+      raise Refused, 'conflict'
     end
 
     private
@@ -43,6 +50,27 @@ module AdminApi
     def email
       value = @pusher['email']
       value.strip if value.is_a?(String) && value.include?('@')
+    end
+
+    # Compass vouches for the address, not for the account that has it: an account
+    # gets the role only when its owner proved the address (a confirmation, SSO, or
+    # the invitation that the address will get), and is not blocked.
+    def moderator(user)
+      return if user.nil? || user.blocked?
+
+      user if user.invite_pending? || user.email_confirmed_at.present? || user.sso?
+    end
+
+    def pusher!(project, user, moderator)
+      return invite!(project) unless user
+      return 'not_added' unless moderator
+
+      # The project side effects add the role without the side effects of a user: the notification and the seats.
+      SideFxUserService.new.after_update(moderator, nil) if moderator.roles_previously_changed?
+      return 'moderator' unless moderator.invite_pending?
+
+      LogActivityJob.perform_later(moderator.invitee_invite, 'resent', nil, nil) if moderator.invitee_invite
+      'invited'
     end
 
     def locales = @locales ||= AppConfiguration.instance.settings('core', 'locales')
@@ -199,6 +227,7 @@ module AdminApi
         'email' => email, 'first_name' => first_name, 'last_name' => last_name,
         'roles' => [{ 'type' => 'project_moderator', 'project_id' => project.id }]
       }])
+      'invited'
     rescue Invites::FailedError => e
       raise Refused.new('invalid', { 'pusher' => e.errors.map { |error| { error: error.error_key.to_s } } })
     end
