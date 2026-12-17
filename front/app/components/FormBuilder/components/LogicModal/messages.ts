@@ -91,10 +91,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.scaleValueWithLabel',
     defaultMessage: '{number} - {label}',
   },
-  answer: {
-    id: 'app.components.formBuilder.logicModal.answer',
-    defaultMessage: 'Answer',
-  },
   answers: {
     id: 'app.components.formBuilder.logicModal.answers',
     defaultMessage: 'Answers',
@@ -148,10 +144,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.answersError',
     defaultMessage: 'Pick at least one answer',
   },
-  is: {
-    id: 'app.components.formBuilder.logicModal.is',
-    defaultMessage: 'is',
-  },
   isLessThan: {
     id: 'app.components.formBuilder.logicModal.isLessThan',
     defaultMessage: 'is less than',
@@ -184,10 +176,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.isAnsweredButNot',
     defaultMessage: 'is answered, but not with',
   },
-  includes: {
-    id: 'app.components.formBuilder.logicModal.includes',
-    defaultMessage: 'includes',
-  },
   includesOtherThan: {
     id: 'app.components.formBuilder.logicModal.includesOtherThan',
     defaultMessage: 'includes something other than',
@@ -203,6 +191,48 @@ export default defineMessages({
   addCondition: {
     id: 'app.components.formBuilder.logicModal.addCondition',
     defaultMessage: 'Add condition',
+  },
+  addAnotherCondition: {
+    id: 'app.components.formBuilder.logicModal.addAnotherCondition',
+    defaultMessage: 'Add another condition',
+  },
+  and: {
+    id: 'app.components.formBuilder.logicModal.and',
+    defaultMessage: 'And',
+  },
+  or: {
+    id: 'app.components.formBuilder.logicModal.or',
+    defaultMessage: 'Or',
+  },
+  match: {
+    id: 'app.components.formBuilder.logicModal.match',
+    defaultMessage: 'Which conditions must be true',
+  },
+  matchAll: {
+    id: 'app.components.formBuilder.logicModal.matchAll',
+    defaultMessage: 'All conditions must be true',
+  },
+  matchAny: {
+    id: 'app.components.formBuilder.logicModal.matchAny',
+    defaultMessage: 'At least one condition must be true',
+  },
+  removeCondition: {
+    id: 'app.components.formBuilder.logicModal.removeCondition',
+    defaultMessage: 'Remove condition',
+  },
+  maxConditions: {
+    id: 'app.components.formBuilder.logicModal.maxConditions',
+    defaultMessage: 'A rule can have up to {max} conditions',
+  },
+  summaryAndMore: {
+    id: 'app.components.formBuilder.logicModal.summaryAndMore',
+    defaultMessage:
+      '{condition}, and {count, plural, one {# more condition} other {# more conditions}}',
+  },
+  summaryOrMore: {
+    id: 'app.components.formBuilder.logicModal.summaryOrMore',
+    defaultMessage:
+      '{condition}, or {count, plural, one {# more condition} other {# more conditions}}',
   },
   thisPage: {
     id: 'app.components.formBuilder.logicModal.thisPage',

@@ -1,0 +1,298 @@
+{
+  "description": "AND/OR: a rule matches when all or any of its conditions do.",
+  "cases": [
+    {
+      "description": "all: every part holds",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "all": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "gt", "value": 5}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes", "b": 6},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes", "b": 6}}
+    },
+    {
+      "description": "all: one part fails",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "all": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "gt", "value": 5}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes", "b": 5},
+      "expected": {
+        "path": ["p1", "p2", "p3"],
+        "visible_ids": ["a", "b"],
+        "required_ids": [],
+        "answers": {"a": "yes", "b": 5}
+      }
+    },
+    {
+      "description": "all: no answers",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "all": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "gt", "value": 5}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "any: one part holds",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "any": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "gt", "value": 5}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "no", "b": 9},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "no", "b": 9}}
+    },
+    {
+      "description": "any: no part holds",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "any": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "gt", "value": 5}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "no", "b": 1},
+      "expected": {
+        "path": ["p1", "p2", "p3"],
+        "visible_ids": ["a", "b"],
+        "required_ids": [],
+        "answers": {"a": "no", "b": 1}
+      }
+    },
+    {
+      "description": "all with nothing in it always holds",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"jumps": [{"when": {"all": []}, "goto": "p3"}]}},
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "any with nothing in it never holds",
+      "form": {
+        "fields": [
+          {"id": "p1", "input_type": "page", "logic": {"jumps": [{"when": {"any": []}, "goto": "p3"}]}},
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {},
+      "expected": {"path": ["p1", "p2", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {}}
+    },
+    {
+      "description": "the same part twice",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {
+                    "all": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "a", "op": "eq", "value": "yes"}]
+                  },
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes"}}
+    },
+    {
+      "description": "all with one part",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {"jumps": [{"when": {"all": [{"field": "b", "op": "gt", "value": 5}]}, "goto": "p3"}]}
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"b": 10},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"b": 10}}
+    },
+    {
+      "description": "a rule may mix questions",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {"any": [{"field": "a", "op": "absent"}, {"field": "b", "op": "absent"}]},
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes"}}
+    },
+    {
+      "description": "an unknown operator in a rule that stops early is not evaluated",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {"any": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "nope"}]},
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes"},
+      "expected": {"path": ["p1", "p3"], "visible_ids": ["a", "b"], "required_ids": [], "answers": {"a": "yes"}}
+    },
+    {
+      "description": "an unknown operator in a rule that does not stop early raises",
+      "form": {
+        "fields": [
+          {
+            "id": "p1",
+            "input_type": "page",
+            "logic": {
+              "jumps": [
+                {
+                  "when": {"all": [{"field": "a", "op": "eq", "value": "yes"}, {"field": "b", "op": "nope"}]},
+                  "goto": "p3"
+                }
+              ]
+            }
+          },
+          {"id": "a", "input_type": "text"},
+          {"id": "b", "input_type": "text"},
+          {"id": "p2", "input_type": "page"},
+          {"id": "p3", "input_type": "page"}
+        ]
+      },
+      "answers": {"a": "yes"},
+      "raises": "unknown_operator"
+    }
+  ]
+}

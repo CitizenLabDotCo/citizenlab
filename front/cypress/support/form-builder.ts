@@ -13,7 +13,8 @@
  * `toolboxSelector` points at the source draggable in the left-hand toolbox.
  * `targetSelector` points at the destination droppable. Today the only thing
  * we've given a stable selector to is per-page question zones (see the
- * `data-cy={e2e-page-drop-<key>}` on the `Drop` in FormFields). If you ever
+ * `data-cy={e2e-page-drop-<key>}` on the `Drop` in FormFields, with the
+ * page's id for a page without a key). If you ever
  * need to drop into another zone (e.g. the outer pages droppable), add a
  * similar `data-cy` there.
  *

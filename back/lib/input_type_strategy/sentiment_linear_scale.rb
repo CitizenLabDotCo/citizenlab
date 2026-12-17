@@ -22,10 +22,6 @@ module InputTypeStrategy
       true
     end
 
-    def logic_operators
-      %w[eq one_of none_of gt gte lt lte present absent]
-    end
-
     def answers_eq(answers, value)
       answers.where("(value #>> '{}')::integer = ?", value)
     end

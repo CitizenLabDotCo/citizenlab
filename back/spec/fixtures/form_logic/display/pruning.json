@@ -31,11 +31,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a",
-                "q-b"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a",
+                    "q-b"
+                  ]
+                }
               ]
             }
           }
@@ -43,11 +47,15 @@
       ],
       "expected": {
         "t": {
-          "field": "q",
-          "op": "one_of",
-          "value": [
-            "q-a",
-            "q-b"
+          "all": [
+            {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a",
+                "q-b"
+              ]
+            }
           ]
         }
       }
@@ -82,11 +90,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a",
-                "gone"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a",
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -94,10 +106,14 @@
       ],
       "expected": {
         "t": {
-          "field": "q",
-          "op": "one_of",
-          "value": [
-            "q-a"
+          "all": [
+            {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-a"
+              ]
+            }
           ]
         }
       }
@@ -132,10 +148,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "gone"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -175,10 +195,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "none_of",
-              "value": [
-                "gone"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -186,8 +210,12 @@
       ],
       "expected": {
         "t": {
-          "field": "q",
-          "op": "present"
+          "all": [
+            {
+              "field": "q",
+              "op": "present"
+            }
+          ]
         }
       }
     },
@@ -221,11 +249,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "contains_any",
-              "value": [
-                "m-a",
-                "gone"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "contains_any",
+                  "value": [
+                    "m-a",
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -233,10 +265,14 @@
       ],
       "expected": {
         "t": {
-          "field": "m",
-          "op": "contains_any",
-          "value": [
-            "m-a"
+          "all": [
+            {
+              "field": "m",
+              "op": "contains_any",
+              "value": [
+                "m-a"
+              ]
+            }
           ]
         }
       }
@@ -271,11 +307,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "contains_all",
-              "value": [
-                "m-a",
-                "gone"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "contains_all",
+                  "value": [
+                    "m-a",
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -315,10 +355,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "contains_other_than",
-              "value": [
-                "gone"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "contains_other_than",
+                  "value": [
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -326,8 +370,12 @@
       ],
       "expected": {
         "t": {
-          "field": "m",
-          "op": "present"
+          "all": [
+            {
+              "field": "m",
+              "op": "present"
+            }
+          ]
         }
       }
     },
@@ -348,11 +396,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "s",
-              "op": "one_of",
-              "value": [
-                2,
-                4
+              "all": [
+                {
+                  "field": "s",
+                  "op": "one_of",
+                  "value": [
+                    2,
+                    4
+                  ]
+                }
               ]
             }
           }
@@ -360,16 +412,20 @@
       ],
       "expected": {
         "t": {
-          "field": "s",
-          "op": "one_of",
-          "value": [
-            2
+          "all": [
+            {
+              "field": "s",
+              "op": "one_of",
+              "value": [
+                2
+              ]
+            }
           ]
         }
       }
     },
     {
-      "description": "drops an is-equal-to condition on a scale value above the maximum",
+      "description": "drops a scale value above the maximum from a display condition",
       "fields": [
         {
           "id": "p1",
@@ -385,9 +441,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "s",
-              "op": "eq",
-              "value": 4
+              "all": [
+                {
+                  "field": "s",
+                  "op": "one_of",
+                  "value": [
+                    4
+                  ]
+                }
+              ]
             }
           }
         },
@@ -396,9 +458,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "s",
-              "op": "eq",
-              "value": 3
+              "all": [
+                {
+                  "field": "s",
+                  "op": "one_of",
+                  "value": [
+                    3
+                  ]
+                }
+              ]
             }
           }
         }
@@ -406,9 +474,15 @@
       "expected": {
         "t": null,
         "u": {
-          "field": "s",
-          "op": "eq",
-          "value": 3
+          "all": [
+            {
+              "field": "s",
+              "op": "one_of",
+              "value": [
+                3
+              ]
+            }
+          ]
         }
       }
     },
@@ -429,11 +503,15 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "s",
-              "op": "none_of",
-              "value": [
-                5,
-                6
+              "all": [
+                {
+                  "field": "s",
+                  "op": "none_of",
+                  "value": [
+                    5,
+                    6
+                  ]
+                }
               ]
             }
           }
@@ -441,10 +519,14 @@
       ],
       "expected": {
         "t": {
-          "field": "s",
-          "op": "none_of",
-          "value": [
-            5
+          "all": [
+            {
+              "field": "s",
+              "op": "none_of",
+              "value": [
+                5
+              ]
+            }
           ]
         }
       }
@@ -461,8 +543,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "gone",
-              "op": "present"
+              "all": [
+                {
+                  "field": "gone",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -487,8 +573,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "p1",
-              "op": "present"
+              "all": [
+                {
+                  "field": "p1",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -498,7 +588,7 @@
       }
     },
     {
-      "description": "drops a whole group when one of its parts goes",
+      "description": "drops a whole rule when one of its conditions goes",
       "fields": [
         {
           "id": "p1",
@@ -546,7 +636,7 @@
       }
     },
     {
-      "description": "keeps a group whose parts all stay, narrowing its lists",
+      "description": "keeps a rule whose conditions all stay, narrowing its lists",
       "fields": [
         {
           "id": "p1",
@@ -646,16 +736,24 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "absent"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "absent"
+                }
+              ]
             }
           }
         }
       ],
       "expected": {
         "t": {
-          "field": "q",
-          "op": "absent"
+          "all": [
+            {
+              "field": "q",
+              "op": "absent"
+            }
+          ]
         }
       }
     },
@@ -689,11 +787,15 @@
           "input_type": "page",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-b",
-                "gone"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-b",
+                    "gone"
+                  ]
+                }
               ]
             }
           }
@@ -701,10 +803,14 @@
       ],
       "expected": {
         "p2": {
-          "field": "q",
-          "op": "one_of",
-          "value": [
-            "q-b"
+          "all": [
+            {
+              "field": "q",
+              "op": "one_of",
+              "value": [
+                "q-b"
+              ]
+            }
           ]
         }
       }
@@ -740,16 +846,24 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
       ],
       "expected": {
         "t": {
-          "field": "q",
-          "op": "present"
+          "all": [
+            {
+              "field": "q",
+              "op": "present"
+            }
+          ]
         }
       }
     },
@@ -780,6 +894,25 @@
           "input_type": "text",
           "logic": {
             "display": {
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "m-safety",
+                  "op": "one_of",
+                  "value": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "all": [
+            {
               "field": "m",
               "statement": "m-safety",
               "op": "one_of",
@@ -788,17 +921,6 @@
                 2
               ]
             }
-          }
-        }
-      ],
-      "expected": {
-        "t": {
-          "field": "m",
-          "statement": "m-safety",
-          "op": "one_of",
-          "value": [
-            1,
-            2
           ]
         }
       }
@@ -830,9 +952,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "statement": "gone",
-              "op": "present"
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "gone",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -868,8 +994,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "present"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -905,12 +1035,16 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "statement": "m-safety",
-              "op": "one_of",
-              "value": [
-                1,
-                7
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "m-safety",
+                  "op": "one_of",
+                  "value": [
+                    1,
+                    7
+                  ]
+                }
               ]
             }
           }
@@ -918,11 +1052,139 @@
       ],
       "expected": {
         "t": {
-          "field": "m",
-          "statement": "m-safety",
-          "op": "one_of",
-          "value": [
-            1
+          "all": [
+            {
+              "field": "m",
+              "statement": "m-safety",
+              "op": "one_of",
+              "value": [
+                1
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "drops a whole all rule when an includes-all-of condition loses an answer",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "m",
+          "input_type": "multiselect",
+          "options": [
+            {
+              "id": "m-a",
+              "key": "a"
+            },
+            {
+              "id": "m-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                },
+                {
+                  "field": "m",
+                  "op": "contains_all",
+                  "value": [
+                    "m-a",
+                    "gone"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": null
+      }
+    },
+    {
+      "description": "keeps a rule whose is-answered-but-not-with condition loses all its answers, as is-answered",
+      "fields": [
+        {
+          "id": "p1",
+          "input_type": "page"
+        },
+        {
+          "id": "q",
+          "input_type": "select",
+          "options": [
+            {
+              "id": "q-a",
+              "key": "a"
+            },
+            {
+              "id": "q-b",
+              "key": "b"
+            }
+          ]
+        },
+        {
+          "id": "u",
+          "input_type": "text"
+        },
+        {
+          "id": "t",
+          "input_type": "text",
+          "logic": {
+            "display": {
+              "any": [
+                {
+                  "field": "q",
+                  "op": "none_of",
+                  "value": [
+                    "gone"
+                  ]
+                },
+                {
+                  "field": "u",
+                  "op": "absent"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expected": {
+        "t": {
+          "any": [
+            {
+              "field": "q",
+              "op": "present"
+            },
+            {
+              "field": "u",
+              "op": "absent"
+            }
           ]
         }
       }

@@ -117,7 +117,7 @@ describe McpServer::Tools::ReplaceFormFields do
         fields: [
           {
             id: page.id, input_type: 'page', page_layout: 'default', title_multiloc: page.title_multiloc,
-            logic: { jumps: [{ when: { field: select_id, op: 'one_of', value: [option_id] }, goto: 'end' }] }
+            logic: { jumps: [{ when: { all: [{ field: select_id, op: 'one_of', value: [option_id] }] }, goto: 'end' }] }
           },
           {
             id: select_id, input_type: 'select', title_multiloc: { 'en' => 'Select' },
@@ -129,7 +129,7 @@ describe McpServer::Tools::ReplaceFormFields do
 
       expect(response).not_to be_error
       expect(CustomField.find(select_id).options.sole.id).to eq option_id
-      expect(page.reload.logic).to eq('jumps' => [{ 'when' => { 'field' => select_id, 'op' => 'one_of', 'value' => [option_id] }, 'goto' => 'end' }])
+      expect(page.reload.logic).to eq('jumps' => [{ 'when' => { 'all' => [{ 'field' => select_id, 'op' => 'one_of', 'value' => [option_id] }] }, 'goto' => 'end' }])
     end
 
     it 'refuses when responses have already been submitted' do

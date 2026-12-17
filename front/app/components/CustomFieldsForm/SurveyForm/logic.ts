@@ -16,7 +16,7 @@ const answersById = (pages: Pages, formData: Record<string, unknown>) =>
     return answers;
   }, {});
 
-export const walkPages = ({
+const walkPages = ({
   pages,
   formData = {},
 }: {

@@ -40,7 +40,7 @@ RSpec.describe FormLogic do
     it 'is read from the rows' do
       FormLogic::Store.write!(form, fields, { page2.id => { 'next' => end_page.id } })
 
-      expect(described_class.walk(fields, colour.id => 'blue').path).to eq([page1.id, page2.id, end_page.id])
+      expect(described_class.walker(fields).walk(colour.id => 'blue').path).to eq([page1.id, page2.id, end_page.id])
     end
 
     it 'is read from the rows only, not also through each record' do
@@ -53,20 +53,20 @@ RSpec.describe FormLogic do
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field).tap { |f| f.form_id = nil } }
       expect(FormLogic::Store).not_to receive(:read)
 
-      expect(described_class.walk(engine_fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
+      expect(described_class.walker(engine_fields).walk(colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
     end
   end
 
-  describe '.walk' do
+  describe 'walking' do
     it 'walks the form for answers keyed by field id' do
-      expect(described_class.walk(fields, colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
-      expect(described_class.walk(fields, colour.id => 'blue', why.id => 'x').to_h).to eq(
+      expect(described_class.walker(fields).walk(colour.id => 'red').path).to eq([page1.id, page3.id, end_page.id])
+      expect(described_class.walker(fields).walk(colour.id => 'blue', why.id => 'x').to_h).to eq(
         'path' => [page1.id, page2.id, page3.id, end_page.id],
         'visible_ids' => [colour.id, why.id],
         'required_ids' => [colour.id],
         'answers' => { colour.id => 'blue', why.id => 'x' }
       )
-      expect(described_class.walk(fields, {}).path).to eq([page1.id, end_page.id])
+      expect(described_class.walker(fields).walk({}).path).to eq([page1.id, end_page.id])
     end
   end
 end

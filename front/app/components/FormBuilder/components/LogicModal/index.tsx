@@ -12,13 +12,13 @@ import { Key } from 'design-system/types';
 import { IFlatCustomField } from 'api/custom_fields/types';
 
 import {
-  displayOperators,
+  builderOperators,
   displaySources,
 } from 'components/FormBuilder/displayConditions';
 import {
   jumpSources,
   jumpsOf,
-  leafFor,
+  conditionFor,
   newJump,
   pageQuestions,
   setJumps,
@@ -26,7 +26,7 @@ import {
 } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Jump, Leaf } from 'utils/formLogic/types';
+import { Rule, Jump } from 'utils/formLogic/types';
 
 import AddConditionMenu from './AddConditionMenu';
 import GoToTab, { JumpCard } from './GoToTab';
@@ -94,7 +94,7 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
     setJumpCards(cards);
   };
 
-  const changeDisplay = (fieldId: string, display: Leaf | undefined) =>
+  const changeDisplay = (fieldId: string, display: Rule | undefined) =>
     onFieldsChange((fields) =>
       fields.map((field) => {
         if (field.id !== fieldId) return field;
@@ -105,9 +105,9 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
 
   const addDisplay = (field: IFlatCustomField) => {
     const source = displaySources(field, fields).at(0);
-    const op = source ? displayOperators(source).at(0) : undefined;
+    const op = source ? builderOperators(source).at(0) : undefined;
     if (!source || !op) return;
-    changeDisplay(field.id, leafFor(source, op));
+    changeDisplay(field.id, { all: [conditionFor(source, op)] });
     setExpandedDisplays([...expandedDisplays, field.id]);
   };
 

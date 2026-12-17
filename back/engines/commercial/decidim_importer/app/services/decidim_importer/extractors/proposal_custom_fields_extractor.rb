@@ -26,9 +26,12 @@ module DecidimImporter
       INPUT_TYPE = 'multiline_text'
 
       # @param private_fields [Boolean] when false, the private fields are left out (no question, no answer).
-      def initialize(*, private_fields: true, **)
+      # @param platform_locales [Array<String>] the tenant's locales, for the texts of the built-in fields
+      #   (the template is built outside any tenant). The primary locale when empty.
+      def initialize(*, private_fields: true, platform_locales: [], **)
         super(*, **)
         @private_fields = private_fields
+        @platform_locales = platform_locales
       end
 
       # @return [Array<Record>] the input forms created, one per project with custom fields.
@@ -126,7 +129,8 @@ module DecidimImporter
       # The form's fields: the built-in ideation fields, then one question per distinct field in the order
       # they first appear, then the end page. Returns the questions keyed by identity.
       def register_fields(form, process_uid, answers_by_idea)
-        default_fields = ParticipationMethod::Ideation.new(nil).default_fields(nil)
+        locales = @platform_locales.presence || [primary_locale]
+        default_fields = ParticipationMethod::Ideation.new(nil).default_fields(nil, locales:)
         form_end = default_fields.pop
         default_fields.each_with_index do |field, index|
           register_field(form, "#{process_uid}-input-form-field-#{index}", default_field_attributes(field, index))

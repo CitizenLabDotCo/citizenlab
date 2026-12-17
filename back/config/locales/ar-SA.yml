@@ -185,9 +185,36 @@ ar-SA:
       last_name: اسم العائلة
       line_print_description: يرجى رسم الطريق على الخريطة أدناه.
       linear_scale_print_description: الرجاء كتابة رقم بين %{min_label} و %{max_label} فقط
+      logic_condition_absent: أنت <strong>لم</strong> تجب على السؤال %{question}.
+      logic_condition_answered_option: لقد أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
+      logic_condition_answered_other_than_option: لقد أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>.
+      logic_condition_contains_all: 'لقد اخترت كل هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'لقد اخترت واحداً على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'لقد أجبت على السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>.'
+      logic_condition_number_eq: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> تماماً.
+      logic_condition_number_gt: كانت إجابتك على السؤال %{question} أكثر من <strong>%{value}</strong>.
+      logic_condition_number_gte: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> أو أكثر.
+      logic_condition_number_lt: كانت إجابتك على السؤال %{question} أقل من <strong>%{value}</strong>.
+      logic_condition_number_lte: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> أو أقل.
+      logic_condition_one_of: 'كانت إجابتك على السؤال %{question} واحدة من: <strong>%{options}</strong>.'
+      logic_condition_present: لقد أجبت على السؤال %{question}.
+      logic_condition_statement_absent: أنت <strong>لم</strong> تجب على "%{statement}" في السؤال %{question}.
+      logic_condition_statement_answered_option: لقد أجبت بـ <strong>%{option}</strong> لـ "%{statement}" في السؤال %{question}.
+      logic_condition_statement_answered_other_than_option: لقد أجبت بـ "%{statement}" في السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'لقد أجبت بـ "%{statement}" في السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'كانت إجابتك على "%{statement}" في السؤال %{question} واحدة من: <strong>%{options}</strong>.'
+      logic_condition_statement_present: لقد أجبت بـ "%{statement}" في السؤال %{question}.
+      logic_condition_ticked_none_of: 'لقد أجبت على السؤال %{question}، ولكنك لم تختر أياً من: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: لقد اخترت <strong>%{option}</strong> للسؤال %{question}.
+      logic_condition_ticked_other_than_option: لقد أجبت على السؤال %{question}، ولكنك <strong>لم تختر</strong> <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'بالنسبة للسؤال %{question}، لقد اخترت شيئاً آخر غير: <strong>%{options}</strong>.'
       logic_go_to_section: انتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_all_apply_end: 'إذا كانت <strong>جميع</strong> هذه الخيارات تنطبق عليك، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
+      logic_if_all_apply_go_to: 'إذا كانت <strong>جميع</strong> هذه الخيارات تنطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
       logic_if_answered_end: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_if_answered_go_to: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_any_apply_end: 'إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
+      logic_if_any_apply_go_to: 'إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
       logic_if_not_answered_end: إذا لم تجب على السؤال %{question}، فـ <strong>لا يلزمك</strong> الإجابة على أي أسئلة أخرى.
       logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_number_eq_end: إذا كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> تماماً، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
@@ -204,18 +231,27 @@ ar-SA:
       logic_if_number_present_go_to: إذا أجبت على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> تالياً.
       logic_if_statement_absent_end: إذا لم تكن إجابتك هي "%{statement}" في السؤال رقم %{question}، فأنت <strong>لست بحاجة</strong> للإجابة عن أي أسئلة أخرى.
       logic_if_statement_absent_go_to: إذا لم تكن إجابتك هي "%{statement}" في السؤال رقم %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_statement_answered_option_end: إذا كانت إجابتك <strong>%{value}</strong> عن "%{statement}" في السؤال %{question}، فـ <strong>لا يلزمك</strong> الإجابة عن أي أسئلة أخرى.
+      logic_if_statement_answered_option_go_to: إذا كانت إجابتك <strong>%{value}</strong> عن "%{statement}" في السؤال %{question}، فانتقل إلى <strong>%{section}</strong> تالياً.
       logic_if_statement_eq_end: إذا كانت إجابتك هي <strong>%{value}</strong> لـ "%{statement}" في السؤال رقم %{question}، فأنت <strong>لست بحاجة</strong> للإجابة عن أي أسئلة أخرى.
       logic_if_statement_eq_go_to: إذا كانت إجابتك هي <strong>%{value}</strong> لـ "%{statement}" في السؤال رقم %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_statement_none_of_end: 'إذا كانت إجابتك هي "%{statement}" في السؤال رقم %{question}، ولكن ليس مع أي من: <strong>%{values}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة عن أي أسئلة أخرى.'
       logic_if_statement_none_of_go_to: 'إذا كانت إجابتك هي "%{statement}" في السؤال رقم %{question}، ولكن ليس مع أي من: <strong>%{values}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.'
+      logic_if_statement_one_of_end: 'إذا كانت إجابتك عن "%{statement}" في السؤال %{question} واحدة من: <strong>%{values}</strong>، فـ <strong>لا يلزمك</strong> الإجابة عن أي أسئلة أخرى.'
+      logic_if_statement_one_of_go_to: 'إذا كانت إجابتك عن "%{statement}" في السؤال %{question} واحدة من: <strong>%{values}</strong>، فانتقل إلى <strong>%{section}</strong> تالياً.'
       logic_if_statement_present_end: إذا كانت إجابتك هي "%{statement}" في السؤال رقم %{question}، فأنت <strong>لست بحاجة</strong> للإجابة عن أي أسئلة أخرى.
       logic_if_statement_present_go_to: إذا كانت إجابتك هي "%{statement}" في السؤال رقم %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_this_applies_end: 'إذا كان هذا ينطبق عليك، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
+      logic_if_this_applies_go_to: 'إذا كان هذا ينطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
       logic_no_further_questions: بناءً على إجاباتك، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_number_first_that_applies: بالنسبة للسؤال %{question}، اتبع فقط أولى هذه التعليمات التي تتطابق مع إجابتك.
+      logic_rules_first_that_applies: اتبع فقط أولى هذه التعليمات التي تنطبق عليك.
       logic_section: القسم %{letter}
       logic_show_question_if_absent: يرجى الإجابة على هذا السؤال فقط إذا <strong>لم</strong> تجب على السؤال %{question}.
+      logic_show_question_if_all_apply: 'أجب عن هذا السؤال فقط إذا كانت <strong>جميع</strong> هذه الشروط تنطبق عليك:'
       logic_show_question_if_answered_option: يرجى الإجابة على هذا السؤال فقط إذا أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
       logic_show_question_if_answered_other_than_option: يرجى الإجابة على هذا السؤال فقط إذا أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'أجب على هذا السؤال فقط إذا كان <strong>واحد على الأقل</strong> من هذه الخيارات ينطبق عليك:'
       logic_show_question_if_contains_all: 'يرجى الإجابة على هذا السؤال فقط إذا قمت بتحديد كل هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'أجب عن هذا السؤال فقط إذا اخترت واحداً على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'يرجى الإجابة على هذا السؤال فقط إذا أجبت على السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>.'
@@ -235,9 +271,12 @@ ar-SA:
       logic_show_question_if_ticked_none_of: 'أجب عن هذا السؤال فقط إذا أجبت على السؤال %{question}، ولكن لم تختر أيًا من: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: يرجى الإجابة على هذا السؤال فقط إذا قمت بتحديد <strong>%{option}</strong> للسؤال %{question}.
       logic_show_question_if_ticked_other_than_option: أجب عن هذا السؤال فقط إذا أجبت على السؤال %{question}، ولكن <strong>لم</strong> تختر <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'لا تجب عن هذا السؤال إلا إذا اخترت في السؤال %{question} خياراً غير: <strong>%{options}</strong>.'
       logic_show_section_if_absent: املأ هذا القسم فقط إذا <strong>لم</strong> تجب على السؤال %{question}.
+      logic_show_section_if_all_apply: 'املأ هذا القسم فقط إذا كانت <strong>جميع</strong> هذه الخيارات تنطبق عليك:'
       logic_show_section_if_answered_option: املأ هذا القسم فقط إذا أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
       logic_show_section_if_answered_other_than_option: يرجى تعبئة هذا القسم فقط إذا أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'املأ هذا القسم فقط إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك:'
       logic_show_section_if_contains_all: 'يرجى تعبئة هذا القسم فقط إذا قمت بتحديد كل هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'يرجى تعبئة هذا القسم فقط إذا قمت بتحديد خيار واحد على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'يرجى تعبئة هذا القسم فقط إذا أجبت على السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>.'
@@ -257,6 +296,7 @@ ar-SA:
       logic_show_section_if_ticked_none_of: 'املأ هذا القسم فقط إذا أجبت على السؤال %{question}، ولكن لم تختر أيًا من: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: يرجى تعبئة هذا القسم فقط إذا قمت بتحديد <strong>%{option}</strong> للسؤال %{question}.
       logic_show_section_if_ticked_other_than_option: املأ هذا القسم فقط إذا أجبت على السؤال %{question}، ولكن <strong>لم</strong> تختر <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'لا تملأ هذا القسم إلا إذا اخترت في السؤال %{question} خياراً غير: <strong>%{options}</strong>.'
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.
       multipoint_print_description: يرجى رسم علامة X على الخريطة أدناه لكل موقع ترغب في إضافته.
       optional: خياري

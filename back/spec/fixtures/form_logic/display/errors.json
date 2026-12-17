@@ -35,10 +35,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             }
           }
@@ -77,8 +81,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -117,8 +125,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "absent"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "absent"
+                }
+              ]
             }
           }
         }
@@ -156,10 +168,14 @@
           "input_type": "page",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-b"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": [
+                    "q-b"
+                  ]
+                }
               ]
             }
           }
@@ -180,8 +196,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         },
@@ -233,8 +253,12 @@
           ],
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -254,8 +278,12 @@
           "input_type": "page",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         },
@@ -312,8 +340,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "present"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -337,8 +369,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "p1",
-              "op": "present"
+              "all": [
+                {
+                  "field": "p1",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -358,8 +394,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "gone",
-              "op": "present"
+              "all": [
+                {
+                  "field": "gone",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -397,10 +437,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "contains_any",
-              "value": [
-                "q-a"
+              "all": [
+                {
+                  "field": "q",
+                  "op": "contains_any",
+                  "value": [
+                    "q-a"
+                  ]
+                }
               ]
             }
           }
@@ -425,8 +469,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "c",
-              "op": "present"
+              "all": [
+                {
+                  "field": "c",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -435,7 +483,7 @@
       "expected": "source"
     },
     {
-      "description": "rejects a group with one wrong part",
+      "description": "rejects a rule with one wrong condition",
       "fields": [
         {
           "id": "p1",
@@ -511,9 +559,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "q",
-              "op": "one_of",
-              "value": []
+              "all": [
+                {
+                  "field": "q",
+                  "op": "one_of",
+                  "value": []
+                }
+              ]
             }
           }
         }
@@ -551,8 +603,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "contains_all"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "contains_all"
+                }
+              ]
             }
           }
         }
@@ -576,9 +632,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "n",
-              "op": "gte",
-              "value": 18.5
+              "all": [
+                {
+                  "field": "n",
+                  "op": "gte",
+                  "value": 18.5
+                }
+              ]
             }
           }
         }
@@ -602,9 +662,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "n",
-              "op": "lt",
-              "value": -3
+              "all": [
+                {
+                  "field": "n",
+                  "op": "lt",
+                  "value": -3
+                }
+              ]
             }
           }
         }
@@ -628,8 +692,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "n",
-              "op": "gt"
+              "all": [
+                {
+                  "field": "n",
+                  "op": "gt"
+                }
+              ]
             }
           }
         }
@@ -653,9 +721,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "n",
-              "op": "eq",
-              "value": "18"
+              "all": [
+                {
+                  "field": "n",
+                  "op": "eq",
+                  "value": "18"
+                }
+              ]
             }
           }
         }
@@ -679,10 +751,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "n",
-              "op": "lt",
-              "value": [
-                18
+              "all": [
+                {
+                  "field": "n",
+                  "op": "lt",
+                  "value": [
+                    18
+                  ]
+                }
               ]
             }
           }
@@ -718,12 +794,16 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "statement": "m-clean",
-              "op": "one_of",
-              "value": [
-                1,
-                2
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "m-clean",
+                  "op": "one_of",
+                  "value": [
+                    1,
+                    2
+                  ]
+                }
               ]
             }
           }
@@ -759,8 +839,12 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "op": "present"
+              "all": [
+                {
+                  "field": "m",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -795,9 +879,13 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "statement": "m-gone",
-              "op": "present"
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "m-gone",
+                  "op": "present"
+                }
+              ]
             }
           }
         }
@@ -832,10 +920,14 @@
           "input_type": "text",
           "logic": {
             "display": {
-              "field": "m",
-              "statement": "m-safety",
-              "op": "one_of",
-              "value": []
+              "all": [
+                {
+                  "field": "m",
+                  "statement": "m-safety",
+                  "op": "one_of",
+                  "value": []
+                }
+              ]
             }
           }
         }

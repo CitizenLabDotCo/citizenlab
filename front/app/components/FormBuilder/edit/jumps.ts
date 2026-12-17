@@ -2,26 +2,32 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import { supportsJumps } from 'components/FormBuilder/components/FormBuilderSettings/LogicSettings/supportsJumps';
 import {
-  NUMBER_OPERATORS,
+  builderOperators,
   isMatrix,
   isMultipleChoice,
   isNumber,
   isNumberQuestion,
-  isScale,
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
 
-import { isLeaf, usesOnly } from 'utils/formLogic/conditions';
-import { Answers, Jump, Leaf, Operator } from 'utils/formLogic/types';
+import { conditionsOf, matchOf } from 'utils/formLogic/conditions';
+import { LIST_OPERATORS } from 'utils/formLogic/operators';
+import {
+  Answers,
+  Condition,
+  Rule,
+  Jump,
+  Operator,
+} from 'utils/formLogic/types';
 import { matches } from 'utils/formLogic/walkSurvey';
 
 import { pageOf, shownTarget, storedTarget } from './logic';
 
 // A page's jumps as the logic modal shows them: an ordered list of rules,
-// each one condition on a question of the page and a target page. The first
-// rule that matches wins. The operators are those saving accepts for a jump
-// (IdeaCustomFields::UpdateAllService::BUILDER_OPERATORS).
+// each one condition, or all or any of several, on questions of the page, and
+// a target page. The first rule that matches wins. The operators are the
+// same as in display conditions (builderOperators).
 
 const isPage = (field: IFlatCustomField) => field.input_type === 'page';
 
@@ -63,65 +69,51 @@ export const jumpSources = (fields: IFlatCustomField[], pageId: string) =>
     supportsJumps(field, fields, { advancedLogic: true })
   );
 
-export const jumpOperators = (source: IFlatCustomField): Operator[] => {
-  const answered: Operator[] = source.required
-    ? ['present']
-    : ['present', 'absent'];
-  if (isMultipleChoice(source)) {
-    return ['contains_any', 'contains_other_than', ...answered];
-  }
-  // A required matrix needs every statement answered.
-  if (isScale(source) || isMatrix(source)) {
-    return ['eq', 'none_of', ...answered];
-  }
-  // Number rules can overlap; the first matching rule wins, and an "is
-  // answered" rule after them covers any other answer.
-  if (isNumberQuestion(source)) return [...NUMBER_OPERATORS, ...answered];
-  return ['one_of', 'none_of', ...answered];
-};
-
-// Operators that take a list of answers rather than one.
-export const takesSeveralValues = (op: Operator) =>
-  op === 'none_of' || op === 'contains_other_than';
+// The operators of display conditions, without "is not answered" on a
+// required question (on a matrix, every statement is required): saving drops
+// such a jump, like FormLogic::Pruner. A display condition keeps it.
+export const jumpOperators = (source: IFlatCustomField): Operator[] =>
+  builderOperators(source).filter(
+    (op) => !(op === 'absent' && source.required)
+  );
 
 // The condition for a question and operator, with the first answer when the
 // operator needs answers, so it is complete right away. A comparison on a
 // number question starts without a number: there is no sensible default. A
 // condition on a matrix is on the given statement, or its first.
-export const leafFor = (
+export const conditionFor = (
   source: IFlatCustomField,
   op: Operator,
   statement?: string
-): Leaf => {
-  const leaf: Leaf = { field: source.id, op };
+): Condition => {
+  const condition: Condition = { field: source.id, op };
   if (isMatrix(source)) {
-    leaf.statement = statement ?? source.matrix_statements?.at(0)?.id;
+    condition.statement = statement ?? source.matrix_statements?.at(0)?.id;
   }
-  if (!takesValues(op) || isNumberQuestion(source)) return leaf;
+  if (!takesValues(op) || isNumberQuestion(source)) return condition;
 
   const first = sourceValues(source).at(0)?.value;
-  if (first === undefined) return { ...leaf, value: [] };
-  return { ...leaf, value: op === 'eq' ? first : [first] };
+  return { ...condition, value: first === undefined ? [] : [first] };
 };
 
 // The answers of a condition, as a list.
-export const leafValues = (leaf: Leaf): (string | number)[] => {
-  const values: unknown[] = Array.isArray(leaf.value)
-    ? leaf.value
-    : [leaf.value];
+export const conditionValues = (condition: Condition): (string | number)[] => {
+  const values: unknown[] = Array.isArray(condition.value)
+    ? condition.value
+    : [condition.value];
   return values.filter(
     (value): value is string | number =>
       typeof value === 'string' || typeof value === 'number'
   );
 };
 
-// Operators that compare the answer with a single value rather than a list.
-const SINGLE_VALUE_OPERATORS: Operator[] = ['eq', 'gt', 'gte', 'lt', 'lte'];
-
-export const withValues = (leaf: Leaf, values: (string | number)[]): Leaf =>
-  SINGLE_VALUE_OPERATORS.includes(leaf.op)
-    ? { ...leaf, value: values.at(0) }
-    : { ...leaf, value: values };
+export const withValues = (
+  condition: Condition,
+  values: (string | number)[]
+): Condition =>
+  LIST_OPERATORS.includes(condition.op)
+    ? { ...condition, value: values }
+    : { ...condition, value: values.at(0) };
 
 // The pages a jump from the page can go to: the pages after it, the end page
 // last.
@@ -152,7 +144,7 @@ export const newJump = (
   const target = defaultTarget(fields, pageId);
   if (!source || !target) return undefined;
   return {
-    when: leafFor(source, jumpOperators(source)[0]),
+    when: { all: [conditionFor(source, jumpOperators(source)[0])] },
     goto: storedTarget(fields, target),
   };
 };
@@ -161,49 +153,80 @@ export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
   shownTarget(fields, jump.goto);
 
 export const usesQuestion = (jump: Jump, questionId: string) =>
-  usesOnly(jump.when, questionId);
+  conditionsOf(jump.when).some(({ field }) => field === questionId);
 
-// Numbers that tell whether two number conditions can both match: if any
-// number matches both, so does one of these. The answers matching a
-// comparison run from or to its value, so two of them share either a value,
-// the middle between their values, or a number beyond both.
-const numbersToTry = (conditions: Leaf[]): number[] => {
-  const values = conditions.map(({ value }) => value).filter(isNumber);
+// Numbers that tell whether number conditions can all match: if any number
+// matches them all, so does one of these. The answers matching a comparison
+// run from or to its value, so the numbers matching them all include a
+// value, the middle between two neighbouring values, or a number beyond all.
+const numbersToTry = (conditions: Condition[]): number[] => {
+  const values = [
+    ...new Set(conditions.map(({ value }) => value).filter(isNumber)),
+  ].sort((a, b) => a - b);
   if (values.length === 0) return [0];
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  return [...values, (min + max) / 2, min - 1, max + 1];
+  const middles = values.slice(1).map((value, i) => (values[i] + value) / 2);
+  return [...values, ...middles, values[0] - 1, values[values.length - 1] + 1];
 };
 
-// What a respondent can answer to a question, enough to find two conditions
-// that both match: no answer, each answer, and for multiple choice each pair.
+// Above this many answers to combine, a multiple choice question is assumed
+// to match: trying every combination would take too long.
+const MAX_COMBINED_ANSWERS = 10;
+
+const combinations = <T>(items: T[]): T[][] =>
+  items.reduce<T[][]>(
+    (result, item) => [...result, ...result.map((some) => [...some, item])],
+    [[]]
+  );
+
+// What a respondent can answer to a question, enough to find out whether some
+// answer matches all the conditions: no answer and each answer, and for
+// multiple choice each combination of the answers the conditions name, with
+// or without one they don't name. Undefined when there are too many.
 const possibleAnswers = (
   source: IFlatCustomField,
-  conditions: Leaf[]
-): unknown[] => {
+  conditions: Condition[]
+): unknown[] | undefined => {
   if (isNumberQuestion(source)) return [undefined, ...numbersToTry(conditions)];
   const values = sourceValues(source).map(({ value }) => value);
   if (!isMultipleChoice(source)) return [undefined, ...values];
-  const pairs = values.flatMap((a, i) =>
-    values.slice(i + 1).map((b) => [a, b])
+  const named = values.filter((value) =>
+    conditions.some((condition) => conditionValues(condition).includes(value))
   );
-  return [[], ...values.map((value) => [value]), ...pairs];
+  const other = values.find((value) => !named.includes(value));
+  const pool = other === undefined ? named : [...named, other];
+  return pool.length > MAX_COMBINED_ANSWERS ? undefined : combinations(pool);
 };
 
-// Whether one respondent can match both conditions. Conditions on different
-// questions, or different statements of a matrix, always can.
-const overlap = (fields: IFlatCustomField[], a: Leaf, b: Leaf) => {
-  if (a.field !== b.field || a.statement !== b.statement) return true;
-  const source = fields.find((field) => field.id === a.field);
-  if (!source) return false;
-  const { statement } = a;
-  return possibleAnswers(source, [a, b]).some((answer) => {
-    const answers: Answers = {
-      [a.field]: statement === undefined ? answer : { [statement]: answer },
-    };
-    return matches(a, answers) && matches(b, answers);
+// Whether one respondent can match all the conditions. Conditions on
+// different questions, or different statements of a matrix, don't affect
+// each other.
+const canAllMatch = (fields: IFlatCustomField[], conditions: Condition[]) => {
+  const byQuestion = new Map<string, Condition[]>();
+  conditions.forEach((condition) => {
+    const key = `${condition.field}:${condition.statement ?? ''}`;
+    byQuestion.set(key, [...(byQuestion.get(key) ?? []), condition]);
+  });
+  return [...byQuestion.values()].every((sameQuestion) => {
+    const { field, statement } = sameQuestion[0];
+    const source = fields.find(({ id }) => id === field);
+    if (!source) return false;
+    const answers = possibleAnswers(source, sameQuestion);
+    if (!answers) return true;
+    return answers.some((answer) => {
+      const answered: Answers = {
+        [field]: statement === undefined ? answer : { [statement]: answer },
+      };
+      return matches({ all: sameQuestion }, answered);
+    });
   });
 };
+
+// The ways a rule can match, each a list of conditions that must all match:
+// one for "all", one per condition for "any".
+const alternatives = (rule: Rule): Condition[][] =>
+  matchOf(rule) === 'all'
+    ? [conditionsOf(rule)]
+    : conditionsOf(rule).map((condition) => [condition]);
 
 // For each rule, the earlier rules that also match some respondents it
 // matches and send them elsewhere: those run first for them.
@@ -212,23 +235,23 @@ export const jumpConflicts = (
   jumps: Jump[]
 ): number[][] =>
   jumps.map((jump, index) => {
-    const { when } = jump;
-    if (!isLeaf(when)) return [];
+    const ways = alternatives(jump.when);
     return jumps
       .slice(0, index)
       .flatMap((earlier, earlierIndex) =>
-        isLeaf(earlier.when) &&
         earlier.goto !== jump.goto &&
-        overlap(fields, earlier.when, when)
+        alternatives(earlier.when).some((earlierWay) =>
+          ways.some((way) => canAllMatch(fields, [...earlierWay, ...way]))
+        )
           ? [earlierIndex]
           : []
       );
   });
 
-export type JumpError = 'target' | 'answers';
+type JumpError = 'target' | 'answers';
 
 // What is wrong with a jump the modal can show: a target that isn't after the
-// page, or an operator that needs answers without any.
+// page, or a condition whose operator needs answers without any.
 export const jumpError = (
   fields: IFlatCustomField[],
   pageId: string,
@@ -241,12 +264,12 @@ export const jumpError = (
   if (!after) {
     return 'target';
   }
-  const { when } = jump;
-  if (isLeaf(when) && takesValues(when.op) && leafValues(when).length === 0) {
-    return 'answers';
-  }
-  return undefined;
+  return conditionsOf(jump.when).some(lacksAnswers) ? 'answers' : undefined;
 };
+
+// Whether the condition's operator needs answers and it has none.
+export const lacksAnswers = (condition: Condition) =>
+  takesValues(condition.op) && conditionValues(condition).length === 0;
 
 // Whether the page or question has logic to show: for a page its rules, a
 // page to go to or its condition; for a question the rules that use it or its

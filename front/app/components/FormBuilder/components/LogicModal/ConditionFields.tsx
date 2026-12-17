@@ -1,6 +1,7 @@
 import React from 'react';
 
 import MultiSelect from 'design-system/__pending/MultiSelect';
+import IconButton from 'design-system/IconButton';
 import { ListBoxOption } from 'design-system/ListBox';
 import NumberField from 'design-system/NumberField';
 import Select from 'design-system/Select';
@@ -16,26 +17,29 @@ import {
   sourceValues,
   takesValues,
 } from 'components/FormBuilder/displayConditions';
-import { leafValues, withValues } from 'components/FormBuilder/edit/jumps';
+import {
+  conditionFor,
+  conditionValues,
+  withValues,
+} from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
-import { Leaf, Operator } from 'utils/formLogic/types';
+import { Condition, Operator } from 'utils/formLogic/types';
 
 import styles from './LogicModal.module.css';
 import messages from './messages';
 import useLogicLabels from './useLogicLabels';
 
 type Props = {
-  leaf: Leaf;
+  // If, And or Or.
+  label: string;
+  condition: Condition;
   // The questions the condition can use.
   sources: IFlatCustomField[];
   operators: (source: IFlatCustomField) => Operator[];
-  operatorLabel: (op: Operator, source: IFlatCustomField) => string;
-  takesSeveralValues: (op: Operator) => boolean;
-  // The condition for a newly picked question or operator, on the given
-  // statement of a matrix.
-  leafFor: (source: IFlatCustomField, op: Operator, statement?: string) => Leaf;
-  onChange: (leaf: Leaf) => void;
+  onChange: (condition: Condition) => void;
+  // Only when the rule has other conditions.
+  onRemove?: () => void;
   questionError?: string;
   answersError?: string;
 };
@@ -43,20 +47,19 @@ type Props = {
 // "If [question] ([statement]) [operator] [answers]": the fields of one
 // condition. A condition on a matrix is on one of its statements.
 const ConditionFields = ({
-  leaf,
+  label,
+  condition,
   sources,
   operators,
-  operatorLabel,
-  takesSeveralValues,
-  leafFor,
   onChange,
+  onRemove,
   questionError,
   answersError,
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { answerLabel } = useLogicLabels(sources);
-  const source = sources.find(({ id }) => id === leaf.field);
+  const { answerLabel, operatorLabel } = useLogicLabels(sources);
+  const source = sources.find(({ id }) => id === condition.field);
   const values = source
     ? sourceValues(source).map((value) => ({
         id: value.value,
@@ -68,25 +71,25 @@ const ConditionFields = ({
 
   const onSourceChange = (id: string) => {
     const next = sources.find((field) => field.id === id);
-    if (next) onChange(leafFor(next, operators(next)[0]));
+    if (next) onChange(conditionFor(next, operators(next)[0]));
   };
 
   const onOperatorChange = (op: Operator) => {
     if (!source) return;
     // Answers picked for one operator still apply to the next.
-    const kept = leafValues(leaf);
-    const next = leafFor(source, op, leaf.statement);
+    const kept = conditionValues(condition);
+    const next = conditionFor(source, op, condition.statement);
     onChange(
-      takesValues(op) && kept.length > 0
-        ? withValues(next, takesSeveralValues(op) ? kept : kept.slice(0, 1))
-        : next
+      takesValues(op) && kept.length > 0 ? withValues(next, kept) : next
     );
   };
 
   // Without a number, the condition has no value (saving refuses it).
   const onNumberChange = (number: number) => {
-    const { value: _, ...withoutValue } = leaf;
-    onChange(Number.isNaN(number) ? withoutValue : withValues(leaf, [number]));
+    const { value: _, ...withoutValue } = condition;
+    onChange(
+      Number.isNaN(number) ? withoutValue : withValues(condition, [number])
+    );
   };
 
   const valueOptions = values.map(({ id, label }) => (
@@ -96,13 +99,17 @@ const ConditionFields = ({
   ));
 
   return (
-    <div className={styles.fieldRow}>
-      <span className={styles.rowLabel}>{formatMessage(messages.if)}</span>
+    <div
+      className={
+        onRemove ? `${styles.fieldRow} ${styles.removableRow}` : styles.fieldRow
+      }
+    >
+      <span className={styles.rowLabel}>{label}</span>
       <div className={styles.conditionFields}>
         <Select
           aria-label={formatMessage(messages.question)}
           size={32}
-          value={source ? leaf.field : null}
+          value={source ? condition.field : null}
           onChange={(key) => typeof key === 'string' && onSourceChange(key)}
           isInvalid={!!questionError}
           errorMessage={questionError}
@@ -119,12 +126,13 @@ const ConditionFields = ({
             aria-label={formatMessage(messages.statement)}
             size={32}
             value={
-              statements.some(({ id }) => id === leaf.statement)
-                ? leaf.statement
+              statements.some(({ id }) => id === condition.statement)
+                ? condition.statement
                 : null
             }
             onChange={(key) =>
-              typeof key === 'string' && onChange({ ...leaf, statement: key })
+              typeof key === 'string' &&
+              onChange({ ...condition, statement: key })
             }
             isInvalid={!!questionError}
             data-cy="e2e-logic-condition-statement"
@@ -142,7 +150,7 @@ const ConditionFields = ({
               <Select
                 aria-label={formatMessage(messages.operator)}
                 size={32}
-                value={leaf.op}
+                value={condition.op}
                 onChange={(key) => {
                   const op = operators(source).find((o) => o === key);
                   if (op) onOperatorChange(op);
@@ -156,14 +164,14 @@ const ConditionFields = ({
                 ))}
               </Select>
             </div>
-            {takesValues(leaf.op) && (
+            {takesValues(condition.op) && (
               <div className={styles.grow}>
-                {comparesNumber(leaf.op, source) ? (
+                {comparesNumber(condition.op, source) ? (
                   <NumberField
                     aria-label={formatMessage(messages.number)}
                     size={32}
                     hideStepButtons
-                    value={isNumber(leaf.value) ? leaf.value : NaN}
+                    value={isNumber(condition.value) ? condition.value : NaN}
                     onChange={onNumberChange}
                     isInvalid={!!answersError}
                     errorMessage={
@@ -172,15 +180,15 @@ const ConditionFields = ({
                         : undefined
                     }
                   />
-                ) : takesSeveralValues(leaf.op) ? (
+                ) : (
                   <MultiSelect
                     aria-label={formatMessage(messages.answers)}
                     size={32}
-                    value={leafValues(leaf)}
+                    value={conditionValues(condition)}
                     onChange={(keys) =>
                       onChange(
                         withValues(
-                          leaf,
+                          condition,
                           values
                             .map(({ id }) => id)
                             .filter((id) => keys.includes(id))
@@ -193,27 +201,20 @@ const ConditionFields = ({
                   >
                     {valueOptions}
                   </MultiSelect>
-                ) : (
-                  <Select
-                    aria-label={formatMessage(messages.answer)}
-                    size={32}
-                    value={leafValues(leaf).at(0) ?? null}
-                    onChange={(key) => {
-                      const value = values.find(({ id }) => id === key);
-                      if (value) onChange(withValues(leaf, [value.id]));
-                    }}
-                    isInvalid={!!answersError}
-                    errorMessage={answersError}
-                    data-cy="e2e-logic-condition-answer"
-                  >
-                    {valueOptions}
-                  </Select>
                 )}
               </div>
             )}
           </div>
         )}
       </div>
+      {onRemove && (
+        <IconButton
+          icon="x-16"
+          aria-label={formatMessage(messages.removeCondition)}
+          onPress={onRemove}
+          data-cy="e2e-logic-remove-condition"
+        />
+      )}
     </div>
   );
 };

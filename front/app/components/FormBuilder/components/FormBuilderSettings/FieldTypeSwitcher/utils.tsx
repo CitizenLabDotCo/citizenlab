@@ -7,8 +7,9 @@ export const getFieldSwitchOptions = (
   formatMessage
 ) => {
   switch (inputType) {
+    // A multiselect keeps its type: changing it can leave logic that the new
+    // type doesn't support.
     case 'select':
-    case 'multiselect':
       return [
         { value: 'select', label: formatMessage(messages.singleChoice) },
         { value: 'multiselect', label: formatMessage(messages.multipleChoice) },

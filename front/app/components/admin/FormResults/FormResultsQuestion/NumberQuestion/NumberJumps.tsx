@@ -8,7 +8,8 @@ import LogicIcon from 'components/admin/FormResults/LogicIcon';
 import surveyBarsMessages from 'components/admin/Graphs/SurveyBars/messages';
 
 import { useIntl } from 'utils/cl-intl';
-import { Condition, Operator } from 'utils/formLogic/types';
+import { singleCondition } from 'utils/formLogic/conditions';
+import { Rule, Operator } from 'utils/formLogic/types';
 
 import messages from './messages';
 
@@ -33,8 +34,10 @@ const isComparison = (op: Operator): op is keyof typeof COMPARISON_MESSAGES =>
 const NumberJumps = ({ result, logicConfig, ...props }: Props & BoxProps) => {
   const { formatMessage, formatNumber } = useIntl();
 
-  const label = (condition: Condition) => {
-    if (!('op' in condition)) return undefined;
+  // Only jumps with a single condition, on this question, get a label.
+  const label = (rule: Rule) => {
+    const condition = singleCondition(rule);
+    if (!condition) return undefined;
     const { op, value } = condition;
     if (op === 'present') return formatMessage(messages.anyAnswer);
     if (op === 'absent') return formatMessage(surveyBarsMessages.noAnswer);

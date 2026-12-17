@@ -181,9 +181,36 @@ ca-ES:
       last_name: Cognom
       line_print_description: Si us plau, dibuixa una ruta al mapa següent.
       linear_scale_print_description: Escriu només un número entre %{min_label} i %{max_label}
+      logic_condition_absent: <strong>No</strong> has respost a la pregunta %{question}.
+      logic_condition_answered_option: Has respost <strong>%{option}</strong> a la pregunta %{question}.
+      logic_condition_answered_other_than_option: Has respost a la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Has marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: "Has marcat almenys una d'aquestes opcions per a la pregunta %{question}: <strong>%{options}</strong>."
+      logic_condition_none_of: 'Has respost a la pregunta %{question}, però amb cap de: <strong>%{options}</strong>.'
+      logic_condition_number_eq: La teva resposta a la pregunta %{question} ha estat exactament <strong>%{value}</strong>.
+      logic_condition_number_gt: La teva resposta a la pregunta %{question} era més de <strong>%{value}</strong>.
+      logic_condition_number_gte: La teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o més.
+      logic_condition_number_lt: La teva resposta a la pregunta %{question} ha estat inferior a <strong>%{value}</strong>.
+      logic_condition_number_lte: La teva resposta a la pregunta %{question} ha estat <strong>%{value}</strong> o menys.
+      logic_condition_one_of: 'La teva resposta a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_condition_present: Has respost a la pregunta %{question}.
+      logic_condition_statement_absent: <strong>No</strong> has respost «%{statement}» a la pregunta %{question}.
+      logic_condition_statement_answered_option: Has respost <strong>%{option}</strong> a «%{statement}» a la pregunta %{question}.
+      logic_condition_statement_answered_other_than_option: Has respost «%{statement}» a la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'Has respost «%{statement}» a la pregunta %{question}, però amb cap de: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'La teva resposta a «%{statement}» a la pregunta %{question} ha estat una de les següents: <strong>%{options}</strong>.'
+      logic_condition_statement_present: Has respost «%{statement}» a la pregunta %{question}.
+      logic_condition_ticked_none_of: 'Has respost a la pregunta %{question}, però no has marcat cap de les següents: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: Has marcat <strong>%{option}</strong> a la pregunta %{question}.
+      logic_condition_ticked_other_than_option: Has respost a la pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'A la pregunta %{question}, has marcat una opció diferent de: <strong>%{options}</strong>.'
       logic_go_to_section: Aneu a <strong>%{section}</strong> a continuació.
+      logic_if_all_apply_end: "Si se t'apliquen <strong>totes</strong> aquestes opcions, <strong>no cal</strong> que responguis més preguntes:"
+      logic_if_all_apply_go_to: "Si se t'apliquen <strong>totes</strong> aquestes opcions, ves a continuació a <strong>%{section}</strong>:"
       logic_if_answered_end: Si heu respost <strong>%{option}</strong> a la pregunta %{question}, <strong>no cal</strong> que respongueu cap més pregunta.
       logic_if_answered_go_to: Si heu respost <strong>%{option}</strong> a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
+      logic_if_any_apply_end: "Si se t'aplica <strong>almenys una</strong> d'aquestes condicions, <strong>no</strong> cal que responguis més preguntes:"
+      logic_if_any_apply_go_to: "Si se t'aplica <strong>almenys una</strong> d'aquestes condicions, ves a <strong>%{section}</strong> a continuació:"
       logic_if_not_answered_end: Si no heu respost a la pregunta %{question}, <strong>no cal</strong> que respongueu a cap més pregunta.
       logic_if_not_answered_go_to: Si no heu respost a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
       logic_if_number_eq_end: Si la teva resposta a la pregunta %{question} ha estat exactament <strong>%{value}</strong>, <strong>no cal</strong> que responguis més preguntes.
@@ -200,18 +227,27 @@ ca-ES:
       logic_if_number_present_go_to: Si has respost a la Pregunta %{question}, ves a <strong>%{section}</strong> a continuació.
       logic_if_statement_absent_end: Si no has respost «%{statement}» a la Pregunta %{question}, <strong>no cal</strong> que responguis més preguntes.
       logic_if_statement_absent_go_to: Si no has respost «%{statement}» a la Pregunta %{question}, ves a <strong>%{section}</strong> a continuació.
+      logic_if_statement_answered_option_end: Si heu respost <strong>%{value}</strong> a «%{statement}» a la pregunta %{question}, <strong>no cal</strong> que respongueu més preguntes.
+      logic_if_statement_answered_option_go_to: Si heu respost <strong>%{value}</strong> a «%{statement}» a la pregunta %{question}, aneu a <strong>%{section}</strong> a continuació.
       logic_if_statement_eq_end: Si has respost <strong>%{value}</strong> a «%{statement}» a la Pregunta %{question}, <strong>no cal</strong> que responguis més preguntes.
       logic_if_statement_eq_go_to: Si has respost <strong>%{value}</strong> a «%{statement}» a la Pregunta %{question}, ves a <strong>%{section}</strong> a continuació.
       logic_if_statement_none_of_end: 'Si has respost «%{statement}» a la Pregunta %{question}, però amb cap de: <strong>%{values}</strong>, <strong>no cal</strong> que responguis més preguntes.'
       logic_if_statement_none_of_go_to: 'Si has respost «%{statement}» a la Pregunta %{question}, però amb cap de: <strong>%{values}</strong>, ves a <strong>%{section}</strong> a continuació.'
+      logic_if_statement_one_of_end: 'Si la vostra resposta a «%{statement}» a la pregunta %{question} ha estat una de les següents: <strong>%{values}</strong>, <strong>no cal</strong> que respongueu més preguntes.'
+      logic_if_statement_one_of_go_to: 'Si la vostra resposta a «%{statement}» a la pregunta %{question} ha estat una de les següents: <strong>%{values}</strong>, aneu a <strong>%{section}</strong> a continuació.'
       logic_if_statement_present_end: Si has respost «%{statement}» a la Pregunta %{question}, <strong>no cal</strong> que responguis més preguntes.
       logic_if_statement_present_go_to: Si has respost «%{statement}» a la Pregunta %{question}, ves a <strong>%{section}</strong> a continuació.
+      logic_if_this_applies_end: "Si això se t'aplica, <strong>no</strong> cal que responguis més preguntes:"
+      logic_if_this_applies_go_to: "Si això se t'aplica, ves a continuació a <strong>%{section}</strong>:"
       logic_no_further_questions: Segons les vostres respostes, <strong>no cal</strong> que respongueu cap més pregunta.
       logic_number_first_that_applies: Per a la Pregunta %{question}, segueix només la primera d'aquestes instruccions que coincideixi amb la teva resposta.
+      logic_rules_first_that_applies: "Segueix només la primera d'aquestes instruccions que se t'apliqui."
       logic_section: Secció %{letter}
       logic_show_question_if_absent: Responeu aquesta pregunta només si <strong>no</strong> heu respost la pregunta %{question}.
+      logic_show_question_if_all_apply: "Respon aquesta pregunta només si se t'apliquen <strong>totes</strong> aquestes condicions:"
       logic_show_question_if_answered_option: Responeu aquesta pregunta només si heu respost <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_question_if_answered_other_than_option: Responeu aquesta pregunta només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: "Respon aquesta pregunta només si se t'aplica <strong>almenys una</strong> d'aquestes opcions:"
       logic_show_question_if_contains_all: 'Responeu aquesta pregunta només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: "Respon aquesta pregunta només si has marcat almenys una d'aquestes opcions per a la pregunta %{question}: <strong>%{options}</strong>."
       logic_show_question_if_none_of: 'Responeu aquesta pregunta només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
@@ -231,9 +267,12 @@ ca-ES:
       logic_show_question_if_ticked_none_of: 'Respon aquesta pregunta només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Responeu aquesta pregunta només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_question_if_ticked_other_than_option: Respon aquesta pregunta només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Responeu aquesta pregunta només si, a la pregunta %{question}, heu marcat una opció diferent de: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Emplena aquesta secció només si <strong>no</strong> has respost a la pregunta %{question}.
+      logic_show_section_if_all_apply: "Omple aquesta secció només si se t'apliquen <strong>totes</strong> aquestes opcions:"
       logic_show_section_if_answered_option: Emplena aquesta secció només si has respost <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_section_if_answered_other_than_option: Ompliu aquesta secció només si heu respost la pregunta %{question}, però <strong>no</strong> amb <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: "Omple aquesta secció només si se t'aplica <strong>almenys una</strong> d'aquestes condicions:"
       logic_show_section_if_contains_all: 'Ompliu aquesta secció només si heu marcat totes aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: "Ompliu aquesta secció només si heu marcat almenys una d'aquestes opcions a la pregunta %{question}: <strong>%{options}</strong>."
       logic_show_section_if_none_of: 'Ompliu aquesta secció només si heu respost la pregunta %{question}, però amb cap de les següents: <strong>%{options}</strong>.'
@@ -253,6 +292,7 @@ ca-ES:
       logic_show_section_if_ticked_none_of: 'Omple aquesta secció només si has respost la Pregunta %{question}, però no has marcat cap de: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Ompliu aquesta secció només si heu marcat <strong>%{option}</strong> a la pregunta %{question}.
       logic_show_section_if_ticked_other_than_option: Omple aquesta secció només si has respost la Pregunta %{question}, però <strong>no</strong> has marcat <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Empleneu aquesta secció només si, a la pregunta %{question}, heu marcat una opció diferent de: <strong>%{options}</strong>.'
       matrix_print_description: Per a cada fila, marqueu un cercle amb una creu per indicar la vostra preferència.
       multipoint_print_description: Dibuixa una X al mapa següent per a cada ubicació que vulguis afegir.
       optional: opcional

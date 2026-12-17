@@ -169,7 +169,7 @@ RSpec.describe CustomField do
 
   describe '#logic?' do
     it 'returns true when there is logic' do
-      field.logic = { 'jumps' => [{ 'when' => { 'field' => 'some_field_id', 'op' => 'present' }, 'goto' => 'end' }] }
+      field.logic = { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => 'some_field_id', 'op' => 'present' }] }, 'goto' => 'end' }] }
       expect(field.logic?).to be true
 
       field.logic = { 'next' => 'some_page_id' }

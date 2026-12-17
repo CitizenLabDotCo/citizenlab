@@ -22,10 +22,13 @@ RSpec.describe FormLogic::Store do
         target: jump.target_end ? :end : jump.target_page_id, conditions: row_conditions(jump)
       }
     end
+    next_pages = FormLogicNextPage.where(form_id: form.id).order(:page_id).map do |next_page|
+      { owner: next_page.page_id, action: 'next', target: next_page.target_end ? :end : next_page.target_page_id }
+    end
     field_rules = FormLogicFieldRule.where(form_id: form.id).includes(conditions: :condition_options).order(:field_id, :action).map do |rule|
       { owner: rule.field_id, action: rule.action, match: rule.match, conditions: row_conditions(rule) }
     end
-    jumps + field_rules
+    jumps + next_pages + field_rules
   end
 
   def row_conditions(rule)
@@ -37,7 +40,7 @@ RSpec.describe FormLogic::Store do
   describe '.write!' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it "stores a page's jumps in order, with the page default last" do
+    it "stores a page's jumps in order, and its next page on its own" do
       described_class.write!(form, fields, page1.id => {
         'jumps' => [
           jump(often, :one_of, [never.id], goto: page4),
@@ -51,14 +54,26 @@ RSpec.describe FormLogic::Store do
         { owner: page1.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[often.id, 'one_of', [never.id]]] },
         { owner: page1.id, action: 'jump', position: 1, match: 'all', target: page3.id, conditions: [[often.id, 'none_of', [monthly.id, never.id].sort]] },
         { owner: page1.id, action: 'jump', position: 2, match: 'all', target: page2.id, conditions: [[often.id, 'absent', []]] },
-        { owner: page1.id, action: 'jump', position: 3, match: 'all', target: page3.id, conditions: [] }
+        { owner: page1.id, action: 'next', target: page3.id }
       ])
     end
 
-    it 'stores scale values as literals' do
-      described_class.write!(form, fields, page2.id => { 'jumps' => [jump(satisfied, :eq, 1, goto: page4)] })
+    it 'stores a next page without a target as the page after it, and one to the end page as the end' do
+      described_class.write!(form, fields, page1.id => { 'next' => nil }, page2.id => { 'next' => end_page.id })
 
-      expect(rows).to eq([{ owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'eq', 1, []]] }])
+      expect(rows).to contain_exactly({ owner: page1.id, action: 'next', target: page2.id }, { owner: page2.id, action: 'next', target: :end })
+    end
+
+    it 'allows one next page per page' do
+      described_class.write!(form, fields, page1.id => { 'next' => page3.id })
+
+      expect { FormLogicNextPage.create!(form: form, page: page1, target_end: true) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it 'stores scale values as literals' do
+      described_class.write!(form, fields, page2.id => { 'jumps' => [jump(satisfied, :one_of, [1], goto: page4)] })
+
+      expect(rows).to eq([{ owner: page2.id, action: 'jump', position: 0, match: 'all', target: page4.id, conditions: [[satisfied.id, 'one_of', [1], []]] }])
     end
 
     it 'stores the end page, and a target the walk cannot go to, as the end, and a missing target as the next page' do
@@ -67,7 +82,7 @@ RSpec.describe FormLogic::Store do
           jump(often, :one_of, [never.id], goto: SecureRandom.uuid),
           jump(often, :one_of, [monthly.id], goto: page1),
           jump(often, :one_of, [daily.id], goto: end_page),
-          { 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => nil }
+          { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => nil }
         ]
       })
 
@@ -105,7 +120,7 @@ RSpec.describe FormLogic::Store do
       described_class.write!(form, fields, page1.id => { 'next' => end_page.id })
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
 
-      FormLogicJump.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
+      FormLogicNextPage.where(form_id: form.id).update_all(target_end: false, target_page_id: end_page.id)
       expect(described_class.read(form)).to eq(page1.id => { 'next' => 'end' })
     end
   end
@@ -113,13 +128,16 @@ RSpec.describe FormLogic::Store do
   describe '.any?' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it 'is false without logic, and true with only a jump or only a field rule' do
+    it 'is false without logic, and true with only a jump, only a next page or only a field rule' do
       expect(described_class.any?(form)).to be false
+
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :present, goto: page3)] })
+      expect(described_class.any?(form)).to be true
 
       described_class.write!(form, fields, page1.id => { 'next' => page3.id })
       expect(described_class.any?(form)).to be true
 
-      described_class.write!(form, fields, satisfied.id => { 'display' => { 'field' => often.id, 'op' => 'present' } })
+      described_class.write!(form, fields, satisfied.id => { 'display' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] } })
       expect(described_class.any?(form)).to be true
     end
   end
@@ -127,24 +145,20 @@ RSpec.describe FormLogic::Store do
   describe '.write! and .read' do
     let(:fields) { form.custom_fields.order(:ordering).to_a }
 
-    it 'round-trips display and required_if rules as one rule per action' do
+    it 'round-trips a display rule' do
       logic = {
         satisfied.id => {
-          'display' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'present' }] },
-          'required_if' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [daily.id] }, { 'field' => often.id, 'op' => 'absent' }] }
+          'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, { 'field' => often.id, 'op' => 'absent' }] }
         }
       }
 
       described_class.write!(form, fields, logic)
 
-      expect(rows.map { |row| row.slice(:action, :match) }).to contain_exactly(
-        { action: 'display', match: 'all' },
-        { action: 'required_if', match: 'any' }
-      )
+      expect(rows.map { |row| row.slice(:action, :match) }).to eq([{ action: 'display', match: 'any' }])
       expect(described_class.read(form)).to eq(logic)
     end
 
-    it 'refuses a group in a group, which one rule per action cannot hold' do
+    it 'refuses a rule in a rule, which one rule per action cannot hold' do
       logic = {
         satisfied.id => {
           'display' => { 'any' => [
@@ -159,7 +173,7 @@ RSpec.describe FormLogic::Store do
 
     it 'round-trips a page display rule next to the page jumps, owned by the page as a field' do
       logic = {
-        page2.id => { 'jumps' => [{ 'when' => { 'field' => satisfied.id, 'op' => 'eq', 'value' => 5 }, 'goto' => page4.id }] },
+        page2.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'one_of', 'value' => [5] }] }, 'goto' => page4.id }] },
         page3.id => {
           'display' => { 'any' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, { 'field' => satisfied.id, 'op' => 'lte', 'value' => 2 }] },
           'next' => FormLogic::END_TARGET
@@ -170,7 +184,7 @@ RSpec.describe FormLogic::Store do
 
       expect(rows.map { |row| row.slice(:owner, :action, :match) }).to contain_exactly(
         { owner: page2.id, action: 'jump', match: 'all' },
-        { owner: page3.id, action: 'jump', match: 'all' },
+        { owner: page3.id, action: 'next' },
         { owner: page3.id, action: 'display', match: 'any' }
       )
       expect(FormLogicFieldRule.sole).to have_attributes(field_id: page3.id, action: 'display')
@@ -179,18 +193,24 @@ RSpec.describe FormLogic::Store do
 
     it 'drops a rule on a question that is not in the form, and an option list without known options' do
       logic = { page1.id => { 'jumps' => [
-        { 'when' => { 'field' => SecureRandom.uuid, 'op' => 'present' }, 'goto' => page3.id },
-        { 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [SecureRandom.uuid] }, 'goto' => page3.id },
-        { 'when' => { 'field' => often.id, 'op' => 'none_of', 'value' => [SecureRandom.uuid] }, 'goto' => page4.id }
+        { 'when' => { 'all' => [{ 'field' => SecureRandom.uuid, 'op' => 'present' }] }, 'goto' => page3.id },
+        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [SecureRandom.uuid] }] }, 'goto' => page3.id },
+        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'none_of', 'value' => [SecureRandom.uuid] }] }, 'goto' => page4.id }
       ] } }
 
       described_class.write!(form, fields, logic)
 
-      expect(described_class.read(form)).to eq(page1.id => { 'jumps' => [{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page4.id }] })
+      expect(described_class.read(form)).to eq(page1.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => page4.id }] })
     end
 
     it 'refuses conditions that are not flat' do
       logic = { satisfied.id => { 'display' => { 'not' => { 'field' => often.id, 'op' => 'absent' } } } }
+
+      expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)
+    end
+
+    it 'refuses a condition outside a rule' do
+      logic = { satisfied.id => { 'display' => { 'field' => often.id, 'op' => 'absent' } } }
 
       expect { described_class.write!(form, fields, logic) }.to raise_error(described_class::UnsupportedLogic)
     end
@@ -204,15 +224,15 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'takes a deleted option out of a list' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }, 'goto' => page3.id }])
+      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps'].first['when']['value']).to eq([monthly.id])
+      expect(described_class.read(form)[page1.id]['jumps'].first['when']['all'].sole['value']).to eq([monthly.id])
     end
 
     it 'drops a rule whose list loses its last option, or a contains_all rule' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, 'goto' => page3.id }])
+      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
 
@@ -220,25 +240,25 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'turns an emptied excluding list into any answer' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] }, 'goto' => page3.id }])
+      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps'].first['when']).to eq('field' => often.id, 'op' => 'present')
+      expect(described_class.read(form)[page1.id]['jumps'].first['when']).to eq('all' => [{ 'field' => often.id, 'op' => 'present' }])
     end
 
     it 'drops a rule that uses a deleted question' do
       write([
-        { 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id },
-        { 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }
+        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => page3.id },
+        { 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page4.id }
       ])
 
       often.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page4.id }])
     end
 
-    it 'takes a deleted question out of an any rule, and keeps the rule' do
+    it 'drops an any rule that uses a deleted question' do
       write([{ 'when' => { 'any' => [
         { 'field' => often.id, 'op' => 'present' },
         { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }
@@ -246,29 +266,35 @@ RSpec.describe FormLogic::Store do
 
       often.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'gte', 'value' => 4 }, 'goto' => page4.id }])
-    end
-
-    it 'drops an any rule when only the deleted question is left, or when it asks for no answer' do
-      write([
-        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'present' }, { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id },
-        { 'when' => { 'any' => [{ 'field' => often.id, 'op' => 'absent' }, { 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page4.id }
-      ])
-
-      often.destroy!
-
       expect(described_class.read(form)).to eq({})
     end
 
-    it 'takes a condition that can no longer match because of a deleted option out of an any rule' do
-      write([{ 'when' => { 'any' => [
-        { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] },
+    it 'drops an any rule with a condition that can no longer match because of a deleted option' do
+      write([
+        { 'when' => { 'any' => [
+          { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] },
+          { 'field' => satisfied.id, 'op' => 'present' }
+        ] }, 'goto' => page4.id },
+        { 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page3.id }
+      ])
+
+      never.destroy!
+
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page3.id }])
+    end
+
+    it 'keeps an all rule whose excluding condition is left without options' do
+      write([{ 'when' => { 'all' => [
+        { 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] },
         { 'field' => satisfied.id, 'op' => 'present' }
       ] }, 'goto' => page4.id }])
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'field' => satisfied.id, 'op' => 'present' }, 'goto' => page4.id }])
+      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'all' => [
+        { 'field' => often.id, 'op' => 'present' },
+        { 'field' => satisfied.id, 'op' => 'present' }
+      ] }, 'goto' => page4.id }])
     end
 
     context 'with a matrix' do
@@ -277,33 +303,33 @@ RSpec.describe FormLogic::Store do
       let(:other_statement) { matrix.matrix_statements.last }
 
       it 'round-trips a condition on a statement' do
-        logic = [{ 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'eq', 'value' => 2 }, 'goto' => page3.id }]
+        logic = [{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => statement.id, 'op' => 'one_of', 'value' => [2] }] }, 'goto' => page3.id }]
         write(logic)
 
         expect(described_class.read(form)[page1.id]['jumps']).to eq(logic)
       end
 
       it 'drops a rule on a statement that is not in the form' do
-        write([{ 'when' => { 'field' => matrix.id, 'statement' => SecureRandom.uuid, 'op' => 'present' }, 'goto' => page3.id }])
+        write([{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => SecureRandom.uuid, 'op' => 'present' }] }, 'goto' => page3.id }])
 
         expect(described_class.read(form)).to eq({})
       end
 
       it 'drops a rule that uses a deleted statement, and keeps the rules on the other statements' do
         write([
-          { 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }, 'goto' => page3.id },
-          { 'when' => { 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }, 'goto' => page4.id }
+          { 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }] }, 'goto' => page3.id },
+          { 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }] }, 'goto' => page4.id }
         ])
 
         statement.destroy!
 
         expect(described_class.read(form)[page1.id]['jumps']).to eq(
-          [{ 'when' => { 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }, 'goto' => page4.id }]
+          [{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => other_statement.id, 'op' => 'present' }] }, 'goto' => page4.id }]
         )
       end
 
       it 'drops the rules on its statements with the matrix' do
-        write([{ 'when' => { 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }, 'goto' => page3.id }])
+        write([{ 'when' => { 'all' => [{ 'field' => matrix.id, 'statement' => statement.id, 'op' => 'present' }] }, 'goto' => page3.id }])
 
         matrix.destroy!
 
@@ -319,15 +345,23 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'ends the survey instead of jumping to a deleted page' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
+      write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => page3.id }])
 
       page3.destroy!
 
       expect(described_class.read(form)[page1.id]['jumps'].first['goto']).to eq(FormLogic::END_TARGET)
     end
 
-    it 'drops the rules of a deleted page' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'present' }, 'goto' => page3.id }])
+    it 'ends the survey instead of going on to a deleted next page' do
+      described_class.write!(form, fields, page1.id => { 'next' => page3.id })
+
+      page3.destroy!
+
+      expect(described_class.read(form)).to eq(page1.id => { 'next' => FormLogic::END_TARGET })
+    end
+
+    it 'drops the jumps and next page of a deleted page' do
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :present, goto: page3)], 'next' => page4.id })
 
       page1.destroy!
 
@@ -335,11 +369,11 @@ RSpec.describe FormLogic::Store do
     end
 
     it 'deletes the rows with their form' do
-      write([{ 'when' => { 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }, 'goto' => page3.id }])
+      described_class.write!(form, fields, page1.id => { 'jumps' => [jump(often, :one_of, [never.id], goto: page3)], 'next' => page4.id })
 
       form.destroy!
 
-      expect(FormLogicJump.count + FormLogicFieldRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
+      expect(FormLogicJump.count + FormLogicNextPage.count + FormLogicFieldRule.count + FormLogicCondition.count + FormLogicConditionOption.count).to eq(0)
     end
   end
 end

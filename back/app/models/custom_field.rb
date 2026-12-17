@@ -175,7 +175,7 @@ class CustomField < ApplicationRecord
   end
 
   # The field's logic in the engine's format (FormLogic::Store.read): `{ "jumps" => [...],
-  # "next" => ... }` for a page, `{ "display" => ..., "required_if" => ... }` for a question.
+  # "next" => ... }` for a page, `{ "display" => ... }` for a question.
   def logic
     @logic = logic_from_rows if @logic.nil?
     @logic

@@ -1,118 +1,40 @@
 import { Multiloc } from 'typings';
 
-import {
-  ICustomFieldInputType,
-  IFlatCustomField,
-  IOptionsType,
-} from 'api/custom_fields/types';
+import { IFlatCustomField, IOptionsType } from 'api/custom_fields/types';
 
 import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
 
-import { leaves } from 'utils/formLogic/conditions';
-import { Condition, Leaf, Operator } from 'utils/formLogic/types';
+import { conditionsOf, ruleOf, matchOf } from 'utils/formLogic/conditions';
+import {
+  EXCLUDING_OPERATORS,
+  VALUELESS_OPERATORS,
+  operatorsFor,
+} from 'utils/formLogic/operators';
+import { Condition, Rule, Operator } from 'utils/formLogic/types';
 
-// A display condition shows a question or page only for some answers to an
-// earlier question. It's stored in the engine's format (see
+// A display condition shows a question or page only for some answers to
+// earlier questions. It's stored in the engine's format (see
 // back/lib/form_logic/README.md), with option ids.
 //
-// The engine's format is a tree: groups (`all`, `any`, `not`) hold other
-// conditions, and the ends of the tree are leaves, each a single condition on
-// one question ({ field, op, value }; on a matrix, also the `statement` whose
-// answer it checks). The builder only creates a single leaf,
-// and saving only accepts that, so a display condition is always one leaf for
-// now. The tree handling (`leaves`, `pruneCondition`) follows the engine
-// so it keeps working if groups are supported later; supporting them means
-// changing the builder and what saving accepts in the same change.
-
-// Every operator the engine can evaluate for a question type, which is more
-// than the builder offers (see DISPLAY_OPERATORS).
-
-// Mirrors InputTypeStrategy#logic_operators on the backend, which checks them;
-// the shared parity fixtures keep the two in step.
-const SCALE_OPERATORS: Operator[] = [
-  'eq',
-  'one_of',
-  'none_of',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-  'present',
-  'absent',
-];
-const MULTIPLE_CHOICE_OPERATORS: Operator[] = [
-  'contains_any',
-  'contains_all',
-  'none_of',
-  'contains_other_than',
-  'present',
-  'absent',
-];
-const OPERATORS_BY_TYPE: Partial<Record<ICustomFieldInputType, Operator[]>> = {
-  select: ['one_of', 'none_of', 'present', 'absent'],
-  multiselect: MULTIPLE_CHOICE_OPERATORS,
-  multiselect_image: MULTIPLE_CHOICE_OPERATORS,
-  linear_scale: SCALE_OPERATORS,
-  rating: SCALE_OPERATORS,
-  sentiment_linear_scale: SCALE_OPERATORS,
-  // A condition on a matrix is on one of its statements, answered on its scale.
-  matrix_linear_scale: SCALE_OPERATORS,
-  number: ['eq', 'gt', 'gte', 'lt', 'lte', 'present', 'absent'],
-  page: [],
-  // An unticked checkbox is answered with false.
-  checkbox: [],
-};
-
-export const logicOperators = (inputType: ICustomFieldInputType) =>
-  OPERATORS_BY_TYPE[inputType] ?? ['present', 'absent'];
-
-// The operators the builder offers for a display condition. The engine also
-// supports `contains_other_than`, and comparisons on scales, but the builder
-// doesn't offer them yet, so saving refuses them too: the builder and what
-// saving accepts must always match. To offer one, add it here and to
-// FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS on the backend in the same
-// change (the shared parity fixture fails until both match).
-type DisplayOperator =
-  | 'one_of'
-  | 'none_of'
-  | 'contains_any'
-  | 'contains_all'
-  | 'present'
-  | 'absent';
-
-export const DISPLAY_OPERATORS: DisplayOperator[] = [
-  'one_of',
-  'none_of',
-  'contains_any',
-  'contains_all',
-  'present',
-  'absent',
-];
-
-// The comparisons the builder offers only for a number question, in display
-// conditions and jumps alike. Scales support them too, but the builder picks
-// scale points there instead. Mirrors
-// FormLogic::Conditions::BUILDER_NUMBER_OPERATORS (same parity fixture).
-export const NUMBER_OPERATORS: Operator[] = ['lt', 'lte', 'gt', 'gte', 'eq'];
+// A rule is `all` or `any` of a list of conditions, each on one question
+// ({ field, op, value }; on a matrix, also the `statement` whose answer it
+// checks), also when it has a single condition.
 
 export const isNumberQuestion = (field: IFlatCustomField) =>
   field.input_type === 'number';
 
-// The operators of the source's type that the builder offers.
-const isDisplayOperator = (op: Operator) =>
-  DISPLAY_OPERATORS.some((displayOperator) => displayOperator === op);
+// The operators the builder offers on the source, in jumps and display
+// conditions alike, in its order. Defined once in
+// back/lib/form_logic/operators.json (copied to utils/formLogic), which saving
+// checks against too.
+export const builderOperators = (source: IFlatCustomField): Operator[] =>
+  operatorsFor(source.input_type);
 
-export const displayOperators = (source: IFlatCustomField): Operator[] =>
-  isNumberQuestion(source)
-    ? [...NUMBER_OPERATORS, 'present', 'absent']
-    : logicOperators(source.input_type).filter(isDisplayOperator);
+export const takesValues = (op: Operator) => !VALUELESS_OPERATORS.includes(op);
 
 // Whether the condition compares a number question's answer with one number.
 export const comparesNumber = (op: Operator, source: IFlatCustomField) =>
-  isNumberQuestion(source) && NUMBER_OPERATORS.includes(op);
-
-export const takesValues = (op: Operator) =>
-  op !== 'present' && op !== 'absent';
+  isNumberQuestion(source) && takesValues(op);
 
 export const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -121,7 +43,7 @@ export const isMultipleChoice = (field: IFlatCustomField) =>
   field.input_type === 'multiselect' ||
   field.input_type === 'multiselect_image';
 
-export const isScale = (field: IFlatCustomField) =>
+const isScale = (field: IFlatCustomField) =>
   field.input_type === 'linear_scale' ||
   field.input_type === 'rating' ||
   field.input_type === 'sentiment_linear_scale';
@@ -167,13 +89,16 @@ export const displaySources = (
       (source) =>
         source.input_type !== 'page' &&
         source.enabled !== false &&
-        displayOperators(source).length > 0
+        builderOperators(source).length > 0
     );
 };
 
 // The statement a condition on a matrix names, when the matrix has it.
-export const leafStatement = (leaf: Leaf, source: IFlatCustomField) =>
-  (source.matrix_statements ?? []).find(({ id }) => id === leaf.statement);
+export const conditionStatement = (
+  condition: Condition,
+  source: IFlatCustomField
+) =>
+  (source.matrix_statements ?? []).find(({ id }) => id === condition.statement);
 
 export type DisplayConditionError = 'source' | 'answers';
 
@@ -190,107 +115,93 @@ export const displayConditionError = (
   if (!display) return undefined;
 
   const sources = displaySources(field, fields);
-  const conditionLeaves = leaves(display);
-  const sourceError = conditionLeaves.some((leaf) => {
-    const source = sources.find(({ id }) => id === leaf.field);
-    return (
-      !source ||
-      !logicOperators(source.input_type).includes(leaf.op) ||
-      (isMatrix(source) && !leafStatement(leaf, source))
-    );
-  });
-  if (sourceError) return 'source';
-
-  const answersMissing = conditionLeaves.some((leaf) => {
-    if (!takesValues(leaf.op)) return false;
-    const source = sources.find(({ id }) => id === leaf.field);
-    if (source && isNumberQuestion(source)) return !isNumber(leaf.value);
-    return !Array.isArray(leaf.value) || leaf.value.length === 0;
-  });
-  return answersMissing ? 'answers' : undefined;
+  const errors = conditionsOf(display).map((condition) =>
+    conditionError(condition, sources)
+  );
+  if (errors.includes('source')) return 'source';
+  return errors.includes('answers') ? 'answers' : undefined;
 };
 
-const EXCLUDING_OPERATORS: Operator[] = ['none_of', 'contains_other_than'];
+// What is wrong with one condition of a display rule, given the questions it
+// can use.
+export const conditionError = (
+  condition: Condition,
+  sources: IFlatCustomField[]
+): DisplayConditionError | undefined => {
+  const source = sources.find(({ id }) => id === condition.field);
+  if (
+    !source ||
+    !operatorsFor(source.input_type).includes(condition.op) ||
+    (isMatrix(source) && !conditionStatement(condition, source))
+  ) {
+    return 'source';
+  }
+  if (!takesValues(condition.op)) return undefined;
+  if (isNumberQuestion(source)) {
+    return isNumber(condition.value) ? undefined : 'answers';
+  }
+  return Array.isArray(condition.value) && condition.value.length > 0
+    ? undefined
+    : 'answers';
+};
 
-// The leaf without answers its question no longer has; null when it can't
-// match anymore. Like the backend's FormLogic::Pruner: "includes all of" can't
-// hold once one of its answers is gone, and a list that excludes answers and is
-// left empty means any answer.
-const pruneLeaf = (
-  leaf: Leaf,
+// The condition without answers its question no longer has; null when it
+// can't match anymore. Like the backend's FormLogic::Pruner: "includes all of"
+// can't hold once one of its answers is gone, and a list that excludes answers
+// and is left empty means any answer.
+const pruneCondition = (
+  condition: Condition,
   fieldsById: Map<string, IFlatCustomField>
-): Leaf | null => {
-  const source = fieldsById.get(leaf.field);
+): Condition | null => {
+  const source = fieldsById.get(condition.field);
   if (!source || source.input_type === 'page') return null;
   // A deleted statement, or none: conditions on the whole matrix were possible
   // before statements.
-  if (isMatrix(source) && !leafStatement(leaf, source)) return null;
+  if (isMatrix(source) && !conditionStatement(condition, source)) return null;
 
+  if (!Array.isArray(condition.value)) return condition;
   const known = new Set(sourceValues(source).map(({ value }) => value));
-  if (!Array.isArray(leaf.value)) {
-    const scaleValue =
-      (isScale(source) || isMatrix(source)) && leaf.value !== undefined;
-    return scaleValue && !known.has(leaf.value as number) ? null : leaf;
-  }
-  const values: unknown[] = leaf.value;
+  const values: unknown[] = condition.value;
   const kept = values.filter(
     (value): value is string | number =>
       (typeof value === 'string' || typeof value === 'number') &&
       known.has(value)
   );
-  if (kept.length === leaf.value.length) return leaf;
-  if (leaf.op === 'contains_all') return null;
-  if (kept.length > 0) return { ...leaf, value: kept };
-  if (!EXCLUDING_OPERATORS.includes(leaf.op)) return null;
-  const { value: _, ...anyAnswer } = leaf;
+  if (kept.length === condition.value.length) return condition;
+  if (condition.op === 'contains_all') return null;
+  if (kept.length > 0) return { ...condition, value: kept };
+  if (!EXCLUDING_OPERATORS.includes(condition.op)) return null;
+  const { value: _, ...anyAnswer } = condition;
   return { ...anyAnswer, op: 'present' };
 };
 
-// Prunes each leaf; a group loses all of itself when one of its leaves can't
-// match anymore, like ReferenceWalker.map_leaves on the backend.
-export const pruneCondition = (
-  condition: Condition,
+// Prunes each condition; the rule goes as a whole when one of its conditions
+// can't match anymore, like ReferenceWalker.map_conditions on the backend.
+export const pruneRule = (
+  rule: Rule,
   fieldsById: Map<string, IFlatCustomField>
-): Condition | null => {
-  if ('all' in condition || 'any' in condition) {
-    const group = 'all' in condition ? 'all' : 'any';
-    const parts = 'all' in condition ? condition.all : condition.any;
-    const pruned = parts
-      .map((part) => pruneCondition(part, fieldsById))
-      .filter((part): part is Condition => part !== null);
-    if (pruned.length < parts.length) return null;
-    if (pruned.every((part, i) => part === parts[i])) return condition;
-    return group === 'all' ? { all: pruned } : { any: pruned };
+): Rule | null => {
+  const conditions = conditionsOf(rule);
+  const pruned = conditions
+    .map((condition) => pruneCondition(condition, fieldsById))
+    .filter((condition): condition is Condition => condition !== null);
+  if (pruned.length < conditions.length) return null;
+  if (pruned.every((condition, i) => condition === conditions[i])) {
+    return rule;
   }
-  if ('not' in condition) {
-    const pruned = pruneCondition(condition.not, fieldsById);
-    if (pruned === null) return null;
-    return pruned === condition.not ? condition : { not: pruned };
-  }
-  return pruneLeaf(condition, fieldsById);
+  return ruleOf(matchOf(rule), pruned);
 };
 
 // "Is answered" and "is not answered" mean the same for every type.
-const SAME_FOR_EVERY_TYPE: Operator[] = ['present', 'absent'];
-
-const followSource = (
-  condition: Condition,
-  oldId: string,
-  newId: string
-): Condition => {
-  if ('all' in condition) {
-    return { all: condition.all.map((c) => followSource(c, oldId, newId)) };
-  }
-  if ('any' in condition) {
-    return { any: condition.any.map((c) => followSource(c, oldId, newId)) };
-  }
-  if ('not' in condition) {
-    return { not: followSource(condition.not, oldId, newId) };
-  }
-  return condition.field === oldId && SAME_FOR_EVERY_TYPE.includes(condition.op)
-    ? { ...condition, field: newId }
-    : condition;
-};
+const followSource = (rule: Rule, oldId: string, newId: string): Rule =>
+  ruleOf(
+    matchOf(rule),
+    conditionsOf(rule).map((condition) =>
+      condition.field === oldId && VALUELESS_OPERATORS.includes(condition.op)
+        ? { ...condition, field: newId }
+        : condition
+    )
+  );
 
 // Switching a question's type (short <-> long answer, single <-> multiple
 // choice) gives it a new id, because the server can't change a field's type:
@@ -324,7 +235,7 @@ export const pruneDisplayConditions = (
     const { display, ...logic } = field.logic;
     if (!display) return field;
 
-    const pruned = pruneCondition(display, fieldsById);
+    const pruned = pruneRule(display, fieldsById);
     if (pruned === display) return field;
     return { ...field, logic: pruned ? { ...logic, display: pruned } : logic };
   });

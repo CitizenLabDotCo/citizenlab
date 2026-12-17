@@ -73,7 +73,12 @@ describe('PDFExportModal form logic option', () => {
   it.each<[string, LogicType[]]>([
     [
       'a page has jumps',
-      [{}, { jumps: [{ when: { field: 'q', op: 'absent' }, goto: 'p' }] }],
+      [
+        {},
+        {
+          jumps: [{ when: { all: [{ field: 'q', op: 'absent' }] }, goto: 'p' }],
+        },
+      ],
     ],
     ['a page has a default next page', [{ next: 'p' }, {}]],
   ])(

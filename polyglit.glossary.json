@@ -37,6 +37,9 @@
   "content builder": {
     "nl-NL": "content builder"
   },
+  "subtag": {
+    "fr-FR": "sous-étiquette"
+  },
   "volunteering": {
     "nl-NL": "vrijwilligers zoeken"
   },
@@ -148,6 +151,9 @@
   },
   "review (project)": {
     "nl-NL": "beoordelen (project)"
+  },
+  "project card": {
+    "fr-FR": "vignette du projet"
   },
   "voting": {
     "nl-NL": "stemming"
@@ -271,7 +277,8 @@
     "nl-NL": "GovSuccess Manager"
   },
   "residents": {
-    "de-DE": "Bürger*innen"
+    "de-DE": "Bürger*innen",
+    "fr-FR": "résidents"
   },
   "sort": {
     "nl-NL": "sorteer"
@@ -425,6 +432,7 @@
     "nl-NL": "inactief"
   },
   "tag": {
+    "fr-FR": "étiquette",
     "nl-NL": "tag"
   },
   "image choice": {

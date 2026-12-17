@@ -185,9 +185,36 @@ ar-MA:
       last_name: اسم العائلة
       line_print_description: يرجى رسم الطريق على الخريطة أدناه.
       linear_scale_print_description: الرجاء كتابة رقم بين %{min_label} و %{max_label} فقط
+      logic_condition_absent: <strong>لم تجب</strong> على السؤال %{question}.
+      logic_condition_answered_option: جاوبتي بـ <strong>%{option}</strong> ف السؤال %{question}.
+      logic_condition_answered_other_than_option: لقد أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>.
+      logic_condition_contains_all: 'ختاريتي هادشي كامل ف السؤال %{question}: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'اخترت واحداً على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'جاوبتي على السؤال %{question}، ولكن بلا حتى وحدة من: <strong>%{options}</strong>.'
+      logic_condition_number_eq: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> تماماً.
+      logic_condition_number_gt: الجواب ديالك على السؤال %{question} كان كتر من <strong>%{value}</strong>.
+      logic_condition_number_gte: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> أو أكثر.
+      logic_condition_number_lt: كانت إجابتك على السؤال %{question} أقل من <strong>%{value}</strong>.
+      logic_condition_number_lte: كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> أو أقل.
+      logic_condition_one_of: 'كانت إجابتك على السؤال %{question} واحدة من: <strong>%{options}</strong>.'
+      logic_condition_present: لقد أجبت على السؤال %{question}.
+      logic_condition_statement_absent: <strong>لم تجب</strong> على "%{statement}" في السؤال %{question}.
+      logic_condition_statement_answered_option: أجبت بـ <strong>%{option}</strong> على "%{statement}" في السؤال %{question}.
+      logic_condition_statement_answered_other_than_option: جاوبتي بـ "%{statement}" ف السؤال %{question}، ولكن <strong>ماشي</strong> بـ <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'جاوبتي بـ "%{statement}" ف السؤال %{question}، ولكن بلا حتى وحدة من: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'كانت إجابتك على "%{statement}" في السؤال %{question} واحدة من: <strong>%{options}</strong>.'
+      logic_condition_statement_present: أجبت بـ "%{statement}" في السؤال %{question}.
+      logic_condition_ticked_none_of: 'لقد أجبت على السؤال %{question}، ولكنك لم تختر أياً من: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: ختاريتي <strong>%{option}</strong> ف السؤال %{question}.
+      logic_condition_ticked_other_than_option: جاوبتي على السؤال %{question}، ولكن <strong>ما ختاريتيش</strong> <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'ف السؤال %{question}، ختاريتي شي حاجة من غير: <strong>%{options}</strong>.'
       logic_go_to_section: دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_all_apply_end: 'إذا كانت <strong>جميع</strong> هذه الشروط تنطبق عليك، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
+      logic_if_all_apply_go_to: 'إذا كانت <strong>جميع</strong> هذه الشروط تنطبق عليك، انتقل إلى <strong>%{section}</strong> بعد ذلك:'
       logic_if_answered_end: إذا جاوبتي بـ <strong>%{option}</strong> ف السؤال %{question}، <strong>ما كاينش</strong> علاش تزيد تجاوب على أسئلة أخرى.
       logic_if_answered_go_to: إذا جاوبتي بـ <strong>%{option}</strong> ف السؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_any_apply_end: 'إلا كانت <strong>على الأقل وحدة</strong> من هاد الحالات ك تنطبق عليك، <strong>ما محتاجش</strong> تجاوب على أسئلة خرى:'
+      logic_if_any_apply_go_to: 'إلا كانت <strong>على الأقل وحدة</strong> من هاد الحالات ك تنطبق عليك، دوز لـ <strong>%{section}</strong> من بعد:'
       logic_if_not_answered_end: إذا لم تجب على السؤال %{question}، فـ <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> كخطوة تالية.
       logic_if_number_eq_end: إذا كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> تماماً، فـ <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
@@ -204,18 +231,27 @@ ar-MA:
       logic_if_number_present_go_to: إذا أجبت على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> الموالي.
       logic_if_statement_absent_end: إلا ما جاوبتيش بـ "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_absent_go_to: إلا ما جاوبتيش بـ "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_statement_answered_option_end: إذا جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، <strong>ما كتحتاجش</strong> تجاوب على أسئلة أخرى.
+      logic_if_statement_answered_option_go_to: إذا جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_statement_eq_end: إلا كنتي جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_eq_go_to: إلا كنتي جاوبتي بـ <strong>%{value}</strong> على "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
       logic_if_statement_none_of_end: 'إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، ولكن ماشي بـ: <strong>%{values}</strong>، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.'
       logic_if_statement_none_of_go_to: 'إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، ولكن ماشي بـ: <strong>%{values}</strong>، دوز لـ <strong>%{section}</strong> من بعد.'
+      logic_if_statement_one_of_end: 'إذا كانت إجابتك على "%{statement}" فالسؤال %{question} هي وحدة من: <strong>%{values}</strong>، <strong>ما كتحتاجش</strong> تجاوب على أسئلة أخرى.'
+      logic_if_statement_one_of_go_to: 'إذا كانت إجابتك على "%{statement}" فالسؤال %{question} هي وحدة من: <strong>%{values}</strong>، دوز لـ <strong>%{section}</strong> من بعد.'
       logic_if_statement_present_end: إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، <strong>ما كاينش</strong> داعي تجاوب على أسئلة خرى.
       logic_if_statement_present_go_to: إلا كنتي جاوبتي بـ "%{statement}" فالسؤال %{question}، دوز لـ <strong>%{section}</strong> من بعد.
+      logic_if_this_applies_end: 'إلا كانت هاد الحالة ك تنطبق عليك، <strong>ما محتاجش</strong> تجاوب على أسئلة خرى:'
+      logic_if_this_applies_go_to: 'إذا كان هذا ينطبق عليك، انتقل إلى <strong>%{section}</strong> بعد ذلك:'
       logic_no_further_questions: على حساب الأجوبة ديالك، <strong>ما كاينش</strong> علاش تزيد تجاوب على أسئلة أخرى.
       logic_number_first_that_applies: بالنسبة للسؤال %{question}، اتبع فقط التعليمات الأولى التي تتوافق مع إجابتك.
+      logic_rules_first_that_applies: اتبع فقط التعليمات الأولى التي تنطبق عليك.
       logic_section: القسم %{letter}
       logic_show_question_if_absent: جاوب على هاد السؤال غير يلا <strong>ما جاوبتيش</strong> على السؤال %{question}.
+      logic_show_question_if_all_apply: 'جاوب على هاد السؤال غير إلا كانت <strong>كاع</strong> هاد الحالات ك تنطبق عليك:'
       logic_show_question_if_answered_option: جاوب على هاد السؤال غير يلا جاوبتي بـ <strong>%{option}</strong> فالسؤال %{question}.
       logic_show_question_if_answered_other_than_option: جاوب على هاد السؤال غير يلا جاوبتي على السؤال %{question}، ولكن <strong>ماشي</strong> بـ <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'أجب على هذا السؤال فقط إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك:'
       logic_show_question_if_contains_all: 'جاوب على هاد السؤال غير يلا ختاريتي هاد الاختيارات كاملين فالسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'أجب على هذا السؤال فقط إذا اخترت واحداً على الأقل من هذه الخيارات للسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'جاوب على هاد السؤال غير يلا جاوبتي على السؤال %{question}، ولكن بلا ما تختار حتى شي واحد من: <strong>%{options}</strong>.'
@@ -235,9 +271,12 @@ ar-MA:
       logic_show_question_if_ticked_none_of: 'جاوب على هاد السؤال غير إلا كنتي جاوبتي على السؤال %{question}، ولكن ما ختاريتي حتى شي واحد من: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: جاوب على هاد السؤال غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
       logic_show_question_if_ticked_other_than_option: جاوب على هاد السؤال غير إلا كنتي جاوبتي على السؤال %{question}، ولكن <strong>ما ختاريتيش</strong> <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'جاوب على هاد السؤال غير إلا ختاريتي فالسؤال %{question} شي حاجة من غير: <strong>%{options}</strong>.'
       logic_show_section_if_absent: املأ هذا القسم فقط إذا <strong>لم</strong> تجب على السؤال %{question}.
+      logic_show_section_if_all_apply: 'املأ هذا القسم فقط إذا كانت <strong>جميع</strong> هذه الشروط تنطبق عليك:'
       logic_show_section_if_answered_option: املأ هذا القسم فقط إذا أجبت بـ <strong>%{option}</strong> على السؤال %{question}.
       logic_show_section_if_answered_other_than_option: عمر هاد القسم غير يلا جاوبتي على السؤال %{question}، ولكن <strong>ماشي</strong> بـ <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'عمر هاد القسم غير إلا كانت <strong>على الأقل وحدة</strong> من هاد الحالات ك تنطبق عليك:'
       logic_show_section_if_contains_all: 'عمر هاد القسم غير يلا ختاريتي هاد الاختيارات كاملين فالسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'عمر هاد القسم غير يلا ختاريتي على الأقل واحد من هاد الاختيارات فالسؤال %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'عمر هاد القسم غير يلا جاوبتي على السؤال %{question}، ولكن بلا ما تختار حتى شي واحد من: <strong>%{options}</strong>.'
@@ -257,6 +296,7 @@ ar-MA:
       logic_show_section_if_ticked_none_of: 'عمر هاد القسم غير إلا كنتي جاوبتي على السؤال %{question}، ولكن ما ختاريتي حتى شي واحد من: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: عمر هاد القسم غير يلا ختاريتي <strong>%{option}</strong> فالسؤال %{question}.
       logic_show_section_if_ticked_other_than_option: عمر هاد القسم غير إلا كنتي جاوبتي على السؤال %{question}، ولكن <strong>ما ختاريتيش</strong> <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'عمر هاد القسم غير إلا ختاريتي فالسؤال %{question} شي حاجة من غير: <strong>%{options}</strong>.'
       matrix_print_description: بالنسبة لكل صف، قم بوضع علامة على دائرة بعلامة X للإشارة إلى تفضيلاتك.
       multipoint_print_description: يرجى رسم علامة X على الخريطة أدناه لكل موقع تريد إضافته.
       optional: خياري

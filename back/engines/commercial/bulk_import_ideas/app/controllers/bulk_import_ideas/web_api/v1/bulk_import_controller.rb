@@ -47,12 +47,12 @@ module BulkImportIdeas
     def export_form
       send_not_found and return unless supported_model? && supported_format?
 
-      locale = params[:locale] || current_user.locale || Locale.default
+      locale = export_locale
       personal_data_enabled = params[:personal_data] == 'true'
       include_logic = params[:include_logic] == 'true'
 
       service = form_exporter_service.new(@phase, locale, personal_data_enabled, include_logic:)
-      file = service.export # This service is failing
+      file = service.export
 
       send_not_found and return unless file
 
@@ -160,6 +160,15 @@ module BulkImportIdeas
 
     def sidefx
       @sidefx ||= SideFxBulkImportService.new
+    end
+
+    # The export endpoint is public, so the locale param is only used when it is
+    # a locale of the platform. Anything else (blank, unknown, array) is ignored.
+    def export_locale
+      locale = params[:locale]
+      return locale if AppConfiguration.instance.settings('core', 'locales').include?(locale)
+
+      current_user&.locale || Locale.default.to_s
     end
 
     def parser_locale

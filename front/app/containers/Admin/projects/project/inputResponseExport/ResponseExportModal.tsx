@@ -13,10 +13,12 @@ import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import FieldRedactionList from './components/FieldRedactionList';
 import messages from './messages';
-import useFieldRedaction from './useFieldRedaction';
+import { FieldRedaction } from './useFieldRedaction';
 
 type Props = {
-  phaseId: string;
+  // From useFieldRedaction, called by the parent so it can also read the
+  // chosen fields (e.g. to estimate the PDF size).
+  fieldRedaction: FieldRedaction;
   opened: boolean;
   onClose: () => void;
   title: JSX.Element | string;
@@ -40,7 +42,7 @@ type Props = {
 // PII flags, consent and the generate action. Format specifics come in via the
 // slots and the onGenerate callback.
 const ResponseExportModal = ({
-  phaseId,
+  fieldRedaction,
   opened,
   onClose,
   title,
@@ -60,7 +62,7 @@ const ResponseExportModal = ({
     redactedFieldKeys,
     isLoading,
     isError,
-  } = useFieldRedaction(phaseId);
+  } = fieldRedaction;
 
   const [consent, setConsent] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);

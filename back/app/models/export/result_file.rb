@@ -37,7 +37,7 @@ module Export
 
     belongs_to :tracker, class_name: 'Jobs::Tracker', foreign_key: :jobs_tracker_id, inverse_of: false
 
-    mount_uploader :content, BaseFileUploader
+    mount_uploader :content, ResultFileUploader
 
     attribute :expires_at, :datetime, default: -> { EXPIRY.from_now }
 

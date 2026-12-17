@@ -244,14 +244,15 @@ function makeGroup(
 ): NestedGroupingStructure {
   const jumps: Jump[] = questions.flatMap((question) =>
     (rulesOfQuestion.get(question.id) ?? []).map((rule, index) => ({
-      when:
-        typeof rule.if === 'number'
-          ? { field: question.id, op: 'eq' as const, value: rule.if }
-          : {
-              field: question.id,
-              op: 'one_of' as const,
-              value: [rule.if ?? `option-${index}`],
-            },
+      when: {
+        all: [
+          {
+            field: question.id,
+            op: 'one_of' as const,
+            value: [rule.if ?? `option-${index}`],
+          },
+        ],
+      },
       goto: rule.goto_page_id,
     }))
   );
@@ -400,15 +401,16 @@ describe('transformFieldForSubmission', () => {
 
   it('sends the logic of a page, and only the display condition of a question', () => {
     const logic = {
-      jumps: [{ when: { field: 'q', op: 'absent' as const }, goto: 'end' }],
+      jumps: [
+        { when: { all: [{ field: 'q', op: 'absent' as const }] }, goto: 'end' },
+      ],
     };
     const page = makeCustomField({ id: 'p', input_type: 'page', logic });
     const question = makeCustomField({
       id: 'q',
       input_type: 'select',
       logic: {
-        display: { field: 'other', op: 'present' },
-        required_if: { field: 'other', op: 'absent' },
+        display: { all: [{ field: 'other', op: 'present' }] },
       },
     });
 
@@ -417,7 +419,7 @@ describe('transformFieldForSubmission', () => {
     );
     expect(
       transformFieldForSubmission(question, [page, question]).logic
-    ).toEqual({ display: { field: 'other', op: 'present' } });
+    ).toEqual({ display: { all: [{ field: 'other', op: 'present' }] } });
   });
 
   it('keeps the layout the admin picked for a short option list', () => {
@@ -484,7 +486,7 @@ describe('transformFieldForSubmission', () => {
   });
 
   it('sends the display condition of a question without jump logic', () => {
-    const display = { field: 'q1', op: 'present' as const };
+    const display = { all: [{ field: 'q1', op: 'present' as const }] };
     const field = makeCustomField({
       id: 'why',
       input_type: 'text',

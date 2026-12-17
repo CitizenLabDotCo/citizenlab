@@ -1,4 +1,5 @@
 <% cover_only = local_assigns.fetch(:cover_only, false) %>
+<% show_footer = local_assigns.fetch(:show_footer, true) %>
 <!DOCTYPE html>
 <html>
   <head>
@@ -36,7 +37,9 @@
       </div>
     <% end %>
 
-    <div class="footer"><%= t('pdf_export.input_responses.response_count', count: total) %></div>
+    <% if show_footer %>
+      <div class="footer"><%= t('pdf_export.input_responses.response_count', count: total) %></div>
+    <% end %>
     <% end %>
   </body>
 </html>

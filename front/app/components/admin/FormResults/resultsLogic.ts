@@ -9,7 +9,7 @@ import { usesOnly } from 'utils/formLogic/conditions';
 import { matches } from 'utils/formLogic/walkSurvey';
 
 // How the results refer to a jump or a page's next page when filtering.
-export const jumpRef = (pageId: string, index: number) => `${pageId}:${index}`;
+const jumpRef = (pageId: string, index: number) => `${pageId}:${index}`;
 export const nextPageRef = (pageId: string) => `${pageId}:next`;
 
 // For each question, the jumps of its page that only use that question, in

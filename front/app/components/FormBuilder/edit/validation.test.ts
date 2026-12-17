@@ -34,7 +34,7 @@ const select = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   });
 
 const optionJump = (goto: string) => ({
-  when: { field: 'q1', op: 'one_of' as const, value: ['option-a'] },
+  when: { all: [{ field: 'q1', op: 'one_of' as const, value: ['option-a'] }] },
   goto,
 });
 
@@ -103,7 +103,11 @@ describe('validateFields', () => {
   it('accepts a page shown only for an answer to an earlier question', () => {
     const fields = makeForm({
       page2Attributes: {
-        logic: { display: { field: 'q1', op: 'one_of', value: ['option-a'] } },
+        logic: {
+          display: {
+            all: [{ field: 'q1', op: 'one_of', value: ['option-a'] }],
+          },
+        },
       },
     });
 
@@ -112,7 +116,9 @@ describe('validateFields', () => {
 
   it('reports a display condition on a question that does not come before', () => {
     const fields = makeForm({
-      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+      selectAttributes: {
+        logic: { display: { all: [{ field: 'q1', op: 'present' }] } },
+      },
     });
 
     const errors = validateFields(fields, schema);
@@ -128,7 +134,9 @@ describe('validateFields', () => {
       { displayConditionsEnabled: false }
     );
     const fields = makeForm({
-      selectAttributes: { logic: { display: { field: 'q1', op: 'present' } } },
+      selectAttributes: {
+        logic: { display: { all: [{ field: 'q1', op: 'present' }] } },
+      },
     });
 
     expect(validateFields(fields, schemaWithoutDisplayConditions)).toEqual({});

@@ -57,6 +57,30 @@
   color: var(--gv-text-secondary);
 }
 
+/* The conditions of a rule, each with its If, And or Or. */
+.conditionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+/* Lines up with the fields, after the If column. */
+.matchRow {
+  /* 36 has no token: the width of the If column (.rowLabel). */
+  padding-inline-start: calc(36px + var(--gv-space-8));
+  padding-inline-end: calc(var(--gv-size-28) + var(--gv-space-8));
+}
+
+/* A condition that can be removed has its button where the other rows keep
+   room for the card's "…" button. */
+.removableRow {
+  padding-inline-end: 0;
+}
+
+.addConditionRow {
+  padding-inline-start: calc(36px + var(--gv-space-8));
+}
+
 .conditionFields {
   display: flex;
   flex: 1;

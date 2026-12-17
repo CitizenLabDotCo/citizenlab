@@ -6,13 +6,11 @@ module IdeaCustomFields
     UUID_FORMAT = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
     # Saving accepts exactly the logic the form builder can show and edit, also from the API and
-    # MCP, so admins never get logic they can't see or change. The engine can run more (groups,
-    # gt/gte/lt/lte on scales, contains_all, several options in one jump); none of it is supported
-    # for now. Number questions also get FormLogic::Conditions::BUILDER_NUMBER_OPERATORS.
-    # To support one, add it to the builder and allow it here in the same change, so the two
-    # always match.
-    BUILDER_OPERATORS = %w[one_of contains_any eq none_of contains_other_than present absent].freeze
-    SINGLE_OPTION_OPERATORS = %w[one_of contains_any].freeze
+    # MCP, so admins never get logic they can't see or change. FormLogic::Validator checks the
+    # operators of each question type (back/lib/form_logic/operators.json), which the builder
+    # offers too; to support another, change both in the same change.
+    # A rule has at most this many conditions, as in the builder.
+    MAX_CONDITIONS = 20
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
@@ -362,17 +360,41 @@ module IdeaCustomFields
 
     # Whether a question supports logic can change without the jumps changing (a copied multiselect
     # is no longer a legacy one, advanced survey logic is turned off), and the builder can't show or
-    # remove such jumps, so they are dropped rather than refused.
+    # remove such jumps, so they are dropped rather than refused. Without advanced survey logic,
+    # the builder only shows a jump as a rule of its question (see advanced_jump?).
     def drop_unsupported_jumps(logic, fields)
       supported = fields.select { |field| supports_jumps?(field) }.to_set(&:id)
       logic.transform_values do |field_logic|
         next field_logic unless field_logic.is_a?(Hash) && field_logic['jumps'].is_a?(Array)
 
         jumps = field_logic['jumps'].select do |jump|
-          !jump.is_a?(Hash) || FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields].all? { |id| supported.include?(id) }
+          next true unless jump.is_a?(Hash)
+          next false if advanced_jump?(jump['when']) && !advanced_survey_logic?
+
+          FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields].all? { |id| supported.include?(id) }
         end
         jumps.any? ? field_logic.merge('jumps' => jumps) : field_logic.except('jumps')
       end
+    end
+
+    # Whether only the logic modal (advanced survey logic) can show the jump: more than one
+    # condition, or a condition on several answers or on all of them ticked. Without it, the
+    # builder shows a jump as a rule of its question on one answer, any other answer or no answer
+    # (parseRule in front/app/components/FormBuilder/edit/logic.ts).
+    def advanced_jump?(rule)
+      return false unless FormLogic::Conditions.rule?(rule)
+
+      conditions = FormLogic::Conditions.conditions_of(rule)
+      return true if conditions.size > 1
+
+      condition = conditions.first
+      return false unless condition.is_a?(Hash)
+
+      operator = condition['op']
+      return false unless FormLogic::Conditions::LIST_OPERATORS.include?(operator)
+      return false if FormLogic::Conditions::EXCLUDING_OPERATORS.include?(operator)
+
+      operator == 'contains_all' || (condition['value'].is_a?(Array) && condition['value'].size > 1)
     end
 
     # { field id => [{ error:, path:, value: }] }
@@ -380,68 +402,27 @@ module IdeaCustomFields
       # Disabled questions keep their jumps, so they work again once enabled. Pages are never disabled.
       engine_fields = fields.map { |field| FormLogic::Field.from_custom_field(field, logic: {}).tap { |f| f.enabled = true } }
       errors = FormLogic::Validator.new(engine_fields, logic).call
-      fields_by_id = fields.index_by(&:id)
       logic.each do |field_id, field_logic|
-        field = fields_by_id[field_id]
-        next unless field && field_logic.is_a?(Hash)
+        next unless field_logic.is_a?(Hash)
 
-        field_errors = field.page? ? jump_errors(field_logic, fields_by_id) : (field_logic.keys - ['display']).map { |key| { error: :unknown_key, path: key } }
-        field_errors += display_errors(field_logic, fields_by_id)
-        # The Validator and the builder checks both refuse a negated condition.
-        (errors[field_id] ||= []).concat(field_errors).uniq! if field_errors.any?
+        field_errors = rules_of(field_logic).filter_map { |rule, path| too_many_conditions_error(rule, path) }
+        (errors[field_id] ||= []).concat(field_errors) if field_errors.any?
       end
       errors
     end
 
-    # A jump's condition must be one the builder can show: a single condition with an operator
-    # and value the builder offers (see BUILDER_OPERATORS). Malformed conditions are left to
-    # FormLogic::Validator.
-    def jump_errors(page_logic, fields_by_id)
-      return [] unless page_logic['jumps'].is_a?(Array)
-
-      page_logic['jumps'].each_with_index.filter_map do |jump, index|
-        leaf = jump.is_a?(Hash) ? jump['when'] : nil
-        next unless leaf.is_a?(Hash)
-
-        code, value = builder_error(leaf, source_type(leaf, fields_by_id))
-        next unless code
-
-        error = { error: code, path: "jumps.#{index}.when" }
-        value.nil? ? error : error.merge(value: value)
-      end
+    # [rule, path] for each jump and the display rule. Malformed ones are left to FormLogic::Validator.
+    def rules_of(field_logic)
+      jumps = field_logic['jumps'].is_a?(Array) ? field_logic['jumps'] : []
+      rules = jumps.each_with_index.filter_map { |jump, index| [jump['when'], "jumps.#{index}.when"] if jump.is_a?(Hash) }
+      rules << [field_logic['display'], 'display']
     end
 
-    # A display condition must be one the builder can show: a single condition with an operator
-    # of its "Show this question/page when" control (FormLogic::Conditions::BUILDER_DISPLAY_OPERATORS).
-    def display_errors(field_logic, fields_by_id)
-      condition = field_logic['display']
-      return [] unless condition.is_a?(Hash)
-      return [{ error: :unsupported_condition, path: 'display' }] if condition.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
+    def too_many_conditions_error(rule, path)
+      return unless FormLogic::Conditions.rule?(rule)
 
-      operator = condition['op']
-      return [] unless FormLogic::Conditions::OPERATORS.include?(operator)
-      return [] if FormLogic::Conditions.builder_display_operator?(operator, source_type(condition, fields_by_id))
-
-      [{ error: :unsupported_operator, path: 'display', value: operator }]
-    end
-
-    # [code, value] or nil.
-    def builder_error(leaf, input_type)
-      return [:unsupported_condition] if leaf.keys.intersect?(FormLogic::Validator::GROUP_KEYS)
-
-      operator = leaf['op']
-      builder_operator = BUILDER_OPERATORS.include?(operator) || FormLogic::Conditions.number_comparison?(operator, input_type)
-      return [:unsupported_operator, operator] if FormLogic::Conditions::OPERATORS.include?(operator) && !builder_operator
-
-      values = leaf['value']
-      single_option = !values.is_a?(Array) || values.empty? || (values.one? && values.first.is_a?(String))
-      [:unsupported_value, values] if SINGLE_OPTION_OPERATORS.include?(operator) && !single_option
-    end
-
-    # The input type of the condition's question; nil when it isn't in the form (the Validator
-    # reports that).
-    def source_type(leaf, fields_by_id)
-      fields_by_id[leaf['field']]&.input_type
+      count = FormLogic::Conditions.conditions_of(rule).size
+      { error: :too_many_conditions, path: path, value: count } if count > MAX_CONDITIONS
     end
 
     # Jumps on sentiment, number and matrix questions need advanced survey logic; the other

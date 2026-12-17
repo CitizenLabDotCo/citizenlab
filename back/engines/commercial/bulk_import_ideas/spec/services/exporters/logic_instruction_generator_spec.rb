@@ -194,7 +194,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         store_logic(custom_form, page1.id => { 'jumps' => [
           jump(select_field, :none_of, [select_field.options.first.id], goto: 'end'),
           jump(select_field, :absent, goto: 'end'),
-          jump(scale_field, :eq, 1, goto: 'end'),
+          jump(scale_field, :one_of, [1], goto: 'end'),
           jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
         ] })
       end
@@ -236,8 +236,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       before do
         store_logic(custom_form, page1.id => { 'jumps' => [
-          jump(sentiment_field, :eq, 1, goto: 'end'),
-          jump(sentiment_field, :eq, 5, goto: page2)
+          jump(sentiment_field, :one_of, [1], goto: 'end'),
+          jump(sentiment_field, :one_of, [5], goto: page2)
         ] })
       end
 
@@ -302,6 +302,61 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    context 'rules on several conditions' do
+      let(:red) { select_field.options.first }
+      let(:blue) { select_field.options.second }
+      let!(:number_field) do
+        create(:custom_field_number, resource: custom_form, title_multiloc: { 'en' => 'How old are you?' }).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      def page_instructions
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == number_field.id }[:logic_instructions].split('<br>')
+      end
+
+      it "describes each rule of the page with its conditions, in the order respondents follow them, then the page's default" do
+        store_logic(custom_form, page1.id => {
+          'jumps' => [
+            { 'when' => { 'all' => [logic_condition(select_field, :one_of, [red.id]), logic_condition(number_field, :gte, 18)] }, 'goto' => 'end' },
+            { 'when' => { 'any' => [logic_condition(select_field, :none_of, [red.id, blue.id]), logic_condition(number_field, :absent)] }, 'goto' => page2.id },
+            jump(select_field, :one_of, [blue.id], goto: page2)
+          ],
+          'next' => page2.id
+        })
+
+        expect(page_instructions).to eq [
+          '<em>Follow only the first of these instructions that applies to you.</em>',
+          '<em>If <strong>all</strong> of these apply to you, you <strong>do not</strong> need to answer any further questions:</em>',
+          '&bull; <em>You answered <strong>A</strong> for Question 1.</em>',
+          '&bull; <em>Your answer to Question 2 was <strong>18</strong> or more.</em>',
+          '<em>If <strong>at least one</strong> of these applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You answered Question 1, but with none of: <strong>A, B</strong>.</em>',
+          '&bull; <em>You <strong>did not</strong> answer Question 2.</em>',
+          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You answered <strong>B</strong> for Question 1.</em>',
+          '<em>Go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+
+      it 'leaves out a rule with a condition it cannot describe' do
+        store_logic(custom_form, page1.id => { 'jumps' => [
+          { 'when' => { 'all' => [logic_condition(select_field, :present), logic_condition(number_field, :present)] }, 'goto' => 'end' },
+          { 'when' => { 'any' => [{ 'field' => select_field.id, 'op' => 'gt', 'value' => 1 }, logic_condition(number_field, :absent)] }, 'goto' => page2.id }
+        ] })
+
+        expect(page_instructions).to eq [
+          '<em>If <strong>all</strong> of these apply to you, you <strong>do not</strong> need to answer any further questions:</em>',
+          '&bull; <em>You answered Question 1.</em>',
+          '&bull; <em>You answered Question 2.</em>'
+        ]
+      end
+    end
+
     context 'jumps on a matrix question' do
       let!(:matrix) do
         create(:custom_field_matrix_linear_scale, resource: custom_form).tap { |field| field.insert_at(select_field.ordering + 1) }
@@ -319,7 +374,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       it 'describes each jump on a statement in the order respondents follow them, with the column label or number' do
         store_logic(custom_form, page1.id => { 'jumps' => [
-          statement_jump(animals, :eq, 1, goto: 'end'),
+          statement_jump(animals, :one_of, [1], goto: 'end'),
           statement_jump(bicycles, :none_of, [3, 5], goto: page2),
           statement_jump(bicycles, :absent, goto: 'end')
         ] })
@@ -332,12 +387,56 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ]
       end
 
+      it 'lists the columns of a jump on several of them' do
+        store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :one_of, [1, 2], goto: page2)] })
+
+        expect(matrix_instructions).to eq [
+          '<em>If your answer to “We should send more animals into space” in Question 2 was one of: <strong>Strongly disagree, 2</strong>, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+
       it 'escapes the statement' do
         animals.update!(title_multiloc: { 'en' => 'Cats & dogs' })
         store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :present, goto: page2)] })
 
         expect(matrix_instructions).to eq [
           '<em>If you answered “Cats &amp; dogs” in Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+    end
+
+    context 'a jump on several options ticked together' do
+      let!(:multiselect) do
+        create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+
+      it 'describes it as a rule, since no single answer matches it' do
+        options = multiselect.options.order(:ordering)
+        store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :contains_all, options.map(&:id), goto: page2)] })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You ticked all of these for Question 2: <strong>A, B</strong>.</em>'
+        ]
+      end
+
+      it 'describes a jump on none of the options as a rule, since ticking one of them as well stops it' do
+        option = multiselect.options.order(:ordering).first
+        store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :none_of, [option.id], goto: page2)] })
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+
+        expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
+          '&bull; <em>You answered Question 2, but <strong>did not</strong> tick <strong>A</strong>.</em>'
         ]
       end
     end
@@ -440,8 +539,9 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
 
+    # A single condition is stored as a rule of one condition.
     def display_instruction(field, condition, locale: 'en')
-      store_field_logic(field, { 'display' => condition })
+      store_field_logic(field, { 'display' => FormLogic::Conditions.rule?(condition) ? condition : { 'all' => [condition] } })
       fields = build_field_hashes_from(IdeaCustomFieldsService.new(custom_form).printable_fields)
       described_class.new(IdeaCustomFieldsService.new(custom_form).printable_fields, all_fields, locale).attach_display_instructions(fields)
       fields.find { |f| f[:id] == field.id }[:display_instruction]
@@ -485,6 +585,15 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         .to eq '<em>Only answer this question if you ticked <strong>B</strong> for Question 2.</em>'
       expect(display_instruction(text_field, { 'field' => scale.id, 'op' => 'one_of', 'value' => [4, 5] }))
         .to eq '<em>Only answer this question if your answer to Question 3 was one of: <strong>4, 5</strong>.</em>'
+    end
+
+    it 'describes a condition on ticking an option not in the list' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+      multiselect.insert_at(2)
+      options = multiselect.options.order(:ordering)
+
+      expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'contains_other_than', 'value' => [options.first.id] }))
+        .to eq '<em>Only answer this question if, for Question 2, you ticked something other than: <strong>A</strong>.</em>'
     end
 
     it 'describes options that were not ticked on an answered multiple choice question' do
@@ -537,8 +646,33 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
       expect(display_instruction(text_field, { 'field' => scale.id, 'op' => 'gte', 'value' => 4 })).to be_nil
       expect(display_instruction(text_field, { 'all' => [
-        { 'field' => select_field.id, 'op' => 'present' }, { 'field' => scale.id, 'op' => 'present' }
+        { 'field' => select_field.id, 'op' => 'present' }, { 'field' => scale.id, 'op' => 'gte', 'value' => 4 }
       ] })).to be_nil
+    end
+
+    it 'lists the conditions of a rule under a line saying whether all or one of them must apply' do
+      multiselect = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+      multiselect.insert_at(2)
+      matrix = create(:custom_field_matrix_linear_scale, resource: custom_form)
+      matrix.insert_at(3)
+      options = multiselect.options.order(:ordering)
+
+      expect(display_instruction(text_field, { 'all' => [
+        { 'field' => select_field.id, 'op' => 'one_of', 'value' => [red.id, blue.id] },
+        { 'field' => multiselect.id, 'op' => 'contains_any', 'value' => [options.first.id] }
+      ] }).split('<br>')).to eq [
+        '<em>Only answer this question if <strong>all</strong> of these apply to you:</em>',
+        '&bull; <em>Your answer to Question 1 was one of: <strong>A, B</strong>.</em>',
+        '&bull; <em>You ticked <strong>A</strong> for Question 2.</em>'
+      ]
+      expect(display_instruction(page2, { 'any' => [
+        { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [options.second.id] },
+        { 'field' => matrix.id, 'statement' => matrix.matrix_statements.first.id, 'op' => 'one_of', 'value' => [1] }
+      ] }).split('<br>')).to eq [
+        '<em>Only fill in this section if <strong>at least one</strong> of these applies to you:</em>',
+        '&bull; <em>You answered Question 2, but <strong>did not</strong> tick <strong>B</strong>.</em>',
+        '&bull; <em>You answered <strong>Strongly disagree</strong> for “We should send more animals into space” in Question 3.</em>'
+      ]
     end
 
     it 'does not attach any instruction without display conditions' do

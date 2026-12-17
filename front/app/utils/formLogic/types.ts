@@ -16,30 +16,29 @@ export type Operator =
   | 'lte';
 
 // A condition on a matrix names one of its statements and checks that statement's answer.
-export type Leaf = {
+export type Condition = {
   field: string;
   statement?: string;
   op: Operator;
   value?: unknown;
 };
 
-export type Condition =
-  | { all: Condition[] }
-  | { any: Condition[] }
-  | { not: Condition }
-  | Leaf;
+export type Match = 'all' | 'any';
+
+// A rule (a jump's `when` or a `display`): all or any of its
+// conditions match, also when it has a single condition.
+export type Rule = { all: Condition[] } | { any: Condition[] };
 
 // A page id, or 'end'.
 export type PageTarget = string;
 
-export type Jump = { when: Condition; goto: PageTarget };
+export type Jump = { when: Rule; goto: PageTarget };
 
-// A page has jumps, a next page and display; a question can have display and required_if.
+// A page has jumps, a next page and display; a question can have display.
 export interface FieldLogic {
   jumps?: Jump[];
   next?: PageTarget | null;
-  display?: Condition;
-  required_if?: Condition;
+  display?: Rule;
 }
 
 // The attributes of a custom field the walker needs.

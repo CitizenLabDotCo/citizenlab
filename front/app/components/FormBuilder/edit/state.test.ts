@@ -69,14 +69,14 @@ describe('deleteField', () => {
 
   it("removes a deleted question's rules from its page", () => {
     const otherJump = {
-      when: { field: 'q2', op: 'present' as const },
+      when: { all: [{ field: 'q2', op: 'present' as const }] },
       goto: 'end',
     };
     const fields = [
       page('p1', {
         logic: {
           jumps: [
-            { when: { field: 'q1', op: 'absent' }, goto: 'p2' },
+            { when: { all: [{ field: 'q1', op: 'absent' }] }, goto: 'p2' },
             otherJump,
           ],
         },
@@ -133,7 +133,7 @@ describe('deleteField', () => {
 
   describe('with jumps on the deleted page', () => {
     const jump = (field: string, goto: string) => ({
-      when: { field, op: 'absent' as const },
+      when: { all: [{ field, op: 'absent' as const }] },
       goto,
     });
     const makeFieldsWithJumps = () => [

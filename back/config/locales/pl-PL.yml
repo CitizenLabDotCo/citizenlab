@@ -183,9 +183,36 @@ pl-PL:
       last_name: Nazwisko
       line_print_description: Narysuj trasę na poniższej mapie.
       linear_scale_print_description: Wpisz tylko numer z przedziału od %{min_label} do %{max_label} .
+      logic_condition_absent: <strong>Nie udzielono</strong> odpowiedzi na pytanie %{question}.
+      logic_condition_answered_option: W pytaniu %{question} udzielono odpowiedzi <strong>%{option}</strong>.
+      logic_condition_answered_other_than_option: Udzielono odpowiedzi na pytanie %{question}, ale <strong>nie</strong> wybrano opcji <strong>%{option}</strong>.
+      logic_condition_contains_all: 'W pytaniu %{question} zaznaczono wszystkie poniższe opcje: <strong>%{options}</strong>.'
+      logic_condition_contains_any: 'W pytaniu %{question} zaznaczono przynajmniej jedną z tych opcji: <strong>%{options}</strong>.'
+      logic_condition_none_of: 'Udzielono odpowiedzi na pytanie %{question}, ale bez żadnej z opcji: <strong>%{options}</strong>.'
+      logic_condition_number_eq: Twoja odpowiedź na pytanie %{question} wyniosła dokładnie <strong>%{value}</strong>.
+      logic_condition_number_gt: Twoja odpowiedź na pytanie %{question} była większa niż <strong>%{value}</strong>.
+      logic_condition_number_gte: Twoja odpowiedź na pytanie %{question} wyniosła <strong>%{value}</strong> lub więcej.
+      logic_condition_number_lt: Twoja odpowiedź na pytanie %{question} była mniejsza niż <strong>%{value}</strong>.
+      logic_condition_number_lte: Twoja odpowiedź na pytanie %{question} wyniosła <strong>%{value}</strong> lub mniej.
+      logic_condition_one_of: 'Twoja odpowiedź na pytanie %{question} była jedną z: <strong>%{options}</strong>.'
+      logic_condition_present: Udzielono odpowiedzi na pytanie %{question}.
+      logic_condition_statement_absent: <strong>Nie udzielono</strong> odpowiedzi na „%{statement}” w pytaniu %{question}.
+      logic_condition_statement_answered_option: W pytaniu %{question} udzielono odpowiedzi <strong>%{option}</strong> dla „%{statement}”.
+      logic_condition_statement_answered_other_than_option: W pytaniu %{question} udzielono odpowiedzi „%{statement}”, ale <strong>nie</strong> wybrano <strong>%{option}</strong>.
+      logic_condition_statement_none_of: 'W pytaniu %{question} udzielono odpowiedzi „%{statement}”, ale bez żadnej z opcji: <strong>%{options}</strong>.'
+      logic_condition_statement_one_of: 'Twoja odpowiedź na „%{statement}” w pytaniu %{question} była jedną z: <strong>%{options}</strong>.'
+      logic_condition_statement_present: W pytaniu %{question} udzielono odpowiedzi „%{statement}”.
+      logic_condition_ticked_none_of: 'Udzielono odpowiedzi na pytanie %{question}, ale nie zaznaczono żadnej z opcji: <strong>%{options}</strong>.'
+      logic_condition_ticked_option: W pytaniu %{question} zaznaczono opcję <strong>%{option}</strong>.
+      logic_condition_ticked_other_than_option: Udzielono odpowiedzi na pytanie %{question}, ale <strong>nie zaznaczono</strong> opcji <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'W pytaniu %{question} zaznaczono opcję inną niż: <strong>%{options}</strong>.'
       logic_go_to_section: Przejdź następnie do <strong>%{section}</strong>.
+      logic_if_all_apply_end: 'Jeśli dotyczą Cię <strong>wszystkie</strong> te punkty, <strong>nie musisz</strong> odpowiadać na dalsze pytania:'
+      logic_if_all_apply_go_to: 'Jeśli dotyczą Cię <strong>wszystkie</strong> te punkty, przejdź następnie do sekcji <strong>%{section}</strong>:'
       logic_if_answered_end: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_if_answered_go_to: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, przejdź następnie do <strong>%{section}</strong>.
+      logic_if_any_apply_end: 'Jeśli dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów, <strong>nie musisz</strong> odpowiadać na dalsze pytania:'
+      logic_if_any_apply_go_to: 'Jeśli dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów, przejdź do sekcji <strong>%{section}</strong>:'
       logic_if_not_answered_end: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_if_not_answered_go_to: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do <strong>%{section}</strong>.
       logic_if_number_eq_end: Jeśli Twoja odpowiedź na pytanie %{question} wynosiła dokładnie <strong>%{value}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
@@ -202,18 +229,27 @@ pl-PL:
       logic_if_number_present_go_to: Jeśli odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do sekcji <strong>%{section}</strong>.
       logic_if_statement_absent_end: Jeśli w pytaniu %{question} nie wybrano odpowiedzi „%{statement}”, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
       logic_if_statement_absent_go_to: Jeśli w pytaniu %{question} nie wybrano odpowiedzi „%{statement}”, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_statement_answered_option_end: Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} brzmiała <strong>%{value}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
+      logic_if_statement_answered_option_go_to: Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} brzmiała <strong>%{value}</strong>, przejdź następnie do sekcji <strong>%{section}</strong>.
       logic_if_statement_eq_end: Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} to <strong>%{value}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
       logic_if_statement_eq_go_to: Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} to <strong>%{value}</strong>, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_statement_none_of_end: 'Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} nie zawierała żadnej z wartości: <strong>%{values}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.'
       logic_if_statement_none_of_go_to: 'Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} nie zawierała żadnej z wartości: <strong>%{values}</strong>, przejdź do sekcji <strong>%{section}</strong>.'
+      logic_if_statement_one_of_end: 'Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} była jedną z: <strong>%{values}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.'
+      logic_if_statement_one_of_go_to: 'Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} była jedną z: <strong>%{values}</strong>, przejdź następnie do sekcji <strong>%{section}</strong>.'
       logic_if_statement_present_end: Jeśli Twoja odpowiedź w pytaniu %{question} to „%{statement}”, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
       logic_if_statement_present_go_to: Jeśli Twoja odpowiedź w pytaniu %{question} to „%{statement}”, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_this_applies_end: 'Jeśli to Cię dotyczy, <strong>nie musisz</strong> odpowiadać na dalsze pytania:'
+      logic_if_this_applies_go_to: 'Jeśli to Cię dotyczy, przejdź następnie do sekcji <strong>%{section}</strong>:'
       logic_no_further_questions: Na podstawie Twoich odpowiedzi <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_number_first_that_applies: W przypadku pytania %{question} postępuj zgodnie z pierwszą z poniższych instrukcji, która pasuje do Twojej odpowiedzi.
+      logic_rules_first_that_applies: Postępuj zgodnie tylko z pierwszą z tych instrukcji, która Cię dotyczy.
       logic_section: Sekcja %{letter}
       logic_show_question_if_absent: Odpowiedz na to pytanie tylko wtedy, gdy <strong>nie</strong> udzielono odpowiedzi na Pytanie %{question}.
+      logic_show_question_if_all_apply: 'Odpowiedz na to pytanie tylko wtedy, gdy dotyczą Cię <strong>wszystkie</strong> poniższe punkty:'
       logic_show_question_if_answered_option: Odpowiedz na to pytanie tylko wtedy, gdy wybrano opcję <strong>%{option}</strong> w Pytaniu %{question}.
       logic_show_question_if_answered_other_than_option: Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie</strong> wybrano opcji <strong>%{option}</strong>.
+      logic_show_question_if_any_apply: 'Odpowiedz na to pytanie tylko wtedy, gdy dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów:'
       logic_show_question_if_contains_all: 'Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono wszystkie poniższe opcje w Pytaniu %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_contains_any: 'Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono co najmniej jedną z poniższych opcji w pytaniu %{question}: <strong>%{options}</strong>.'
       logic_show_question_if_none_of: 'Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>.'
@@ -233,9 +269,12 @@ pl-PL:
       logic_show_question_if_ticked_none_of: 'Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie zaznaczono żadnej z opcji: <strong>%{options}</strong>.'
       logic_show_question_if_ticked_option: Odpowiedz na to pytanie tylko wtedy, gdy zaznaczono opcję <strong>%{option}</strong> w Pytaniu %{question}.
       logic_show_question_if_ticked_other_than_option: Odpowiedz na to pytanie tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie zaznaczono</strong> opcji <strong>%{option}</strong>.
+      logic_show_question_if_ticked_something_other_than: 'Odpowiedz na to pytanie tylko wtedy, gdy w pytaniu %{question} zaznaczono coś innego niż: <strong>%{options}</strong>.'
       logic_show_section_if_absent: Wypełnij tę sekcję tylko wtedy, gdy <strong>nie</strong> udzielono odpowiedzi na pytanie %{question}.
+      logic_show_section_if_all_apply: 'Wypełnij tę sekcję tylko wtedy, gdy dotyczą Cię <strong>wszystkie</strong> poniższe punkty:'
       logic_show_section_if_answered_option: Wypełnij tę sekcję tylko wtedy, gdy wybrano odpowiedź <strong>%{option}</strong> w pytaniu %{question}.
       logic_show_section_if_answered_other_than_option: Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie</strong> wybrano opcji <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Wypełnij tę sekcję tylko wtedy, gdy dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów:'
       logic_show_section_if_contains_all: 'Wypełnij tę sekcję tylko wtedy, gdy zaznaczono wszystkie poniższe opcje w Pytaniu %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_contains_any: 'Wypełnij tę sekcję tylko wtedy, gdy zaznaczono przynajmniej jedną z poniższych opcji w Pytaniu %{question}: <strong>%{options}</strong>.'
       logic_show_section_if_none_of: 'Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>.'
@@ -255,6 +294,7 @@ pl-PL:
       logic_show_section_if_ticked_none_of: 'Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale nie zaznaczono żadnej z opcji: <strong>%{options}</strong>.'
       logic_show_section_if_ticked_option: Wypełnij tę sekcję tylko wtedy, gdy zaznaczono opcję <strong>%{option}</strong> w Pytaniu %{question}.
       logic_show_section_if_ticked_other_than_option: Wypełnij tę sekcję tylko wtedy, gdy udzielono odpowiedzi na Pytanie %{question}, ale <strong>nie zaznaczono</strong> opcji <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Wypełnij tę sekcję tylko wtedy, gdy w pytaniu %{question} zaznaczono coś innego niż: <strong>%{options}</strong>.'
       matrix_print_description: Dla każdego rzędu zaznacz jedno kółko krzyżykiem, aby wskazać swoje preferencje.
       multipoint_print_description: Prosimy o zaznaczenie znakiem X na poniższej mapie każdej lokalizacji, którą chcesz dodać.
       optional: opcjonalny

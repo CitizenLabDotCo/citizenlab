@@ -60,19 +60,17 @@ class GenerateWalkerParity
     end
   end
 
-  def condition(questions, depth = 0)
-    if depth < 2 && rand < 0.3
-      kind = %w[all any not].sample
-      return { 'not' => condition(questions, depth + 1) } if kind == 'not'
+  def rule(questions)
+    { %w[all any].sample => Array.new(rand < 0.6 ? 1 : rand(0..3)) { condition(questions) } }
+  end
 
-      return { kind => Array.new(rand(0..3)) { condition(questions, depth + 1) } }
-    end
+  def condition(questions)
     op = OPS.sample
     question = rand < 0.1 ? nil : questions.sample
-    leaf = { 'field' => question ? question['id'] : 'ghost', 'op' => op }
+    condition = { 'field' => question ? question['id'] : 'ghost', 'op' => op }
     value = value_for(op, question)
-    leaf['value'] = value unless value == :none
-    leaf
+    condition['value'] = value unless value == :none
+    condition
   end
 
   def form
@@ -105,12 +103,11 @@ class GenerateWalkerParity
     fields.each do |field|
       logic = {}
       if field['input_type'] == 'page'
-        logic['jumps'] = Array.new(rand(0..3)) { { 'when' => condition(questions), 'goto' => targets.sample } } if rand < 0.7
+        logic['jumps'] = Array.new(rand(0..3)) { { 'when' => rule(questions), 'goto' => targets.sample } } if rand < 0.7
         logic['next'] = targets.sample if rand < 0.4
-        logic['display'] = condition(questions) if rand < 0.25
-      else
-        logic['display'] = condition(questions) if rand < 0.3
-        logic['required_if'] = condition(questions) if rand < 0.2
+        logic['display'] = rule(questions) if rand < 0.25
+      elsif rand < 0.3
+        logic['display'] = rule(questions)
       end
       field['logic'] = logic if logic.any?
     end

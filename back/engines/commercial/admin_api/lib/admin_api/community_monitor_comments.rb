@@ -14,15 +14,6 @@ module AdminApi
     # A summary names the answers it used by their id, as [id]. The dashboard makes links of them.
     REFERENCE = /\s?\[?\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\]?,?/
 
-    class Refused < StandardError
-      attr_reader :code
-
-      def initialize(code)
-        @code = code
-        super
-      end
-    end
-
     def initialize(question_id:, period: nil, feeling: nil, page: nil, phase: CommunityMonitorService.new.phase)
       @phase = phase
       @question_id = question_id
