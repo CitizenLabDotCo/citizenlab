@@ -26,6 +26,67 @@ resource 'Idea form exports' do
           end
         end
 
+        context 'XLSX download without a locale param' do
+          let(:format) { 'xlsx' }
+          let(:locale) { nil }
+
+          example 'Get the example xlsx as an anonymous user, falling back to the default locale', document: false do
+            do_request
+            assert_status 200
+          end
+        end
+
+        context 'XLSX download locale selection' do
+          let(:format) { 'xlsx' }
+          let(:exporter_class) { BulkImportIdeas::Exporters::IdeaXlsxFormExporter }
+
+          before { allow(exporter_class).to receive(:new).and_call_original }
+
+          example 'Uses the default locale for an anonymous user without a locale param', document: false do
+            do_request(locale: nil)
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
+          end
+
+          example 'Uses the locale param for an anonymous user', document: false do
+            do_request(locale: 'nl-NL')
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
+          end
+
+          example 'Uses the locale of a signed-in user without a locale param', document: false do
+            header_token_for create(:user, locale: 'nl-NL')
+            do_request(locale: nil)
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
+          end
+
+          example 'Ignores a blank locale param', document: false do
+            do_request(locale: '')
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
+          end
+
+          example 'Ignores a locale param that the platform does not support', document: false do
+            do_request(locale: 'xx-XX')
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
+          end
+
+          example 'Ignores a locale param that is an array', document: false do
+            do_request(locale: %w[nl-NL en])
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
+          end
+
+          example 'Falls back to the locale of a signed-in user when the locale param is not supported', document: false do
+            header_token_for create(:user, locale: 'nl-NL')
+            do_request(locale: 'xx-XX')
+            assert_status 200
+            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
+          end
+        end
+
         context 'HTML form (for rendering with other formats)' do
           let(:format) { 'html' }
 
