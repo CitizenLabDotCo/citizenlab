@@ -3967,7 +3967,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "مفتوح للردود",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "اختياري",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "إلا ما تضاف حتى شي منطق، الاستطلاع غادي يتبع المسار العادي ديالو. إلا كان المنطق فـ الصفحة وفـ الأسئلة ديالها بجوج، المنطق ديال السؤال هو اللي غادي يسبق. تأكد بلي هادشي كيتماشى مع مسار الاستطلاع اللي بغيتي. للمزيد من المعلومات، زور {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "الموقع",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "هل تريد المغادرة بالتأكيد؟",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "لن يتم حفظ تغييراتك الحالية.",
   "app.containers.AdminPage.ProjectEdit.survey.ranking2": "الترتيب",

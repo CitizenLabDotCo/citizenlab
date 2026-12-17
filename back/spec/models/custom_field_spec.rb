@@ -63,10 +63,6 @@ class TestVisitor < FieldVisitorService
     'image_files from visitor'
   end
 
-  def visit_point(_field)
-    'point from visitor'
-  end
-
   def visit_line(_field)
     'line from visitor'
   end
@@ -142,17 +138,17 @@ RSpec.describe CustomField do
     end
 
     it 'follows a change of input type' do
-      field = create(:custom_field_point)
-      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+      field = create(:custom_field_line)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Line
 
-      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      field.assign_attributes(input_type: 'multipoint')
       expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
       expect(field).to be_valid
     end
 
     it 'follows an input type written without the setter' do
-      field = create(:custom_field_point)
-      expect(field.input_type_strategy).to be_a InputTypeStrategy::Point
+      field = create(:custom_field_line)
+      expect(field.input_type_strategy).to be_a InputTypeStrategy::Line
 
       field.update_columns(input_type: 'multipoint')
       expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
@@ -163,11 +159,11 @@ RSpec.describe CustomField do
     end
 
     it 'follows the input type back on reload' do
-      field = create(:custom_field_point)
-      field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES)
+      field = create(:custom_field_line)
+      field.assign_attributes(input_type: 'multipoint')
       expect(field.input_type_strategy).to be_a InputTypeStrategy::Multipoint
 
-      expect(field.reload.input_type_strategy).to be_a InputTypeStrategy::Point
+      expect(field.reload.input_type_strategy).to be_a InputTypeStrategy::Line
     end
   end
 

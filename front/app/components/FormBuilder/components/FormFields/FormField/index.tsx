@@ -55,7 +55,6 @@ const BadgeButton = styled.button`
 `;
 
 const MAPPING_INPUT_TYPES: ICustomFieldInputType[] = [
-  'point',
   'line',
   'polygon',
   'multipoint',

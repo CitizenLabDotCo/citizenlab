@@ -179,7 +179,7 @@ RSpec.describe BulkImportIdeas::Parsers::Pdf::FormSyncSchemaBuilder do
     end
 
     context 'with unsupported field types (printable but not PDF-importable)' do
-      let!(:point_field) { create(:custom_field_point, resource: custom_form, key: 'point_field', title_multiloc: { 'en' => 'Point field' }) }
+      let!(:multipoint_field) { create(:custom_field_multipoint, resource: custom_form, key: 'multipoint_field', title_multiloc: { 'en' => 'Multipoint field' }) }
 
       it 'generates null property with unsupported description' do
         schema = builder.output_schema

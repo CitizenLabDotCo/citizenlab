@@ -3967,7 +3967,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Ανοιχτό για απαντήσεις",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Optional",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Εάν δεν προστεθεί λογική, η έρευνα θα ακολουθήσει την κανονική της ροή. Εάν τόσο η σελίδα όσο και οι ερωτήσεις της έχουν λογική, η λογική των ερωτήσεων θα υπερισχύει. Βεβαιωθείτε ότι αυτό ευθυγραμμίζεται με την επιθυμητή ροή της έρευνάς σας. Για περισσότερες πληροφορίες, επισκεφθείτε τον σύνδεσμο {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Τοποθεσία",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Are you sure you want to leave?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Οι τρέχουσες αλλαγές σας δεν θα αποθηκευτούν.",
   "app.containers.AdminPage.ProjectEdit.survey.ranking2": "Κατάταξη",

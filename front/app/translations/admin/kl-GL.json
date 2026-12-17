@@ -3967,7 +3967,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Akissutinut ammasoq",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Optional",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Logikkimik ilasinngikkuit, misissuineq nalinginnaasumik ingerlassaaq. Qupperneq apeqqutillu tamarmik logikeqarpata, apeqqutip logikia salliutinneqassaaq. Misissuinerup ingerlanissatut kissaatigisannut naapertuunnera qulakkeeruk. Paasissutissat amerlanerusut uani takukkit {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Sumiiffik",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Are you sure you want to leave?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Allannguutitit maannakkut toqqorneqassanngillat.",
   "app.containers.AdminPage.ProjectEdit.survey.ranking2": "Tulleriiaarineq",

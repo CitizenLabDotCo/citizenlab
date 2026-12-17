@@ -465,31 +465,6 @@ describe Export::Xlsx::ValueVisitor do
       end
     end
 
-    describe '#visit_point' do
-      let(:input_type) { 'point' }
-
-      context 'when there is no value' do
-        let(:value) { nil }
-
-        it 'returns an empty string' do
-          expect(visitor.visit_point(field)).to eq ''
-        end
-      end
-
-      context 'when there is a value' do
-        let(:value) do
-          {
-            'type' => 'Point',
-            'coordinates' => [11.11, 22.22]
-          }
-        end
-
-        it 'returns the GeoJSON value as a string' do
-          expect(visitor.visit_point(field)).to eq '{"type":"Point","coordinates":[11.11,22.22]}'
-        end
-      end
-    end
-
     describe '#visit_line' do
       let(:input_type) { 'line' }
 
