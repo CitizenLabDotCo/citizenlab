@@ -1,6 +1,7 @@
-// Changes the app configuration the front end receives. Only the flag is stubbed: the
-// widget theme still comes from the server, so a saved theme shows after a reload.
-const stubThemedWidgetsFlag = (enabled: boolean) => {
+// Changes the app configuration the front end receives: the flag and, with a text colour,
+// the three brand colours. The widget theme still comes from the server, so a saved theme
+// shows after a reload.
+const stubThemedWidgetsFlag = (enabled: boolean, textColor?: string) => {
   cy.intercept('GET', '**/web_api/v1/app_configuration', (request) => {
     request.continue((response) => {
       const settings = response.body.data.attributes.settings;
@@ -9,6 +10,11 @@ const stubThemedWidgetsFlag = (enabled: boolean) => {
         allowed: true,
         enabled,
       };
+      if (textColor) {
+        settings.core.color_main = '#0a5159';
+        settings.core.color_secondary = '#cf4040';
+        settings.core.color_text = textColor;
+      }
     });
   });
 };
@@ -123,14 +129,48 @@ describe('Branding settings: widget theme', () => {
       .should('not.exist');
   });
 
+  it('warns under the text colour when it passes on white but not in themed widgets', () => {
+    stubThemedWidgetsFlag(true, '#666666');
+    cy.visit('/admin/settings/branding');
+
+    cy.get('[data-cy="e2e-text-color-warning"]')
+      .should('be.visible')
+      .and('contain', 'Text color on the Soft tones');
+    cy.contains("doesn't have a high enough contrast").should('not.exist');
+  });
+
+  it('warns under the text colour only for the theme being edited', () => {
+    // Only the grey heading words, which Calm alone has, are too light in this colour.
+    stubThemedWidgetsFlag(true, '#163a7d');
+    cy.visit('/admin/settings/branding');
+
+    cy.get('label[for="widget-theme-calm"]').click();
+    cy.get('[data-cy="e2e-text-color-warning"]')
+      .should('contain', 'Grey heading words in the Calm theme')
+      .find('li')
+      .should('have.length', 1);
+
+    cy.get('label[for="widget-theme-friendly"]').click();
+    cy.get('[data-cy="e2e-text-color-warning"]').should('not.exist');
+  });
+
+  it('shows only the general warning for a text colour that fails on white', () => {
+    stubThemedWidgetsFlag(true, '#dddddd');
+    cy.visit('/admin/settings/branding');
+
+    cy.contains("doesn't have a high enough contrast").should('be.visible');
+    cy.get('[data-cy="e2e-text-color-warning"]').should('not.exist');
+  });
+
   it('shows nothing new when the feature is off', () => {
-    stubThemedWidgetsFlag(false);
+    stubThemedWidgetsFlag(false, '#666666');
     cy.visit('/admin/settings/branding');
 
     cy.get('#color-input-color_secondary').should('exist');
     cy.get('#tenant-logo-dropzone').should('exist');
     cy.get('#widget-theme-friendly').should('not.exist');
     cy.get('[data-cy="e2e-color-tones"]').should('not.exist');
+    cy.get('[data-cy="e2e-text-color-warning"]').should('not.exist');
     cy.contains('Themed widgets also use this color').should('not.exist');
     cy.contains('Add your logo and set the platform colors.').should('exist');
   });
