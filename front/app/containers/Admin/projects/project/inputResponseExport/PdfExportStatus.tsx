@@ -18,17 +18,19 @@ type Props = {
 };
 
 // Progress of the responses PDF export job: a bar over the tracker's
-// progress/total plus a status label. The tracker reserves its last unit for
-// the Gotenberg render — a single opaque step that dominates the export for
-// large phases — so once we reach it, switch to a "rendering" label instead of
-// letting the bar sit just short of full.
+// progress/total plus a status label. The tracker counts the inputs and the
+// Gotenberg renders (one, or one per part for a split export). A single
+// render is one opaque step that dominates the export, so once only that last
+// unit is left, switch to a "rendering" label instead of letting the bar sit
+// just short of full.
 const PdfExportStatus = ({ job }: Props) => {
   const theme = useTheme();
   const { data: owner } = useUserById(job.relationships.owner.data?.id);
 
   const { progress, total } = job.attributes;
   // The tracker total is set when the job is enqueued (inputs + 1 reserved
-  // render unit), so it is always positive here.
+  // render unit, raised by the job for a split export), so it is always
+  // positive here.
   const rendering = progress >= total - 1;
 
   return (
@@ -38,8 +40,8 @@ const PdfExportStatus = ({ job }: Props) => {
           <FormattedMessage {...messages.renderingPdf} />
         ) : (
           <FormattedMessage
-            {...messages.collectingResponses}
-            values={{ progress, total: Math.max(total - 1, 1) }}
+            {...messages.exportProgress}
+            values={{ percent: Math.min(progress / total, 1) }}
           />
         )}
         {owner && (
@@ -57,8 +59,8 @@ const PdfExportStatus = ({ job }: Props) => {
         color={theme.colors.tenantPrimary}
         bgColor={colors.grey200}
       />
-      <Text m="0" mt="8px" fontSize="s" color="orange500">
-        <FormattedMessage {...messages.dontCloseWarning} />
+      <Text m="0" mt="8px" fontSize="s" color="textSecondary">
+        <FormattedMessage {...messages.keepOpenOrComeBack} />
       </Text>
     </Box>
   );

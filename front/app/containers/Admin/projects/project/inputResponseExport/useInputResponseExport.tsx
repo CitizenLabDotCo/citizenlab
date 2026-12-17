@@ -6,6 +6,9 @@ import InputXlsxExportModal from './InputXlsxExportModal';
 type Args = {
   projectId: string;
   phaseId: string;
+  // Starts the results summary download of the page, when it has one. The
+  // PDF export points to it when the responses PDF gets very long.
+  onDownloadResultsSummary?: () => void;
 };
 
 // Shared wiring for the "Export responses" actions (PDF and Excel): the modal
@@ -16,7 +19,11 @@ type Args = {
 // Render `modal` at a level that outlives the trigger (e.g. next to the action
 // bar, not inside the dropdown that closes on click), and call the open
 // functions from the dropdown items.
-const useInputResponseExport = ({ projectId, phaseId }: Args) => {
+const useInputResponseExport = ({
+  projectId,
+  phaseId,
+  onDownloadResultsSummary,
+}: Args) => {
   const [openedModal, setOpenedModal] = useState<'pdf' | 'xlsx' | null>(null);
 
   const close = () => setOpenedModal(null);
@@ -31,6 +38,14 @@ const useInputResponseExport = ({ projectId, phaseId }: Args) => {
           phaseId={phaseId}
           opened
           onClose={close}
+          onOpenResultsSummary={
+            onDownloadResultsSummary &&
+            (() => {
+              close();
+              onDownloadResultsSummary();
+            })
+          }
+          onOpenXlsxExport={() => setOpenedModal('xlsx')}
         />
       ) : openedModal === 'xlsx' ? (
         <InputXlsxExportModal phaseId={phaseId} opened onClose={close} />

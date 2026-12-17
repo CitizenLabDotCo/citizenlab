@@ -11504,6 +11504,11 @@
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.contentSectionTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.coverDisabledPreview": {
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
@@ -11529,6 +11534,21 @@
     "verified_at": "2026-10-29T22:33:07.830359Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.downloadError": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.downloadExport": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.estimatingSize": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.excludeStatus": {
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
@@ -11538,6 +11558,16 @@
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.exportProgress": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.exportReady": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
   },
   "app.containers.Admin.projects.project.inputResponseExport.exportStartedBy": {
     "state": "verified",
@@ -11569,6 +11599,16 @@
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.hideUnansweredDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.hideUnansweredLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.includeCoverLabel": {
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
@@ -11579,10 +11619,40 @@
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.inputResponseExport.keepOpenOrComeBack": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.largeExportWarning": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.lookingForResults": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.needRawData": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.notesLabel": {
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.openResultsSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.openXlsxExport": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
   },
   "app.containers.Admin.projects.project.inputResponseExport.pdfPageTitle": {
     "state": "verified",
@@ -11623,6 +11693,21 @@
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.sizeEstimate": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.inputResponseExport.splitNotice2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T15:23:45.496922Z",
+    "verified_by": "stephanie"
   },
   "app.containers.Admin.projects.project.inputResponseExport.xlsxPageTitle": {
     "state": "verified",
@@ -11804,6 +11889,36 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdf": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesPdfDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T09:53:16.606624Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsx": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportAllResponsesXlsxDescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-15T09:53:16.606624Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.Admin.projects.project.insights.exportButton": {
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
@@ -11818,6 +11933,36 @@
     "state": "verified",
     "verified_at": "2026-07-17T08:20:45.430467Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryPdf": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryPdfDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryWord": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportResultsSummaryWordDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportSectionIndividualResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.exportSectionResultsSummary": {
+    "state": "verified",
+    "verified_at": "2026-12-15T08:41:45.254047Z",
+    "verified_by": "stephanie"
   },
   "app.containers.Admin.projects.project.insights.gender": {
     "state": "verified",

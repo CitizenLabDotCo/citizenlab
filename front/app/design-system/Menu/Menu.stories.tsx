@@ -5,7 +5,13 @@ import { Menu as AriaMenu } from 'react-aria-components';
 import Button from '../Button';
 import surfaces from '../surfaces.module.css';
 
-import Menu, { MenuItem, MenuSeparator, MenuTrigger, SubmenuTrigger } from '.';
+import Menu, {
+  MenuItem,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+  SubmenuTrigger,
+} from '.';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -186,6 +192,32 @@ export const LinkItems: Story = {
       <Menu aria-label="Share results">
         <MenuItem href="#messaging">Go to messaging</MenuItem>
         <MenuItem href="#homepage">Edit project homepage</MenuItem>
+      </Menu>
+    </MenuTrigger>
+  ),
+};
+
+// Sections group items under a heading, with a separator between them.
+export const Sections: Story = {
+  args: { children: null },
+  render: () => (
+    <MenuTrigger defaultOpen>
+      <Button hasMenu>Export</Button>
+      <Menu aria-label="Export">
+        <MenuSection title="Results summary">
+          <MenuItem
+            icon="download-16"
+            description="Charts and totals per question"
+          >
+            Results summary (PDF)
+          </MenuItem>
+        </MenuSection>
+        <MenuSeparator />
+        <MenuSection title="Individual responses">
+          <MenuItem icon="download-16" description="One row per respondent">
+            All responses (Excel)
+          </MenuItem>
+        </MenuSection>
       </Menu>
     </MenuTrigger>
   ),
