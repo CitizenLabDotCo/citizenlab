@@ -20,6 +20,11 @@ const OPERATORS_BY_INPUT_TYPE = new Map<string, Operator[]>(
   )
 );
 
+// The input types of the questions that jumps can use, and pages: always, or
+// only with advanced survey logic.
+export const JUMP_SOURCES: { always: string[]; advanced: string[] } =
+  definition.jump_sources;
+
 // The operators a condition may use with a question of this input type as its
 // source, as the form builder offers them, in its order.
 export const operatorsFor = (inputType: string): Operator[] =>

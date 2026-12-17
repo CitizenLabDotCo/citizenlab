@@ -174,6 +174,16 @@ module DecidimImporter
       @phase_projector&.skipped || []
     end
 
+    # Replies to replies moved under their top-level comment (Go Vocal shows one level of replies), and
+    # how many of them start with an @mention of the author they answered.
+    def flattened_replies
+      @comments_extractor&.flattened_replies || 0
+    end
+
+    def mentioned_replies
+      @comments_extractor&.mentioned_replies || 0
+    end
+
     # Proposals/comments that couldn't be imported (e.g. their phase or proposal wasn't created).
     def skipped_participation
       (@proposals_extractor&.skipped || []) + (@comments_extractor&.skipped || [])

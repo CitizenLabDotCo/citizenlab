@@ -169,36 +169,63 @@ export const ruleInForm = (
   fieldsById: Map<string, IFlatCustomField>
 ) => conditionsOf(rule).every((condition) => isInForm(condition, fieldsById));
 
-// "Is answered" and "is not answered" mean the same for every type.
-const followSource = (rule: Rule, oldId: string, newId: string): Rule =>
+// What a single choice condition becomes when its question becomes multiple
+// choice: "is one of" becomes "includes any of", and "any other answer"
+// becomes "includes another answer than", as the builder stores them for
+// multiple choice. The answers keep their ids.
+const MULTIPLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
+  one_of: 'contains_any',
+  none_of: 'contains_other_than',
+};
+
+export const asMultipleChoice = (condition: Condition): Condition => ({
+  ...condition,
+  op: MULTIPLE_CHOICE_OPERATORS[condition.op] ?? condition.op,
+});
+
+// "Is answered" and "is not answered" mean the same for every type, and the
+// other conditions on a single choice question keep their meaning on multiple
+// choice (asMultipleChoice).
+const followSource = (
+  rule: Rule,
+  oldId: string,
+  newQuestion: IFlatCustomField
+): Rule =>
   ruleOf(
     matchOf(rule),
-    conditionsOf(rule).map((condition) =>
-      condition.field === oldId && VALUELESS_OPERATORS.includes(condition.op)
-        ? { ...condition, field: newId }
-        : condition
-    )
+    conditionsOf(rule).map((condition) => {
+      if (condition.field !== oldId) return condition;
+      const followed = { ...condition, field: newQuestion.id };
+      if (isMultipleChoice(newQuestion)) return asMultipleChoice(followed);
+      return VALUELESS_OPERATORS.includes(condition.op) ? followed : condition;
+    })
   );
 
-// Switching a question's type (short <-> long answer, single <-> multiple
+// Switching a question's type (short <-> long answer, single to multiple
 // choice) gives it a new id, because the server can't change a field's type:
 // saving deletes the field and creates a new one. Display conditions that use
 // it would point to a deleted question, and pruneDisplayConditions would drop
-// them. Those on "is answered" or "is not answered" still mean the same for
-// the new type, so they follow the new id; the others are still dropped.
+// them. Those that still mean the same for the new type follow the new id
+// (followSource); the others are still dropped.
 export const followNewDisplaySource = (
   fields: IFlatCustomField[],
   oldId: string,
   newId: string
-): IFlatCustomField[] =>
-  fields.map((field) => {
+): IFlatCustomField[] => {
+  const newQuestion = fields.find((field) => field.id === newId);
+  if (!newQuestion) return fields;
+  return fields.map((field) => {
     const { display } = field.logic;
     if (!display) return field;
     return {
       ...field,
-      logic: { ...field.logic, display: followSource(display, oldId, newId) },
+      logic: {
+        ...field.logic,
+        display: followSource(display, oldId, newQuestion),
+      },
     };
   });
+};
 
 // Drops the display rules that use a question, statement or answer that is no
 // longer in the form.

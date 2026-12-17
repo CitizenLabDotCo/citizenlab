@@ -418,7 +418,7 @@ RSpec.describe DecidimImporter::TemplateCreator do
       it 'imports comment votes as up/down-reactions on the comments, keeping author-less ones' do
         thread = Idea.find_by(title_multiloc: { 'fr-FR' => "Plus d'arbres" }).comments.order(:created_at)
         commented = thread.first  # comment--1
-        replied = thread.last     # comment--2
+        replied = thread.second   # comment--2
         user2 = User.find_by(unique_code: 'decidim-user-2')
         user3 = User.find_by(unique_code: 'decidim-user-3')
 
@@ -453,12 +453,21 @@ RSpec.describe DecidimImporter::TemplateCreator do
         expect(feedback.body_multiloc['fr-FR']).to include('acceptée')
 
         thread = accepted.comments.order(:created_at)
-        expect(thread.size).to eq(2)
-        expect(thread.last.parent).to eq(thread.first)
+        expect(thread.size).to eq(3)
+        expect(thread.second.parent).to eq(thread.first)
 
         # A comment whose Decidim author was filtered out is imported author-less.
         rejected = Idea.find_by(title_multiloc: { 'fr-FR' => 'Pistes cyclables' })
         expect(rejected.comments.first.author).to be_nil
+      end
+
+      it 'hangs a reply to a reply off the top-level comment, starting with a mention of the user it answered' do
+        thread = Idea.find_by(title_multiloc: { 'fr-FR' => "Plus d'arbres" }).comments.order(:created_at)
+        answered = User.find_by(unique_code: 'decidim-user-3') # author of comment--2, which comment--4 answers
+        mention = MentionService.new.add_span_around("@#{answered.id}", answered)
+
+        expect(thread.last.parent).to eq(thread.first) # comment--4
+        expect(thread.last.body_multiloc['fr-FR']).to eq("<p>#{mention} Merci pour la réponse.</p>")
       end
 
       it 'imports proposal notes as private internal comments on the idea' do

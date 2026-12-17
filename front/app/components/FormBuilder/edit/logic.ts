@@ -1,6 +1,9 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { ruleInForm } from 'components/FormBuilder/displayConditions';
+import {
+  asMultipleChoice,
+  ruleInForm,
+} from 'components/FormBuilder/displayConditions';
 
 import {
   conditionsOf,
@@ -69,9 +72,9 @@ const parseRule = (
 const isRuleOf = (jump: Jump, questionId: string) =>
   parseRule(jump)?.question === questionId;
 
-// Whether the jump has a single condition, on this question.
-const isSingleConditionOn = (jump: Jump, questionId: string) =>
-  singleCondition(jump.when)?.field === questionId;
+// Whether any condition of the jump is on this question.
+export const usesQuestion = (jump: Jump, questionId: string) =>
+  conditionsOf(jump.when).some(({ field }) => field === questionId);
 
 const endPageId = (fields: IFlatCustomField[]) =>
   fields.find((field) => isPage(field) && field.key === 'form_end')?.id;
@@ -261,39 +264,43 @@ export const setQuestionRules = (
 };
 
 // A type switch gives the question a new id. Its jumps follow it, in their
-// place, unless it became multiple choice: a new multiple choice question
-// can't have jumps.
+// place. A question that becomes multiple choice keeps them only with advanced
+// logic, which a new multiple choice question needs for jumps (supportsJumps).
 export const followNewQuestionId = (
   fields: IFlatCustomField[],
   oldId: string,
-  newId: string
+  newId: string,
+  { advancedLogic }: { advancedLogic: boolean }
 ): IFlatCustomField[] => {
   const question = fields.find((field) => field.id === newId);
-  const dropped =
-    !question || MULTIPLE_CHOICE_TYPES.includes(question.input_type);
+  const multiple =
+    !!question && MULTIPLE_CHOICE_TYPES.includes(question.input_type);
+  const dropped = !question || (multiple && !advancedLogic);
+
+  const follow = (condition: Condition): Condition => {
+    if (condition.field !== oldId) return condition;
+    const followed = { ...condition, field: newId };
+    return multiple ? asMultipleChoice(followed) : followed;
+  };
 
   return fields.map((field) => {
     const jumps = pageJumps(field);
-    if (
-      !isPage(field) ||
-      !jumps.some((jump) => isSingleConditionOn(jump, oldId))
-    ) {
+    if (!isPage(field) || !jumps.some((jump) => usesQuestion(jump, oldId))) {
       return field;
     }
     const followed = jumps.flatMap((jump): Jump[] => {
-      const condition = singleCondition(jump.when);
-      if (condition?.field !== oldId) return [jump];
+      if (!usesQuestion(jump, oldId)) return [jump];
       if (dropped) return [];
-      const onNewId = { ...condition, field: newId };
-      return [{ ...jump, when: ruleOf(matchOf(jump.when), [onNewId]) }];
+      const conditions = conditionsOf(jump.when).map(follow);
+      return [{ ...jump, when: ruleOf(matchOf(jump.when), conditions) }];
     });
     return { ...field, logic: withJumps(field.logic, followed) };
   });
 };
 
 // Moves the question's jumps to its page, after the page's own, in the order
-// they had. Number rules, and rules on several conditions, can overlap, so
-// their order decides which one wins.
+// they had. Number and multiple choice rules, and rules on several conditions,
+// can overlap, so their order decides which one wins.
 const moveJumpsInOrder = (
   fields: IFlatCustomField[],
   questionId: string,
@@ -332,7 +339,9 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
         .flatMap(pageJumps)
         .filter((jump) => usesOnly(jump.when, question.id));
       if (
-        ['number', 'matrix_linear_scale'].includes(question.input_type) ||
+        ['number', 'matrix_linear_scale', ...MULTIPLE_CHOICE_TYPES].includes(
+          question.input_type
+        ) ||
         misplacedJumps.some((jump) => !singleCondition(jump.when))
       ) {
         return misplacedJumps.length > 0

@@ -324,32 +324,37 @@ const FormEdit = ({
     }
   };
 
-  const onFieldChange = useCallback((id: string, change: FieldChange) => {
-    // Only a type switch gives a field a new id, and it doesn't use a function.
-    const newId = typeof change === 'function' ? undefined : change.id;
-    const idChanged = newId !== undefined && newId !== id;
-    setFields((fields) => {
-      const updated = replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }));
-      // A changed type gives a question a new id, and options and statements
-      // can be deleted: logic that uses them goes too, except what still means
-      // the same for the new type (followNewQuestionId, followNewDisplaySource).
-      return pruneLogic(
-        idChanged
-          ? followNewDisplaySource(
-              followNewQuestionId(updated, id, newId),
-              id,
-              newId
-            )
-          : updated
-      );
-    });
-    if (idChanged) {
-      setPanel((current) => followNewId(current, id, newId));
-    }
-  }, []);
+  const onFieldChange = useCallback(
+    (id: string, change: FieldChange) => {
+      // Only a type switch gives a field a new id, and it doesn't use a function.
+      const newId = typeof change === 'function' ? undefined : change.id;
+      const idChanged = newId !== undefined && newId !== id;
+      setFields((fields) => {
+        const updated = replaceField(fields, id, (field) => ({
+          ...field,
+          ...(typeof change === 'function' ? change(field) : change),
+        }));
+        // A changed type gives a question a new id, and options and statements
+        // can be deleted: logic that uses them goes too, except what still means
+        // the same for the new type (followNewQuestionId, followNewDisplaySource).
+        return pruneLogic(
+          idChanged
+            ? followNewDisplaySource(
+                followNewQuestionId(updated, id, newId, {
+                  advancedLogic: displayConditionsEnabled,
+                }),
+                id,
+                newId
+              )
+            : updated
+        );
+      });
+      if (idChanged) {
+        setPanel((current) => followNewId(current, id, newId));
+      }
+    },
+    [displayConditionsEnabled]
+  );
 
   // Every row gets these: they must stay the same object, or every memoized
   // row re-renders on every change.

@@ -328,21 +328,24 @@ describe('followNewQuestionId', () => {
     fields: IFlatCustomField[],
     oldId: string,
     newId: string,
-    input_type: IFlatCustomField['input_type']
+    input_type: IFlatCustomField['input_type'],
+    advancedLogic: boolean
   ) =>
     followNewQuestionId(
       fields.map((field) =>
         field.id === oldId ? { ...field, id: newId, input_type } : field
       ),
       oldId,
-      newId
+      newId,
+      { advancedLogic }
     );
 
-  it('drops the rules of a question that becomes multiple choice', () => {
-    const scaleJump = {
-      when: { all: [{ field: 'scale', op: 'one_of' as const, value: [2] }] },
-      goto: 'p2',
-    };
+  const scaleJump: Jump = {
+    when: { all: [{ field: 'scale', op: 'one_of', value: [2] }] },
+    goto: 'p2',
+  };
+
+  it('drops the rules of a question that becomes multiple choice without advanced logic', () => {
     const fields = form({
       jumps: [
         {
@@ -353,13 +356,83 @@ describe('followNewQuestionId', () => {
       ],
     });
 
-    const result = switchType(fields, 'q1', 'new-q1', 'multiselect');
+    const result = switchType(fields, 'q1', 'new-q1', 'multiselect', false);
 
     expect(logicOf(result, 'p1')).toEqual({ jumps: [scaleJump] });
+  });
+
+  it('keeps the rules of a question that becomes multiple choice with advanced logic, in their place', () => {
+    const fields = form({
+      jumps: [
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
+        scaleJump,
+        {
+          when: {
+            any: [
+              { field: 'q1', op: 'none_of', value: ['q1-a', 'q1-b'] },
+              { field: 'scale', op: 'one_of', value: [5] },
+              { field: 'q1', op: 'absent' },
+            ],
+          },
+          goto: 'end',
+        },
+      ],
+    });
+
+    const result = switchType(fields, 'q1', 'new-q1', 'multiselect', true);
+
+    expect(logicOf(result, 'p1')).toEqual({
+      jumps: [
+        {
+          when: {
+            all: [{ field: 'new-q1', op: 'contains_any', value: ['q1-a'] }],
+          },
+          goto: 'p3',
+        },
+        scaleJump,
+        {
+          when: {
+            any: [
+              {
+                field: 'new-q1',
+                op: 'contains_other_than',
+                value: ['q1-a', 'q1-b'],
+              },
+              { field: 'scale', op: 'one_of', value: [5] },
+              { field: 'new-q1', op: 'absent' },
+            ],
+          },
+          goto: 'end',
+        },
+      ],
+    });
   });
 });
 
 describe('tidyLogic', () => {
+  it('moves the rules of a multiple choice question that moved as they are, in their order', () => {
+    const noneOf: Jump = {
+      when: { all: [{ field: 'many', op: 'none_of', value: ['many-a'] }] },
+      goto: 'p3',
+    };
+    const either: Jump = {
+      when: {
+        all: [{ field: 'many', op: 'contains_any', value: ['many-b'] }],
+      },
+      goto: 'end',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [noneOf, either] });
+    const many = select('many', { input_type: 'multiselect' });
+
+    const result = tidyLogic([p1, q1, scale, p2, q2, many, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [noneOf, either] });
+  });
+
   it('moves the rules of a question that moved to another page', () => {
     const fields = setQuestionRules(form(), 'q1', [{ if: 'q1-a', goto: 'p3' }]);
     const [p1, q1, scale, p2, q2, ...rest] = fields;
