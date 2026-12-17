@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+describe AdminApi::ProjectPush do
+  let(:area) { create(:area) }
+  let(:plan) do
+    {
+      title_multiloc: { 'en' => 'The new square', 'xx' => 'ignored' },
+      description_multiloc: { 'en' => "Trees and benches.\n\nTell us what you want <b>here</b>." },
+      area_ids: [area.id],
+      phases: [
+        { title_multiloc: { 'en' => 'Your ideas' }, participation_method: 'ideation', start_at: '2027-03-01', end_at: '2027-04-30' },
+        { title_multiloc: { 'en' => 'Vote' }, participation_method: 'voting', start_at: '2027-05-01', end_at: '2027-05-31' },
+        { title_multiloc: { 'en' => 'A survey' }, participation_method: 'native_survey', placement_type: 'standalone', start_at: '2027-03-01' }
+      ],
+      events: [{ title_multiloc: { 'en' => 'A walk' }, date: '2027-03-14' }]
+    }
+  end
+
+  def push(project = plan, pusher: { 'email' => 'ann@example.com', 'name' => 'Ann de Vries' })
+    described_class.new(project, pusher: pusher).call
+  end
+
+  it 'makes an unpublished draft with the phases, the events and the areas of the plan' do
+    answer = push
+
+    project = Project.find(answer[:project])
+    expect(project.admin_publication.publication_status).to eq 'draft'
+    expect(project.title_multiloc).to eq('en' => 'The new square')
+    expect(project.description_preview_multiloc).to eq('en' => "Trees and benches.\n\nTell us what you want <b>here</b>.")
+    layout = ContentBuilder::Layout.find_by(content_buildable: project, code: ContentBuilder::ProjectPageLayoutService::CODE)
+    expect(layout.craftjs_json.dig(ContentBuilder::ProjectPageLayoutService::INTRO_TEXT_ID, 'props', 'text'))
+      .to eq('en' => '<p>Trees and benches.</p><p>Tell us what you want &lt;b&gt;here&lt;/b&gt;.</p>')
+    expect(project.area_ids).to eq [area.id]
+    expect(project.phases.map { [_1.participation_method, _1.placement_type, _1.start_date.to_s, _1.end_date&.to_s] }.sort_by { [_1[2], _1[0]] }).to eq [
+      %w[ideation on_timeline 2027-03-01 2027-04-30],
+      ['native_survey', 'standalone', '2027-03-01', nil],
+      %w[voting on_timeline 2027-05-01 2027-05-31]
+    ]
+    expect(project.phases.find_by(participation_method: 'voting').voting_method).to eq 'single_voting'
+    event = project.events.sole
+    expect(event.title_multiloc).to eq('en' => 'A walk')
+    expect(event.start_at.in_time_zone(Time.zone).to_date.to_s).to eq '2027-03-14'
+  end
+
+  it 'makes the person who pushed a moderator when the platform knows their email' do
+    ann = create(:user, email: 'Ann@Example.com')
+
+    answer = push
+
+    expect(answer[:pusher]).to eq 'moderator'
+    expect(UserRoleService.new.can_moderate_project?(Project.find(answer[:project]), ann.reload)).to be true
+    expect(Invite.count).to eq 0
+  end
+
+  it 'invites the person who pushed, as a moderator of the project, when the platform does not know them' do
+    answer = push
+
+    expect(answer[:pusher]).to eq 'invited'
+    invitee = User.find_by_cimail('ann@example.com')
+    expect(invitee).to have_attributes(invite_status: 'pending', first_name: 'Ann', last_name: 'de Vries')
+    expect(invitee.roles).to include('type' => 'project_moderator', 'project_id' => answer[:project])
+    expect(Invite.where(invitee: invitee).count).to eq 1
+  end
+
+  it 'refuses a push without a person' do
+    expect { push(pusher: {}) }.to raise_error(AdminApi::Refused) { expect(_1.code).to eq 'no_person' }
+    expect(Project.count).to eq 0
+  end
+
+  it 'names what is wrong per phase and per event, and makes nothing' do
+    wrong = plan.merge(
+      title_multiloc: { 'en' => ' ' },
+      area_ids: [SecureRandom.uuid],
+      phases: [{ title_multiloc: { 'en' => 'A debate' }, participation_method: 'debate', start_at: 'soon', colour: 'red' }],
+      events: [{ title_multiloc: {}, date: '2027-02-30' }]
+    )
+
+    expect { push(wrong) }.to raise_error(AdminApi::Refused) do |error|
+      expect(error.code).to eq 'invalid'
+      expect(error.details).to eq(
+        'title_multiloc' => [{ error: 'blank' }],
+        'area_ids' => [{ error: 'invalid' }],
+        'phases.0' => { base: [{ error: 'unknown_attribute', value: 'colour' }], participation_method: [{ error: 'inclusion' }], start_at: [{ error: 'invalid' }] },
+        'events.0' => { title_multiloc: [{ error: 'blank' }], date: [{ error: 'invalid' }] }
+      )
+    end
+    expect(Project.count).to eq 0
+  end
+
+  it 'refuses a method whose feature the platform does not have' do
+    SettingsService.new.deactivate_feature!('polls')
+
+    expect { push(plan.merge(phases: [{ title_multiloc: { 'en' => 'Quick' }, participation_method: 'poll', start_at: '2027-03-01', end_at: '2027-03-10' }])) }
+      .to raise_error(AdminApi::Refused) { expect(_1.details).to eq('phases.0' => { participation_method: [{ error: 'feature_not_active' }] }) }
+  end
+
+  it 'refuses phases that overlap, as the admin UI does, and keeps nothing' do
+    overlap = plan.merge(phases: [
+      { title_multiloc: { 'en' => 'One' }, participation_method: 'ideation', start_at: '2027-03-01', end_at: '2027-04-30' },
+      { title_multiloc: { 'en' => 'Two' }, participation_method: 'information', start_at: '2027-04-15', end_at: '2027-05-15' }
+    ])
+
+    expect { push(overlap) }.to raise_error(AdminApi::Refused) do |error|
+      expect(error.code).to eq 'invalid'
+      expect(error.details.keys).to eq ['phases.1']
+    end
+    expect(Project.count).to eq 0
+  end
+end

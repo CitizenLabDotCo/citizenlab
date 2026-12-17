@@ -44,7 +44,7 @@ AdminApi::Engine.routes.draw do
       resources :community_monitor_scores, only: [:index], path: 'community_monitor/scores'
       get 'community_monitor/health', to: 'community_monitor_health#show'
       get 'community_monitor/questions/:question_id/comments', to: 'community_monitor_comments#index'
-      resources :projects, only: [:index]
+      resources :projects, only: %i[index create]
       resources :areas, only: [:index]
     end
 
