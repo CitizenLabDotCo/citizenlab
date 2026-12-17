@@ -199,16 +199,18 @@ RSpec.describe DecidimImporter::ExportReader do
   end
 
   describe 'blogs' do
-    it 'reads a blogs component’s posts sidecar, stamped with process + component' do
+    it 'reads a blogs component’s posts and attachments sidecars, stamped with process + component' do
       write_process('decidim--process--1')
       comp = '04---participatory-processes/01---decidim--participatory-process--1/07---components/02---decidim--component--14---blogs'
       write_csv("#{comp}/01---component.csv", %w[uid name], ['comp-14', %({"fr":"Actualités"})])
       write_csv("#{comp}/04---posts.csv", %w[uid title body], ['post-1', %({"fr":"P"}), %({"fr":"<p>B</p>"})])
+      write_csv("#{comp}/05---attachments.csv", %w[uid attached_to], %w[att-1 post-1])
 
-      posts = described_class.read(root)[:blog_posts]
+      rows = described_class.read(root)
+      stamp = { 'decidim_participatory_process' => 'decidim--process--1', 'decidim_component' => 'comp-14' }
 
-      expect(posts.first).to include('uid' => 'post-1', 'decidim_participatory_process' => 'decidim--process--1',
-        'decidim_component' => 'comp-14')
+      expect(rows[:blog_posts].first).to include('uid' => 'post-1', **stamp)
+      expect(rows[:blog_post_attachments].first).to include('uid' => 'att-1', 'attached_to' => 'post-1', **stamp)
     end
   end
 

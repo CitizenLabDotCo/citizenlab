@@ -82,6 +82,7 @@ module DecidimImporter
       run_survey_responses
       run_static_pages
       run_blog_posts
+      run_blog_post_attachments
       run_meetings
       run_meeting_attachments
       run_files
@@ -258,6 +259,20 @@ module DecidimImporter
     # Meetings that couldn't be imported as events (no owning project / unpublished / withdrawn / no title).
     def skipped_meetings
       @meetings_extractor&.skipped || []
+    end
+
+    # Blog post attachments that couldn't be imported as page files (post not imported / no URL).
+    def skipped_blog_post_attachments
+      @blog_post_attachments_extractor&.skipped || []
+    end
+
+    # Files placed on blog post pages, and how many pages got at least one.
+    def blog_post_files
+      @blog_post_attachments_extractor&.attached_files || 0
+    end
+
+    def blog_posts_with_files
+      @blog_post_attachments_extractor&.pages_with_files || 0
     end
 
     # Meeting attachments that couldn't be imported as event files (meeting not imported / no URL).
@@ -470,6 +485,15 @@ module DecidimImporter
 
       @blog_posts_extractor = build_extractor(Extractors::BlogPostsExtractor, :blog_posts)
       @blog_page_ids = @blog_posts_extractor.run.map { |page| page.attributes['id'] }
+    end
+
+    # Decidim blog post attachments → `Files::File`s on the imported posts' static pages, shown in each page's
+    # layout. Runs after the blog posts.
+    def run_blog_post_attachments
+      return unless @rows_by_model.key?(:blog_post_attachments)
+
+      @blog_post_attachments_extractor = build_extractor(Extractors::BlogPostAttachmentsExtractor, :blog_post_attachments)
+      @blog_post_attachments_extractor.run
     end
 
     # Decidim categories → project `InputTopic`s (after the projects extractor so the project resolves).

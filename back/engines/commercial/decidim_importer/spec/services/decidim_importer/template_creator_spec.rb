@@ -110,6 +110,31 @@ RSpec.describe DecidimImporter::TemplateCreator do
       expect(layout_file_ids).not_to include(file['id'])
     end
 
+    it 'imports a blog post attachment as a file on the post’s page, and maps the body link to it' do
+      creator = described_class.from_directory(export_root)
+      template = creator.build_template.models['models']
+
+      file = template['files/file'].find { |f| f['name'] == 'Plan de la toiture.pdf' }
+      page = template['static_page'].find { |p| p['title_multiloc']['fr-FR'] == 'Végétalisation du toit de la mairie' }
+      attachment = template['files/file_attachment'].find { |fa| fa['file_ref'].equal?(file) }
+      expect(attachment['attachable_ref']).to be(page)
+      expect(template['files/files_project'].find { |fp| fp['file_ref'].equal?(file) }['project_ref'])
+        .to be(page['project_ref'])
+
+      layout = template['content_builder/layout'].find { |l| l['content_buildable_ref'].equal?(page) }
+      file_ids = layout['craftjs_json'].values
+        .select { |n| n['type'].is_a?(Hash) && n['type']['resolvedName'] == 'FileAttachment' }
+        .map { |n| n.dig('props', 'fileId') }
+      expect(file_ids).to eq([file['id']])
+
+      # Named after its title, the file is found by its source URL's filename.
+      expect(creator.link_map.file_refs).to include(
+        'https://example.decidim.org/rails/active_storage/blobs/redirect/abc/Plan%20toiture.pdf' => file['id']
+      )
+      expect(creator.skipped_blog_post_attachments.map { |s| s[:uid] }).to eq(['decidim--attachment--701'])
+      expect([creator.blog_post_files, creator.blog_posts_with_files]).to eq([1, 1])
+    end
+
     it 'keeps the Decidim slug on the imported project' do
       template = described_class.from_directory(export_root).build_template.models['models']
       espaces = template['project'].find { |p| p['title_multiloc']['fr-FR'] == 'Espaces verts' }
