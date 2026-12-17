@@ -4,10 +4,10 @@ module AdminApi
   # Makes an unpublished draft project from a participation plan of Compass: its
   # title, description, areas, phases and events. The person who pushed it
   # becomes a moderator of the project, or gets an invitation with that role when
-  # the platform does not know their email (see #moderator for an account that
-  # gets neither). After the push, the project is
-  # changed in Engage only: Compass never pushes the same plan again, so a push
-  # has no key that makes a second one return the first.
+  # the platform does not know their email (see #answer for one that gets
+  # neither). After the push, the project is changed in Engage only: Compass never
+  # pushes the same plan again, so a push has no key that makes a second one
+  # return the first.
   class ProjectPush
     PROJECT = %w[title_multiloc description_multiloc area_ids phases events].freeze
     PHASE = %w[title_multiloc participation_method placement_type start_at end_at].freeze
@@ -31,6 +31,8 @@ module AdminApi
 
       validate!
       ActiveRecord::Base.transaction do
+        # One push at a time checks the seats and takes one.
+        AppConfiguration.instance.lock!
         user = User.find_by_cimail(email)
         answer = answer(user)
         moderator = user if %w[moderator invited].include?(answer)
@@ -69,14 +71,19 @@ module AdminApi
     def answer(user)
       return seat_free?(nil) ? 'invited' : 'no_seat' unless user
       return 'not_added' if user.blocked?
-      return 'moderator' if user.admin?
-      return 'not_added' unless user.email_confirmed_at.present? || (user.invite_pending? && user.invitee_invite)
+
+      pending = user.invite_pending?
+      return 'not_added' if pending && !user.invitee_invite
+      return 'not_added' unless pending || user.admin? || user.email_confirmed_at.present?
       return 'no_seat' unless seat_free?(user)
 
-      user.invite_pending? ? 'invited' : 'moderator'
+      pending ? 'invited' : 'moderator'
     end
 
+    # Go Vocal staff take no seat (`User.billed_moderators`).
     def seat_free?(user)
+      return true if User.new(email: email).govocal_or_citizenlab_email?
+
       !UserExceedsSeatsService.new({ 'seat_type' => 'moderator', 'user_id' => user&.id, 'user_email' => email }).execute
     end
 
@@ -87,9 +94,11 @@ module AdminApi
     end
 
     # The invitation runs its days again from the push, and is sent again: also one that
-    # an admin made without email, since the person asked for access by pushing.
+    # an admin made without email, since the person asked for access by pushing. One
+    # from before invitations expired keeps its date, so that it still never expires.
     def renew!(invite)
-      invite.update!(created_at: Time.current, send_invite_email: true)
+      renewed = invite.created_at >= Invite::NO_EXPIRY_BEFORE_CREATED_AT ? { created_at: Time.current } : {}
+      invite.update!(send_invite_email: true, **renewed)
       LogActivityJob.perform_later(invite, 'resent', nil, nil)
     end
 
@@ -169,7 +178,7 @@ module AdminApi
 
     def date(value)
       Date.iso8601(value) if value.is_a?(String)
-    rescue Date::Error
+    rescue ArgumentError # Date::Error, and a string too long to read
       nil
     end
 
@@ -178,7 +187,7 @@ module AdminApi
       project = Project.new(
         title_multiloc: title(@params),
         description_preview_multiloc: description,
-        area_ids: @params['area_ids'] || [],
+        area_ids: (@params['area_ids'] || []).uniq,
         admin_publication_attributes: { publication_status: 'draft' }
       )
       create(project, SideFxProjectService, user, 'project')
@@ -241,7 +250,9 @@ module AdminApi
     end
 
     def invite!(project)
-      first_name, last_name = @pusher['name'].to_s.strip.split(/\s+/, 2)
+      # A name that Engage refuses for a person (an address, often, in Compass) is left out.
+      name = @pusher['name'].to_s.include?('@') ? '' : @pusher['name'].to_s
+      first_name, last_name = name.strip.split(/\s+/, 2)
       Invites::Service.new.bulk_create([{
         'email' => email, 'first_name' => first_name, 'last_name' => last_name,
         'roles' => [{ 'type' => 'project_moderator', 'project_id' => project.id }]

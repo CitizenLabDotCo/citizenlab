@@ -94,6 +94,48 @@ describe AdminApi::ProjectPush do
     expect(Project.count).to eq 2
   end
 
+  it 'keeps the date of an invitation from before invitations expired, so that it still never expires' do
+    invitee = create(:invited_user, email: 'ann@example.com')
+    invitee.invitee_invite.update_columns(created_at: Time.zone.local(2022, 1, 1))
+
+    expect(push[:pusher]).to eq 'invited'
+    DeleteInvitesJob.new.run(31.days.from_now)
+
+    expect(invitee.invitee_invite.reload.created_at.year).to eq 2022
+    expect(User.exists?(invitee.id)).to be true
+  end
+
+  it 'answers invited for an admin who has not accepted the invitation yet' do
+    create(:invited_user, email: 'ann@example.com', roles: [{ 'type' => 'admin' }])
+
+    expect(push[:pusher]).to eq 'invited'
+  end
+
+  it 'gives Go Vocal staff the role when the seats are full: they take no seat' do
+    config = AppConfiguration.instance
+    config.settings['core'].merge!('maximum_moderators_number' => 0, 'additional_moderators_number' => 0)
+    config.save!
+    create(:user, email: 'staff@govocal.com')
+
+    expect(push(pusher: { 'email' => 'staff@govocal.com' })[:pusher]).to eq 'moderator'
+  end
+
+  it 'invites without a name that Engage refuses for a person' do
+    expect(push(pusher: { 'email' => 'ann@example.com', 'name' => 'ann@example.com' })[:pusher]).to eq 'invited'
+    expect(User.find_by_cimail('ann@example.com')).to have_attributes(first_name: nil, last_name: nil)
+  end
+
+  it 'takes an area named twice once' do
+    project = Project.find(push(plan.merge(area_ids: [area.id, area.id]))[:project])
+
+    expect(project.area_ids).to eq [area.id]
+  end
+
+  it 'refuses a date it cannot read, also a very long one' do
+    expect { push(plan.merge(phases: [{ title_multiloc: { 'en' => 'Ideas' }, participation_method: 'ideation', start_at: '2' * 200 }])) }
+      .to raise_error(AdminApi::Refused) { expect(_1.details).to eq('phases.0' => { start_at: [{ error: 'invalid' }] }) }
+  end
+
   it 'answers moderator for an admin, who needs no role or seat' do
     admin = create(:admin, email: 'ann@example.com')
     admin.update!(email_confirmed_at: nil)
