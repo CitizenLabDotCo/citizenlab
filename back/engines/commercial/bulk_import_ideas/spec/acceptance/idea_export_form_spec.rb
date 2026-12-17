@@ -26,6 +26,39 @@ resource 'Idea form exports' do
           end
         end
 
+        context 'XLSX download locale selection' do
+          let(:format) { 'xlsx' }
+          let(:exporter_class) { BulkImportIdeas::Exporters::IdeaXlsxFormExporter }
+
+          before do
+            settings = AppConfiguration.instance.settings
+            settings['core']['locales'] = %w[fr-FR en nl-NL]
+            AppConfiguration.instance.update!(settings: settings)
+            allow(exporter_class).to receive(:new).and_call_original
+          end
+
+          where(:case_name, :user_locale, :locale_param, :expected_locale) do
+            [
+              ['anonymous, no param',          nil,     nil,           'fr-FR'],
+              ['anonymous, platform locale',   nil,     'nl-NL',       'nl-NL'],
+              ['anonymous, blank param',       nil,     '',            'fr-FR'],
+              ['anonymous, unknown locale',    nil,     'xx-XX',       'fr-FR'],
+              ['anonymous, array param',       nil,     %w[nl-NL en],  'fr-FR'],
+              ['signed in, no param',          'nl-NL', nil,           'nl-NL'],
+              ['signed in, unknown locale',    'nl-NL', 'xx-XX',       'nl-NL']
+            ]
+          end
+
+          with_them do
+            example 'Picks the form locale', document: false do
+              header_token_for create(:user, locale: user_locale) if user_locale
+              do_request(locale: locale_param)
+              assert_status 200
+              expect(exporter_class).to have_received(:new).with(anything, expected_locale, false, include_logic: false)
+            end
+          end
+        end
+
         context 'HTML form (for rendering with other formats)' do
           let(:format) { 'html' }
 
