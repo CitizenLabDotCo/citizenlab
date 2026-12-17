@@ -26,64 +26,36 @@ resource 'Idea form exports' do
           end
         end
 
-        context 'XLSX download without a locale param' do
-          let(:format) { 'xlsx' }
-          let(:locale) { nil }
-
-          example 'Get the example xlsx as an anonymous user, falling back to the default locale', document: false do
-            do_request
-            assert_status 200
-          end
-        end
-
         context 'XLSX download locale selection' do
           let(:format) { 'xlsx' }
           let(:exporter_class) { BulkImportIdeas::Exporters::IdeaXlsxFormExporter }
 
-          before { allow(exporter_class).to receive(:new).and_call_original }
-
-          example 'Uses the default locale for an anonymous user without a locale param', document: false do
-            do_request(locale: nil)
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
+          before do
+            settings = AppConfiguration.instance.settings
+            settings['core']['locales'] = %w[fr-FR en nl-NL]
+            AppConfiguration.instance.update!(settings: settings)
+            allow(exporter_class).to receive(:new).and_call_original
           end
 
-          example 'Uses the locale param for an anonymous user', document: false do
-            do_request(locale: 'nl-NL')
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
+          where(:case_name, :user_locale, :locale_param, :expected_locale) do
+            [
+              ['anonymous, no param',          nil,     nil,           'fr-FR'],
+              ['anonymous, platform locale',   nil,     'nl-NL',       'nl-NL'],
+              ['anonymous, blank param',       nil,     '',            'fr-FR'],
+              ['anonymous, unknown locale',    nil,     'xx-XX',       'fr-FR'],
+              ['anonymous, array param',       nil,     %w[nl-NL en],  'fr-FR'],
+              ['signed in, no param',          'nl-NL', nil,           'nl-NL'],
+              ['signed in, unknown locale',    'nl-NL', 'xx-XX',       'nl-NL']
+            ]
           end
 
-          example 'Uses the locale of a signed-in user without a locale param', document: false do
-            header_token_for create(:user, locale: 'nl-NL')
-            do_request(locale: nil)
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
-          end
-
-          example 'Ignores a blank locale param', document: false do
-            do_request(locale: '')
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
-          end
-
-          example 'Ignores a locale param that the platform does not support', document: false do
-            do_request(locale: 'xx-XX')
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
-          end
-
-          example 'Ignores a locale param that is an array', document: false do
-            do_request(locale: %w[nl-NL en])
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, Locale.default.to_s, false, include_logic: false)
-          end
-
-          example 'Falls back to the locale of a signed-in user when the locale param is not supported', document: false do
-            header_token_for create(:user, locale: 'nl-NL')
-            do_request(locale: 'xx-XX')
-            assert_status 200
-            expect(exporter_class).to have_received(:new).with(anything, 'nl-NL', false, include_logic: false)
+          with_them do
+            example 'Picks the form locale', document: false do
+              header_token_for create(:user, locale: user_locale) if user_locale
+              do_request(locale: locale_param)
+              assert_status 200
+              expect(exporter_class).to have_received(:new).with(anything, expected_locale, false, include_logic: false)
+            end
           end
         end
 
