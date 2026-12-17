@@ -80,6 +80,9 @@ namespace :decidim_importer do
       if creator.dropped_birthyears.positive?
         report_warn "  left out #{creator.dropped_birthyears} out-of-range birth years"
       end
+      if creator.flattened_replies.positive?
+        report_warn "  flattened #{creator.flattened_replies} deep replies, #{creator.mentioned_replies} with a mention"
+      end
       write_app_config_json(creator, path)
       write_url_mapping_csv(creator, path)
       # Evaluates the moderator assignments (and so populates `skipped_roles`), hence logged after.
