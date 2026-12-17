@@ -646,6 +646,21 @@ resource 'Idea Custom Fields' do
       expect(page1.reload.logic).to eq({ 'jumps' => [select_jump] })
     end
 
+    example 'Keeps the stored jumps of a multiselect question created just before multiselect logic was discontinued, not of one created at that time', document: false do
+      before_cutoff, at_cutoff = [Time.utc(2026, 1, 17, 23, 59, 59), Time.utc(2026, 1, 18)].map.with_index do |created_at, index|
+        create(:custom_field_multiselect, :with_options, resource: custom_form, created_at:).tap { |field| field.insert_at(2 + index) }
+      end
+      kept_jump = jump(before_cutoff, :contains_any, [before_cutoff.options.first.id], goto: page3)
+      logic = { 'jumps' => [kept_jump, jump(at_cutoff, :contains_any, [at_cutoff.options.first.id], goto: page3)] }
+      store_field_logic(page1, logic)
+      request = form_params(page1 => { logic: })
+      request[:custom_fields].insert(2, field_params(before_cutoff), field_params(at_cutoff))
+      do_request request
+
+      assert_status 200
+      expect(page1.reload.logic).to eq({ 'jumps' => [kept_jump] })
+    end
+
     context 'with a multiselect question created before multiselect logic was discontinued' do
       let!(:multiselect_field) do
         create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)).tap { |field| field.insert_at(2) }

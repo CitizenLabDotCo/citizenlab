@@ -101,6 +101,21 @@ describe('supportsJumps', () => {
     }
   );
 
+  it('compares the creation time, whatever its time zone', () => {
+    expect(
+      supports(
+        field('multiselect', { created_at: '2026-01-18T00:30:00.000+01:00' }),
+        true
+      )
+    ).toBe(true);
+    expect(
+      supports(
+        field('multiselect', { created_at: '2026-01-17T23:30:00.000-05:00' }),
+        true
+      )
+    ).toBe(false);
+  });
+
   it('is false for a multiselect field created on 2026-01-18 that has rules', () => {
     expect(
       supports(

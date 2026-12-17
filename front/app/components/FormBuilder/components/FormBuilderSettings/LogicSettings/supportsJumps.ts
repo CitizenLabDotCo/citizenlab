@@ -4,6 +4,8 @@ import { conditionsOf } from 'utils/formLogic/conditions';
 import { JUMP_SOURCES } from 'utils/formLogic/operators';
 import { Jump } from 'utils/formLogic/types';
 
+const MULTISELECT_JUMPS_CUTOFF = new Date('2026-01-18T00:00:00Z');
+
 const usedByAJump = (fields: IFlatCustomField[], fieldId: string) =>
   fields.some(
     (field) =>
@@ -31,7 +33,7 @@ export const supportsJumps = (
   return (
     advancedLogic ||
     (['multiselect', 'multiselect_image'].includes(field.input_type) &&
-      field.created_at < '2026-01-18' &&
+      new Date(field.created_at) < MULTISELECT_JUMPS_CUTOFF &&
       usedByAJump(fields, field.id))
   );
 };
