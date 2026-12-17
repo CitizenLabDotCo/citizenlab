@@ -128,12 +128,17 @@ describe 'single_use:rewrite_published_point_report_data' do
     end
   end
 
-  it 'does not count a widget whose write found no row' do
-    publish(point_data)
-    allow_any_instance_of(ReportBuilder::PublishedGraphDataUnit).to receive(:update_column).and_return(false)
+  it 'does not count a widget deleted before its write' do
+    unit = publish(point_data)
+    # Delete the row just before the write, as republishing the report would.
+    allow_any_instance_of(ReportBuilder::PublishedGraphDataUnit).to receive(:update_column).and_wrap_original do |original, *args|
+      ReportBuilder::PublishedGraphDataUnit.where(id: original.receiver.id).delete_all
+      original.call(*args)
+    end
 
     expect { task.invoke('execute') }
       .to output(/Errors: 1.*Reports: 0, widgets: 0, responses: 0/m).to_stdout
+    expect(ReportBuilder::PublishedGraphDataUnit.exists?(unit.id)).to be false
   end
 
   it 'finds nothing to do on a second run' do
