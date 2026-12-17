@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 class CustomFieldService
-  def initialize
-    @multiloc_service = MultilocService.new app_configuration: AppConfiguration.instance
-  end
-
   def generate_key(title, other_option: false)
     other_option ? 'other' : keyify(title)
   end
@@ -67,11 +63,16 @@ class CustomFieldService
   # Fallback to another locale title if current locale is missing
   def handle_title(field, locale)
     I18n.with_locale(locale) do
-      @multiloc_service.t(field.title_multiloc)
+      multiloc_service.t(field.title_multiloc)
     end
   end
 
   private
+
+  # Loaded on first use, so the key helpers work outside a tenant (e.g. the Decidim importer).
+  def multiloc_service
+    @multiloc_service ||= MultilocService.new(app_configuration: AppConfiguration.instance)
+  end
 
   def form_inputs(custom_form)
     context = custom_form.participation_context

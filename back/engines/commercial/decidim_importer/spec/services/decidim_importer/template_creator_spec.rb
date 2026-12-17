@@ -674,6 +674,22 @@ RSpec.describe DecidimImporter::TemplateCreator do
         .to eq(['public'])
       expect(idea.answer_values_by_key.values).not_to include('0600000000')
     end
+
+    # In production the template is built locally, outside any tenant.
+    it 'builds the template outside any tenant, with the built-in texts in the platform locales' do
+      tenant = Tenant.current
+      organization = { 'uid' => 'decidim-organization-1', 'default_locale' => 'fr', 'available_locales' => '["fr","en"]' }
+      Apartment::Tenant.reset
+
+      template = described_class.new(rows.merge(organization: [organization]), import_uploads: false)
+        .build_template.models['models']
+      form_end = template['custom_field'].find { |field| field['key'] == 'form_end' }
+
+      expect(form_end['title_multiloc'].keys).to match_array(%w[fr-FR en])
+      expect(template['custom_field'].pluck('input_type')).to include('multiline_text')
+    ensure
+      tenant.switch!
+    end
   end
 
   describe '#import (re-import safety)' do
