@@ -85,6 +85,14 @@ RSpec.describe Files::DescriptionGenerationJob do
 
       expect { ActiveJob::Base.execute(serialized_job) }.not_to raise_error
     end
+
+    it 'does not drop the job when loading the file fails for another reason' do
+      serialized_job = described_class.new(create_ai_file).serialize
+      allow(GlobalID::Locator).to receive(:locate).and_raise(ActiveRecord::ConnectionNotEstablished)
+
+      expect { ActiveJob::Base.execute(serialized_job) }
+        .to raise_error(ActiveJob::DeserializationError)
+    end
   end
 
   describe '#perform_later' do

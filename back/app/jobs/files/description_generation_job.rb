@@ -10,7 +10,13 @@ module Files
     self.priority = 45
 
     # The file was deleted while the job was queued: there is nothing to describe.
-    discard_on ActiveJob::DeserializationError
+    # Other errors while loading it (e.g. a dropped DB connection) are re-raised so the
+    # job is retried and reported.
+    rescue_from(ActiveJob::DeserializationError) do |exception|
+      raise unless exception.cause.is_a?(ActiveRecord::RecordNotFound)
+
+      Rails.logger.warn("#{self.class.name}: record no longer exists, skipping.")
+    end
 
     # @param file [Files::File] The file to generate descriptions for
     def perform(file)

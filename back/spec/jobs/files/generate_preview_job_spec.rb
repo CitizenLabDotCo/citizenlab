@@ -11,6 +11,15 @@ RSpec.describe Files::GeneratePreviewJob do
 
       expect { ActiveJob::Base.execute(serialized_job) }.not_to raise_error
     end
+
+    it 'does not drop the job when loading the preview fails for another reason' do
+      preview = create(:file, name: 'david.docx').create_preview!
+      serialized_job = described_class.new(preview).serialize
+      allow(GlobalID::Locator).to receive(:locate).and_raise(ActiveRecord::ConnectionNotEstablished)
+
+      expect { ActiveJob::Base.execute(serialized_job) }
+        .to raise_error(ActiveJob::DeserializationError)
+    end
   end
 
   describe 'when the preview exists' do
