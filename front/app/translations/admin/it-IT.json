@@ -3967,7 +3967,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Aperto alle risposte",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Opzionale",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Se non viene aggiunta alcuna logica, il sondaggio seguirà il suo normale flusso. Se sia la pagina che le domande hanno una logica, la logica delle domande avrà la precedenza. Assicurati che questo sia in linea con il flusso del sondaggio che intendi realizzare. Per maggiori informazioni, visita {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Posizione",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Sei sicuro di volertene andare?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Le modifiche attuali non verranno salvate.",
   "app.containers.AdminPage.ProjectEdit.survey.ranking2": "Classifica",
