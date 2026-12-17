@@ -149,7 +149,7 @@
       }
     },
     {
-      "description": "drops a deleted option from a jump's list",
+      "description": "drops a jump when one of its options is gone",
       "fields": [
         {
           "id": "p1",
@@ -198,26 +198,11 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
-      "description": "turns any-other-answer into is-answered when the other answers are all gone",
+      "description": "drops an any-other-answer jump when one of the other answers is gone",
       "fields": [
         {
           "id": "p1",
@@ -265,23 +250,11 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "present"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
-      "description": "turns includes-something-other-than into is-answered when its answers are all gone",
+      "description": "drops an includes-something-other-than jump when its answers are gone",
       "fields": [
         {
           "id": "p1",
@@ -329,19 +302,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "m",
-                  "op": "present"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
@@ -470,7 +431,7 @@
       }
     },
     {
-      "description": "drops a scale value above the maximum from a jump's list",
+      "description": "drops a jump when one of its scale values is above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -510,22 +471,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "s",
-                  "op": "none_of",
-                  "value": [
-                    2
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
@@ -954,7 +900,7 @@
       }
     },
     {
-      "description": "drops a matrix value above the maximum",
+      "description": "drops a jump on a matrix value above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -1020,23 +966,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "x",
-                  "statement": "x-1",
-                  "op": "one_of",
-                  "value": [
-                    5
-                  ]
-                }
-              ]
-            },
-            "goto": "p2"
-          }
-        ]
+        "p1": []
       }
     },
     {

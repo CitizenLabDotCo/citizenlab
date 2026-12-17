@@ -6,13 +6,17 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import {
   followNewQuestionId,
   hasLogicTargeting,
+  hasPageJumps,
   isTargetAfter,
+  optionInLogic,
   pageNext,
   pruneJumps,
+  questionIdsInLogic,
   questionRules,
   removeLogicTargeting,
   setQuestionRules,
   sortJumpsFarthestFirst,
+  statementInLogic,
   tidyLogic,
   withPageNext,
 } from './logic';
@@ -542,5 +546,59 @@ describe('isTargetAfter', () => {
     expect(isTargetAfter(fields, 'q1', undefined)).toBe(true);
     expect(isTargetAfter(fields, 'q2', 'p2')).toBe(false);
     expect(isTargetAfter(fields, 'q1', 'unknown')).toBe(false);
+  });
+});
+
+describe('what logic uses', () => {
+  const fields = [
+    ...form({
+      jumps: [
+        {
+          when: { all: [{ field: 'q1', op: 'none_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
+      ],
+    }),
+    makeCustomField({
+      id: 'matrix',
+      input_type: 'matrix_linear_scale',
+      matrix_statements: [
+        { id: 'safety', key: 'safety', title_multiloc: {} },
+        { id: 'clean', key: 'clean', title_multiloc: {} },
+      ],
+    }),
+    makeCustomField({
+      id: 'shown',
+      input_type: 'text',
+      logic: {
+        display: {
+          all: [{ field: 'matrix', statement: 'safety', op: 'present' }],
+        },
+      },
+    }),
+  ];
+
+  it('lists the questions rules use, and those with a display rule', () => {
+    expect([...questionIdsInLogic(fields)].sort()).toEqual([
+      'matrix',
+      'q1',
+      'shown',
+    ]);
+  });
+
+  it('tells whether rules use an option, also in an any-other-answer list', () => {
+    expect(optionInLogic(fields, 'q1', 'q1-a')).toBe(true);
+    expect(optionInLogic(fields, 'q1', 'q1-b')).toBe(false);
+    expect(optionInLogic(fields, 'q2', 'q1-a')).toBe(false);
+  });
+
+  it('tells whether rules use a matrix statement', () => {
+    expect(statementInLogic(fields, 'matrix', 'safety')).toBe(true);
+    expect(statementInLogic(fields, 'matrix', 'clean')).toBe(false);
+  });
+
+  it('tells whether a page has jumps', () => {
+    expect(hasPageJumps(fields[0])).toBe(true);
+    expect(hasPageJumps(fields[3])).toBe(false);
   });
 });

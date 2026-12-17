@@ -23,6 +23,8 @@ import { SectionField } from 'components/admin/Section';
 import { useIntl } from 'utils/cl-intl';
 import { convertUrlToUploadFile } from 'utils/fileUtils';
 
+import LogicDeletionModal from '../../LogicDeletionModal';
+import logicDeletionMessages from '../../LogicDeletionModal/messages';
 import { SettingError } from '../fieldEditor';
 import SettingErrorMessage from '../inputs/SettingErrorMessage';
 
@@ -50,6 +52,8 @@ interface Props {
   platformLocale: SupportedLocale;
   inputType: ICustomFieldInputType;
   listType?: ListType;
+  // Whether rules use the option, so that removing it asks to confirm.
+  isInLogic?: (id: string) => boolean;
 }
 
 // The "other" option always comes last.
@@ -71,12 +75,17 @@ const ConfigOptionsWithLocaleSwitcher = ({
   listType = 'default',
   platformLocale,
   inputType,
+  isInLogic,
 }: Props) => {
   const [selectedLocale, setSelectedLocale] =
     useState<SupportedLocale>(platformLocale);
   const { formatMessage } = useIntl();
   const [optionImages, setOptionImages] = useState<OptionImageType>({});
   const optionImagesLoaded = useRef({});
+  // The option whose removal waits for the admin to confirm.
+  const [confirmingRemoval, setConfirmingRemoval] = useState<number | null>(
+    null
+  );
 
   const choices = otherOptionLast(options);
   const hasOtherOption = choices.some((choice) => choice.other === true);
@@ -133,9 +142,18 @@ const ConfigOptionsWithLocaleSwitcher = ({
     onChange(() => otherOptionLast(moved));
   };
 
-  const removeOption = (index: number) => {
+  const removeOptionNow = (index: number) => {
     onChange(() => choices.filter((_, i) => i !== index));
     onBlur();
+  };
+
+  const removeOption = (index: number) => {
+    const id = choices[index]?.id;
+    if (id && isInLogic?.(id)) {
+      setConfirmingRemoval(index);
+    } else {
+      removeOptionNow(index);
+    }
   };
 
   const updateChoice = (
@@ -304,6 +322,19 @@ const ConfigOptionsWithLocaleSwitcher = ({
         />
 
         <SettingErrorMessage error={error} />
+
+        <LogicDeletionModal
+          opened={confirmingRemoval !== null}
+          close={() => setConfirmingRemoval(null)}
+          onDelete={() => {
+            if (confirmingRemoval !== null) removeOptionNow(confirmingRemoval);
+          }}
+          explanations={[
+            listType === 'statement'
+              ? logicDeletionMessages.statementUsedInLogic
+              : logicDeletionMessages.optionUsedInLogic,
+          ]}
+        />
 
         {!inputTypesNoOther.includes(inputType) && (
           <Box mt="24px" data-cy="e2e-other-option-toggle">

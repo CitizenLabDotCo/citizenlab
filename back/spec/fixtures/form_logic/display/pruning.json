@@ -61,7 +61,7 @@
       }
     },
     {
-      "description": "drops a deleted answer from an is-one-of list",
+      "description": "drops an is-one-of condition when one of its answers is gone",
       "fields": [
         {
           "id": "p1",
@@ -105,17 +105,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
-              ]
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -166,7 +156,7 @@
       }
     },
     {
-      "description": "turns is-answered-but-not-with into is-answered when its answers are all gone",
+      "description": "drops an is-answered-but-not-with condition when its answers are gone",
       "fields": [
         {
           "id": "p1",
@@ -209,18 +199,11 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "q",
-              "op": "present"
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
-      "description": "drops a deleted answer from an includes-any-of list",
+      "description": "drops an includes-any-of condition when one of its answers is gone",
       "fields": [
         {
           "id": "p1",
@@ -264,17 +247,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "m",
-              "op": "contains_any",
-              "value": [
-                "m-a"
-              ]
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -326,7 +299,7 @@
       }
     },
     {
-      "description": "turns includes-something-other-than into is-answered when its answers are all gone",
+      "description": "drops an includes-something-other-than condition when its answers are gone",
       "fields": [
         {
           "id": "p1",
@@ -369,18 +342,11 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "m",
-              "op": "present"
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
-      "description": "drops a deleted scale value from a list",
+      "description": "drops a condition when one of its scale values is gone",
       "fields": [
         {
           "id": "p1",
@@ -411,17 +377,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "s",
-              "op": "one_of",
-              "value": [
-                2
-              ]
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -487,7 +443,7 @@
       }
     },
     {
-      "description": "drops a sentiment value above the maximum from a list",
+      "description": "drops a condition on a sentiment value above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -518,17 +474,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "s",
-              "op": "none_of",
-              "value": [
-                5
-              ]
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -636,7 +582,7 @@
       }
     },
     {
-      "description": "keeps a rule whose conditions all stay, narrowing its lists",
+      "description": "drops a whole rule when one of its conditions loses an answer",
       "fields": [
         {
           "id": "p1",
@@ -688,21 +634,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "q",
-              "op": "one_of",
-              "value": [
-                "q-a"
-              ]
-            },
-            {
-              "field": "u",
-              "op": "present"
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -792,8 +724,7 @@
                   "field": "q",
                   "op": "one_of",
                   "value": [
-                    "q-b",
-                    "gone"
+                    "q-b"
                   ]
                 }
               ]
@@ -1009,7 +940,7 @@
       }
     },
     {
-      "description": "drops a matrix value above the maximum from a list",
+      "description": "drops a condition on a matrix value above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -1051,18 +982,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "all": [
-            {
-              "field": "m",
-              "statement": "m-safety",
-              "op": "one_of",
-              "value": [
-                1
-              ]
-            }
-          ]
-        }
+        "t": null
       }
     },
     {
@@ -1128,7 +1048,7 @@
       }
     },
     {
-      "description": "keeps a rule whose is-answered-but-not-with condition loses all its answers, as is-answered",
+      "description": "drops a whole rule when its is-answered-but-not-with condition loses its answers",
       "fields": [
         {
           "id": "p1",
@@ -1175,18 +1095,7 @@
         }
       ],
       "expected": {
-        "t": {
-          "any": [
-            {
-              "field": "q",
-              "op": "present"
-            },
-            {
-              "field": "u",
-              "op": "absent"
-            }
-          ]
-        }
+        "t": null
       }
     }
   ]

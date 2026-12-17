@@ -29,6 +29,8 @@ import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 import { useParams } from 'utils/router';
 
 import { FlexibleRow } from '../../FlexibleRow';
+import LogicDeletionModal from '../../LogicDeletionModal';
+import logicDeletionMessages from '../../LogicDeletionModal/messages';
 import ShowLogicButton from '../../ShowLogicButton';
 import { FieldActions } from '../types';
 import { getFieldBackgroundColor } from '../utils';
@@ -89,6 +91,11 @@ type Props = {
   isOnlyPage: boolean;
   // Some rule or page default goes to this page.
   hasLinkedLogic: boolean;
+  // The page has rules, which move with its questions to this page when it's
+  // deleted.
+  pageRulesMoveTo?: 'previous' | 'next';
+  // Rules use the question, so deleting it deletes them.
+  usedInLogic: boolean;
   builderConfig: ResolvedFormBuilderConfig;
   actions: FieldActions;
 };
@@ -105,13 +112,15 @@ export const FormField = memo(
     logicContext,
     isOnlyPage,
     hasLinkedLogic,
+    pageRulesMoveTo,
+    usedInLogic,
     builderConfig,
     actions,
   }: Props) => {
     const moreActionsButtonRef = useRef<HTMLButtonElement>(null);
     const { formatMessage } = useIntl();
     const [confirmingDelete, setConfirmingDelete] = useState<
-      'linkedLogic' | 'location' | 'answers' | null
+      'logic' | 'location' | 'answers' | null
     >(null);
     const closeDeleteConfirmation = () => setConfirmingDelete(null);
     const { formEndPageLogicOption, displayBuiltInFields } = builderConfig;
@@ -147,11 +156,27 @@ export const FormField = memo(
       actions.onEdit(field.id, tab);
     };
 
+    // What deleting does to the logic, one sentence each.
+    const logicExplanations = [
+      ...(usedInLogic ? [logicDeletionMessages.questionUsedInLogic] : []),
+      ...(hasLinkedLogic ? [logicDeletionMessages.rulesGoToPage] : []),
+      ...(pageRulesMoveTo === 'previous'
+        ? [logicDeletionMessages.rulesMoveToPreviousPage]
+        : []),
+      ...(pageRulesMoveTo === 'next'
+        ? [logicDeletionMessages.rulesMoveToNextPage]
+        : []),
+    ];
+
     const deleteField = () => {
-      if (hasLinkedLogic) {
-        setConfirmingDelete('linkedLogic');
+      if (logicExplanations.length > 0) {
+        setConfirmingDelete('logic');
         return;
       }
+      deleteAfterLogicCheck();
+    };
+
+    const deleteAfterLogicCheck = () => {
       // A Location question gets a warning that adding inputs from the map
       // won't be possible anymore.
       if (field.code === 'location_description') {
@@ -162,7 +187,11 @@ export const FormField = memo(
         setConfirmingDelete('answers');
         return;
       }
-      actions.onDelete(field.id);
+      if (field.input_type === 'page') {
+        actions.onDeletePageAndLogic(field.id);
+      } else {
+        actions.onDelete(field.id);
+      }
     };
 
     const actionItems = [
@@ -309,52 +338,13 @@ export const FormField = memo(
           onDelete={() => actions.onDelete(field.id)}
           returnFocusRef={moreActionsButtonRef}
         />
-        <Modal
-          opened={confirmingDelete === 'linkedLogic'}
+        <LogicDeletionModal
+          opened={confirmingDelete === 'logic'}
           close={closeDeleteConfirmation}
+          onDelete={deleteAfterLogicCheck}
+          explanations={logicExplanations}
           returnFocusRef={moreActionsButtonRef}
-          ariaLabelledBy="delete-field-modal-title"
-        >
-          <Box display="flex" flexDirection="column" width="100%" p="20px">
-            <Box mb="40px">
-              <Title id="delete-field-modal-title" variant="h3" color="primary">
-                {formatMessage(
-                  messages.deleteFieldWithLogicConfirmationQuestion
-                )}
-              </Title>
-              <Text color="primary" fontSize="l">
-                {formatMessage(messages.deleteResultsInfo)}
-              </Text>
-            </Box>
-            <Box
-              display="flex"
-              flexDirection="row"
-              width="100%"
-              alignItems="center"
-            >
-              <Button
-                icon="delete"
-                data-cy="e2e-confirm-delete-page-and-logic"
-                buttonStyle="delete"
-                width="auto"
-                mr="20px"
-                onClick={() => {
-                  closeDeleteConfirmation();
-                  actions.onDeletePageAndLogic(field.id);
-                }}
-              >
-                {formatMessage(messages.confirmDeleteFieldWithLogicButtonText)}
-              </Button>
-              <Button
-                buttonStyle="secondary-outlined"
-                width="auto"
-                onClick={closeDeleteConfirmation}
-              >
-                {formatMessage(messages.cancelDeleteButtonText)}
-              </Button>
-            </Box>
-          </Box>
-        </Modal>
+        />
         <Modal
           opened={confirmingDelete === 'answers'}
           close={closeDeleteConfirmation}

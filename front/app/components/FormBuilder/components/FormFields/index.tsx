@@ -9,6 +9,8 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import { hasJumpConflict, hasLogic } from 'components/FormBuilder/edit/jumps';
 import {
   hasLogicTargeting,
+  hasPageJumps,
+  questionIdsInLogic,
   questionRules,
 } from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
@@ -56,6 +58,7 @@ const FormFields = ({
     [nestedGroupData]
   );
   const fieldNumbers = useMemo(() => getFieldNumbers(fields), [fields]);
+  const idsInLogic = useMemo(() => questionIdsInLogic(fields), [fields]);
   // FormField is memoized, so the props below are plain values or keep their
   // identity (see its Props). Only rows that show logic need the other
   // fields, so the others can skip re-rendering when an unrelated field
@@ -70,6 +73,9 @@ const FormFields = ({
   ).length;
 
   const lastPage = fields.length > 0 ? fields[fields.length - 1] : undefined;
+  // Deleting the first page moves its questions to the next page, deleting
+  // another page to the previous one.
+  const firstPageId = fields.find((field) => field.input_type === 'page')?.id;
   const userFieldsInFormNotice = builderConfig.getUserFieldsNotice;
 
   const renderField = (field: IFlatCustomField) => {
@@ -99,9 +105,15 @@ const FormFields = ({
         opensLogic={opensLogic}
         logicContext={showsLogic ? logicContext : undefined}
         isOnlyPage={field.input_type === 'page' && realPageCount === 1}
-        hasLinkedLogic={
-          field.input_type === 'page' && hasLogicTargeting(fields, field)
+        hasLinkedLogic={isPage && hasLogicTargeting(fields, field)}
+        pageRulesMoveTo={
+          isPage && hasPageJumps(field)
+            ? field.id === firstPageId
+              ? 'next'
+              : 'previous'
+            : undefined
         }
+        usedInLogic={!isPage && !field.code && idsInLogic.has(field.id)}
         builderConfig={builderConfig}
         actions={actions}
       />

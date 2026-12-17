@@ -1,6 +1,6 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { pruneRule } from 'components/FormBuilder/displayConditions';
+import { ruleInForm } from 'components/FormBuilder/displayConditions';
 
 import {
   conditionsOf,
@@ -202,10 +202,9 @@ const usesQuestionsOffPage = (
   );
 };
 
-// Drops what the pages' jumps use that is no longer in the form, as saving
-// does (FormLogic::Pruner): a jump on a deleted question or statement goes,
-// and a deleted answer leaves its list. Saving also drops a jump on a question on another page. The
-// builder keeps that one until saving, because saving first moves a moved
+// Drops the pages' jumps that use a question, statement or answer that is no
+// longer in the form, as saving does (FormLogic::Pruner). Saving also drops a
+// jump on a question on another page. The builder keeps that one until saving, because saving first moves a moved
 // question's jumps to its new page. A jump on several questions that are no
 // longer all on its page can't move, so it goes right away.
 // Returns the same array when nothing changed.
@@ -215,19 +214,13 @@ export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
     const jumps = pageJumps(field);
     if (!isPage(field) || jumps.length === 0) return field;
 
-    const pruned = jumps.flatMap((jump): Jump[] => {
-      if (usesQuestionsOffPage(fields, field.id, jump)) return [];
-      const when = pruneRule(jump.when, fieldsById);
-      if (when === null) return [];
-      return [when === jump.when ? jump : { ...jump, when }];
-    });
-    if (
-      pruned.every((jump, i) => jump === jumps[i]) &&
-      pruned.length === jumps.length
-    ) {
-      return field;
-    }
-    return { ...field, logic: withJumps(field.logic, pruned) };
+    const kept = jumps.filter(
+      (jump) =>
+        !usesQuestionsOffPage(fields, field.id, jump) &&
+        ruleInForm(jump.when, fieldsById)
+    );
+    if (kept.length === jumps.length) return field;
+    return { ...field, logic: withJumps(field.logic, kept) };
   });
   return result.every((field, i) => field === fields[i]) ? fields : result;
 };
@@ -372,6 +365,46 @@ export const withPageNext = (
   const { next: _, ...rest } = page.logic;
   return target ? { ...rest, next: storedTarget(fields, target) } : rest;
 };
+
+// The conditions of every jump and display rule in the form.
+const allConditions = (fields: IFlatCustomField[]): Condition[] =>
+  fields.flatMap((field) => [
+    ...pageJumps(field).flatMap((jump) => conditionsOf(jump.when)),
+    ...(field.logic.display ? conditionsOf(field.logic.display) : []),
+  ]);
+
+// The questions whose deletion deletes rules: those with a display rule of
+// their own, and those that rules use.
+export const questionIdsInLogic = (fields: IFlatCustomField[]) =>
+  new Set([
+    ...fields.filter((field) => field.logic.display).map(({ id }) => id),
+    ...allConditions(fields).map(({ field }) => field),
+  ]);
+
+// Whether rules use the answer option of the question.
+export const optionInLogic = (
+  fields: IFlatCustomField[],
+  questionId: string,
+  optionId: string
+) =>
+  allConditions(fields).some(
+    ({ field, value }) =>
+      field === questionId && Array.isArray(value) && value.includes(optionId)
+  );
+
+// Whether rules use the statement of the matrix question.
+export const statementInLogic = (
+  fields: IFlatCustomField[],
+  questionId: string,
+  statementId: string
+) =>
+  allConditions(fields).some(
+    ({ field, statement }) => field === questionId && statement === statementId
+  );
+
+// Whether the page has jumps, which move with its questions when it's deleted.
+export const hasPageJumps = (page: IFlatCustomField) =>
+  pageJumps(page).length > 0;
 
 // Jumps and the next page that go to the page.
 export const hasLogicTargeting = (

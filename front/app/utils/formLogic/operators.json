@@ -3,7 +3,6 @@
     "operators": "Every operator a logic condition can use. The engine evaluates them in back/lib/form_logic/conditions.rb and front/app/utils/formLogic/walkSurvey.ts.",
     "valueless": "The operators that take no value: whether the question was answered.",
     "lists": "The operators that take a list of answers.",
-    "excluding": "\"Any answer except these\": with nothing left to except, any answer (`present`) matches.",
     "comparisons": "The operators that compare a number answer with a number.",
     "by_input_type": "The operators a condition may use with a question of these input types as its source, in jumps and display conditions alike, in the order the form builder offers them. Saving accepts only these. A condition on a matrix is on one of its statements, answered on its scale. An unticked checkbox is answered with false, so a checkbox has none.",
     "other_input_types": "The operators of every input type not in by_input_type."
@@ -11,7 +10,6 @@
   "operators": ["present", "absent", "eq", "one_of", "none_of", "contains_any", "contains_all", "contains_other_than", "gt", "gte", "lt", "lte"],
   "valueless": ["present", "absent"],
   "lists": ["one_of", "none_of", "contains_any", "contains_all", "contains_other_than"],
-  "excluding": ["none_of", "contains_other_than"],
   "comparisons": ["gt", "gte", "lt", "lte"],
   "by_input_type": [
     {

@@ -25,6 +25,7 @@ import PinCountSettings from './components/FormBuilderSettings/PinCountSettings'
 import PointSettings from './components/FormBuilderSettings/PointSettings';
 import SentimentLinearScaleSettings from './components/FormBuilderSettings/SentimentLinearScaleSettings';
 import TopicsSettings from './components/FormBuilderSettings/TopicsSettings';
+import { optionInLogic } from './edit/logic';
 import { BuiltInKeyType } from './fieldLabels';
 
 export type FormType = 'survey' | 'input_form';
@@ -89,7 +90,8 @@ export const getIsPostingEnabled = (
 export function getAdditionalSettings(
   editor: FieldEditor,
   locales: SupportedLocale[],
-  platformLocale: SupportedLocale
+  platformLocale: SupportedLocale,
+  fields: IFlatCustomField[]
 ) {
   const { field, update, touch, error } = editor;
   const optionsEditor = (
@@ -103,6 +105,7 @@ export function getAdditionalSettings(
       locales={locales}
       platformLocale={platformLocale}
       inputType={field.input_type}
+      isInLogic={(id) => optionInLogic(fields, field.id, id)}
     />
   );
 
@@ -121,6 +124,7 @@ export function getAdditionalSettings(
           editor={editor}
           locales={locales}
           platformLocale={platformLocale}
+          fields={fields}
         />
       );
     case 'multiselect_image':

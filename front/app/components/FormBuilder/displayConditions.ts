@@ -5,11 +5,7 @@ import { IFlatCustomField, IOptionsType } from 'api/custom_fields/types';
 import { getLinearScaleLabel } from 'components/CustomFieldsForm/Fields/LinearScale/utils';
 
 import { conditionsOf, ruleOf, matchOf } from 'utils/formLogic/conditions';
-import {
-  EXCLUDING_OPERATORS,
-  VALUELESS_OPERATORS,
-  operatorsFor,
-} from 'utils/formLogic/operators';
+import { VALUELESS_OPERATORS, operatorsFor } from 'utils/formLogic/operators';
 import { Condition, Rule, Operator } from 'utils/formLogic/types';
 
 // A display condition shows a question or page only for some answers to
@@ -145,52 +141,33 @@ export const conditionError = (
     : 'answers';
 };
 
-// The condition without answers its question no longer has; null when it
-// can't match anymore. Like the backend's FormLogic::Pruner: "includes all of"
-// can't hold once one of its answers is gone, and a list that excludes answers
-// and is left empty means any answer.
-const pruneCondition = (
+// Whether the condition only uses questions, statements and answers that are
+// still in the form, like the backend's FormLogic::Pruner.
+const isInForm = (
   condition: Condition,
   fieldsById: Map<string, IFlatCustomField>
-): Condition | null => {
+) => {
   const source = fieldsById.get(condition.field);
-  if (!source || source.input_type === 'page') return null;
+  if (!source || source.input_type === 'page') return false;
   // A deleted statement, or none: conditions on the whole matrix were possible
   // before statements.
-  if (isMatrix(source) && !conditionStatement(condition, source)) return null;
+  if (isMatrix(source) && !conditionStatement(condition, source)) return false;
+  if (!Array.isArray(condition.value)) return true;
 
-  if (!Array.isArray(condition.value)) return condition;
-  const known = new Set(sourceValues(source).map(({ value }) => value));
-  const values: unknown[] = condition.value;
-  const kept = values.filter(
-    (value): value is string | number =>
-      (typeof value === 'string' || typeof value === 'number') &&
-      known.has(value)
+  const known = new Set<unknown>(
+    sourceValues(source).map(({ value }) => value)
   );
-  if (kept.length === condition.value.length) return condition;
-  if (condition.op === 'contains_all') return null;
-  if (kept.length > 0) return { ...condition, value: kept };
-  if (!EXCLUDING_OPERATORS.includes(condition.op)) return null;
-  const { value: _, ...anyAnswer } = condition;
-  return { ...anyAnswer, op: 'present' };
+  const values: unknown[] = condition.value;
+  return values.every((value) => known.has(value));
 };
 
-// Prunes each condition; the rule goes as a whole when one of its conditions
-// can't match anymore, like ReferenceWalker.map_conditions on the backend.
-export const pruneRule = (
+// Whether all the rule's conditions only use what is still in the form. When
+// one doesn't, the rule goes as a whole, like ReferenceWalker.map_conditions
+// on the backend.
+export const ruleInForm = (
   rule: Rule,
   fieldsById: Map<string, IFlatCustomField>
-): Rule | null => {
-  const conditions = conditionsOf(rule);
-  const pruned = conditions
-    .map((condition) => pruneCondition(condition, fieldsById))
-    .filter((condition): condition is Condition => condition !== null);
-  if (pruned.length < conditions.length) return null;
-  if (pruned.every((condition, i) => condition === conditions[i])) {
-    return rule;
-  }
-  return ruleOf(matchOf(rule), pruned);
-};
+) => conditionsOf(rule).every((condition) => isInForm(condition, fieldsById));
 
 // "Is answered" and "is not answered" mean the same for every type.
 const followSource = (rule: Rule, oldId: string, newId: string): Rule =>
@@ -223,9 +200,8 @@ export const followNewDisplaySource = (
     };
   });
 
-// Drops what display conditions use that is no longer in the form: a
-// condition on a deleted question or statement goes, a deleted answer leaves
-// its list.
+// Drops the display rules that use a question, statement or answer that is no
+// longer in the form.
 // Returns the same array when nothing changed.
 export const pruneDisplayConditions = (
   fields: IFlatCustomField[]
@@ -235,9 +211,7 @@ export const pruneDisplayConditions = (
     const { display, ...logic } = field.logic;
     if (!display) return field;
 
-    const pruned = pruneRule(display, fieldsById);
-    if (pruned === display) return field;
-    return { ...field, logic: pruned ? { ...logic, display: pruned } : logic };
+    return ruleInForm(display, fieldsById) ? field : { ...field, logic };
   });
   return result.every((field, i) => field === fields[i]) ? fields : result;
 };

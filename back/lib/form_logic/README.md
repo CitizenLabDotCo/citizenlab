@@ -61,11 +61,10 @@ Conditions are flat: one level of all/any per jump or field rule. A page's jumps
 none match, the page goes to its next page row, if it has one. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
-Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
-leaves its list (an excluding list left empty matches any answer); a jump to a deleted page ends
-the survey, as does a next page row pointing to it. A rule with a condition that uses a deleted question or statement, or that can no
-longer match because of a deleted option, is dropped as a whole, `all` and `any` alike, as the
-`Pruner` and the form builder do.
+Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a rule with a
+condition that uses a deleted question, statement or option is dropped as a whole, `all` and `any` alike, as the `Pruner`
+and the form builder do (which warns before deleting something rules use). A jump to a deleted page ends the survey, as
+does a next page row pointing to it.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
