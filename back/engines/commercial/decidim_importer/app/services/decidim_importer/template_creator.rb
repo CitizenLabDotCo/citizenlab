@@ -341,7 +341,7 @@ module DecidimImporter
 
       Extractors::ProposalCustomFieldsExtractor.new(
         rows_for(:proposals), ref_map, locale_mapper: @locale_mapper, primary_locale: @primary_locale,
-        private_fields: @private_proposal_fields
+        private_fields: @private_proposal_fields, platform_locales: app_config_mapper.mapped_locales
       ).run
     end
 
