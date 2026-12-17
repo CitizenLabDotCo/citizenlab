@@ -4,15 +4,18 @@ module AdminApi
   # The projects of the platform as `/admin_api/v2` gives them to Compass: what a
   # participation plan holds (the phases, the events, the areas), the state of the
   # project and who may see it (`visible_to`, `listed`). A hidden project (the
-  # Community Monitor) is left out. With ids, only those projects: an id that is
-  # not in the answer is a project that was deleted (or is hidden).
+  # Community Monitor) is left out. The newest first. With ids, only those
+  # projects: an id that is not in the answer is a project that was deleted (or is
+  # hidden). With search, only the projects with those words in a title.
   class ProjectList
     PER_PAGE = 100
     UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+    SEARCH_LENGTH = 200
 
-    def initialize(ids: nil, page: nil)
+    def initialize(ids: nil, page: nil, search: nil)
       @ids = ids
       @page = page.presence || 1
+      @search = search
     end
 
     def to_h
@@ -25,16 +28,19 @@ module AdminApi
 
     def valid?
       @page.to_s.match?(/\A[1-9]\d{0,5}\z/) &&
-        (@ids.nil? || (@ids.is_a?(Array) && @ids.size <= PER_PAGE && @ids.all? { _1.is_a?(String) && UUID.match?(_1) }))
+        (@ids.nil? || (@ids.is_a?(Array) && @ids.size <= PER_PAGE && @ids.all? { _1.is_a?(String) && UUID.match?(_1) })) &&
+        (@search.nil? || (@search.is_a?(String) && @search.size <= SEARCH_LENGTH))
     end
 
     def projects
       scope = Project.not_hidden
-      @ids.nil? ? scope : scope.where(id: @ids)
+      scope = scope.where(id: @ids) unless @ids.nil?
+      @search.present? ? scope.search_by_title(@search) : scope
     end
 
     def page_of_projects
-      projects.order(:created_at, :id).page(@page.to_i).per(PER_PAGE)
+      # Newest first also with a search: Compass offers the projects to link, and a new one is the likely choice.
+      projects.reorder(created_at: :desc, id: :desc).page(@page.to_i).per(PER_PAGE)
         .includes(:admin_publication, :phases, :events, :areas_projects)
     end
 
@@ -42,7 +48,6 @@ module AdminApi
       {
         id: project.id,
         title_multiloc: project.title_multiloc,
-        description_preview_multiloc: project.description_preview_multiloc,
         publication_status: project.admin_publication&.publication_status,
         visible_to: project.visible_to,
         listed: project.listed,
