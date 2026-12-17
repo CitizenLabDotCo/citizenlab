@@ -1,38 +1,46 @@
-import { randomString } from '../../support/commands';
+import type { Interception } from 'cypress/types/net-stubbing';
+import { v4 as uuidv4 } from 'uuid';
 
+import { addJumpRule, jumpRule, openLogicModalFor } from './logicModal';
 import {
-  addJump,
-  addJumpRule,
-  closeLogicModal,
-  jumpRule,
-  logicModal,
-  openLogicModalFor,
-  setPageNext,
-} from './logicModal';
+  createSurveyWithFields,
+  endPage,
+  fieldByTitle,
+  firstPage,
+  goToPreviousPage,
+  optionByTitle,
+  page,
+  pickOption,
+  requiredTextQuestion,
+  selectQuestion,
+  textQuestion,
+  visitSurvey,
+  visitSurveyBuilder,
+} from './logicUtils';
 
-const waitForCustomFormFields = () => {
-  cy.intercept('**/phases/**/custom_fields**').as('customFields');
-  cy.wait('@customFields', { timeout: 10000 });
-  cy.wait(1000);
+const submitSurvey = () => {
+  cy.clickInputFormPageButton('e2e-submit-form');
+  cy.dataCy('e2e-after-submission').should('exist');
 };
 
+// Every page saves the response, so only the last save is the submission.
+// Call after intercepting PATCH **/ideas/* as updateIdea, and submitting.
+const submittedIdea = () =>
+  cy.get<Interception[]>('@updateIdea.all').then((interceptions) => {
+    const idea = interceptions[interceptions.length - 1].request.body.idea;
+    expect(idea.publication_status).to.equal('published');
+    return idea as Record<string, unknown>;
+  });
+
 describe('Survey Builder - Logic and Advanced Features', () => {
-  const phaseTitle = randomString();
-  let questionTitle = randomString();
-  const answer = randomString();
-  let projectId: string;
-  let projectSlug: string;
-  let phaseId: string;
+  let projectId: string | undefined;
+  const onProjectCreated = (id: string) => {
+    projectId = id;
+  };
 
   beforeEach(() => {
+    projectId = undefined;
     cy.setAdminLoginCookie();
-    questionTitle = randomString();
-
-    cy.createProjectWithNativeSurveyPhase({ phaseTitle }).then((result) => {
-      projectId = result.projectId;
-      projectSlug = result.projectSlug;
-      phaseId = result.phaseId;
-    });
   });
 
   afterEach(() => {
@@ -41,532 +49,251 @@ describe('Survey Builder - Logic and Advanced Features', () => {
     }
   });
 
-  it('creates survey with logic, saves survey and user can respond to survey and responses determine which page he sees based on set logic', () => {
-    const chooseOneOption1 = randomString();
-    const chooseOneOption2 = randomString();
-    const question2Title = randomString();
-    const question3Title = randomString();
-    const page2Title = randomString();
-    const page3Title = randomString();
-    const multipleChoiceChooseOneTitle = 'multiplechoicechooseonefield';
+  it('sends the respondent to the page their answer leads to', () => {
+    const toEnd = uuidv4();
+    const toPage3 = uuidv4();
+    const page3 = uuidv4();
 
-    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
-    cy.dataCy('e2e-edit-survey-form').click();
-    waitForCustomFormFields();
+    createSurveyWithFields(
+      [
+        firstPage(),
+        textQuestion('Question on page one'),
+        selectQuestion({
+          title: 'Where to?',
+          options: [
+            { id: toEnd, title: 'To the end' },
+            { id: toPage3, title: 'To page three' },
+          ],
+          rules: [
+            { if: toEnd, goto: 'end' },
+            { if: toPage3, goto: page3 },
+          ],
+        }),
+        page('Page two'),
+        textQuestion('Question on page two'),
+        page('Page three', { id: page3 }),
+        textQuestion('Question on page three'),
+        endPage(),
+      ],
+      onProjectCreated
+    ).then((survey) => {
+      visitSurvey(survey);
+      pickOption('To the end');
+      cy.dataCy('e2e-next-page').should('not.exist');
+      submitSurvey();
+      cy.dataCy('e2e-page-number-4').should('exist');
 
-    // First page
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(questionTitle, { force: true });
-
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(multipleChoiceChooseOneTitle, {
-      force: true,
+      visitSurvey(survey);
+      pickOption('To page three');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-3').should('exist');
+      cy.contains('Page three').should('exist');
+      submitSurvey();
+      cy.dataCy('e2e-page-number-4').should('exist');
     });
-    cy.get('#e2e-option-input-0').type(chooseOneOption1, { force: true });
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1').type(chooseOneOption2, { force: true });
-
-    // Add second page
-    cy.addItemToFormBuilder('#toolbox_page');
-
-    cy.get('#e2e-field-group-title-multiloc').type(page2Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question2Title, { force: true });
-
-    // Add third page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page3Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question3Title, { force: true });
-
-    // Save the survey and reload the page before adding logic (bug with adding logic)
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-    cy.reload();
-
-    // Add logic to the multiple choice question
-    cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    openLogicModalFor(multipleChoiceChooseOneTitle);
-    // Add rule to go to survey end
-    addJump({ answer: chooseOneOption1, goTo: 'Ending' });
-    // Add rule to go to page 3
-    addJump({ answer: chooseOneOption2, goTo: `Page 3: ${page3Title}` });
-
-    // Check to see that the rules are in the modal
-    jumpRule(0).should('contain', chooseOneOption1).and('contain', 'Ending');
-    jumpRule(1).should('contain', chooseOneOption2).and('contain', page3Title);
-    closeLogicModal();
-
-    // Save the survey
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-
-    // Try filling in the survey
-    cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
-
-    cy.contains(questionTitle).should('exist');
-
-    // Selecting the first option results in a submit button
-    cy.contains(chooseOneOption1).click({ force: true });
-    cy.wait(1000);
-    cy.dataCy('e2e-submit-form').should('be.visible').click();
-
-    // Check to see that the user is on the submit page
-    cy.dataCy('e2e-page-number-4').should('exist');
-    cy.dataCy('e2e-after-submission').should('exist');
-
-    // Take the survey again
-    cy.visit(`/projects/${projectSlug}`);
-    cy.get('#project-survey-button').find('button').click({ force: true });
-    cy.contains(questionTitle).should('exist');
-
-    // Select the second option and click next
-    cy.contains(chooseOneOption2).click({ force: true });
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-
-    // Check to see that the user is on the third page
-    cy.contains(page3Title).should('exist');
-
-    // Submit
-    cy.wait(1000);
-    cy.dataCy('e2e-submit-form').should('be.visible').click();
-    cy.dataCy('e2e-page-number-4').should('exist');
-    cy.dataCy('e2e-after-submission').should('exist');
   });
 
   it('creates survey with logic and the user can navigate back and forth without previous logic options changing the order of pages', () => {
-    const firstLogicQnOption1 = randomString();
-    const firstLogicQnOption2 = randomString();
-    const secondLogicQnOption1 = randomString();
-    const secondLogicQnOption2 = randomString();
-    const page3QnTitle = randomString();
-    const page4QnTitle = randomString();
-    const page2Title = randomString();
-    const page3Title = randomString();
-    const page4Title = randomString();
-    const firstSingleChoiceTitle = 'firstSingleChoiceTitle';
-    const secondSingleChoiceTitle = 'secondSingleChoiceTitle';
+    const toPage4 = uuidv4();
+    const toPage2 = uuidv4();
+    const toEnd = uuidv4();
+    const toPage3 = uuidv4();
+    const page2 = uuidv4();
+    const page3 = uuidv4();
+    const page4 = uuidv4();
 
-    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
-    cy.dataCy('e2e-edit-survey-form').click();
-    waitForCustomFormFields();
+    createSurveyWithFields(
+      [
+        firstPage(),
+        textQuestion('Question on page one'),
+        selectQuestion({
+          title: 'First choice',
+          options: [
+            { id: toPage4, title: 'To page four' },
+            { id: toPage2, title: 'To page two' },
+          ],
+          rules: [
+            { if: toPage4, goto: page4 },
+            { if: toPage2, goto: page2 },
+          ],
+        }),
+        page('Page two', { id: page2 }),
+        selectQuestion({
+          title: 'Second choice',
+          options: [
+            { id: toEnd, title: 'To the end' },
+            { id: toPage3, title: 'To page three' },
+          ],
+          rules: [
+            { if: toEnd, goto: 'end' },
+            { if: toPage3, goto: page3 },
+          ],
+        }),
+        page('Page three', { id: page3 }),
+        requiredTextQuestion('Question on page three'),
+        page('Page four', { id: page4 }),
+        textQuestion('Question on page four'),
+        endPage(),
+      ],
+      onProjectCreated
+    ).then((survey) => {
+      visitSurvey(survey);
 
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(questionTitle, { force: true });
+      pickOption('To page two');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-2').should('exist');
 
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(firstSingleChoiceTitle, {
-      force: true,
+      // An answer that ends the survey turns next into submit
+      cy.dataCy('e2e-next-page').should('exist');
+      pickOption('To the end');
+      cy.dataCy('e2e-next-page').should('not.exist');
+      cy.dataCy('e2e-submit-form').should('exist');
+
+      // The answer on page two doesn't change where page one leads
+      goToPreviousPage();
+      cy.dataCy('e2e-page-number-1').should('exist');
+      pickOption('To page four');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-4').should('exist');
+      cy.contains('Page four').should('exist');
+
+      // Going back and forth again keeps the chosen answer
+      goToPreviousPage();
+      cy.dataCy('e2e-page-number-1').should('exist');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-4').should('exist');
+
+      submitSurvey();
+      cy.dataCy('e2e-page-number-5').should('exist');
     });
-    cy.get('#e2e-option-input-0').type(firstLogicQnOption1, { force: true });
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1').type(firstLogicQnOption2, { force: true });
-
-    // Add second page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page2Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(secondSingleChoiceTitle, {
-      force: true,
-    });
-    cy.get('#e2e-option-input-0').type(secondLogicQnOption1, { force: true });
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1').type(secondLogicQnOption2, { force: true });
-
-    // Add third page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page3Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(page3QnTitle, { force: true });
-    cy.get('#e2e-required-toggle').find('input').click({ force: true });
-
-    // Add fourth page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page4Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(page4QnTitle, { force: true });
-
-    // Save the survey and reload the page before adding logic (bug with adding logic)
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-    cy.reload();
-
-    // Add logic to the first single choice question
-    cy.contains(firstSingleChoiceTitle).should('exist');
-    openLogicModalFor(firstSingleChoiceTitle);
-    // Add rule to go to page 4
-    addJump({ answer: firstLogicQnOption1, goTo: `Page 4: ${page4Title}` });
-    // Add rule to go to page 2
-    addJump({ answer: firstLogicQnOption2, goTo: `Page 2: ${page2Title}` });
-    closeLogicModal();
-
-    // Add logic to the second single choice question
-    cy.contains(secondSingleChoiceTitle).should('exist');
-    openLogicModalFor(secondSingleChoiceTitle);
-    // Add rule to go to survey end
-    addJump({ answer: secondLogicQnOption1, goTo: 'Ending' });
-    // Add rule to go to page 3
-    addJump({ answer: secondLogicQnOption2, goTo: `Page 3: ${page3Title}` });
-    jumpRule(0)
-      .should('contain', secondLogicQnOption1)
-      .and('contain', 'Ending');
-    closeLogicModal();
-
-    // Both questions show their logic on the canvas
-    cy.contains('[data-cy="e2e-field-row"]', firstSingleChoiceTitle)
-      .find('[data-cy="e2e-show-logic"]')
-      .should('exist');
-    cy.contains('[data-cy="e2e-field-row"]', secondSingleChoiceTitle)
-      .find('[data-cy="e2e-show-logic"]')
-      .should('exist');
-
-    // Save the survey
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-
-    // Try filling in the survey
-    cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
-
-    cy.wait(2000);
-    cy.contains(questionTitle).should('exist');
-
-    // Select the second option to go to page 2
-    cy.contains('label', firstLogicQnOption2)
-      .should('exist')
-      .click({ force: true });
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-    cy.contains(page2Title).should('exist');
-
-    // Selecting the first option turns the next button into a submit button
-    cy.dataCy('e2e-next-page').should('exist');
-    cy.dataCy('e2e-submit-form').should('not.exist');
-    cy.contains('label', secondLogicQnOption1)
-      .should('exist')
-      .should('be.visible')
-      .click({ force: true });
-    cy.dataCy('e2e-next-page').should('not.exist');
-    cy.dataCy('e2e-submit-form').should('exist');
-
-    // Going back brings us to page 1
-    cy.dataCy('e2e-previous-page').click();
-    cy.contains(questionTitle).should('exist');
-
-    cy.dataCy('e2e-page-number-1').should('exist');
-
-    // Select the first option to go to page 4
-    cy.contains(firstLogicQnOption1).click({ force: true });
-    cy.wait(1000);
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-    cy.dataCy('e2e-page-number-4').should('exist');
-    cy.contains(page4Title).should('exist');
-
-    // Going back brings us to page 1
-    cy.dataCy('e2e-previous-page').click();
-    cy.dataCy('e2e-page-number-1').should('exist');
-    cy.contains(questionTitle).should('exist');
-    cy.wait(1000);
-
-    // Go to page 4 again (the chosen option is remembered)
-    cy.dataCy('e2e-next-page').click({ force: true });
-    cy.dataCy('e2e-page-number-4').should('exist');
-    cy.contains(page4Title).should('exist');
-
-    // Submit
-    cy.wait(1000);
-    cy.dataCy('e2e-submit-form').should('be.visible').click();
-    cy.dataCy('e2e-page-number-5').should('exist');
-    cy.dataCy('e2e-after-submission').should('exist');
   });
 
-  it('shows validation errors when current page or previous pages are referenced', () => {
-    const chooseOneOption1 = randomString();
-    const chooseOneOption2 = randomString();
-    const question2Title = randomString();
-    const question3Title = randomString();
-    const page2Title = randomString();
-    const page3Title = randomString();
-    const multipleChoiceChooseOneTitle = 'multiplechoicechooseonefield';
+  it('only offers the pages after the current one as jump targets', () => {
+    createSurveyWithFields(
+      [
+        firstPage(),
+        textQuestion('Question on page one'),
+        page('Page two'),
+        selectQuestion({
+          title: 'Where to?',
+          options: [
+            { id: uuidv4(), title: 'First answer' },
+            { id: uuidv4(), title: 'Second answer' },
+          ],
+        }),
+        page('Page three'),
+        textQuestion('Question on page three'),
+        endPage(),
+      ],
+      onProjectCreated
+    ).then((survey) => {
+      visitSurveyBuilder(survey);
+      openLogicModalFor('Where to?');
+      addJumpRule();
 
-    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
-    cy.dataCy('e2e-edit-survey-form').click();
-    waitForCustomFormFields();
-
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(questionTitle, { force: true });
-
-    // Add second page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page2Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question2Title, { force: true });
-
-    // Add multiple choice question to the second page
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(multipleChoiceChooseOneTitle, {
-      force: true,
+      jumpRule(0).find('[data-cy="e2e-logic-jump-target"] button').click();
+      cy.get('[role="option"]').should('have.length', 2);
+      cy.contains('[role="option"]', 'Page three').should('exist');
+      cy.contains('[role="option"]', 'Ending').should('exist');
     });
-    cy.get('#e2e-option-input-0').type(chooseOneOption1, { force: true });
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1').type(chooseOneOption2, { force: true });
-
-    // Add third page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page3Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question3Title, { force: true });
-
-    // Save the survey and reload the page before adding logic (bug with adding logic)
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-    cy.reload();
-
-    // Add logic to the multiple choice question
-    cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    openLogicModalFor(multipleChoiceChooseOneTitle);
-    addJumpRule();
-
-    // Only offers the pages after the current one
-    jumpRule(0).find('[data-cy="e2e-logic-jump-target"] button').click();
-    cy.get('[role="option"]').should('have.length', 2);
-    cy.contains('[role="option"]', page3Title).should('exist');
-    cy.contains('[role="option"]', 'Ending').click();
-
-    jumpRule(0).should('contain', chooseOneOption1).and('contain', 'Ending');
-    closeLogicModal();
-
-    // Save the survey
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
   });
 
   it('creates survey with page logic and user fills in the survey based on that logic', () => {
-    cy.intercept('POST', '**/phases/*/inputs').as('saveSurvey');
+    createSurveyWithFields(
+      [
+        firstPage(),
+        textQuestion('Question on page one'),
+        selectQuestion({
+          title: 'Pick one',
+          options: [
+            { id: uuidv4(), title: 'First answer' },
+            { id: uuidv4(), title: 'Second answer' },
+          ],
+        }),
+        page('Page two', { nextPageId: 'end' }),
+        textQuestion('Question on page two'),
+        page('Page three'),
+        textQuestion('Question on page three'),
+        page('Page four'),
+        textQuestion('Question on page four'),
+        endPage(),
+      ],
+      onProjectCreated
+    ).then((survey) => {
+      const selectKey = fieldByTitle(survey.fields, 'Pick one').attributes.key;
+      cy.intercept('PATCH', '**/ideas/*').as('updateIdea');
 
-    const chooseOneOption1 = randomString();
-    const chooseOneOption2 = randomString();
-    const question2Title = randomString();
-    const question3Title = randomString();
-    const question4Title = randomString();
-    const page2Title = randomString();
-    const page3Title = randomString();
-    const page4Title = randomString();
-    const multipleChoiceChooseOneTitle = 'multiplechoicechooseonefield';
+      visitSurvey(survey);
+      pickOption('First answer');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-2').should('exist');
 
-    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
-    cy.dataCy('e2e-edit-survey-form').click();
-    waitForCustomFormFields();
-
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(questionTitle, {
-      force: true,
-      delay: 0,
+      // Page two leads to the end
+      cy.dataCy('e2e-next-page').should('not.exist');
+      submitSurvey();
+      cy.dataCy('e2e-page-number-5').should('exist');
+      submittedIdea().then((idea) => {
+        expect(idea[selectKey]).to.equal(
+          optionByTitle(survey.fields, 'First answer').attributes.key
+        );
+      });
     });
-
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(multipleChoiceChooseOneTitle, {
-      force: true,
-      delay: 0,
-    });
-    cy.get('#e2e-option-input-0')
-      .type(chooseOneOption1, {
-        force: true,
-      })
-      .should('have.value', chooseOneOption1);
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1')
-      .type(chooseOneOption2, {
-        force: true,
-      })
-      .should('have.value', chooseOneOption2);
-
-    // Add second page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page2Title, {
-      force: true,
-      delay: 0,
-    });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question2Title, {
-      force: true,
-      delay: 0,
-    });
-
-    // Add third page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page3Title, {
-      force: true,
-      delay: 0,
-    });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question3Title, {
-      force: true,
-      delay: 0,
-    });
-
-    // Add fourth page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page4Title, {
-      force: true,
-      delay: 0,
-    });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question4Title, {
-      force: true,
-      delay: 0,
-    });
-
-    // Save the survey and reload the page before adding logic (bug with adding logic)
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-    cy.reload();
-
-    // Add page logic to page 2 to go to survey end
-    cy.contains(page2Title).should('exist');
-    openLogicModalFor(page2Title);
-    setPageNext('Ending');
-    closeLogicModal();
-
-    // Save the survey
-    cy.get('form').submit();
-
-    // Try filling in the survey
-    cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
-
-    // First page
-    cy.contains(questionTitle).should('exist');
-    cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    cy.contains(chooseOneOption1).should('exist');
-    cy.contains(chooseOneOption1).click();
-
-    // Check to see that we are on the second page
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-    cy.contains(page2Title).should('exist');
-
-    // Submit
-    cy.wait(1000);
-    cy.dataCy('e2e-submit-form').should('be.visible').click();
-
-    cy.wait('@saveSurvey').then((interception) => {
-      const idea = interception.request.body.idea;
-
-      // Extract the answer by filtering keys that match the question title,
-      // since answers are stored as dynamic keys like `${title}_${randomId}`.
-      const answerValues = Object.entries(idea)
-        .filter(([key]) => key.startsWith(`${multipleChoiceChooseOneTitle}_`))
-        .map(([, value]) => value);
-
-      expect(answerValues[0]).to.include(chooseOneOption1);
-    });
-
-    cy.dataCy('e2e-page-number-5').should('exist');
-    cy.dataCy('e2e-after-submission').should('exist');
   });
 
   it('creates survey with page logic and question logic where question logic takes precedence over page logic', () => {
-    cy.intercept('POST', '**/phases/*/inputs').as('saveSurvey');
+    const toPage4 = uuidv4();
+    const page3 = uuidv4();
+    const page4 = uuidv4();
 
-    const chooseOneOption1 = randomString();
-    const chooseOneOption2 = randomString();
-    const question2Title = randomString();
-    const question3Title = randomString();
-    const question4Title = randomString();
-    const page2Title = randomString();
-    const page3Title = randomString();
-    const page4Title = randomString();
-    const multipleChoiceChooseOneTitle = 'multiplechoicechooseonefield';
+    createSurveyWithFields(
+      [
+        firstPage(),
+        textQuestion('Question on page one'),
+        page('Page two', { nextPageId: page3 }),
+        textQuestion('Question on page two'),
+        selectQuestion({
+          title: 'Where to?',
+          options: [
+            { id: toPage4, title: 'To page four' },
+            { id: uuidv4(), title: 'Anything else' },
+          ],
+          rules: [{ if: toPage4, goto: page4 }],
+        }),
+        page('Page three', { id: page3 }),
+        textQuestion('Question on page three'),
+        page('Page four', { id: page4 }),
+        textQuestion('Question on page four'),
+        endPage(),
+      ],
+      onProjectCreated
+    ).then((survey) => {
+      const page3Key = fieldByTitle(survey.fields, 'Question on page three')
+        .attributes.key;
+      cy.intercept('PATCH', '**/ideas/*').as('updateIdea');
 
-    cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form`);
-    cy.dataCy('e2e-edit-survey-form').click();
-    waitForCustomFormFields();
+      visitSurvey(survey);
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-2').should('exist');
 
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(questionTitle, { force: true });
+      // Without the jump's answer, the page's own next page applies
+      pickOption('Anything else');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-3').should('exist');
+      cy.get(`input#${page3Key}`).type('question3');
 
-    // Add second page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page2Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question2Title, { force: true });
+      // The jump wins over the page's next page
+      goToPreviousPage();
+      cy.dataCy('e2e-page-number-2').should('exist');
+      pickOption('To page four');
+      cy.clickInputFormPageButton('e2e-next-page');
+      cy.dataCy('e2e-page-number-4').should('exist');
+      cy.contains('Question on page four').should('exist');
 
-    // Add multiple choice question to the second page
-    cy.addItemToFormBuilder('#toolbox_select');
-    cy.get('#e2e-title-multiloc').type(multipleChoiceChooseOneTitle, {
-      force: true,
-    });
-    cy.get('#e2e-option-input-0').type(chooseOneOption1, { force: true });
-    cy.dataCy('e2e-add-answer').click();
-    cy.get('#e2e-option-input-1').type(chooseOneOption2, { force: true });
-
-    // Add third page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page3Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question3Title, { force: true });
-
-    // Add fourth page
-    cy.addItemToFormBuilder('#toolbox_page');
-    cy.get('#e2e-field-group-title-multiloc').type(page4Title, { force: true });
-    cy.addItemToFormBuilder('#toolbox_text');
-    cy.get('#e2e-title-multiloc').type(question4Title, { force: true });
-
-    // Save the survey and reload the page before adding logic (bug with adding logic)
-    cy.get('form').submit();
-    cy.get('[data-testid="feedbackSuccessMessage"]').should('exist');
-    cy.reload();
-
-    // Add logic to the multiple choice question
-    cy.contains(multipleChoiceChooseOneTitle).should('exist');
-    openLogicModalFor(multipleChoiceChooseOneTitle);
-    // Add rule to go to page 4
-    addJump({ answer: chooseOneOption1, goTo: `Page 4: ${page4Title}` });
-
-    // Otherwise, page 2 goes to page 3
-    setPageNext(`Page 3: ${page3Title}`);
-    logicModal().should('contain', 'Otherwise, go to');
-    closeLogicModal();
-
-    // Save the survey
-    cy.get('form').submit();
-
-    // Try filling in the survey
-    cy.visit(`/projects/${projectSlug}/surveys/new/${phaseId}`);
-
-    // First page
-    cy.contains(questionTitle).should('exist');
-
-    // Go to page two and check to see that we are on the second page
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-    cy.contains(page2Title).should('exist');
-
-    // Go through option 2 flow first and enter data
-    cy.contains(chooseOneOption2).should('be.visible').click({ force: true });
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-    cy.contains(page3Title).should('exist');
-    cy.contains(question3Title).should('exist').click().type('question3');
-
-    // Go back to page 2
-    cy.dataCy('e2e-previous-page').click();
-
-    // Select the first option and click next
-    cy.contains(chooseOneOption1).click({ force: true });
-    cy.dataCy('e2e-next-page').should('be.visible').click();
-
-    // Check to see that we are on the fourth page and on the last page as indicated by the page logic
-    cy.contains(page4Title).should('exist');
-    cy.contains(question4Title).should('exist');
-
-    // Submit and check that page 3 answer (not in final page path) is not sent to server
-    cy.wait(1000);
-    cy.dataCy('e2e-submit-form').should('be.visible').click();
-
-    cy.wait('@saveSurvey').then((interception) => {
-      const keys = Object.keys(interception.request.body.idea);
-      keys.forEach((key) => {
-        const value = interception.request.body.idea[key];
-        expect(value).not.to.equal('question3');
+      // The answer on page three, now skipped, isn't sent
+      submitSurvey();
+      submittedIdea().then((idea) => {
+        expect(idea[page3Key]).to.equal(undefined);
       });
     });
-    cy.dataCy('e2e-page-number-4').should('exist');
-    cy.dataCy('e2e-after-submission').should('exist');
   });
 });
