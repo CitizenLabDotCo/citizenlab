@@ -69,14 +69,6 @@ export const jumpSources = (fields: IFlatCustomField[], pageId: string) =>
     supportsJumps(field, fields, { advancedLogic: true })
   );
 
-// The operators of display conditions, without "is not answered" on a
-// required question (on a matrix, every statement is required): saving drops
-// such a jump, like FormLogic::Pruner. A display condition keeps it.
-export const jumpOperators = (source: IFlatCustomField): Operator[] =>
-  builderOperators(source).filter(
-    (op) => !(op === 'absent' && source.required)
-  );
-
 // The condition for a question and operator, with the first answer when the
 // operator needs answers, so it is complete right away. A comparison on a
 // number question starts without a number: there is no sensible default. A
@@ -144,7 +136,7 @@ export const newJump = (
   const target = defaultTarget(fields, pageId);
   if (!source || !target) return undefined;
   return {
-    when: { all: [conditionFor(source, jumpOperators(source)[0])] },
+    when: { all: [conditionFor(source, builderOperators(source)[0])] },
     goto: storedTarget(fields, target),
   };
 };

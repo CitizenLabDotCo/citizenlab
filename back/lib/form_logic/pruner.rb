@@ -2,12 +2,10 @@
 
 module FormLogic
   # Drops what the logic of a form can no longer apply to, before it is validated and saved:
-  # answers its question no longer has (a deleted option, a scale value above the maximum), a
-  # jump on "no answer" to a required question, conditions on a question or matrix statement that
-  # is not in the form, and a jump on a question that is not on the jump's page. This is what
-  # saving has always done with such leftovers, instead of refusing the form.
-  # A display condition keeps "no answer" on a required question: a hidden or skipped required
-  # question is unanswered.
+  # answers its question no longer has (a deleted option, a scale value above the maximum),
+  # conditions on a question or matrix statement that is not in the form, and a jump on a question
+  # that is not on the jump's page. This is what saving has always done with such leftovers,
+  # instead of refusing the form.
   #
   # A dropped answer leaves its list, as with a deleted option (Store.forget_option!); a condition
   # left without anything to match drops its rule.
@@ -47,7 +45,6 @@ module FormLogic
       # A deleted statement, or none: conditions on the whole matrix were possible before statements.
       return nil if source.matrix? && source.statement_ids.exclude?(condition['statement'])
       return nil if jump_page_id && @page_ids[source.id] != jump_page_id
-      return nil if jump_page_id && condition['op'] == 'absent' && source.required
       return condition unless condition['value'].is_a?(Array) && Conditions::LIST_OPERATORS.include?(condition['op'])
 
       known = scale?(source) ? condition['value'].select { |value| scale_value?(source, value) } : condition['value'] & source.option_ids

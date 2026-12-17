@@ -1300,7 +1300,7 @@
       }
     },
     {
-      "description": "drops a no-answer jump on a required question",
+      "description": "keeps a no-answer jump on a required question, which is unanswered when show/hide hides it",
       "fields": [
         {
           "id": "p1",
@@ -1346,7 +1346,19 @@
         }
       ],
       "expected": {
-        "p1": []
+        "p1": [
+          {
+            "when": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "absent"
+                }
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
       }
     },
     {
@@ -1491,70 +1503,6 @@
             "goto": "p3"
           }
         ]
-      }
-    },
-    {
-      "description": "drops a whole rule with no answer on a required question",
-      "fields": [
-        {
-          "id": "p1",
-          "input_type": "page",
-          "logic": {
-            "jumps": [
-              {
-                "when": {
-                  "any": [
-                    {
-                      "field": "q",
-                      "op": "absent"
-                    },
-                    {
-                      "field": "r",
-                      "op": "present"
-                    }
-                  ]
-                },
-                "goto": "p3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "q",
-          "input_type": "select",
-          "options": [
-            {
-              "id": "q-a",
-              "key": "a"
-            },
-            {
-              "id": "q-b",
-              "key": "b"
-            }
-          ],
-          "required": true
-        },
-        {
-          "id": "r",
-          "input_type": "select",
-          "options": [
-            {
-              "id": "r-a",
-              "key": "a"
-            }
-          ]
-        },
-        {
-          "id": "p2",
-          "input_type": "page"
-        },
-        {
-          "id": "p3",
-          "input_type": "page"
-        }
-      ],
-      "expected": {
-        "p1": []
       }
     }
   ]

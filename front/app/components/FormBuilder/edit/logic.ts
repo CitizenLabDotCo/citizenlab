@@ -202,19 +202,9 @@ const usesQuestionsOffPage = (
   );
 };
 
-// A respondent can't leave a page without answering its required questions.
-const needsNoAnswerToRequired = (
-  fieldsById: Map<string, IFlatCustomField>,
-  jump: Jump
-) =>
-  conditionsOf(jump.when).some(
-    ({ field, op }) => op === 'absent' && !!fieldsById.get(field)?.required
-  );
-
 // Drops what the pages' jumps use that is no longer in the form, as saving
-// does (FormLogic::Pruner): a jump on a deleted question or statement goes, a
-// deleted answer leaves its list, and a "no answer" jump on a required
-// question goes. Saving also drops a jump on a question on another page. The
+// does (FormLogic::Pruner): a jump on a deleted question or statement goes,
+// and a deleted answer leaves its list. Saving also drops a jump on a question on another page. The
 // builder keeps that one until saving, because saving first moves a moved
 // question's jumps to its new page. A jump on several questions that are no
 // longer all on its page can't move, so it goes right away.
@@ -227,7 +217,6 @@ export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
 
     const pruned = jumps.flatMap((jump): Jump[] => {
       if (usesQuestionsOffPage(fields, field.id, jump)) return [];
-      if (needsNoAnswerToRequired(fieldsById, jump)) return [];
       const when = pruneRule(jump.when, fieldsById);
       if (when === null) return [];
       return [when === jump.when ? jump : { ...jump, when }];

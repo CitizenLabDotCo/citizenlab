@@ -10,7 +10,6 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import {
   jumpError,
-  jumpOperators,
   jumpTarget,
   lacksAnswers,
 } from 'components/FormBuilder/edit/jumps';
@@ -106,7 +105,6 @@ const JumpRule = ({
       <ConditionList
         rule={when}
         sources={sources}
-        operators={jumpOperators}
         onChange={(rule) => onChange({ ...jump, when: rule })}
         errorsFor={(condition) => ({
           answersError: lacksAnswers(condition)
