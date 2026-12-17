@@ -39,6 +39,11 @@ describe('getContrastChecks', () => {
     expect(otherFields).toEqual([]);
   });
 
+  // The defaults in back/config/schemas/settings.schema.json.erb.
+  it.each(THEMES)('passes with the default colours in %s', (theme) => {
+    expect(failingChecks('#143674', '#cf4040', '#143674', theme)).toEqual([]);
+  });
+
   // The warning tells admins to choose a darker colour, so a dark enough one must exist.
   it.each(THEMES)(
     'passes with black text in %s, whatever the brand',
