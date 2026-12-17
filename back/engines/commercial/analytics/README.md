@@ -1,6 +1,5 @@
 # Analytics
-This is a separate analytics engine, which separates out the data for dashboard from the main operational data
-using database views on the existing data tables.
+This is a separate analytics engine, which separates out the data for dashboard from the main operational data, using database views on the existing data tables.
 The data is modelled following the conventions of a **star schema**.
 
 These views and tables sit in the same tenant schema. However, in the future it is intended
