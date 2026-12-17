@@ -1,6 +1,9 @@
 import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
-import { pruneRule } from 'components/FormBuilder/displayConditions';
+import {
+  asMultipleChoice,
+  pruneRule,
+} from 'components/FormBuilder/displayConditions';
 
 import {
   conditionsOf,
@@ -9,7 +12,7 @@ import {
   singleCondition,
   usesOnly,
 } from 'utils/formLogic/conditions';
-import { Condition, Jump, Operator, PageTarget } from 'utils/formLogic/types';
+import { Condition, Jump, PageTarget } from 'utils/formLogic/types';
 
 // The builder shows a page's jumps as rules of the questions they depend on:
 // "if <answer> go to <page>". A rule's target is a page id; the end of the
@@ -278,14 +281,6 @@ export const setQuestionRules = (
   });
 };
 
-// What a single choice condition becomes on multiple choice: "is one of"
-// becomes "includes any of", and "any other answer" becomes "includes another
-// answer than", as the builder's rules for multiple choice store them.
-const MULTIPLE_CHOICE_OPERATORS: Partial<Record<Operator, Operator>> = {
-  one_of: 'contains_any',
-  none_of: 'contains_other_than',
-};
-
 // A type switch gives the question a new id. Its jumps follow it, in their
 // place. A question that becomes multiple choice keeps them only with advanced
 // logic, which a new multiple choice question needs for jumps (supportsJumps).
@@ -302,10 +297,8 @@ export const followNewQuestionId = (
 
   const follow = (condition: Condition): Condition => {
     if (condition.field !== oldId) return condition;
-    const op = multiple
-      ? MULTIPLE_CHOICE_OPERATORS[condition.op] ?? condition.op
-      : condition.op;
-    return { ...condition, field: newId, op };
+    const followed = { ...condition, field: newId };
+    return multiple ? asMultipleChoice(followed) : followed;
   };
 
   return fields.map((field) => {

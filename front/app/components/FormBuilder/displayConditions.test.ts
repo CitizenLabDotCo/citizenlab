@@ -254,10 +254,16 @@ describe('followNewDisplaySource', () => {
     });
   });
 
-  it('drops a condition on answers, which the new type may not offer', () => {
+  it('keeps conditions on answers when a single choice question becomes multiple choice', () => {
     const shown = withDisplay(
       makeCustomField({ id: 'shown', input_type: 'text', logic: {} }),
-      { field: 'colour', op: 'one_of', value: ['red'] }
+      {
+        any: [
+          { field: 'colour', op: 'one_of', value: ['red'] },
+          { field: 'colour', op: 'none_of', value: ['red', 'blue'] },
+          { field: 'colour', op: 'absent' },
+        ],
+      }
     );
     const multiselect = makeCustomField({
       ...select,
@@ -271,6 +277,16 @@ describe('followNewDisplaySource', () => {
       multiselect
     );
 
-    expect(fields[2].logic.display).toBeUndefined();
+    expect(fields[2].logic.display).toEqual({
+      any: [
+        { field: 'colour-multi', op: 'contains_any', value: ['red'] },
+        {
+          field: 'colour-multi',
+          op: 'contains_other_than',
+          value: ['red', 'blue'],
+        },
+        { field: 'colour-multi', op: 'absent' },
+      ],
+    });
   });
 });
