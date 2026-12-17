@@ -11,6 +11,7 @@ import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from './messages';
 import ResponseExportModal from './ResponseExportModal';
+import useFieldRedaction from './useFieldRedaction';
 
 type Props = {
   phaseId: string;
@@ -23,6 +24,7 @@ type Props = {
 const InputXlsxExportModal = ({ phaseId, opened, onClose }: Props) => {
   const localize = useLocalize();
   const { data: phase } = usePhase(phaseId);
+  const fieldRedaction = useFieldRedaction(phaseId);
 
   const handleGenerate = async ({
     redactedFieldKeys,
@@ -43,7 +45,7 @@ const InputXlsxExportModal = ({ phaseId, opened, onClose }: Props) => {
 
   return (
     <ResponseExportModal
-      phaseId={phaseId}
+      fieldRedaction={fieldRedaction}
       opened={opened}
       onClose={onClose}
       title={<FormattedMessage {...messages.xlsxPageTitle} />}

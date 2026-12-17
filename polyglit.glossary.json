@@ -274,7 +274,8 @@
     "nl-NL": "GovSuccess Manager"
   },
   "residents": {
-    "de-DE": "Bürger*innen"
+    "de-DE": "Bürger*innen",
+    "fr-FR": "résidents"
   },
   "sort": {
     "nl-NL": "sorteer"
