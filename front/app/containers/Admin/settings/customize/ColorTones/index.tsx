@@ -6,19 +6,17 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import useHasCustomFont from 'hooks/useHasCustomFont';
 import { WidgetTheme } from 'hooks/useWidgetTheme';
 
-import { getWidgetPalette } from 'components/admin/ContentBuilder/Widgets/_themed/palette';
 import { SectionField, SubSectionTitle } from 'components/admin/Section';
 
 import { FormattedMessage } from 'utils/cl-intl';
-import { generateTones, pickLabelColor } from 'utils/colorTones';
 
 import { BrandingColors } from '../types';
 
 import ContrastChecks from './ContrastChecks';
+import getEditedPalette from './getEditedPalette';
 import messages from './messages';
 import SampleBlocks from './SampleBlocks';
 import ToneTable from './ToneTable';
-import { Palette } from './types';
 
 interface Props {
   colors: BrandingColors;
@@ -30,20 +28,8 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
   const themedWidgetsEnabled = useFeatureFlag({ name: 'themed_widgets' });
   const hasCustomFont = useHasCustomFont();
 
-  const primary = generateTones(colors.color_main);
-  const secondary = generateTones(colors.color_secondary);
-  const text = generateTones(colors.color_text)?.exact;
-  // A colour can be a value the tones cannot be worked out from, such as `transparent`.
-  if (!themedWidgetsEnabled || !primary || !secondary || !text) return null;
-  const widgetPalette = getWidgetPalette(primary.exact, secondary.exact, text);
-  if (!widgetPalette) return null;
-
-  const palette: Palette = {
-    primary,
-    secondary,
-    text,
-    primaryLabel: pickLabelColor(primary.exact, primary.exact),
-  };
+  const widgetPalette = getEditedPalette(colors);
+  if (!themedWidgetsEnabled || !widgetPalette) return null;
 
   return (
     <SectionField data-cy="e2e-color-tones">
@@ -53,7 +39,10 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
       <Text mt="0px" mb="0px" color="textSecondary">
         <FormattedMessage {...messages.description2} />
       </Text>
-      <ToneTable primary={primary} secondary={secondary} />
+      <ToneTable
+        primary={widgetPalette.primary}
+        secondary={widgetPalette.secondary}
+      />
       <SampleBlocks
         widgetPalette={widgetPalette}
         widgetTheme={widgetTheme}
@@ -62,11 +51,7 @@ const ColorTones = ({ colors, widgetTheme }: Props) => {
       <Text mt="8px" mb="0px" color="textSecondary">
         <FormattedMessage {...messages.samplesCaption2} />
       </Text>
-      <ContrastChecks
-        palette={palette}
-        widgetPalette={widgetPalette}
-        widgetTheme={widgetTheme}
-      />
+      <ContrastChecks widgetPalette={widgetPalette} widgetTheme={widgetTheme} />
     </SectionField>
   );
 };

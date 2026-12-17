@@ -30,7 +30,9 @@ import { FormattedMessage } from 'utils/cl-intl';
 
 import ColorTones from './ColorTones';
 import messages from './messages';
+import TextColorWarning from './TextColorWarning';
 import { BrandingColors } from './types';
+import WcagLink from './WcagLink';
 import WidgetThemePicker from './WidgetThemePicker';
 
 const ContrastWarning = styled(Warning)`
@@ -171,6 +173,7 @@ export default ({
       {TENANT_COLORS.map((colorName) => {
         const color = colors[colorName];
         const contrastRatio = color ? contrastRatioWithWhite(color) : null;
+        const failsOnWhite = contrastRatio !== null && contrastRatio < 4.5;
 
         return (
           <SectionField key={colorName}>
@@ -198,25 +201,20 @@ export default ({
                 />
               </Text>
             )}
-            {contrastRatio !== null && contrastRatio < 4.5 && (
+            {failsOnWhite && (
               <ContrastWarning>
                 <FormattedMessage
                   {...messages.contrastRatioTooLow}
                   values={{
-                    wcagLink: (
-                      <a
-                        href="https://www.w3.org/TR/WCAG22/"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        WCAG 2.2 AA
-                      </a>
-                    ),
+                    wcagLink: <WcagLink />,
                     lineBreak: <br />,
                     contrastRatio: contrastRatio.toFixed(2),
                   }}
                 />
               </ContrastWarning>
+            )}
+            {colorName === 'color_text' && !failsOnWhite && (
+              <TextColorWarning colors={colors} widgetTheme={widgetTheme} />
             )}
           </SectionField>
         );
