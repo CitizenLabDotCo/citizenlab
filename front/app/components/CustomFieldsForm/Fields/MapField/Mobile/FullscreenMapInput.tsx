@@ -45,7 +45,6 @@ import {
   exceedsPinLimit,
   getCoordinatesFromMultiPointData,
   handleMapClickMultipoint,
-  isMultiPointInput,
   setupPointDrag,
 } from '../multiPointUtils';
 import { clearPointData } from '../pointUtils';
@@ -58,7 +57,7 @@ import {
 type Props = {
   setShowFullscreenMap: (show: boolean) => void;
   mapConfig?: IMapConfig;
-  data: GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon | undefined;
+  data: GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.Polygon | undefined;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
   inputType: MapInputType;
   mapViewSurveyPage?: MapView | null;
@@ -124,16 +123,14 @@ const FullscreenMapInput = memo<Props>(
           showEsriFeaturePopup({ event, mapView });
           return;
         }
-        if (isMultiPointInput(inputType)) {
-          handleMapClickMultipoint(
-            event,
-            mapView,
-            handleMultiPointChange,
-            maxPins
-          );
-        }
+        handleMapClickMultipoint(
+          event,
+          mapView,
+          handleMultiPointChange,
+          maxPins
+        );
       },
-      [handleMultiPointChange, inputType, interactionMode, maxPins]
+      [handleMultiPointChange, interactionMode, maxPins]
     );
 
     const onMapHover = useCallback((event: any, mapView: MapView) => {
@@ -227,7 +224,7 @@ const FullscreenMapInput = memo<Props>(
 
     // Attach behaviour for when a user edits a point by dragging it
     useEffect(() => {
-      if (!isMultiPointInput(inputType) || !handleMultiPointChange) {
+      if (!handleMultiPointChange) {
         return;
       }
 
@@ -339,7 +336,7 @@ const FullscreenMapInput = memo<Props>(
                       {formatMessage(messages.back)}
                     </Button>
                   )}
-                  {data && isMultiPointInput(inputType) && (
+                  {data && (
                     <UndoButton
                       handleMultiPointChange={handleMultiPointChange}
                       mapView={mapView}
@@ -349,7 +346,6 @@ const FullscreenMapInput = memo<Props>(
                         Array.isArray(data.coordinates) &&
                         data.coordinates.length > 0
                       }
-                      inputType={inputType}
                       buttonStyle="secondary"
                     />
                   )}

@@ -14,7 +14,6 @@ import { parseLayers } from 'components/EsriMap/utils';
 import MapOverlay from '../components/MapOverlay';
 import RemoveAnswerButton from '../components/RemoveAnswerButton';
 import {
-  isMultiPointInput,
   updateMultiPointsDataAndDisplay,
   getCoordinatesFromMultiPointData,
 } from '../multiPointUtils';
@@ -33,7 +32,7 @@ type Props = {
   mapView?: MapView | null;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
   inputType: MapInputType;
-  data?: GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon | undefined;
+  data?: GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.Polygon | undefined;
   maxPins?: number;
 };
 
@@ -61,15 +60,13 @@ const MobileView = ({
   // Show graphics on map when location point(s) change
   useEffect(() => {
     if (data) {
-      if (isMultiPointInput(inputType)) {
-        updateMultiPointsDataAndDisplay({
-          data: getCoordinatesFromMultiPointData(data, inputType),
-          mapView,
-          inputType,
-          tenantPrimaryColor: theme.colors.tenantPrimary,
-          zoomToInputExtent: true,
-        });
-      }
+      updateMultiPointsDataAndDisplay({
+        data: getCoordinatesFromMultiPointData(data, inputType),
+        mapView,
+        inputType,
+        tenantPrimaryColor: theme.colors.tenantPrimary,
+        zoomToInputExtent: true,
+      });
       setShowMapOverlay(false);
     } else {
       clearPointData(mapView);
@@ -114,7 +111,7 @@ const MobileView = ({
             }}
             webMapId={mapConfig?.data.attributes.esri_web_map_id}
           />
-          {isMultiPointInput(inputType) && data && (
+          {data && (
             <RemoveAnswerButton
               mapView={mapView}
               handleMultiPointChange={handleMultiPointChange}

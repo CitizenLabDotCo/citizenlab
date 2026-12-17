@@ -8,7 +8,6 @@ import { PIN_LABEL_ATTRIBUTE } from 'components/EsriMap/utils';
 
 import {
   getCoordinatesFromMultiPointData,
-  isMultiPointInput,
   updateMultiPointsDataAndDisplay,
 } from './multiPointUtils';
 
@@ -53,15 +52,13 @@ export const updateDataAndDisplay = ({
   theme,
   isMobileOrSmaller,
 }: UpdateDataAndDisplayProps) => {
-  if (isMultiPointInput(inputType)) {
-    updateMultiPointsDataAndDisplay({
-      data: getCoordinatesFromMultiPointData(data, inputType),
-      mapView,
-      inputType,
-      tenantPrimaryColor: theme.colors.tenantPrimary,
-      isMobileOrSmaller,
-    });
-  }
+  updateMultiPointsDataAndDisplay({
+    data: getCoordinatesFromMultiPointData(data, inputType),
+    mapView,
+    inputType,
+    tenantPrimaryColor: theme.colors.tenantPrimary,
+    isMobileOrSmaller,
+  });
 };
 
 type UpdateDataAndDisplayProps = {

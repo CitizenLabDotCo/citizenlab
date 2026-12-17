@@ -28,7 +28,6 @@ import UndoButton from '../components/UndoButton';
 import {
   handleMapClickMultipoint,
   isLineOrPolygonInput,
-  isMultiPointInput,
   setupPointDrag,
 } from '../multiPointUtils';
 import { clearPointData } from '../pointUtils';
@@ -45,7 +44,7 @@ type Props = {
   onMapInit?: (mapView: MapView) => void;
   mapView?: MapView | null;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
-  data: GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon | undefined;
+  data: GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.Polygon | undefined;
   pinCoordinates: number[][];
   maxPins?: number;
   onAddPin: (point: GeoJSON.Point) => void;
@@ -145,16 +144,9 @@ const DesktopView = ({
         showEsriFeaturePopup({ event, mapView });
         return;
       }
-      if (isMultiPointInput(inputType)) {
-        handleMapClickMultipoint(
-          event,
-          mapView,
-          handleMultiPointChange,
-          maxPins
-        );
-      }
+      handleMapClickMultipoint(event, mapView, handleMultiPointChange, maxPins);
     },
-    [handleMultiPointChange, inputType, interactionMode, maxPins]
+    [handleMultiPointChange, interactionMode, maxPins]
   );
 
   const onMapHover = useCallback((event: any, mapView: MapView) => {
@@ -175,7 +167,7 @@ const DesktopView = ({
 
   // Attach behaviour for when a user edits a point by dragging it
   useEffect(() => {
-    if (!isMultiPointInput(inputType) || !handleMultiPointChange) {
+    if (!handleMultiPointChange) {
       return;
     }
 
@@ -237,7 +229,6 @@ const DesktopView = ({
                 mapView={mapView}
                 undoButtonRef={undoButtonRef}
                 undoEnabled={!isEmpty(data)}
-                inputType={inputType}
                 width="32px"
                 height="32px"
                 padding="7px"
