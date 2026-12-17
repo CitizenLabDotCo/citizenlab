@@ -401,6 +401,19 @@ export const optionInLogic = (
       field === questionId && Array.isArray(value) && value.includes(optionId)
   );
 
+// Whether rules use an answer of the scale question above this maximum.
+export const scaleValueAboveInLogic = (
+  fields: IFlatCustomField[],
+  questionId: string,
+  maximum: number
+) =>
+  allConditions(fields).some(
+    ({ field, value }) =>
+      field === questionId &&
+      Array.isArray(value) &&
+      value.some((answer) => typeof answer === 'number' && answer > maximum)
+  );
+
 // Whether rules use the statement of the matrix question.
 export const statementInLogic = (
   fields: IFlatCustomField[],

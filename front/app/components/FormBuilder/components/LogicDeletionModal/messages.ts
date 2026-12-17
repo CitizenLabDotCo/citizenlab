@@ -20,6 +20,15 @@ export default defineMessages({
     defaultMessage:
       'This statement is used in logic. Deleting it also deletes all rules that use it.',
   },
+  scaleValueUsedInLogic: {
+    id: 'app.components.formBuilder.logicDeletionModal.scaleValueUsedInLogic',
+    defaultMessage:
+      'Rules use answers above the new maximum. Lowering the maximum also deletes all rules that use them.',
+  },
+  confirmLowerMaximum: {
+    id: 'app.components.formBuilder.logicDeletionModal.confirmLowerMaximum',
+    defaultMessage: 'Are you sure you want to lower the maximum?',
+  },
   rulesGoToPage: {
     id: 'app.components.formBuilder.logicDeletionModal.rulesGoToPage',
     defaultMessage:

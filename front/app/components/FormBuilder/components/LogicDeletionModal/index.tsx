@@ -15,16 +15,20 @@ type Props = {
   onDelete: () => void;
   // What deleting does to the logic, one sentence each.
   explanations: MessageDescriptor[];
+  // Instead of "Are you sure you want to delete it?", when what changes isn't
+  // deleted, like a scale's maximum.
+  confirmQuestion?: MessageDescriptor;
   returnFocusRef?: React.RefObject<HTMLElement>;
 };
 
 // Asks to confirm deleting a question, answer option, statement or page that
-// logic uses.
+// logic uses, or lowering the maximum of a scale whose answers it uses.
 const LogicDeletionModal = ({
   opened,
   close,
   onDelete,
   explanations,
+  confirmQuestion = messages.confirmQuestion,
   returnFocusRef,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -60,7 +64,7 @@ const LogicDeletionModal = ({
           </Text>
         ))}
         <Text m="0" fontWeight="bold">
-          {formatMessage(messages.confirmQuestion)}
+          {formatMessage(confirmQuestion)}
         </Text>
       </Box>
     </Modal>

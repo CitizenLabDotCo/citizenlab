@@ -8,7 +8,10 @@ import {
   IMatrixStatementsType,
 } from 'api/custom_fields/types';
 
-import { statementInLogic } from 'components/FormBuilder/edit/logic';
+import {
+  scaleValueAboveInLogic,
+  statementInLogic,
+} from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -20,7 +23,8 @@ import messages from './messages';
 
 type Props = {
   editor: FieldEditor;
-  // All of the builder's fields, to tell whether rules use a statement.
+  // All of the builder's fields, to tell whether rules use a statement or
+  // a scale answer.
   fields: IFlatCustomField[];
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
@@ -37,6 +41,9 @@ const MatrixSettings = ({ editor, locales, platformLocale, fields }: Props) => {
       </Title>
       <LinearAndRatingSettings
         editor={editor}
+        isAboveInLogic={(maximum) =>
+          scaleValueAboveInLogic(fields, field.id, maximum)
+        }
         platformLocale={platformLocale}
         locales={locales}
       />

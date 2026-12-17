@@ -14,6 +14,7 @@ import {
   questionIdsInLogic,
   questionRules,
   removeLogicTargeting,
+  scaleValueAboveInLogic,
   setQuestionRules,
   sortJumpsFarthestFirst,
   statementInLogic,
@@ -668,6 +669,40 @@ describe('what logic uses', () => {
   it('tells whether rules use a matrix statement', () => {
     expect(statementInLogic(fields, 'matrix', 'safety')).toBe(true);
     expect(statementInLogic(fields, 'matrix', 'clean')).toBe(false);
+  });
+
+  it('tells whether rules use scale answers above a maximum', () => {
+    const scaleFields = [
+      ...form({
+        jumps: [
+          {
+            when: { all: [{ field: 'scale', op: 'none_of', value: [4] }] },
+            goto: 'p3',
+          },
+        ],
+      }),
+      makeCustomField({
+        id: 'shown',
+        input_type: 'text',
+        logic: {
+          display: {
+            all: [
+              {
+                field: 'matrix',
+                statement: 'safety',
+                op: 'one_of',
+                value: [2, 5],
+              },
+            ],
+          },
+        },
+      }),
+    ];
+
+    expect(scaleValueAboveInLogic(scaleFields, 'scale', 3)).toBe(true);
+    expect(scaleValueAboveInLogic(scaleFields, 'scale', 4)).toBe(false);
+    expect(scaleValueAboveInLogic(scaleFields, 'matrix', 4)).toBe(true);
+    expect(scaleValueAboveInLogic(scaleFields, 'matrix', 5)).toBe(false);
   });
 
   it('tells whether a page has jumps', () => {

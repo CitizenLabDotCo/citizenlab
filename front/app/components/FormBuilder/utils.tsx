@@ -25,7 +25,7 @@ import PinCountSettings from './components/FormBuilderSettings/PinCountSettings'
 import PointSettings from './components/FormBuilderSettings/PointSettings';
 import SentimentLinearScaleSettings from './components/FormBuilderSettings/SentimentLinearScaleSettings';
 import TopicsSettings from './components/FormBuilderSettings/TopicsSettings';
-import { optionInLogic } from './edit/logic';
+import { optionInLogic, scaleValueAboveInLogic } from './edit/logic';
 import { BuiltInKeyType } from './fieldLabels';
 
 export type FormType = 'survey' | 'input_form';
@@ -158,6 +158,9 @@ export function getAdditionalSettings(
       return (
         <LinearAndRatingSettings
           editor={editor}
+          isAboveInLogic={(maximum) =>
+            scaleValueAboveInLogic(fields, field.id, maximum)
+          }
           platformLocale={platformLocale}
           locales={locales}
         />
