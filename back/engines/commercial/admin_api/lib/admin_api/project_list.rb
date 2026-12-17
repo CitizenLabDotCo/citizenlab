@@ -2,22 +2,13 @@
 
 module AdminApi
   # The projects of the platform as `/admin_api/v2` gives them to Compass: what a
-  # participation plan holds (the phases, the events, the areas) and the state of
-  # the project. A hidden project (the Community Monitor) is left out. With ids,
-  # only those projects: an id that is not in the answer is a project that was
-  # deleted (or is hidden).
+  # participation plan holds (the phases, the events, the areas), the state of the
+  # project and who may see it (`visible_to`, `listed`). A hidden project (the
+  # Community Monitor) is left out. With ids, only those projects: an id that is
+  # not in the answer is a project that was deleted (or is hidden).
   class ProjectList
     PER_PAGE = 100
     UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
-
-    class Refused < StandardError
-      attr_reader :code
-
-      def initialize(code)
-        @code = code
-        super
-      end
-    end
 
     def initialize(ids: nil, page: nil)
       @ids = ids
@@ -43,7 +34,7 @@ module AdminApi
     end
 
     def page_of_projects
-      projects.order(:created_at, :id).offset((@page.to_i - 1) * PER_PAGE).limit(PER_PAGE)
+      projects.order(:created_at, :id).page(@page.to_i).per(PER_PAGE)
         .includes(:admin_publication, :phases, :events, :areas_projects)
     end
 
@@ -53,6 +44,8 @@ module AdminApi
         title_multiloc: project.title_multiloc,
         description_preview_multiloc: project.description_preview_multiloc,
         publication_status: project.admin_publication&.publication_status,
+        visible_to: project.visible_to,
+        listed: project.listed,
         url: urls.model_to_url(project),
         include_all_areas: project.include_all_areas,
         area_ids: project.areas_projects.map(&:area_id),

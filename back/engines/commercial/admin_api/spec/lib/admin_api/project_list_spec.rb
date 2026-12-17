@@ -8,7 +8,9 @@ describe AdminApi::ProjectList do
     create(:project, title_multiloc: { 'en' => 'The new square' }, description_preview_multiloc: { 'en' => 'Trees and benches' },
       admin_publication_attributes: { publication_status: 'archived' }, areas: [area], created_at: 2.days.ago)
   end
-  let!(:other) { create(:project, admin_publication_attributes: { publication_status: 'draft' }, created_at: 1.day.ago) }
+  let!(:other) do
+    create(:project, admin_publication_attributes: { publication_status: 'draft' }, visible_to: 'admins', listed: false, created_at: 1.day.ago)
+  end
 
   before do
     create(:phase, project: project, title_multiloc: { 'en' => 'Ideas' }, participation_method: 'ideation',
@@ -26,7 +28,7 @@ describe AdminApi::ProjectList do
     expect(list[:projects].pluck(:id)).to eq [project.id, other.id]
     expect(list[:projects].first).to include(
       title_multiloc: { 'en' => 'The new square' }, description_preview_multiloc: { 'en' => 'Trees and benches' },
-      publication_status: 'archived', include_all_areas: false, area_ids: [area.id],
+      publication_status: 'archived', visible_to: 'public', listed: true, include_all_areas: false, area_ids: [area.id],
       url: end_with("/projects/#{project.slug}")
     )
     expect(list[:projects].first[:phases]).to match [
@@ -36,7 +38,7 @@ describe AdminApi::ProjectList do
     expect(list[:projects].first[:events]).to match [
       include(title_multiloc: { 'en' => 'A walk' }, in_person: true, online: false, start_at: start_with('2026-03-10'))
     ]
-    expect(list[:projects].second).to include(publication_status: 'draft', phases: [], events: [], area_ids: [])
+    expect(list[:projects].second).to include(publication_status: 'draft', visible_to: 'admins', listed: false, phases: [], events: [], area_ids: [])
   end
 
   it 'gives only the projects of the ids: an id that is missing is a project that is gone' do
@@ -54,7 +56,7 @@ describe AdminApi::ProjectList do
 
   it 'refuses what it cannot read' do
     [{ page: '0' }, { page: 'two' }, { ids: 'all' }, { ids: ['not-an-id'] }, { ids: Array.new(101) { SecureRandom.uuid } }].each do |input|
-      expect { described_class.new(**input).to_h }.to raise_error(described_class::Refused) { expect(_1.code).to eq 'invalid' }
+      expect { described_class.new(**input).to_h }.to raise_error(AdminApi::Refused) { expect(_1.code).to eq 'invalid' }
     end
   end
 end

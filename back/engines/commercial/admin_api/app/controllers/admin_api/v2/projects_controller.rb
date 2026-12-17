@@ -10,7 +10,7 @@ module AdminApi
       # GET /admin_api/v2/tenants/:tenant_id/projects?ids[]=...&ids[]=...
       def index
         render json: ProjectList.new(ids: params.key?(:ids) ? params[:ids] : nil, page: params[:page]).to_h
-      rescue ProjectList::Refused => e
+      rescue Refused => e
         render_error :unprocessable_entity, e.code
       end
     end

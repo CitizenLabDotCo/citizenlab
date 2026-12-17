@@ -143,7 +143,7 @@ describe AdminApi::CommunityMonitorComments do
 
   with_them do
     it 'refuses a request that it cannot read' do
-      expect { read(**arguments) }.to raise_error(described_class::Refused) { expect(it.code).to eq 'invalid' }
+      expect { read(**arguments) }.to raise_error(AdminApi::Refused) { expect(it.code).to eq 'invalid' }
     end
   end
 
@@ -152,9 +152,9 @@ describe AdminApi::CommunityMonitorComments do
     text = create(:custom_field_text, resource: form)
 
     [other, text].each do |question|
-      expect { read(question: question) }.to raise_error(described_class::Refused) { expect(it.code).to eq 'not_found' }
+      expect { read(question: question) }.to raise_error(AdminApi::Refused) { expect(it.code).to eq 'not_found' }
     end
     expect { described_class.new(question_id: safety.id, period: '2026-Q4', phase: nil).to_h }
-      .to raise_error(described_class::Refused) { expect(it.code).to eq 'not_found' }
+      .to raise_error(AdminApi::Refused) { expect(it.code).to eq 'not_found' }
   end
 end
