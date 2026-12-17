@@ -43,6 +43,7 @@ module FormLogic
     OPERATORS_BY_INPUT_TYPE = DEFINITION['by_input_type'].each_with_object({}) do |group, by_type|
       group['input_types'].each { |input_type| by_type[input_type] = group['operators'].freeze }
     end.freeze
+    JUMP_SOURCES = DEFINITION['jump_sources'].freeze
     # Input types whose answer is a number from 1 to the field's maximum.
     SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
     MATCHES = %w[all any].freeze

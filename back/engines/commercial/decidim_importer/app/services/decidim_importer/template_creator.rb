@@ -164,9 +164,24 @@ module DecidimImporter
       @status_resolver&.custom_status_records || []
     end
 
+    # Number of users' birth years left out as out of range (the users keep their other answers).
+    def dropped_birthyears
+      @users_extractor&.dropped_birthyears || 0
+    end
+
     # Participation components that couldn't be placed as a phase (never published / no datable window).
     def skipped_components
       @phase_projector&.skipped || []
+    end
+
+    # Replies to replies moved under their top-level comment (Go Vocal shows one level of replies), and
+    # how many of them start with an @mention of the author they answered.
+    def flattened_replies
+      @comments_extractor&.flattened_replies || 0
+    end
+
+    def mentioned_replies
+      @comments_extractor&.mentioned_replies || 0
     end
 
     # Proposals/comments that couldn't be imported (e.g. their phase or proposal wasn't created).
@@ -286,10 +301,11 @@ module DecidimImporter
       @private_space_members_extractor&.skipped || []
     end
 
-    # Folders and projects imported with a change the admins should know about (an untitled folder, a
-    # private space's visibility).
+    # Folders, projects and survey questions imported with a change the admins should know about (an
+    # untitled folder, a private space's visibility, extra free-text options).
     def adjusted_records
-      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || [])
+      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || []) +
+        (@surveys_extractor&.adjusted || [])
     end
 
     private
@@ -341,7 +357,7 @@ module DecidimImporter
 
       Extractors::ProposalCustomFieldsExtractor.new(
         rows_for(:proposals), ref_map, locale_mapper: @locale_mapper, primary_locale: @primary_locale,
-        private_fields: @private_proposal_fields
+        private_fields: @private_proposal_fields, platform_locales: app_config_mapper.mapped_locales
       ).run
     end
 
@@ -681,13 +697,14 @@ module DecidimImporter
     def run_users_extractor
       return unless @rows_by_model.key?(:users)
 
-      Extractors::UsersExtractor.new(
+      @users_extractor = Extractors::UsersExtractor.new(
         rows_for(:users), ref_map,
         locale_mapper: @locale_mapper, primary_locale: @primary_locale,
         extra_text_field_keys: user_custom_fields.text_field_keys,
         anonymize_users: @anonymize_users,
         platform_locales: app_config_mapper.mapped_locales
-      ).run
+      )
+      @users_extractor.run
     end
 
     def app_config_mapper

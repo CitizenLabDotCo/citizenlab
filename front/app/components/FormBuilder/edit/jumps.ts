@@ -22,7 +22,7 @@ import {
 } from 'utils/formLogic/types';
 import { matches } from 'utils/formLogic/walkSurvey';
 
-import { pageOf, shownTarget, storedTarget } from './logic';
+import { pageOf, shownTarget, storedTarget, usesQuestion } from './logic';
 
 // A page's jumps as the logic modal shows them: an ordered list of rules,
 // each one condition, or all or any of several, on questions of the page, and
@@ -151,9 +151,6 @@ export const newJump = (
 
 export const jumpTarget = (fields: IFlatCustomField[], jump: Jump) =>
   shownTarget(fields, jump.goto);
-
-export const usesQuestion = (jump: Jump, questionId: string) =>
-  conditionsOf(jump.when).some(({ field }) => field === questionId);
 
 // Numbers that tell whether number conditions can all match: if any number
 // matches them all, so does one of these. The answers matching a comparison

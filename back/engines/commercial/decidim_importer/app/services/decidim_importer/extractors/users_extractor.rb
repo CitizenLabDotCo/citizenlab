@@ -16,6 +16,9 @@ module DecidimImporter
     # folded into the bio; demographics found in `extended_data` (Decidim's JSON blob for the
     # configured extra user fields) become custom field answers.
     class UsersExtractor < BaseExtractor
+      # The first name of a user whose Decidim name is blank.
+      UNKNOWN_NAME = 'Unknown'
+
       COLUMNS = {
         uid: 'uid',
         name: 'name',
@@ -50,7 +53,11 @@ module DecidimImporter
         @extra_text_field_keys = extra_text_field_keys
         @anonymize_users = anonymize_users
         @platform_locales = platform_locales
+        @dropped_birthyears = 0
       end
+
+      # Birth years left out because Go Vocal would reject them (see {#birthyear_from}).
+      attr_reader :dropped_birthyears
 
       def run
         rows.filter_map { |row| build_user(row) }
@@ -165,7 +172,7 @@ module DecidimImporter
       # Decidim stores a single display name; split into first/last (last token => last name).
       def name_attributes(row)
         name = sanitize_name(present_value(row[COLUMNS[:name]]))
-        return { 'first_name' => 'Unknown' } if name.nil?
+        return { 'first_name' => UNKNOWN_NAME } if name.nil?
 
         parts = name.split(/\s+/)
         return { 'first_name' => name } if parts.size == 1
@@ -175,7 +182,7 @@ module DecidimImporter
 
       # `User` rejects `@` in first/last name (`format: { without: /@/ }`) — the only character restriction
       # on names — and Decidim display names occasionally contain one. Strip it so the record validates;
-      # a name left blank by the removal falls back to `'Unknown'` via {#name_attributes}.
+      # a name left blank by the removal falls back to {UNKNOWN_NAME} via {#name_attributes}.
       def sanitize_name(name)
         return nil if name.nil?
 
@@ -221,12 +228,17 @@ module DecidimImporter
         values
       end
 
+      # The 4-digit year of a free-text date of birth. A year the answer would reject (typos such as 2075
+      # or 0024) is left out and counted, as one invalid answer would abort the whole import.
       def birthyear_from(value)
         str = present_value(value)
         return nil if str.nil?
 
-        year = str[/\d{4}/]
-        year&.to_i
+        year = str[/\d{4}/]&.to_i
+        return year if year.nil? || CustomFieldAnswer.valid_birthyear?(year)
+
+        @dropped_birthyears += 1
+        nil
       end
     end
   end

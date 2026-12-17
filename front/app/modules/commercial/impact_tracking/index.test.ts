@@ -309,10 +309,44 @@ describe('impact tracking: failed requests', () => {
     expect(() => ignoreExpectedErrors(timeout)).not.toThrow();
   });
 
-  it('still surfaces other HTTP errors', () => {
-    const serverError = new HttpError('Unsupported case. No valid JSON.', 500);
+  // The fetcher already reports these, so rethrowing only adds an unhandled rejection.
+  it('ignores a page view that fails because the server is down', () => {
+    [500, 502, 503].forEach((status) => {
+      const outage = new HttpError('Unsupported case. No valid JSON.', status);
 
-    expect(() => ignoreExpectedErrors(serverError)).toThrow(serverError);
+      expect(() => ignoreExpectedErrors(outage)).not.toThrow();
+    });
+  });
+
+  it('ignores every 5xx page view failure, but not the last 4xx', () => {
+    [501, 504, 599].forEach((status) => {
+      const outage = new HttpError('Unsupported case. No valid JSON.', status);
+
+      expect(() => ignoreExpectedErrors(outage)).not.toThrow();
+    });
+
+    const clientError = new HttpError('Bad request', 499);
+    expect(() => ignoreExpectedErrors(clientError)).toThrow(clientError);
+  });
+
+  it('ignores page views and upgrades that fail because the server is down', async () => {
+    const outage = new HttpError('Unsupported case. No valid JSON.', 503);
+    requestErrors = {
+      [pageViewPath]: outage,
+      '/sessions/current/upgrade': outage,
+    };
+    const analytics = await startSession();
+    analytics?.pageChanges$.next({ path: '/en/projects' });
+    await signIn();
+
+    expect(pageViewsSent()).toEqual(expect.arrayContaining(['/en/projects']));
+    expect(upgradeCount()).toBe(1);
+  });
+
+  it('still surfaces other HTTP errors', () => {
+    const clientError = new HttpError('Unprocessable entity', 422);
+
+    expect(() => ignoreExpectedErrors(clientError)).toThrow(clientError);
   });
 
   it('ignores the network error of every browser engine', () => {

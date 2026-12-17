@@ -44,6 +44,8 @@ AdminApi::Engine.routes.draw do
       resources :community_monitor_scores, only: [:index], path: 'community_monitor/scores'
       get 'community_monitor/health', to: 'community_monitor_health#show'
       get 'community_monitor/questions/:question_id/comments', to: 'community_monitor_comments#index'
+      resources :projects, only: [:index]
+      resources :areas, only: [:index]
     end
 
     # A catch-all, so that each 404 of `/admin_api/v2` has `Cache-Control: no-store`.

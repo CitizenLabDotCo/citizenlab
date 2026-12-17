@@ -9,7 +9,7 @@ module AdminApi
       # GET /admin_api/v2/tenants/:tenant_id/community_monitor/questions/:question_id/comments?period=2026-Q4&feeling=negative&page=2
       def index
         render json: CommunityMonitorComments.new(**params.permit(:question_id, :period, :feeling, :page).to_h.symbolize_keys).to_h
-      rescue CommunityMonitorComments::Refused => e
+      rescue Refused => e
         render_error (e.code == 'not_found' ? :not_found : :unprocessable_entity), e.code
       end
     end

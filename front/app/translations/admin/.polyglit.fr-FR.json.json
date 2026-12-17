@@ -9174,6 +9174,11 @@
     "verified_at": "2026-11-16T23:49:13.780896Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.addQuestionsLead": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.addQuestionsToDownload": {
     "state": "verified",
     "verified_at": "2026-12-17T08:21:28.893006Z",
@@ -10759,10 +10764,20 @@
     "verified_at": "2026-11-04T21:34:00.296083Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.deleteQuestionsToReuse": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.deleteReport": {
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.deleteSurveyQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.deletedTagCount": {
     "state": "verified",
@@ -11094,6 +11109,11 @@
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.editSurveyLead": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.emptyInputTitleError": {
     "state": "verified",
     "verified_at": "2026-12-17T08:21:28.893006Z",
@@ -11277,6 +11297,11 @@
   "app.containers.Admin.projects.project.event.replaceImage": {
     "state": "verified",
     "verified_at": "2026-10-30T12:23:34.944095Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.event.savedImage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.event.untitledEvent": {
@@ -11699,6 +11724,11 @@
     "verified_at": "2026-12-14T07:37:03.749333Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.inputFormTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.inputResponseExport.cancelButton": {
     "state": "verified",
     "verified_at": "2026-07-16T15:58:15.777091Z",
@@ -11979,6 +12009,16 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.addReport": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.insights.adminsLeftOut": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.age": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12024,6 +12064,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.causes": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.comments": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12049,6 +12094,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.createInformationPhase": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.currentValueComparedWithZero": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12059,10 +12109,20 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.deleteSurveyResultsDialogText": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.demographicsAndAudience": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.demographicsAndAudienceCard": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.download": {
     "state": "verified",
@@ -12088,6 +12148,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.editProjectPage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.errorLoading": {
     "state": "verified",
@@ -12189,10 +12254,20 @@
     "verified_at": "2026-12-15T08:41:45.032913Z",
     "verified_by": "stephanie"
   },
+  "app.containers.Admin.projects.project.insights.externalSurveyResponses": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.gender": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.goToMessaging": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.ideasPosted": {
     "state": "verified",
@@ -12264,6 +12339,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.importPaperForm": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.inputs": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12304,6 +12384,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.noActivityInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.noAnswer": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12323,6 +12408,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.noVisitsInPhaseDates": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.openForResponses": {
     "state": "verified",
@@ -12354,10 +12444,20 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.phaseInsightsRegion": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.phaseParticipantsMetricTooltip2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.poll.questionDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.pollQuestions": {
     "state": "verified",
@@ -12389,6 +12489,16 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.recommendedActions": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.insights.reportCreationFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.representativenessScore": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12399,10 +12509,20 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.responseRate": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.responses": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.responsesOverTime": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.responsesPerRespondent": {
     "state": "verified",
@@ -12419,6 +12539,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.shareResults": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.shared.aiPowered1": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12434,6 +12559,11 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.shared.aiTopicDistributionRow": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.shared.aiTopicsSummary1": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -12443,6 +12573,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.shared.manualTagsByParticipantsRow": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.shared.manualTagsSummary1": {
     "state": "verified",
@@ -12464,10 +12599,20 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.shared.shareAndCount": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.shared.topicBreakdown1": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.shared.topicBreakdownCard": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.shared.topics": {
     "state": "verified",
@@ -12499,15 +12644,30 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.signUpsOverTime": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.statements": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.statementsPosted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.statusBreakdown": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.insights.statusBreakdownCard": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.submissions": {
     "state": "verified",
@@ -12534,10 +12694,20 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.insights.visitorsMetricTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.insights.visitorsOverTime": {
     "state": "verified",
     "verified_at": "2026-10-13T09:48:48.516722Z",
     "verified_by": "stephanie"
+  },
+  "app.containers.Admin.projects.project.insights.volunteering.volunteersByCause": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.insights.volunteerings": {
     "state": "verified",
@@ -12844,6 +13014,11 @@
     "verified_at": "2026-11-04T23:04:33.946343Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.projects.project.nInputsToLink2": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.nSignedUp": {
     "state": "verified",
     "verified_at": "2026-11-04T21:47:54.315163Z",
@@ -12969,6 +13144,11 @@
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.offlineCollectionTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.addToPhase": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -13018,6 +13198,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.removeFile": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.offlineInputs.ImportModal.selectFile": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.offlineInputs.ImportModal.templateCanBeDownloadedHere": {
     "state": "verified",
@@ -13289,6 +13479,11 @@
     "verified_at": "2026-03-27T13:20:26.620399Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.project.offlineInputs.ReviewSection.saveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.offlineInputs.ReviewSection.showMoreApprovedInputs": {
     "state": "verified",
     "verified_at": "2026-10-29T22:24:14.083153Z",
@@ -13383,6 +13578,96 @@
     "state": "verified",
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.participantEmail.commentDeleted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.commentReply": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.cosponsorAccepted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.cosponsorInvitation": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.followedComment3": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.inputPublished3": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.lastChance": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.officialFeedback3": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.phaseStarted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.screening3": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.statusChanged3": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.surveySubmitted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.unfinishedSurvey": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.unfinishedVote": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.updateMention": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.voteSubmitted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.votingResults": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.participantEmail.votingStarted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.participantsEmpty": {
     "state": "verified",
@@ -13926,7 +14211,7 @@
   },
   "app.containers.Admin.projects.project.publishArchiveTitle": {
     "state": "verified",
-    "verified_at": "2026-10-28T16:04:54.365190Z",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishButton": {
@@ -14006,8 +14291,8 @@
   },
   "app.containers.Admin.projects.project.publishMissingScheduleTitle": {
     "state": "verified",
-    "verified_at": "2026-10-28T13:09:38.034320Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishMissingTitle": {
     "state": "verified",
@@ -14121,8 +14406,8 @@
   },
   "app.containers.Admin.projects.project.publishStateScheduledAt": {
     "state": "verified",
-    "verified_at": "2026-09-16T19:26:50.578477Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.publishWhoCanFind": {
     "state": "verified",
@@ -14153,6 +14438,11 @@
     "state": "verified",
     "verified_at": "2026-10-28T13:19:05.930261Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.questionsUpdateFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.readyForReview": {
     "state": "verified",
@@ -14854,6 +15144,36 @@
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.project.survey.formResults.numberAnyAnswer": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.formResults.numberAtLeast": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.formResults.numberAtMost": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.formResults.numberEqualTo": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.formResults.numberLessThan": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.formResults.numberMoreThan": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.projects.project.survey.formResults.rank": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -14911,23 +15231,33 @@
   },
   "app.containers.Admin.projects.project.survey.logicSkipTooltipOption4": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-17T12:04:23.044424Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.survey.logicSkipTooltipOptionSurveyEnd2": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-17T12:04:23.044424Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.survey.logicSkipTooltipPage4": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-17T12:04:23.044424Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.survey.logicSkipTooltipPageSurveyEnd2": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-17T12:04:23.044424Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.logicSkipTooltipRule": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.logicSkipTooltipRuleSurveyEnd": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.survey.newAnalysis": {
     "state": "verified",
@@ -14978,6 +15308,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.survey.shownForSomeAnswers": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.shownForSomeAnswersPageTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.survey.shownForSomeAnswersQuestionTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.survey.upsell.bullet1": {
     "state": "verified",
@@ -15048,6 +15393,16 @@
     "state": "verified",
     "verified_at": "2026-09-16T19:26:50.578477Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.project.surveyQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.projects.project.surveyQuestionsDeleted": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.surveyResponsesInInsights": {
     "state": "verified",
@@ -15198,6 +15553,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.projects.project.undoDeleteQuestions": {
+    "state": "verified",
+    "verified_at": "2026-12-17T11:47:03.713923Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.project.undoTagDelete": {
     "state": "verified",
@@ -21297,6 +21657,26 @@
   "app.containers.AdminPage.ProjectPages.viewPage": {
     "state": "verified",
     "verified_at": "2026-11-17T16:43:18.369655Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonText": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addButtonTextInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.ProjectTimeline.addSurveyTitleInLanguage": {
+    "state": "verified",
+    "verified_at": "2026-12-17T09:54:05.151139Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectTimeline.allowMultipleResponsesDescription": {

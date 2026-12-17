@@ -2,9 +2,14 @@
 
 module DecidimImporter
   # Applies a dumped tenant-template to the current tenant: app-config patch, then the deserialize +
-  # post-import passes (idea statuses, image cleaning, voting counts, timestamps, permissions, pages).
+  # post-import passes (idea statuses, image cleaning, voting counts, timestamps, permissions, pages,
+  # comment mentions).
   # The template is built separately by {TemplateCreator}.
   class Importer
+    # A comment mention, and the user id of one that already names a Go Vocal user.
+    MENTION_SPAN = %r{<span\b[^>]*\bclass="cl-mention-user"[^>]*>.*?</span>}m
+    GO_VOCAL_USER_ID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+
     # Applies a dumped tenant-template YAML file to the current tenant, returning the deserializer's
     # created-ids hash. Project-moderator roles aren't applied here — they're driven by the sibling
     # `<base>.moderators.csv` and applied by {ModeratorAssigner} in the `import` rake task's finishing pass.
@@ -95,6 +100,7 @@ module DecidimImporter
       reconcile_permissions!
       provision_project_pages!(created)
       store_layout_text_images!(created)
+      resolve_comment_mentions!(created)
       created
     end
 
@@ -194,6 +200,36 @@ module DecidimImporter
           layout.craftjs_json, imageable: layout.content_buildable
         )
         layout.save!
+      end
+    end
+
+    # Turns the mentions the template names by Decidim user (`data-user-id` = the user's `unique_code`, see
+    # {Extractors::CommentsExtractor}) into Go Vocal mentions of the imported user, written by
+    # {MentionService} as Go Vocal writes its own. A mention of a user that isn't there is left as plain text.
+    # `update_column` keeps the comment's template dates. Scoped to this import's comments.
+    def self.resolve_comment_mentions!(created_object_ids)
+      ids = created_object_ids['Comment'] || []
+      return if ids.empty?
+
+      mention_service = MentionService.new
+      Comment.where(id: ids).where('body_multiloc::text LIKE ?', '%cl-mention-user%').find_each do |comment|
+        body = comment.body_multiloc.transform_values { |html| resolve_mentions(html, mention_service) }
+        comment.update_column(:body_multiloc, body) if body != comment.body_multiloc
+      end
+    end
+
+    # Rewrites only the mention spans, so the rest of the body stays as the sanitiser saved it. Spans that
+    # already name a Go Vocal user (by UUID) are left alone.
+    def self.resolve_mentions(html, mention_service)
+      html.gsub(MENTION_SPAN) do |markup|
+        span = Nokogiri::HTML.fragment(markup).at_css('span')
+        uid = span['data-user-id'].to_s
+        next markup if uid.match?(GO_VOCAL_USER_ID)
+
+        user = User.find_by(unique_code: uid)
+        next span.inner_html if user.nil?
+
+        mention_service.add_span_around(mention_service.user_to_mention(user), user)
       end
     end
 

@@ -88,7 +88,9 @@ module ParticipationMethod
       form
     end
 
-    def default_fields(custom_form)
+    # @param locales [Array<String>, nil] locales of the form end page's texts; nil means the tenant's
+    #   locales. Passing them lets callers build the fields outside a tenant (e.g. the Decidim importer).
+    def default_fields(custom_form, locales: nil)
       multiloc_service = MultilocService.new
       fields = [
         CustomField.new(
@@ -299,8 +301,10 @@ module ParticipationMethod
         resource: custom_form,
         input_type: 'page',
         page_layout: 'default',
-        title_multiloc: multiloc_service.i18n_to_multiloc('form_builder.form_end_page.title_text_3'),
-        description_multiloc: multiloc_service.i18n_to_multiloc('form_builder.form_end_page.description_text_3'),
+        title_multiloc: multiloc_service.i18n_to_multiloc('form_builder.form_end_page.title_text_3', locales:),
+        description_multiloc: multiloc_service.i18n_to_multiloc(
+          'form_builder.form_end_page.description_text_3', locales:
+        ),
         include_in_printed_form: false
       )
 

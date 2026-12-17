@@ -86,8 +86,8 @@ module DecidimImporter
         key = SurveyKeys.field_key(question['id'])
         case question['question_type']
         when 'short_answer', 'long_answer' then encode_text(key, raw)
-        when 'single_option' then encode_choice(key, parse_choices(raw), multiple: false)
-        when 'multiple_option' then encode_choice(key, parse_choices(raw), multiple: true)
+        when 'single_option' then encode_choice(key, question, parse_choices(raw), multiple: false)
+        when 'multiple_option' then encode_choice(key, question, parse_choices(raw), multiple: true)
         when 'sorting' then encode_ranking(key, parse_choices(raw))
         when 'matrix_single' then encode_matrix(key, question, raw)
         when 'files' then encode_files(key, raw, idea, file_uid)
@@ -101,16 +101,26 @@ module DecidimImporter
       end
 
       # A single option key (single choice) or an array of them (multiple choice), plus the free-text
-      # `custom_body` of an "other" choice as the field's `_other` companion value.
-      def encode_choice(key, choices, multiple:)
+      # `custom_body` of the "other" choice as the field's `_other` companion value. Go Vocal keeps that
+      # value only next to the `other` option, so a text typed with any other option is left out.
+      def encode_choice(key, question, choices, multiple:)
         return {} if choices.empty?
 
-        option_keys = choices.filter_map { |choice| choice['answer_option'] && SurveyKeys.option_key(choice['answer_option']) }
+        option_keys = choices.filter_map do |choice|
+          choice['answer_option'] && SurveyKeys.choice_option_key(question, choice['answer_option'])
+        end
         values = {}
         values[key] = multiple ? option_keys : option_keys.first unless option_keys.empty?
-        other = choices.filter_map { |choice| present_value(choice['custom_body']) }.first
+        other = other_text(question, choices)
         values["#{key}_other"] = other if other
         values
+      end
+
+      def other_text(question, choices)
+        choice = choices.find do |c|
+          c['answer_option'] && SurveyKeys.choice_option_key(question, c['answer_option']) == SurveyKeys::OTHER_OPTION_KEY
+        end
+        present_value(choice&.dig('custom_body'))
       end
 
       # Ranking: option keys ordered by the answer's `position`.

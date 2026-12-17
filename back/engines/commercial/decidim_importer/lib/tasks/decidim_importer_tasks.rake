@@ -77,6 +77,12 @@ namespace :decidim_importer do
       creator.skipped_files.each { |s| report_warn "  skipped file #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_private_space_members.each { |s| report_warn "  skipped member #{s[:uid]}: #{s[:reason]}" }
       creator.adjusted_records.each { |a| report_warn "  adjusted #{a[:uid]}: #{a[:note]}" }
+      if creator.dropped_birthyears.positive?
+        report_warn "  left out #{creator.dropped_birthyears} out-of-range birth years"
+      end
+      if creator.flattened_replies.positive?
+        report_warn "  flattened #{creator.flattened_replies} deep replies, #{creator.mentioned_replies} with a mention"
+      end
       write_app_config_json(creator, path)
       write_url_mapping_csv(creator, path)
       # Evaluates the moderator assignments (and so populates `skipped_roles`), hence logged after.

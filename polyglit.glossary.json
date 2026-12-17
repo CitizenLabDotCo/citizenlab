@@ -152,6 +152,9 @@
   "review (project)": {
     "nl-NL": "beoordelen (project)"
   },
+  "project card": {
+    "fr-FR": "vignette du projet"
+  },
   "voting": {
     "nl-NL": "stemming"
   },
