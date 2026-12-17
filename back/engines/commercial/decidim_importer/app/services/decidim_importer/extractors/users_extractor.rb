@@ -16,6 +16,9 @@ module DecidimImporter
     # folded into the bio; demographics found in `extended_data` (Decidim's JSON blob for the
     # configured extra user fields) become custom field answers.
     class UsersExtractor < BaseExtractor
+      # The first name of a user whose Decidim name is blank.
+      UNKNOWN_NAME = 'Unknown'
+
       COLUMNS = {
         uid: 'uid',
         name: 'name',
@@ -169,7 +172,7 @@ module DecidimImporter
       # Decidim stores a single display name; split into first/last (last token => last name).
       def name_attributes(row)
         name = sanitize_name(present_value(row[COLUMNS[:name]]))
-        return { 'first_name' => 'Unknown' } if name.nil?
+        return { 'first_name' => UNKNOWN_NAME } if name.nil?
 
         parts = name.split(/\s+/)
         return { 'first_name' => name } if parts.size == 1
@@ -179,7 +182,7 @@ module DecidimImporter
 
       # `User` rejects `@` in first/last name (`format: { without: /@/ }`) — the only character restriction
       # on names — and Decidim display names occasionally contain one. Strip it so the record validates;
-      # a name left blank by the removal falls back to `'Unknown'` via {#name_attributes}.
+      # a name left blank by the removal falls back to {UNKNOWN_NAME} via {#name_attributes}.
       def sanitize_name(name)
         return nil if name.nil?
 

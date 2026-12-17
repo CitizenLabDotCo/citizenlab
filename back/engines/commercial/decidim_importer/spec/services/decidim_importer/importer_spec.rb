@@ -327,6 +327,35 @@ RSpec.describe DecidimImporter::Importer do
     end
   end
 
+  describe '.resolve_comment_mentions!' do
+    def mention(id, name, link: 'false')
+      %(<span class="cl-mention-user" data-user-id="#{id}" data-link-profile="#{link}">@#{name}</span>)
+    end
+
+    it 'turns a mention naming a Decidim user into a mention of the imported user, in their display name' do
+      user = create(:user, unique_code: 'decidim-user-7', first_name: 'Léa', last_name: 'Dupont')
+      native = create(:user)
+      comment = create(:comment)
+      body = "<p>#{mention('decidim-user-7', 'Léa D.')} Oui. #{mention(native.id, 'Max')} et é</p>"
+      comment.update_column(:body_multiloc, { 'fr-FR' => body, 'en' => 'plain' })
+
+      described_class.resolve_comment_mentions!('Comment' => [comment.id])
+
+      expected = mention(user.id, 'Léa Dupont', link: user.show_public_profile?.to_s)
+      expect(comment.reload.body_multiloc)
+        .to eq('fr-FR' => "<p>#{expected} Oui. #{mention(native.id, 'Max')} et é</p>", 'en' => 'plain')
+    end
+
+    it 'leaves a mention of a user that was not imported as plain text' do
+      comment = create(:comment)
+      comment.update_column(:body_multiloc, { 'fr-FR' => "#{mention('decidim-user-8', 'Max L.')} Oui" })
+
+      described_class.resolve_comment_mentions!('Comment' => [comment.id])
+
+      expect(comment.reload.body_multiloc).to eq('fr-FR' => '@Max L. Oui')
+    end
+  end
+
   describe '.apply_import_app_config_file' do
     def app_config_json(settings)
       file = Tempfile.new(['decidim', '.app_config.json'])
