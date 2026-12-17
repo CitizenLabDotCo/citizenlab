@@ -164,6 +164,11 @@ module DecidimImporter
       @status_resolver&.custom_status_records || []
     end
 
+    # Number of users' birth years left out as out of range (the users keep their other answers).
+    def dropped_birthyears
+      @users_extractor&.dropped_birthyears || 0
+    end
+
     # Participation components that couldn't be placed as a phase (never published / no datable window).
     def skipped_components
       @phase_projector&.skipped || []
@@ -681,13 +686,14 @@ module DecidimImporter
     def run_users_extractor
       return unless @rows_by_model.key?(:users)
 
-      Extractors::UsersExtractor.new(
+      @users_extractor = Extractors::UsersExtractor.new(
         rows_for(:users), ref_map,
         locale_mapper: @locale_mapper, primary_locale: @primary_locale,
         extra_text_field_keys: user_custom_fields.text_field_keys,
         anonymize_users: @anonymize_users,
         platform_locales: app_config_mapper.mapped_locales
-      ).run
+      )
+      @users_extractor.run
     end
 
     def app_config_mapper

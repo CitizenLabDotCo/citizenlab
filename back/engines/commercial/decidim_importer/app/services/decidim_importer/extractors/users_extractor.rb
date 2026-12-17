@@ -50,7 +50,11 @@ module DecidimImporter
         @extra_text_field_keys = extra_text_field_keys
         @anonymize_users = anonymize_users
         @platform_locales = platform_locales
+        @dropped_birthyears = 0
       end
+
+      # Birth years left out because Go Vocal would reject them (see {#birthyear_from}).
+      attr_reader :dropped_birthyears
 
       def run
         rows.filter_map { |row| build_user(row) }
@@ -221,12 +225,17 @@ module DecidimImporter
         values
       end
 
+      # The 4-digit year of a free-text date of birth. A year the answer would reject (typos such as 2075
+      # or 0024) is left out and counted, as one invalid answer would abort the whole import.
       def birthyear_from(value)
         str = present_value(value)
         return nil if str.nil?
 
-        year = str[/\d{4}/]
-        year&.to_i
+        year = str[/\d{4}/]&.to_i
+        return year if year.nil? || CustomFieldAnswer.valid_birthyear?(year)
+
+        @dropped_birthyears += 1
+        nil
       end
     end
   end
