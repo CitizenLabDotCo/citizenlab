@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "ਇਸ ਪੰਨੇ ਵਿੱਚ ਪੰਨਾ ਪੱਧਰ ਅਤੇ ਪ੍ਰਸ਼ਨ ਪੱਧਰ ਦੋਵਾਂ 'ਤੇ ਤਰਕ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ। ਪ੍ਰਸ਼ਨ ਤਰਕ ਪੰਨਾ-ਪੱਧਰ ਦੇ ਤਰਕ ਨਾਲੋਂ ਪਹਿਲ ਕਰੇਗਾ। ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਇਹ ਵਿਵਹਾਰ ਤੁਹਾਡੇ ਇੱਛਤ ਪ੍ਰਵਾਹ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ।",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "ਇਸ ਪੰਨੇ ਵਿੱਚ ਪੰਨੇ ਅਤੇ ਪ੍ਰਸ਼ਨ ਪੱਧਰਾਂ ਦੋਵਾਂ 'ਤੇ ਤਰਕ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ, ਅਤੇ ਵੱਖ-ਵੱਖ ਪੰਨਿਆਂ 'ਤੇ ਸਿੱਧੇ ਕਈ ਸਵਾਲ ਹਨ। ਪ੍ਰਸ਼ਨ ਤਰਕ ਨੂੰ ਤਰਜੀਹ ਦਿੱਤੀ ਜਾਵੇਗੀ, ਅਤੇ ਸਭ ਤੋਂ ਦੂਰ ਦਾ ਪੰਨਾ ਦਿਖਾਇਆ ਜਾਵੇਗਾ। ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਇਹ ਵਿਵਹਾਰ ਤੁਹਾਡੇ ਇੱਛਤ ਪ੍ਰਵਾਹ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ।",
   "app.components.formBuilder.logicModal.addAnotherCondition": "ਇੱਕ ਹੋਰ ਸ਼ਰਤ ਜੋੜੋ",
-  "app.components.formBuilder.logicModal.addCondition": "ਸ਼ਰਤ ਜੋੜੋ",
   "app.components.formBuilder.logicModal.addRule": "ਨਿਯਮ ਜੋੜੋ",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "ਇਸ ਪੰਨੇ ਤੋਂ ਬਾਅਦ, ਇੱਥੇ ਜਾਓ",
   "app.components.formBuilder.logicModal.and": "ਅਤੇ",

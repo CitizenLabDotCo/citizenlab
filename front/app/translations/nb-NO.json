@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Denne siden har logikk på både sidenivå og spørsmålsnivå. Spørsmålslogikk vil ha forrang over logikk på sidenivå. Sørg for at denne oppførselen stemmer overens med den tiltenkte flyten.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Denne siden har logikk på både side- og spørsmålsnivå, og flere spørsmål leder til forskjellige sider. Spørsmålslogikken har forrang, og siden som ligger lengst unna, vises. Sørg for at denne oppførselen stemmer overens med den tiltenkte flyten.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Legg til en ny betingelse",
-  "app.components.formBuilder.logicModal.addCondition": "Legg til betingelse",
   "app.components.formBuilder.logicModal.addRule": "Legg til regel",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Etter denne siden, gå til",
   "app.components.formBuilder.logicModal.and": "Og",

@@ -1155,7 +1155,6 @@
   "app.components.formBuilder.logicDeletionModal.scaleValueUsedInLogic": "Rules use answers above the new maximum. Lowering the maximum also deletes all rules that use them.",
   "app.components.formBuilder.logicDeletionModal.statementUsedInLogic": "This statement is used in logic. Deleting it also deletes all rules that use it.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Add another condition",
-  "app.components.formBuilder.logicModal.addCondition": "Add condition",
   "app.components.formBuilder.logicModal.addRule": "Add rule",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "After this page, go to",
   "app.components.formBuilder.logicModal.and": "And",

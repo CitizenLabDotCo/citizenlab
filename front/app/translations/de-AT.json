@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Diese Seite verfügt über eine Logik, die sowohl auf Seiten- als auch auf Fragenebene eingestellt ist. Die Fragenlogik hat Vorrang vor der Logik auf Seitenebene. Stellen Sie sicher, dass dieses Verhalten mit Ihrem beabsichtigten Ablauf übereinstimmt.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Auf dieser Seite ist die Logik sowohl auf der Seiten- als auch auf der Fragenebene festgelegt, und mehrere Fragen verweisen auf verschiedene Seiten. Die Fragelogik hat Vorrang, und die am weitesten entfernte Seite wird angezeigt. Vergewissern Sie sich, dass dieses Verhalten mit Ihrem beabsichtigten Ablauf übereinstimmt.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Eine weitere Bedingung hinzufügen",
-  "app.components.formBuilder.logicModal.addCondition": "Bedingung hinzufügen",
   "app.components.formBuilder.logicModal.addRule": "Regel hinzufügen",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Nach dieser Seite weiter zu",
   "app.components.formBuilder.logicModal.and": "Und",

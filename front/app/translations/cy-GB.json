@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Mae gan y dudalen hon resymeg wedi'i gosod ar lefel tudalen a lefel cwestiwn. Bydd rhesymeg cwestiwn yn cael blaenoriaeth dros resymeg lefel tudalen. Sicrhewch fod yr ymddygiad hwn yn cyd-fynd â'ch llif arfaethedig.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Mae gan y dudalen hon resymeg wedi'i gosod ar lefel y dudalen a'r cwestiwn, a chwestiynau lluosog yn uniongyrchol i wahanol dudalennau. Rhesymeg cwestiwn fydd yn cael blaenoriaeth, a dangosir y dudalen bellaf. Sicrhewch fod yr ymddygiad hwn yn cyd-fynd â'ch llif arfaethedig.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Ychwanegu amod arall",
-  "app.components.formBuilder.logicModal.addCondition": "Ychwanegu amod",
   "app.components.formBuilder.logicModal.addRule": "Ychwanegu rheol",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Ar ôl y dudalen hon, ewch i",
   "app.components.formBuilder.logicModal.and": "Ac",

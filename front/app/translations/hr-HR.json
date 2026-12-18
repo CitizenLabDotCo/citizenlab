@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Ova stranica ima logiku postavljenu i na razini stranice i na razini pitanja. Logika pitanja imat će prednost nad logikom na razini stranice. Osigurajte da je ovo ponašanje usklađeno s vašim namjeravanim tokom.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Ova stranica ima logiku postavljenu na razini stranice i pitanja, a više pitanja usmjerava na različite stranice. Logika pitanja će imati prednost i bit će prikazana najdalja stranica. Osigurajte da je ovo ponašanje usklađeno s vašim namjeravanim tokom.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Dodaj još jedan uvjet",
-  "app.components.formBuilder.logicModal.addCondition": "Dodaj uvjet",
   "app.components.formBuilder.logicModal.addRule": "Dodaj pravilo",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Nakon ove stranice, idi na",
   "app.components.formBuilder.logicModal.and": "I",

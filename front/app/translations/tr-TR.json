@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Bu sayfada hem sayfa düzeyinde hem de soru düzeyinde ayarlanmış mantık vardır. Soru mantığı, sayfa düzeyindeki mantığa göre öncelikli olacaktır. Bu davranışın amaçladığınız akışla uyumlu olduğundan emin olun.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Bu sayfa hem sayfa hem de soru düzeyinde mantık ayarına sahiptir ve birden fazla soru farklı sayfalara yönlendirilir. Soru mantığı öncelikli olacak ve en uzak sayfa gösterilecektir. Bu davranışın amaçladığınız akışla uyumlu olduğundan emin olun.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Başka bir koşul ekle",
-  "app.components.formBuilder.logicModal.addCondition": "Koşul ekle",
   "app.components.formBuilder.logicModal.addRule": "Kural ekle",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Bu sayfadan sonra şuraya git:",
   "app.components.formBuilder.logicModal.and": "Ve",

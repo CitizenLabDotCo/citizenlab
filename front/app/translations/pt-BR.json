@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Esta página tem lógica definida tanto no nível da página quanto no nível da pergunta. A lógica da pergunta terá precedência sobre a lógica em nível de página. Certifique-se de que esse comportamento esteja alinhado ao fluxo pretendido por você.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Esta página tem lógica definida nos níveis de página e de pergunta, e várias perguntas direcionam para páginas diferentes. A lógica da pergunta terá precedência, e a página mais distante será mostrada. Certifique-se de que esse comportamento esteja alinhado com o fluxo pretendido por você.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Adicionar outra condição",
-  "app.components.formBuilder.logicModal.addCondition": "Adicionar condição",
   "app.components.formBuilder.logicModal.addRule": "Adicionar regra",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Após esta página, ir para",
   "app.components.formBuilder.logicModal.and": "E",

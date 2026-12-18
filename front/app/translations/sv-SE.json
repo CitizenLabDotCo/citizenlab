@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Denna sida har logik inställd på både sidnivå och frågenivå. Frågelogik kommer att ha företräde framför logik på sidnivå. Se till att detta beteende stämmer överens med ditt avsedda flöde.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Den här sidan har logik på både sid- och frågenivå, och flera frågor leder till olika sidor. Frågelogiken kommer att ha företräde och den sida som ligger längst bort kommer att visas. Se till att detta beteende stämmer överens med ditt avsedda flöde.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Lägg till ett till villkor",
-  "app.components.formBuilder.logicModal.addCondition": "Lägg till villkor",
   "app.components.formBuilder.logicModal.addRule": "Lägg till regel",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Efter denna sida, gå till",
   "app.components.formBuilder.logicModal.and": "Och",
