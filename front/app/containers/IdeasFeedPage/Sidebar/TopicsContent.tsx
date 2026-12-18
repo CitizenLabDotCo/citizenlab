@@ -1,12 +1,6 @@
 import React from 'react';
 
-import {
-  Box,
-  Divider,
-  Title,
-  Text,
-  colors,
-} from '@citizenlab/cl2-component-library';
+import { Box, Divider, Title, colors } from '@citizenlab/cl2-component-library';
 
 import usePhase from 'api/phases/usePhase';
 import useProjectBySlug from 'api/projects/useProjectBySlug';
@@ -14,6 +8,7 @@ import useProjectBySlug from 'api/projects/useProjectBySlug';
 import AvatarBubbles from 'components/AvatarBubbles';
 import T from 'components/T';
 import GoBackButton from 'components/UI/GoBackButton';
+import QuillEditedContent from 'components/UI/QuillEditedContent';
 
 import { useSearch } from 'utils/router';
 
@@ -84,9 +79,14 @@ const TopicsContent = ({
             size={28}
           />
         )}
-        <Text>
-          <T value={phase?.data.attributes.description_multiloc} supportHtml />
-        </Text>
+        <Box my="16px">
+          <QuillEditedContent textColor={colors.textPrimary}>
+            <T
+              value={phase?.data.attributes.description_multiloc}
+              supportHtml
+            />
+          </QuillEditedContent>
+        </Box>
       </Box>
       <Divider mb="0px" />
       {topicIds

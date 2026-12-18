@@ -36,6 +36,7 @@ const Container = styled.div<{ translateY: number; isDragging: boolean }>`
 `;
 
 const ContentArea = styled(Box)<{ scrollable: boolean }>`
+  overflow-x: hidden;
   overflow-y: ${({ scrollable }) => (scrollable ? 'auto' : 'hidden')};
 `;
 
