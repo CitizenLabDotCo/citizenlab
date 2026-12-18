@@ -108,7 +108,7 @@ module BulkImportIdeas::Exporters
     # places (answers to two questions, or several ticked options), they are printed in the order
     # respondents follow them, after saying that only the first that applies counts.
     def question_logic_instructions(page, field_hashes)
-      entries = page.question_ids.flat_map { |question_id| question_entries(page, question_id, field_hashes) }
+      entries = page.question_ids.flat_map { |question_id| question_entries(page, question_id) }
       entries = entries.filter_map do |entry|
         line = condition_jump_line(entry[:condition], entry[:goto], field_hashes)
         line && entry.merge(line: line)
@@ -119,7 +119,7 @@ module BulkImportIdeas::Exporters
       [first_that_applies_line(entries, field_hashes), *ordered.pluck(:line)]
     end
 
-    def question_entries(page, question_id, field_hashes)
+    def question_entries(page, question_id)
       question = @questions[question_id]
       jumps = question ? jumps_using_only(page, question_id) : []
       return [] if jumps.empty?
@@ -131,10 +131,12 @@ module BulkImportIdeas::Exporters
         end
       end
 
+      multiple = question.supports_multiple_selection?
       (printed_answers(question) + [nil]).filter_map do |answer, value|
-        answers = answer.nil? ? {} : { question_id => (question.supports_multiple_selection? ? [answer] : answer) }
+        answers = {}
+        answers[question_id] = multiple ? [answer] : answer unless answer.nil?
         jump = @walker.matching_jump(jumps, answers)
-        jump && jump_entry(page, question, answer_condition(question, value, answer.nil?), jump, single_answer: !question.supports_multiple_selection?)
+        jump && jump_entry(page, question, answer_condition(question, value, answer.nil?), jump, single_answer: !multiple)
       end
     end
 
