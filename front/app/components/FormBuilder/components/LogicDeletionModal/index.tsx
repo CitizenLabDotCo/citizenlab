@@ -18,6 +18,7 @@ type Props = {
   // Instead of "Are you sure you want to delete it?", when what changes isn't
   // deleted, like a scale's maximum.
   confirmQuestion?: MessageDescriptor;
+  closeOnClickOutside?: boolean;
   returnFocusRef?: React.RefObject<HTMLElement>;
 };
 
@@ -29,6 +30,7 @@ const LogicDeletionModal = ({
   onDelete,
   explanations,
   confirmQuestion = messages.confirmQuestion,
+  closeOnClickOutside,
   returnFocusRef,
 }: Props) => {
   const { formatMessage } = useIntl();
@@ -36,6 +38,7 @@ const LogicDeletionModal = ({
     <Modal
       opened={opened}
       close={close}
+      closeOnClickOutside={closeOnClickOutside}
       returnFocusRef={returnFocusRef}
       width={520}
       header={formatMessage(messages.confirmDeletion)}

@@ -55,6 +55,20 @@ describe('Lowering the maximum of a scale that logic uses', () => {
     expect(update).toHaveBeenCalledWith({ maximum: 3 });
   });
 
+  // Picking an option of a native select in Chrome fires change, then a click
+  // on the select.
+  it('keeps asking after the click that follows choosing an option', async () => {
+    const { update, choose } = renderRange();
+    const select = screen.getByRole('combobox');
+
+    choose(3);
+    fireEvent.click(select);
+
+    expect(screen.getByText(SCALE_VALUE_IN_LOGIC)).toBeInTheDocument();
+    await confirm();
+    expect(update).toHaveBeenCalledWith({ maximum: 3 });
+  });
+
   it('keeps it when cancelled', async () => {
     const { update, choose } = renderRange();
 

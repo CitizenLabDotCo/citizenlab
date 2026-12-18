@@ -77,11 +77,15 @@ const RangeInput = ({ editor: { field, update }, isAboveInLogic }: Props) => {
         opened={confirmingMaximum !== null}
         close={() => setConfirmingMaximum(null)}
         onDelete={() => {
-          if (confirmingMaximum !== null)
+          if (confirmingMaximum !== null) {
             update({ maximum: confirmingMaximum });
+          }
         }}
         explanations={[logicDeletionMessages.scaleValueUsedInLogic]}
         confirmQuestion={logicDeletionMessages.confirmLowerMaximum}
+        // Choosing an option of the select also fires a click on it, after
+        // the change that opened this.
+        closeOnClickOutside={false}
       />
     </Box>
   );
