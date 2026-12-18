@@ -106,17 +106,38 @@ module BulkImportIdeas::Exporters
     # answer, as respondents would follow it. A number or matrix question has too many answers to
     # list, so each of its jumps gets a line. When lines that can apply together go to different
     # places (answers to two questions, or several ticked options), they are printed in the order
-    # respondents follow them, after saying that only the first that applies counts.
+    # respondents follow them, after saying that only the first that applies counts. Answers of a
+    # question that go to the same place share a line, as long as that keeps this order.
     def question_logic_instructions(page, field_hashes)
       entries = page.question_ids.flat_map { |question_id| question_entries(page, question_id) }
-      entries = entries.filter_map do |entry|
-        line = condition_jump_line(entry[:condition], entry[:goto], field_hashes)
-        line && entry.merge(line: line)
+      entries = entries.select { |entry| condition_jump_line(entry[:condition], entry[:goto], field_hashes) }
+      conflict = conflicting?(entries)
+      entries = entries.sort_by.with_index { |entry, position| [entry[:index], position] } if conflict
+      lines = merge_answers(entries, adjacent_only: conflict).map do |entry|
+        condition_jump_line(entry[:condition], entry[:goto], field_hashes)
       end
-      return entries.pluck(:line) unless conflicting?(entries)
+      return lines unless conflict
 
-      ordered = entries.sort_by.with_index { |entry, position| [entry[:index], position] }
-      [first_that_applies_line(entries, field_hashes), *ordered.pluck(:line)]
+      [first_that_applies_line(entries, field_hashes), *lines]
+    end
+
+    # Joins the lines on answers of the same question that go to the same place into one line on
+    # all of them, in the order of the printed answers. With adjacent_only, only lines next to each
+    # other are joined, so the order respondents follow them stays the same.
+    def merge_answers(entries, adjacent_only:)
+      groups = entries.each_with_object([]) do |entry, result|
+        candidates = adjacent_only ? result.last(1) : result
+        group = entry[:position] && candidates.find { |other| other.first[:position] && same_place?(other.first, entry) }
+        group ? group << entry : result << [entry]
+      end
+      groups.map do |group|
+        values = group.sort_by { |entry| entry[:position] || 0 }.flat_map { |entry| Array(entry[:condition]['value']) }
+        group.one? ? group.first : group.first.merge(condition: group.first[:condition].merge('value' => values))
+      end
+    end
+
+    def same_place?(entry, other)
+      entry[:question_id] == other[:question_id] && entry[:goto] == other[:goto]
     end
 
     def question_entries(page, question_id)
@@ -132,11 +153,14 @@ module BulkImportIdeas::Exporters
       end
 
       multiple = question.supports_multiple_selection?
-      (printed_answers(question) + [nil]).filter_map do |answer, value|
+      (printed_answers(question) + [nil]).each_with_index.filter_map do |(answer, value), position|
         answers = {}
         answers[question_id] = multiple ? [answer] : answer unless answer.nil?
         jump = @walker.matching_jump(jumps, answers)
-        jump && jump_entry(page, question, answer_condition(question, value, answer.nil?), jump, single_answer: !multiple)
+        next unless jump
+
+        entry = jump_entry(page, question, answer_condition(question, value, answer.nil?), jump, single_answer: !multiple)
+        answer.nil? ? entry : entry.merge(position: position)
       end
     end
 
@@ -155,7 +179,8 @@ module BulkImportIdeas::Exporters
     end
 
     # single_answer: the line is about one answer of a question that takes only one, so it never
-    # applies together with another line of that question.
+    # applies together with another line of that question. position: the place of the answer on
+    # the printed form, for a line on an option or scale value.
     def jump_entry(page, question, condition, jump, single_answer:)
       {
         question_id: question.id,

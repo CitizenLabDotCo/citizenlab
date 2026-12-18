@@ -252,6 +252,66 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    context 'answers that go to the same place' do
+      let!(:page3) { create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' }).tap { |page| page.insert_at(end_page.ordering) } }
+      let!(:scale_field) do
+        create(:custom_field_linear_scale, resource: custom_form, title_multiloc: { 'en' => 'How much?' }, maximum: 5).tap do |field|
+          field.insert_at(select_field.ordering + 1)
+        end
+      end
+      let!(:sports) do
+        create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|
+          field.insert_at(scale_field.ordering + 1)
+        end
+      end
+
+      def page1_instructions
+        pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+        fields = build_field_hashes_from(pf)
+        gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == sports.id }[:logic_instructions].split('<br>')
+      end
+
+      it 'puts the answers of a question that go to the same place on one line' do
+        red, blue = select_field.options.order(:ordering)
+        store_field_logic(page1, { 'jumps' => [
+          jump(select_field, :one_of, [blue.id], goto: page3),
+          jump(select_field, :one_of, [red.id], goto: page3),
+          jump(select_field, :absent, goto: page3),
+          jump(scale_field, :one_of, [5], goto: page3),
+          jump(scale_field, :one_of, [4], goto: page3),
+          jump(sports, :contains_any, sports.options.map(&:id), goto: page3)
+        ] })
+
+        expect(page1_instructions).to eq [
+          '<em>If your answer to Question 1 was one of: <strong>A, B</strong>, go to <strong>Section C</strong> next.</em>',
+          '<em>If you did not answer Question 1, go to <strong>Section C</strong> next.</em>',
+          '<em>If your answer to Question 2 was one of: <strong>4, 5</strong>, go to <strong>Section C</strong> next.</em>',
+          '<em>If you ticked at least one of <strong>A, B</strong> for Question 3, go to <strong>Section C</strong> next.</em>'
+        ]
+      end
+
+      it 'only joins lines next to each other when the order respondents follow them matters' do
+        red, blue = select_field.options.order(:ordering)
+        store_field_logic(page1, { 'jumps' => [
+          jump(select_field, :one_of, [red.id], goto: page3),
+          jump(scale_field, :one_of, [1], goto: page2),
+          jump(select_field, :one_of, [blue.id], goto: page3),
+          jump(scale_field, :one_of, [5], goto: 'end'),
+          jump(scale_field, :one_of, [4], goto: 'end')
+        ] })
+
+        expect(page1_instructions).to eq [
+          '<em>Follow only the first of these instructions that applies to you.</em>',
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section C</strong> next.</em>',
+          '<em>If you answered <strong>1</strong> for Question 2, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>B</strong> for Question 1, go to <strong>Section C</strong> next.</em>',
+          '<em>If your answer to Question 2 was one of: <strong>4, 5</strong>, you <strong>do not</strong> need to answer any further questions.</em>'
+        ]
+      end
+    end
+
     context 'jumps on a sentiment question' do
       let!(:sentiment_field) do
         create(:custom_field_sentiment_linear_scale, resource: custom_form, title_multiloc: { 'en' => 'How do you feel?' }).tap do |field|
@@ -571,7 +631,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         expect(instructions).to include 'If you answered <strong>AB</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.'
       end
 
-      it 'prints the instructions in option order, not in the order the jumps are stored' do
+      it 'prints the instructions in option order, not in the order the jumps are stored, with the options that go to the same place together' do
         store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_field.options[25].id], goto: 'end'),
           jump(select_field, :one_of, [select_field.options[26].id], goto: page2),
@@ -582,9 +642,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
         instructions = fields.find { |f| f[:id] == select_field.id }[:logic_instructions]
         expect(instructions).to eq [
-          '<em>If you answered <strong>B</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
-          '<em>If you answered <strong>Z</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
-          '<em>If you answered <strong>AA</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
+          '<em>If your answer to Question 1 was one of: <strong>B, AA</strong>, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>Z</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>'
         ].join('<br>')
       end
     end
