@@ -438,6 +438,19 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ]
       end
 
+      it 'says which applies first when one statement is not answered and another is' do
+        store_logic(custom_form, page1.id => { 'jumps' => [
+          statement_jump(animals, :absent, goto: 'end'),
+          statement_jump(bicycles, :one_of, [1], goto: page2)
+        ] })
+
+        expect(matrix_instructions).to eq [
+          '<em>For Question 2, follow only the first of these instructions that matches your answer.</em>',
+          '<em>If you did not answer “We should send more animals into space” in Question 2, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>Strongly disagree</strong> for “We should ride our bicycles more often” in Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+
       it 'lists the columns of a jump on several of them' do
         store_logic(custom_form, page1.id => { 'jumps' => [statement_jump(animals, :one_of, [1, 2], goto: page2)] })
 

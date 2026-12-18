@@ -171,9 +171,12 @@ module BulkImportIdeas::Exporters
       entries.combination(2).any? { |a, b| a[:goto] != b[:goto] && apply_together?(a, b) }
     end
 
+    # Whether one answer to the page can match both lines. Not answering a question (or a matrix
+    # statement) rules out every line on an answer to it.
     def apply_together?(entry, other)
       return true if entry[:question_id] != other[:question_id]
-      return false if entry[:absent] || other[:absent]
+      return true if entry[:condition]['statement'] != other[:condition]['statement']
+      return entry[:absent] && other[:absent] if entry[:absent] || other[:absent]
 
       !entry[:single_answer]
     end
