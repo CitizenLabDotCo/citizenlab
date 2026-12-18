@@ -22,10 +22,8 @@ tag=$2
 GITOPS_REPO="CitizenLabDotCo/cl2-deployment"
 KUSTOMIZATION_DIR="scaleway/gitops/apps/govocal"
 # The branch where the tag is updated, which is the branch Argo CD tracks
-# (targetRevision in scaleway/gitops/bootstrap/govocal.yaml). It needs to be
-# switched to master once TAN-8322 is merged:
-# https://github.com/CitizenLabDotCo/cl2-deployment/pull/1117
-GITOPS_BRANCH="tan-8322/govocal-scaleway-core-deployment"
+# (targetRevision in scaleway/gitops/bootstrap/govocal.yaml).
+GITOPS_BRANCH="master"
 
 workdir=$(mktemp -d)
 trap 'rm -rf "$workdir"' EXIT
