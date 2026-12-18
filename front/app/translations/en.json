@@ -1154,6 +1154,7 @@
   "app.components.formBuilder.logicDeletionModal.rulesMoveToPreviousPage": "This page has logic. Its questions and all their rules will move to the previous page.",
   "app.components.formBuilder.logicDeletionModal.scaleValueUsedInLogic": "Rules use answers above the new maximum. Lowering the maximum also deletes all rules that use them.",
   "app.components.formBuilder.logicDeletionModal.statementUsedInLogic": "This statement is used in logic. Deleting it also deletes all rules that use it.",
+  "app.components.formBuilder.logicErrorMessage": "Invalid logic on {pageCount, plural, one {page {pages}} other {pages {pages}}}{questionCount, plural, =0 {} one { (question {questions})} other { (questions {questions})}}. Fix the rules marked \"Invalid logic\" to save your changes.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Add another condition",
   "app.components.formBuilder.logicModal.addRule": "Add rule",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "After this page, go to",
