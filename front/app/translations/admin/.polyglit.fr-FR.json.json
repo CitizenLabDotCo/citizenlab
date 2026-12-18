@@ -309,6 +309,11 @@
     "verified_at": "2026-03-23T15:34:46.206442Z",
     "verified_by": "Adrien"
   },
+  "app.components.Admin.Campaigns.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T09:13:28.811457Z",
+    "verified_by": "Cindy EB"
+  },
   "app.components.Admin.Campaigns.sent": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
