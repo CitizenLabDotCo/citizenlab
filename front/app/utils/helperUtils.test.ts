@@ -126,6 +126,41 @@ describe('isPage', () => {
       ).toBe(false);
     });
   });
+
+  describe('home', () => {
+    it.each(['/', '/en', '/en/', '/nl-NL', '/sr-Latn/'])(
+      'returns true for the homepage at %s',
+      (pathname) => {
+        expect(isPage('home', pathname)).toBe(true);
+      }
+    );
+
+    it.each(['/en/projects', '/en/pages/about', '/en/sign-in', '/site-map'])(
+      'returns false for %s',
+      (pathname) => {
+        expect(isPage('home', pathname)).toBe(false);
+      }
+    );
+  });
+
+  describe('static_page', () => {
+    it.each([
+      '/en/pages/our-plans',
+      '/nl-NL/pages/our-plans/',
+      '/en/pages/cookie-policy',
+    ])('returns true for the page at %s', (pathname) => {
+      expect(isPage('static_page', pathname)).toBe(true);
+    });
+
+    it.each([
+      '/en',
+      '/en/pages',
+      '/en/projects/my-project/pages/our-plans',
+      '/en/admin/pages-menu/pages/123/settings',
+    ])('returns false for %s', (pathname) => {
+      expect(isPage('static_page', pathname)).toBe(false);
+    });
+  });
 });
 
 describe('isTopBarNavActive', () => {
