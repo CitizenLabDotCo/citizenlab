@@ -11,6 +11,7 @@ import {
   optionInLogic,
   pageNext,
   pruneJumps,
+  pruneLogic,
   questionIdsInLogic,
   questionRules,
   removeLogicTargeting,
@@ -21,6 +22,7 @@ import {
   tidyLogic,
   withPageNext,
 } from './logic';
+import { deleteField } from './state';
 
 const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   makeCustomField({ id, input_type: 'page', ...attributes });
@@ -708,5 +710,58 @@ describe('what logic uses', () => {
   it('tells whether a page has jumps', () => {
     expect(hasPageJumps(fields[0])).toBe(true);
     expect(hasPageJumps(fields[3])).toBe(false);
+  });
+});
+
+describe('pruneLogic', () => {
+  const q1IsA: Jump = {
+    when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+    goto: 'p3',
+  };
+
+  it('moves the jumps of a question to the page it was dragged to right away', () => {
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [q1IsA] });
+
+    const result = pruneLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [q1IsA] });
+  });
+
+  it('keeps those jumps when the page they came from is then deleted', () => {
+    const fields = pruneLogic([
+      page('p1', { logic: { jumps: [q1IsA] } }),
+      page('p2'),
+      select('q1'),
+      page('p3'),
+    ]);
+
+    const result = pruneLogic(deleteField(fields, 'p1'));
+
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [q1IsA] });
+  });
+
+  it('drops a jump on two questions that are no longer on the same page', () => {
+    const both: Jump = {
+      when: {
+        all: [
+          { field: 'q1', op: 'one_of', value: ['q1-a'] },
+          { field: 'scale', op: 'present' },
+        ],
+      },
+      goto: 'p3',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [both] });
+
+    const result = pruneLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({});
+  });
+
+  it('returns the same array when nothing changed', () => {
+    const fields = form({ jumps: [q1IsA] });
+
+    expect(pruneLogic(fields)).toBe(fields);
   });
 });

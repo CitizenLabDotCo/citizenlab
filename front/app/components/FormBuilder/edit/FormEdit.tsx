@@ -53,20 +53,16 @@ import {
   pageDNDType,
 } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
-import {
-  followNewDisplaySource,
-  pruneDisplayConditions,
-} from '../displayConditions';
+import { followNewDisplaySource } from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
 import {
   followNewQuestionId,
   pageOf,
-  pruneJumps,
+  pruneLogic,
   removeLogicTargeting,
   sortJumpsFarthestFirst,
-  tidyLogic,
 } from './logic';
 import {
   PanelState,
@@ -102,10 +98,6 @@ import {
 } from './validation';
 
 const VALIDATION_DELAY_MS = 300;
-
-// Drops what the logic uses that is no longer in the form, after every change.
-const pruneLogic = (fields: IFlatCustomField[]) =>
-  pruneJumps(pruneDisplayConditions(fields));
 
 type FormEditProps = {
   initialFields: IFlatCustomField[];
@@ -276,7 +268,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: orderJumps(tidyLogic(sent)).map((field) =>
+        customFields: orderJumps(sent).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {

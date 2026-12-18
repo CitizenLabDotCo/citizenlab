@@ -2,6 +2,7 @@ import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
 import {
   asMultipleChoice,
+  pruneDisplayConditions,
   ruleInForm,
 } from 'components/FormBuilder/displayConditions';
 
@@ -199,18 +200,14 @@ const usesQuestionsOffPage = (
   const questionIds = new Set(
     conditionsOf(jump.when).map(({ field }) => field)
   );
-  return (
-    questionIds.size > 1 &&
-    [...questionIds].some((id) => pageOf(fields, id)?.id !== pageId)
-  );
+  return [...questionIds].some((id) => pageOf(fields, id)?.id !== pageId);
 };
 
 // Drops the pages' jumps that use a question, statement or answer that is no
-// longer in the form, as saving does (FormLogic::Pruner). Saving also drops a
-// jump on a question on another page. The builder keeps that one until
-// saving, because saving first moves a moved question's jumps to its new page.
-// A jump on several questions that are no longer all on its page can't move,
-// so it goes right away.
+// longer in the form, or a question on another page, as saving does
+// (FormLogic::Pruner). Run after tidyLogic, which moves the jumps of a moved
+// question with it: what is left on another page are jumps on several
+// questions that are no longer all on their page.
 // Returns the same array when nothing changed.
 export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
   const fieldsById = new Map(fields.map((field) => [field.id, field]));
@@ -363,6 +360,11 @@ export const tidyLogic = (fields: IFlatCustomField[]): IFlatCustomField[] =>
           )
         : result;
     }, fields);
+
+// After every change: moves a moved question's jumps to its new page, then
+// drops what the logic uses that is no longer in the form.
+export const pruneLogic = (fields: IFlatCustomField[]) =>
+  pruneJumps(pruneDisplayConditions(tidyLogic(fields)));
 
 export const pageNext = (fields: IFlatCustomField[], page: IFlatCustomField) =>
   shownTarget(fields, page.logic.next);

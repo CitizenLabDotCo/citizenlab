@@ -1,5 +1,5 @@
 {
-  "description": "How saving (FormLogic::Pruner) and the form builder (pruneJumps, after every change) drop what a page's jumps use that is no longer in the form. `expected` is each page's jumps after saving; `builder_expected`, when given, what the builder keeps until then.",
+  "description": "How saving (FormLogic::Pruner) and the form builder (pruneJumps, after every change) drop what a page's jumps use that is no longer in the form. `expected` is each page's jumps afterwards.",
   "cases": [
     {
       "description": "keeps jumps whose answers all still exist",
@@ -1160,7 +1160,7 @@
       }
     },
     {
-      "description": "drops a jump on a question on another page when saving; the builder keeps it, so moving a question doesn't lose its jumps before saving moves them",
+      "description": "drops a jump on a question on another page (the builder first moves it with its question, tidyLogic)",
       "fields": [
         {
           "id": "p1",
@@ -1209,24 +1209,6 @@
       ],
       "expected": {
         "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
       }
     },
     {
@@ -1358,7 +1340,7 @@
       }
     },
     {
-      "description": "drops a rule on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
+      "description": "drops a rule on one question on another page (the builder first moves it with its question, tidyLogic)",
       "fields": [
         {
           "id": "p1",
@@ -1411,28 +1393,6 @@
       ],
       "expected": {
         "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "any": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                },
-                {
-                  "field": "q",
-                  "op": "absent"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
       }
     }
   ]
