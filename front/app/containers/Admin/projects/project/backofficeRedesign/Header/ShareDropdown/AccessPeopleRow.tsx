@@ -1,6 +1,8 @@
 import React from 'react';
 
 import Avatar from 'design-system/Avatar';
+import Button from 'design-system/Button';
+import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
 
 import { IUserData } from 'api/users/types';
 
@@ -22,18 +24,22 @@ const getRoleMessage = (user: IUserData, isInvitePending: boolean) => {
 interface Props {
   user: IUserData;
   isAuthUser: boolean;
+  onRemove: (user: IUserData) => void;
 }
 
-const AccessPeopleRow = ({ user, isAuthUser }: Props) => {
+const AccessPeopleRow = ({ user, isAuthUser, onRemove }: Props) => {
   const { formatMessage } = useIntl();
   const { first_name, last_name, email, invite_status, avatar } =
     user.attributes;
   const isInvitePending = invite_status === 'pending';
   const name = [first_name, last_name].filter(Boolean).join(' ');
-  const shownName = isInvitePending ? email : name;
+  // Someone who has not accepted their invite has no name to show yet.
+  const shownName = isInvitePending && email ? email : name;
   const avatarSrc = avatar?.small;
 
   const roleMessage = getRoleMessage(user, isInvitePending);
+  // Admins have access to every project, and removing yourself would lock you out.
+  const canRemove = !isAdmin({ data: user }) && !isAuthUser;
 
   return (
     <div className={styles.personRow}>
@@ -63,7 +69,32 @@ const AccessPeopleRow = ({ user, isAuthUser }: Props) => {
           <p className={styles.personEmail}>{email}</p>
         )}
       </div>
-      <span className={styles.role}>{formatMessage(roleMessage)}</span>
+      {canRemove ? (
+        <MenuTrigger>
+          <Button
+            variant="quietSubtle"
+            size={28}
+            hasMenu
+            aria-label={formatMessage(messages.shareAccessMenu, {
+              name: shownName,
+            })}
+            data-cy="e2e-share-access-menu"
+          >
+            {formatMessage(roleMessage)}
+          </Button>
+          <Menu placement="bottom end">
+            <MenuItem
+              variant="danger"
+              onAction={() => onRemove(user)}
+              data-cy="e2e-share-remove-manager"
+            >
+              {formatMessage(messages.shareRemoveManager)}
+            </MenuItem>
+          </Menu>
+        </MenuTrigger>
+      ) : (
+        <span className={styles.role}>{formatMessage(roleMessage)}</span>
+      )}
     </div>
   );
 };
