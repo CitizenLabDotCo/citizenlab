@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Ennek az oldalnak logikája van oldalszinten és kérdésszinten is beállítva. A kérdéslogika elsőbbséget élvez az oldalszintű logikával szemben. Győződjön meg arról, hogy ez a viselkedés összhangban van a tervezett áramlással.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Ennek az oldalnak logikája van beállítva mind az oldal, mind a kérdés szintjén, és több kérdés is közvetlenül a különböző oldalakra irányul. A kérdéslogika élvez elsőbbséget, és a legtávolabbi oldal jelenik meg. Győződjön meg arról, hogy ez a viselkedés összhangban van a tervezett áramlással.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Újabb feltétel hozzáadása",
-  "app.components.formBuilder.logicModal.addCondition": "Feltétel hozzáadása",
   "app.components.formBuilder.logicModal.addRule": "Szabály hozzáadása",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Az oldal után ugrás ide:",
   "app.components.formBuilder.logicModal.and": "És",

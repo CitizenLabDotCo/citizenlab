@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "تم ضبط منطق هذه الصفحة على مستوى الصفحة ومستوى السؤال. وسوف يكون لمنطق السؤال الأولوية على منطق مستوى الصفحة. تأكد من أن هذا السلوك يتماشى مع التدفق المقصود.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "تحتوي هذه الصفحة على منطق محدد على مستوى الصفحة والسؤال، ويتم توجيه أسئلة متعددة إلى صفحات مختلفة. وسوف تكون الأولوية لمنطق السؤال، وسيتم عرض الصفحة الأبعد. تأكد من أن هذا السلوك يتماشى مع التدفق المقصود.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "إضافة شرط آخر",
-  "app.components.formBuilder.logicModal.addCondition": "إضافة شرط",
   "app.components.formBuilder.logicModal.addRule": "إضافة قاعدة",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "بعد هذه الصفحة، اذهب إلى",
   "app.components.formBuilder.logicModal.and": "و",

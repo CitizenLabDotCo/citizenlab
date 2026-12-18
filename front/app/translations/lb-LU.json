@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Dës Säit huet Logik op béide Säitenniveau a Froniveau gesat. Fro Logik wäert Virrang iwwer Säit-Niveau Logik huelen. Vergewëssert Iech datt dëst Verhalen mat Ärem beabsichtigte Floss ausriicht.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Dës Säit huet Logik op béide Säiten a Fro Niveauen gesat, a verschidde Froen direkt op verschidde Säiten. Fro Logik wäert Virrang huelen, an déi wäit Säit gëtt gewisen. Vergewëssert Iech datt dëst Verhalen mat Ärem beabsichtigte Floss ausriicht.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Eng weider Konditioun dobäisetzen",
-  "app.components.formBuilder.logicModal.addCondition": "Bedingung bäifügen",
   "app.components.formBuilder.logicModal.addRule": "Regel derbäisetzen",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "No dëser Säit, géi op",
   "app.components.formBuilder.logicModal.and": "An",

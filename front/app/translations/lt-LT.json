@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Šiame puslapyje logika nustatyta ir puslapio, ir klausimo lygmeniu. Klausimo logika bus viršesnė už puslapio lygio logiką. Užtikrinkite, kad toks elgesys atitiktų jūsų numatytą srautą.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Šiame puslapyje logika nustatyta ir puslapio, ir klausimo lygmeniu, o keli klausimai nukreipiami į skirtingus puslapius. Pirmenybė teikiama klausimų logikai, todėl bus rodomas toliausiai esantis puslapis. Įsitikinkite, kad toks elgesys atitinka jūsų numatytą srautą.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Pridėti kitą sąlygą",
-  "app.components.formBuilder.logicModal.addCondition": "Pridėti sąlygą",
   "app.components.formBuilder.logicModal.addRule": "Pridėti taisyklę",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Po šio puslapio eiti į",
   "app.components.formBuilder.logicModal.and": "Ir",

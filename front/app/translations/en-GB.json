@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "This page has logic set at both the page level and question level. Question logic will take precedence over page-level logic. Ensure this behavior aligns with your intended flow.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "This page has logic set at both the page and question levels, and multiple questions direct to different pages. Question logic will take precedence, and the furthest page will be shown. Ensure this behavior aligns with your intended flow.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Add another condition",
-  "app.components.formBuilder.logicModal.addCondition": "Add condition",
   "app.components.formBuilder.logicModal.addRule": "Add rule",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "After this page, go to",
   "app.components.formBuilder.logicModal.and": "And",

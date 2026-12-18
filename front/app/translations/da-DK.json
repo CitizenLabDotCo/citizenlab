@@ -1142,7 +1142,6 @@
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": "Denne side har logik indstillet på både sideniveau og spørgsmålsniveau. Spørgsmålslogik vil have forrang for logik på sideniveau. Sørg for, at denne adfærd stemmer overens med dit tilsigtede flow.",
   "app.components.formBuilder.logicConflicts.questionVsPageLogicAndInterQuestionConflict": "Denne side har logik indstillet på både side- og spørgsmålsniveau, og flere spørgsmål leder til forskellige sider. Spørgsmålslogikken har forrang, og den side, der ligger længst væk, vises. Sørg for, at denne adfærd stemmer overens med dit tilsigtede flow.",
   "app.components.formBuilder.logicModal.addAnotherCondition": "Tilføj en betingelse til",
-  "app.components.formBuilder.logicModal.addCondition": "Tilføj betingelse",
   "app.components.formBuilder.logicModal.addRule": "Tilføj regel",
   "app.components.formBuilder.logicModal.afterThisPageGoTo": "Efter denne side, gå til",
   "app.components.formBuilder.logicModal.and": "Og",
