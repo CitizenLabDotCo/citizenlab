@@ -193,5 +193,75 @@ describe IdeaFeed::TopicClassificationService do
 
       expect(idea.reload.input_topics).to be_empty
     end
+
+    # RubyLLM raises ContextLengthExceededError for a 429 whose message contains
+    # "Too many tokens", so its own retry on rate limits never applies.
+    it 'retries when the provider throttles the request with HTTP 429' do
+      idea = create(:idea, phases: [phase], title_multiloc: { 'en' => 'Bike lanes' }, body_multiloc: { 'en' => 'We need more bike lanes.' }, input_topics: [])
+
+      throttled_response = instance_double(Faraday::Response, status: 429, body: nil)
+      throttled_error = RubyLLM::ContextLengthExceededError.new(throttled_response, 'Too many tokens, please wait before trying again.')
+      calls = 0
+      llm_instance = instance_double(Analysis::LLM::ClaudeHaiku45)
+      expect(Analysis::LLM::ClaudeHaiku45).to receive(:new).and_return(llm_instance)
+      allow(llm_instance).to receive(:chat) do
+        calls += 1
+        raise throttled_error if calls == 1
+
+        ['1']
+      end
+      allow(service).to receive(:sleep)
+
+      result = service.classify_parallel_batch([idea], n_threads: 2)
+
+      expect(result).to eq({ idea => [topics[0]] })
+      expect(idea.reload.input_topics).to contain_exactly(topics[0])
+    end
+
+    it 'retries when the provider raises a RateLimitError' do
+      idea = create(:idea, phases: [phase], title_multiloc: { 'en' => 'Bike lanes' }, body_multiloc: { 'en' => 'We need more bike lanes.' }, input_topics: [])
+
+      response = instance_double(Faraday::Response, status: 429, body: nil)
+      llm_instance = instance_double(Analysis::LLM::ClaudeHaiku45)
+      expect(Analysis::LLM::ClaudeHaiku45).to receive(:new).and_return(llm_instance)
+      expect(llm_instance).to receive(:chat).twice do
+        @calls = (@calls || 0) + 1
+        raise RubyLLM::RateLimitError.new(response, 'Rate limited') if @calls == 1
+
+        ['1']
+      end
+      allow(service).to receive(:sleep)
+
+      service.classify_parallel_batch([idea])
+
+      expect(idea.reload.input_topics).to contain_exactly(topics[0])
+    end
+
+    it 'gives up and raises when the provider keeps throttling' do
+      idea = create(:idea, phases: [phase], title_multiloc: { 'en' => 'Bike lanes' }, body_multiloc: { 'en' => 'We need more bike lanes.' }, input_topics: [])
+
+      response = instance_double(Faraday::Response, status: 429, body: nil)
+      llm_instance = instance_double(Analysis::LLM::ClaudeHaiku45)
+      expect(Analysis::LLM::ClaudeHaiku45).to receive(:new).and_return(llm_instance)
+      expect(llm_instance).to receive(:chat)
+        .exactly(described_class::RETRIES_THROTTLED).times
+        .and_raise(RubyLLM::ContextLengthExceededError.new(response, 'Too many tokens, please wait before trying again.'))
+      allow(service).to receive(:sleep)
+
+      expect { service.classify_parallel_batch([idea]) }.to raise_error(RubyLLM::ContextLengthExceededError)
+    end
+
+    it 'does not retry a real context length error (HTTP 400)' do
+      idea = create(:idea, phases: [phase], title_multiloc: { 'en' => 'Bike lanes' }, body_multiloc: { 'en' => 'We need more bike lanes.' }, input_topics: [])
+
+      response = instance_double(Faraday::Response, status: 400, body: nil)
+      llm_instance = instance_double(Analysis::LLM::ClaudeHaiku45)
+      expect(Analysis::LLM::ClaudeHaiku45).to receive(:new).and_return(llm_instance)
+      expect(llm_instance).to receive(:chat).once
+        .and_raise(RubyLLM::ContextLengthExceededError.new(response, 'Input is too long for requested model.'))
+      expect(service).not_to receive(:sleep)
+
+      expect { service.classify_parallel_batch([idea]) }.to raise_error(RubyLLM::ContextLengthExceededError)
+    end
   end
 end

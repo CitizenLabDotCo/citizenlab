@@ -7,6 +7,7 @@ module IdeaFeed
   class TopicClassificationService
     class InvalidLLMResponse < StandardError; end
     RETRIES_INVALID_RESPONSE = 3
+    RETRIES_THROTTLED = 6
 
     def initialize(project)
       @project = project
@@ -91,7 +92,7 @@ module IdeaFeed
 
     def call_llm_with_retries(llm, prompt, topics)
       RETRIES_INVALID_RESPONSE.times do |i|
-        response = llm.chat(prompt, response_schema: classification_response_schema)
+        response = chat_with_backoff(llm, prompt)
         selected_topics = parse_llm_response(response, topics)
         return selected_topics if selected_topics.all?(InputTopic)
 
@@ -100,6 +101,24 @@ module IdeaFeed
         Rails.logger.warn("LLM response `#{response}` for idea classification was not valid. Attempt #{i + 1}/#{RETRIES_INVALID_RESPONSE}. Retrying...")
       end
       []
+    end
+
+    # RubyLLM raises ContextLengthExceededError for Bedrock's 429 "Too many
+    # tokens" throttle, so its own retry on rate limits never applies. Real
+    # context errors (HTTP 400) are not retried.
+    def chat_with_backoff(llm, prompt)
+      attempt = 0
+      begin
+        llm.chat(prompt, response_schema: classification_response_schema)
+      rescue RubyLLM::ContextLengthExceededError, RubyLLM::RateLimitError => e
+        attempt += 1
+        raise unless e.response&.status == 429 && attempt < RETRIES_THROTTLED
+
+        delay = (2**attempt) + rand
+        Rails.logger.warn("LLM request for idea classification was throttled. Attempt #{attempt}/#{RETRIES_THROTTLED}. Retrying in #{delay.round(1)}s...")
+        sleep(delay)
+        retry
+      end
     end
 
     def multiloc_service
