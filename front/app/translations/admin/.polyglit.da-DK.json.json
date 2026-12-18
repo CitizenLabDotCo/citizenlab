@@ -22414,6 +22414,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.ProjectEdit.survey.line": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:02:21.248540Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.AdminPage.ProjectEdit.survey.linear_scale2": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
@@ -22428,6 +22433,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.multipoint": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:02:21.248540Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectEdit.survey.multiselectText2": {
     "state": "verified",
@@ -22473,6 +22483,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.polygon": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:02:21.248540Z",
+    "verified_by": "kielgast@govocal.com"
   },
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": {
     "state": "verified",
