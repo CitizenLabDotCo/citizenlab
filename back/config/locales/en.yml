@@ -368,7 +368,7 @@ en:
       date_print_description: 'Please write a date in the format YYYY-MM-DD.'
       logic_section: 'Section %{letter}'
       logic_go_to_section: 'Go to <strong>%{section}</strong> next.'
-      logic_no_further_questions: 'Based on your responses, you <strong>do not</strong> need to answer any further questions.'
+      logic_no_further_questions: 'You <strong>do not</strong> need to answer any further questions.'
       logic_otherwise_go_to_section: 'Otherwise, go to <strong>%{section}</strong> next.'
       logic_otherwise_no_further_questions: 'Otherwise, you <strong>do not</strong> need to answer any further questions.'
       logic_if_answered_go_to: 'If you answered <strong>%{option}</strong> for Question %{question}, go to <strong>%{section}</strong> next.'

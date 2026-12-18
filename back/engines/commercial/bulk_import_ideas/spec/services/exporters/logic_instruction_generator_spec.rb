@@ -122,7 +122,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         gen.attach_logic_instructions(fields)
 
         last_field_on_page1 = fields.find { |f| f[:id] == select_field.id }
-        expect(last_field_on_page1[:logic_instructions]).to include 'do not</strong> need to answer any further questions'
+        expect(last_field_on_page1[:logic_instructions]).to eq '<em>You <strong>do not</strong> need to answer any further questions.</em>'
       end
     end
 
