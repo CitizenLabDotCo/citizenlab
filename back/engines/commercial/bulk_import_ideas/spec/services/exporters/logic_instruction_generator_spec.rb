@@ -169,17 +169,32 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ] })
       end
 
-      it 'combines instructions from both questions on the last field of the page' do
+      def page1_instructions
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
-        af = IdeaCustomFieldsService.new(custom_form).all_fields
-        gen = described_class.new(pf, af, 'en')
+        gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
         gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == second_select_field.id }[:logic_instructions].split('<br>')
+      end
 
-        last_field_on_page1 = fields.find { |f| f[:id] == second_select_field.id }
-        instructions = last_field_on_page1[:logic_instructions]
-        expect(instructions).to include 'If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.'
-        expect(instructions).to include 'If you answered <strong>B</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.'
+      it 'puts the instructions of both questions on the last field of the page, in the order respondents follow them, as both can apply' do
+        expect(page1_instructions).to eq [
+          '<em>Follow only the first of these instructions that applies to you.</em>',
+          '<em>If you answered <strong>B</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
+        ]
+      end
+
+      it 'keeps the question order without saying which applies first when they go to the same place' do
+        store_field_logic(page1, { 'jumps' => [
+          jump(second_select_field, :one_of, [second_select_field.options.second.id], goto: page2),
+          jump(select_field, :one_of, [select_field.options.first.id], goto: page2)
+        ] })
+
+        expect(page1_instructions).to eq [
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>If you answered <strong>B</strong> for Question 2, go to <strong>Section B</strong> next.</em>'
+        ]
       end
     end
 
@@ -199,7 +214,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ] })
       end
 
-      it 'describes a jump on any other answer for each option it covers, on no answer and on a linear scale value' do
+      it 'describes a jump on any other answer for each option it covers, on no answer and on a linear scale value, in the order respondents follow them' do
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
         gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
@@ -207,10 +222,11 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
         instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions]
         expect(instructions.split('<br>')).to eq [
-          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
+          '<em>Follow only the first of these instructions that applies to you.</em>',
           '<em>If you answered <strong>B</strong> for Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
           '<em>If you did not answer Question 1, you <strong>do not</strong> need to answer any further questions.</em>',
-          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+          '<em>If you answered <strong>1</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>',
+          '<em>If you answered <strong>A</strong> for Question 1, go to <strong>Section B</strong> next.</em>'
         ]
       end
 
@@ -225,7 +241,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       it 'puts the page default after the jumps, starting with "Otherwise", as respondents follow it only when no jump applies' do
         store_logic(custom_form, page1.id => page1.reload.logic.merge('next' => page2.id))
 
-        expect(page1_instructions.size).to eq 5
+        expect(page1_instructions.size).to eq 6
         expect(page1_instructions.last).to eq '<em>Otherwise, go to <strong>Section B</strong> next.</em>'
       end
 
@@ -460,6 +476,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
           gen.attach_logic_instructions(fields)
 
           expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+            '<em>For Question 2, follow only the first of these instructions that matches your answer.</em>',
             '<em>If you ticked <strong>A</strong> for Question 2, go to <strong>Section B</strong> next.</em>',
             '<em>If you ticked <strong>B</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
           ]

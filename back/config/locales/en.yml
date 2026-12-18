@@ -406,8 +406,6 @@ en:
       logic_if_number_gte_end: 'If your answer to Question %{question} was <strong>%{value}</strong> or more, you <strong>do not</strong> need to answer any further questions.'
       logic_if_number_eq_go_to: 'If your answer to Question %{question} was exactly <strong>%{value}</strong>, go to <strong>%{section}</strong> next.'
       logic_if_number_eq_end: 'If your answer to Question %{question} was exactly <strong>%{value}</strong>, you <strong>do not</strong> need to answer any further questions.'
-      logic_if_number_present_go_to: 'If you answered Question %{question}, go to <strong>%{section}</strong> next.'
-      logic_if_number_present_end: 'If you answered Question %{question}, you <strong>do not</strong> need to answer any further questions.'
       logic_if_statement_answered_option_go_to: 'If you answered <strong>%{value}</strong> for “%{statement}” in Question %{question}, go to <strong>%{section}</strong> next.'
       logic_if_statement_answered_option_end: 'If you answered <strong>%{value}</strong> for “%{statement}” in Question %{question}, you <strong>do not</strong> need to answer any further questions.'
       logic_if_statement_one_of_go_to: 'If your answer to “%{statement}” in Question %{question} was one of: <strong>%{values}</strong>, go to <strong>%{section}</strong> next.'

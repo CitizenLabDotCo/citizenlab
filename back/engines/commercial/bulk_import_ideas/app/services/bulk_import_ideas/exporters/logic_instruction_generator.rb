@@ -2,8 +2,7 @@
 
 module BulkImportIdeas::Exporters
   class LogicInstructionGenerator
-    # The jump conditions on a number question and on a matrix statement, each printed as a line.
-    NUMBER_JUMP_OPERATORS = FormLogic::Conditions.operators_for('number').freeze
+    # The operators of a condition on a matrix statement.
     STATEMENT_JUMP_OPERATORS = FormLogic::Conditions.operators_for('matrix_linear_scale').freeze
 
     def initialize(printable_fields, all_fields, locale)
@@ -85,7 +84,7 @@ module BulkImportIdeas::Exporters
       lines = if page.jumps.any? { |jump| needs_rule_lines?(jump['when']) }
         rule_logic_instructions(page, field_hashes)
       else
-        page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
+        question_logic_instructions(page, field_hashes)
       end
       lines = lines.compact
       lines << page_logic_instruction(page.next_target, otherwise: lines.any?) if page.next_target
@@ -102,24 +101,90 @@ module BulkImportIdeas::Exporters
       logic_line("#{prefix}go_to_section", section: label) if label
     end
 
-    # One line per answer on the printed form (each option or scale value, then no answer)
-    # that jumps: the first jump of the page that only depends on this question and matches
-    # that answer, as respondents would follow it.
-    def question_logic_instructions(page, question_id, field_hashes)
-      question = @questions[question_id]
-      question_num = field_hashes.find { |f| f[:id] == question_id }&.dig(:question_number_int)
-      return [] unless question && question_num
-
-      jumps = jumps_using_only(page, question_id)
-      return [] if jumps.empty?
-      return number_logic_instructions(jumps, question_num) if question.input_type == 'number'
-      return statement_logic_instructions(question, jumps, question_num) if question.input_type == 'matrix_linear_scale'
-
-      (printed_answers(question) + [:no_answer]).filter_map do |answer|
-        answers = answer == :no_answer ? {} : { question_id => answer_value(question, answer) }
-        jump = @walker.matching_jump(jumps, answers)
-        jump && answer_logic_instruction(question, answer, question_num, jump['goto'])
+    # One line per answer on the printed form (each option or scale value, then no answer) that
+    # jumps, with the first jump of the page that only depends on this question and matches that
+    # answer, as respondents would follow it. A number or matrix question has too many answers to
+    # list, so each of its jumps gets a line. When lines that can apply together go to different
+    # places (answers to two questions, or several ticked options), they are printed in the order
+    # respondents follow them, after saying that only the first that applies counts.
+    def question_logic_instructions(page, field_hashes)
+      entries = page.question_ids.flat_map { |question_id| question_entries(page, question_id, field_hashes) }
+      entries = entries.filter_map do |entry|
+        line = condition_jump_line(entry[:condition], entry[:goto], field_hashes)
+        line && entry.merge(line: line)
       end
+      return entries.pluck(:line) unless conflicting?(entries)
+
+      ordered = entries.sort_by.with_index { |entry, position| [entry[:index], position] }
+      [first_that_applies_line(entries, field_hashes), *ordered.pluck(:line)]
+    end
+
+    def question_entries(page, question_id, field_hashes)
+      question = @questions[question_id]
+      jumps = question ? jumps_using_only(page, question_id) : []
+      return [] if jumps.empty?
+
+      if %w[number matrix_linear_scale].include?(question.input_type)
+        return jumps.filter_map do |jump|
+          condition = single_condition(jump['when'])
+          condition && jump_entry(page, question, condition, jump, single_answer: false)
+        end
+      end
+
+      (printed_answers(question) + [nil]).filter_map do |answer, value|
+        answers = answer.nil? ? {} : { question_id => (question.supports_multiple_selection? ? [answer] : answer) }
+        jump = @walker.matching_jump(jumps, answers)
+        jump && jump_entry(page, question, answer_condition(question, value, answer.nil?), jump, single_answer: !question.supports_multiple_selection?)
+      end
+    end
+
+    # The answers on the printed form, as respondents give them (option keys or scale values),
+    # with the value a condition on them lists (option ids or scale values).
+    def printed_answers(question)
+      return (1..question.maximum.to_i).map { |value| [value, value] } if question.supports_linear_scale?
+
+      question.options.map { |option| [option.answer_key, option.id] }
+    end
+
+    def answer_condition(question, value, no_answer)
+      return { 'field' => question.id, 'op' => 'absent' } if no_answer
+
+      { 'field' => question.id, 'op' => question.supports_multiple_selection? ? 'contains_any' : 'one_of', 'value' => [value] }
+    end
+
+    # single_answer: the line is about one answer of a question that takes only one, so it never
+    # applies together with another line of that question.
+    def jump_entry(page, question, condition, jump, single_answer:)
+      {
+        question_id: question.id,
+        condition: condition,
+        goto: jump['goto'],
+        index: page.jumps.index { |page_jump| page_jump.equal?(jump) },
+        absent: condition['op'] == 'absent',
+        single_answer: single_answer
+      }
+    end
+
+    def conflicting?(entries)
+      entries.combination(2).any? { |a, b| a[:goto] != b[:goto] && apply_together?(a, b) }
+    end
+
+    def apply_together?(entry, other)
+      return true if entry[:question_id] != other[:question_id]
+      return false if entry[:absent] || other[:absent]
+
+      !entry[:single_answer]
+    end
+
+    def first_that_applies_line(entries, field_hashes)
+      question_ids = entries.pluck(:question_id).uniq
+      return logic_line('logic_rules_first_that_applies') unless question_ids.one?
+
+      logic_line('logic_number_first_that_applies', question: question_number(question_ids.first, field_hashes))
+    end
+
+    def question_number(question_id, field_hashes)
+      field_hashes.find { |f| f[:id] == question_id }&.dig(:question_number_int)
     end
 
     # Listing which single answer jumps where can't show several conditions, or a condition that
@@ -256,47 +321,6 @@ module BulkImportIdeas::Exporters
       "<em>#{logic_t(key, **params)}</em>"
     end
 
-    # A number question has too many answers to list, so each of its jumps gets a line, in the
-    # order respondents follow them: the first that applies wins.
-    def number_logic_instructions(jumps, question_num)
-      lines = jumps.filter_map do |jump|
-        condition = single_condition(jump['when'])
-        next unless condition && NUMBER_JUMP_OPERATORS.include?(condition['op'])
-
-        number_jump_instruction(condition, question_num, jump['goto'])
-      end
-      return lines if lines.size < 2
-
-      ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
-    end
-
-    # A matrix has a scale per statement, so like a number question, each of its jumps gets a line,
-    # in the order respondents follow them.
-    def statement_logic_instructions(question, jumps, question_num)
-      lines = jumps.filter_map do |jump|
-        condition = single_condition(jump['when'])
-        next unless condition && STATEMENT_JUMP_OPERATORS.include?(condition['op'])
-
-        statement_jump_instruction(question, condition, question_num, jump['goto'])
-      end
-      return lines if lines.size < 2
-
-      ["<em>#{logic_t('logic_number_first_that_applies', question: question_num)}</em>", *lines]
-    end
-
-    def statement_jump_instruction(question, condition, question_num, target_id)
-      statement = statement_title(question, condition['statement'])
-      return unless statement
-
-      values = Array(condition['value']).map { |value| scale_label(question, value) }
-      params = { question: question_num, statement: statement, value: values.first, values: values.join(', ') }
-      variant = condition['op'] == 'one_of' && values.one? ? 'answered_option' : condition['op']
-      return "<em>#{logic_t("logic_if_statement_#{variant}_end", **params)}</em>" if end_page?(target_id)
-
-      label = @section_labels[target_id]
-      label && "<em>#{logic_t("logic_if_statement_#{variant}_go_to", **params, section: label)}</em>"
-    end
-
     # The statement's title as printed, escaped as it goes into the instruction's HTML.
     def statement_title(question, statement_id)
       statement = question.matrix_statements.find { |s| s.id == statement_id }
@@ -306,15 +330,6 @@ module BulkImportIdeas::Exporters
     # A matrix column as printed: its label, or its number when it has none.
     def scale_label(question, value)
       ERB::Util.html_escape(question.nth_linear_scale_multiloc(value)&.dig(@locale).presence || value.to_s)
-    end
-
-    def number_jump_instruction(condition, question_num, target_id)
-      params = { question: question_num, value: number_label(condition['value']) }
-      operator = condition['op'] == 'absent' ? 'not_answered' : "number_#{condition['op']}"
-      return "<em>#{logic_t("logic_if_#{operator}_end", **params)}</em>" if end_page?(target_id)
-
-      label = @section_labels[target_id]
-      label && "<em>#{logic_t("logic_if_#{operator}_go_to", **params, section: label)}</em>"
     end
 
     # Written as the form's language writes numbers, without a zero decimal part: 18.0 prints as
@@ -330,43 +345,6 @@ module BulkImportIdeas::Exporters
       page.jumps.select do |jump|
         FormLogic::ReferenceWalker.references('jumps' => [jump])[:fields] == [question_id]
       end
-    end
-
-    def printed_answers(question)
-      return (1..question.maximum.to_i).to_a if question.supports_linear_scale?
-
-      question.options.map(&:answer_key)
-    end
-
-    def answer_value(question, answer)
-      question.supports_multiple_selection? ? [answer] : answer
-    end
-
-    def answer_logic_instruction(question, answer, question_num, target_id)
-      if answer == :no_answer
-        return "<em>#{logic_t('logic_if_not_answered_end', question: question_num)}</em>" if end_page?(target_id)
-
-        label = @section_labels[target_id]
-        return label && "<em>#{logic_t('logic_if_not_answered_go_to', question: question_num, section: label)}</em>"
-      end
-
-      option = answer_label(question, answer)
-      return unless option
-
-      # Options of a multiple choice question are ticked, as its display conditions say.
-      key = question.supports_multiple_selection? ? 'logic_if_ticked_option' : 'logic_if_answered'
-      return "<em>#{logic_t("#{key}_end", option: option, question: question_num)}</em>" if end_page?(target_id)
-
-      label = @section_labels[target_id]
-      "<em>#{logic_t("#{key}_go_to", option: option, question: question_num, section: label)}</em>" if label
-    end
-
-    # The letter of an option as printed, or a scale value as it is.
-    def answer_label(question, answer)
-      return answer.to_s if answer.is_a?(Numeric)
-
-      index = question.options.index { |option| option.answer_key == answer }
-      index_to_letter(index) if index
     end
 
     def display_instruction(field, field_hashes)
