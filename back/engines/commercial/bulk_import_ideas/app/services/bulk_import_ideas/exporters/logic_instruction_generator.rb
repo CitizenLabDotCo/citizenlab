@@ -87,17 +87,19 @@ module BulkImportIdeas::Exporters
       else
         page.question_ids.flat_map { |question_id| question_logic_instructions(page, question_id, field_hashes) }
       end
-      lines << page_logic_instruction(page.next_target) if page.next_target
+      lines = lines.compact
+      lines << page_logic_instruction(page.next_target, otherwise: lines.any?) if page.next_target
       lines.compact.join('<br>').presence
     end
 
-    def page_logic_instruction(target_id)
-      if end_page?(target_id)
-        "<em>#{logic_t('logic_no_further_questions')}</em>"
-      else
-        label = @section_labels[target_id]
-        "<em>#{logic_t('logic_go_to_section', section: label)}</em>" if label
-      end
+    # After the question rules, the page default starts with "Otherwise", as it only applies when
+    # none of them does.
+    def page_logic_instruction(target_id, otherwise:)
+      prefix = otherwise ? 'logic_otherwise_' : 'logic_'
+      return logic_line("#{prefix}no_further_questions") if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      logic_line("#{prefix}go_to_section", section: label) if label
     end
 
     # One line per answer on the printed form (each option or scale value, then no answer)

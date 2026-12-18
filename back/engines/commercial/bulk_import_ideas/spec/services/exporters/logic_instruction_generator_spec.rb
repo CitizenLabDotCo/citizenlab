@@ -214,16 +214,25 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         ]
       end
 
-      it 'puts the page default after the jumps, as respondents follow it only when no jump applies' do
-        store_logic(custom_form, page1.id => page1.reload.logic.merge('next' => page2.id))
+      def page1_instructions
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
         gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
         fields = build_field_hashes_from(pf)
         gen.attach_logic_instructions(fields)
+        fields.find { |f| f[:id] == scale_field.id }[:logic_instructions].split('<br>')
+      end
 
-        instructions = fields.find { |f| f[:id] == scale_field.id }[:logic_instructions].split('<br>')
-        expect(instructions.size).to eq 5
-        expect(instructions.last).to eq '<em>Go to <strong>Section B</strong> next.</em>'
+      it 'puts the page default after the jumps, starting with "Otherwise", as respondents follow it only when no jump applies' do
+        store_logic(custom_form, page1.id => page1.reload.logic.merge('next' => page2.id))
+
+        expect(page1_instructions.size).to eq 5
+        expect(page1_instructions.last).to eq '<em>Otherwise, go to <strong>Section B</strong> next.</em>'
+      end
+
+      it 'says "Otherwise" before a page default that ends the survey' do
+        store_logic(custom_form, page1.id => page1.reload.logic.merge('next' => 'end'))
+
+        expect(page1_instructions.last).to eq '<em>Otherwise, you <strong>do not</strong> need to answer any further questions.</em>'
       end
     end
 
@@ -339,7 +348,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
           '&bull; <em>You <strong>did not</strong> answer Question 2.</em>',
           '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
           '&bull; <em>You answered <strong>B</strong> for Question 1.</em>',
-          '<em>Go to <strong>Section B</strong> next.</em>'
+          '<em>Otherwise, go to <strong>Section B</strong> next.</em>'
         ]
       end
 
