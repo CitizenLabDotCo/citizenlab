@@ -105,6 +105,7 @@ const renderCanvas = (fields: IFlatCustomField[]) =>
         <FormFields
           fields={fields}
           idsWithErrors={new Set()}
+          idsWithLogicErrors={new Set()}
           builderConfig={builderConfig}
           actions={actions}
         />

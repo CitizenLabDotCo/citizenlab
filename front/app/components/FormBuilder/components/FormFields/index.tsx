@@ -30,6 +30,8 @@ interface FormFieldsProps {
   selectedId?: string;
   // Fields to show as having errors.
   idsWithErrors: ReadonlySet<string>;
+  // Pages and questions whose logic has an error, marked next to their logic.
+  idsWithLogicErrors: ReadonlySet<string>;
   builderConfig: ResolvedFormBuilderConfig;
   actions: FieldActions;
 }
@@ -47,6 +49,7 @@ const FormFields = ({
   fields,
   selectedId,
   idsWithErrors,
+  idsWithLogicErrors,
   builderConfig,
   actions,
 }: FormFieldsProps) => {
@@ -91,6 +94,7 @@ const FormFields = ({
         field={field}
         isSelected={field.id === selectedId}
         hasErrors={idsWithErrors.has(field.id)}
+        hasLogicError={idsWithLogicErrors.has(field.id)}
         fieldNumber={fieldNumbers[field.id]}
         conflictMessage={
           isPage && !advancedLogic

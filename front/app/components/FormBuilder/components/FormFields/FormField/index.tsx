@@ -31,6 +31,7 @@ import { useParams } from 'utils/router';
 import { FlexibleRow } from '../../FlexibleRow';
 import LogicDeletionModal from '../../LogicDeletionModal';
 import logicDeletionMessages from '../../LogicDeletionModal/messages';
+import builderMessages from '../../messages';
 import ShowLogicButton from '../../ShowLogicButton';
 import { FieldActions } from '../types';
 import { getFieldBackgroundColor } from '../utils';
@@ -78,6 +79,8 @@ type Props = {
   field: IFlatCustomField;
   isSelected: boolean;
   hasErrors: boolean;
+  // The page's or question's own logic has an error.
+  hasLogicError: boolean;
   fieldNumber?: number;
   conflictMessage?: MessageDescriptor;
   // With advanced logic: an earlier rule of the page wins for some answers of
@@ -106,6 +109,7 @@ export const FormField = memo(
     field,
     isSelected,
     hasErrors,
+    hasLogicError,
     fieldNumber,
     conflictMessage,
     hasOverlappingRules,
@@ -251,11 +255,26 @@ export const FormField = memo(
                     field={field}
                     fieldNumber={fieldNumber}
                     action={
-                      opensLogic && (
-                        <ShowLogicButton
-                          hasLogic
-                          onClick={() => actions.onOpenLogic(field.id)}
-                        />
+                      (opensLogic || hasLogicError) && (
+                        <Box display="flex" alignItems="center" gap="8px">
+                          {opensLogic && (
+                            <ShowLogicButton
+                              hasLogic
+                              onClick={() => actions.onOpenLogic(field.id)}
+                            />
+                          )}
+                          {hasLogicError && (
+                            <Badge
+                              style={{ padding: '2px 6px' }}
+                              className="inverse"
+                              color={colors.error}
+                            >
+                              {formatMessage(
+                                builderMessages.invalidLogicBadgeMessage
+                              )}
+                            </Badge>
+                          )}
+                        </Box>
                       )
                     }
                   />

@@ -10,6 +10,7 @@ import {
   hasErrorsBesidesLogic,
   mapServerErrors,
   noSaveErrors,
+  fieldsWithLogicErrors,
   pagesWithLogicErrors,
   serverErrorsFor,
   validateFields,
@@ -332,12 +333,24 @@ describe('logic errors', () => {
     ).toEqual(new Set(['p2', 'q1']));
   });
 
-  it('names the pages whose logic or questions have a logic error, once each', () => {
+  it('finds the pages and questions whose logic has an error', () => {
     const fields = movedForm();
 
     expect(
-      pagesWithLogicErrors(fields, validateFields(fields, schema), noSaveErrors)
-    ).toEqual([fields[1]]);
+      fieldsWithLogicErrors(
+        fields,
+        validateFields(fields, schema),
+        noSaveErrors
+      )
+    ).toEqual(new Set(['p2', 'q1']));
+  });
+
+  it('names the pages whose logic or questions have a logic error, once each', () => {
+    const fields = movedForm();
+
+    expect(pagesWithLogicErrors(fields, new Set(['p2', 'q1']))).toEqual([
+      fields[1],
+    ]);
   });
 
   it('includes logic errors from the server', () => {
@@ -347,7 +360,9 @@ describe('logic errors', () => {
       fields
     );
 
-    expect(pagesWithLogicErrors(fields, {}, saveErrors)).toEqual([fields[0]]);
+    expect(fieldsWithLogicErrors(fields, {}, saveErrors)).toEqual(
+      new Set(['q1'])
+    );
   });
 
   it('tells whether a field shown with errors also has another one', () => {

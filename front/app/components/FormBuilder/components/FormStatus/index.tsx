@@ -24,8 +24,10 @@ type FormStatusProps = {
   hasErrors: boolean;
   // Errors that aren't about logic, which get the general message.
   hasOtherErrors: boolean;
-  // The numbers of the pages with invalid logic, in form order.
+  // The numbers of the pages with invalid logic, and of the questions with
+  // invalid logic of their own, in form order.
   logicErrorPages: number[];
+  logicErrorQuestions: number[];
   staleData: boolean;
 };
 
@@ -44,6 +46,7 @@ const FormStatus = ({
   hasErrors,
   hasOtherErrors,
   logicErrorPages,
+  logicErrorQuestions,
   staleData,
 }: FormStatusProps) => {
   const { data: submissionCount } = useFormSubmissionCount({
@@ -113,8 +116,10 @@ const FormStatus = ({
             marginTop="8px"
             marginBottom="8px"
             text={formatMessage(messages.logicErrorMessage, {
-              count: logicErrorPages.length,
+              pageCount: logicErrorPages.length,
               pages: formatList(logicErrorPages.map(String)),
+              questionCount: logicErrorQuestions.length,
+              questions: formatList(logicErrorQuestions.map(String)),
             })}
             scrollIntoView={false}
           />

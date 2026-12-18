@@ -9,7 +9,7 @@ export default defineMessages({
   logicErrorMessage: {
     id: 'app.components.formBuilder.logicErrorMessage',
     defaultMessage:
-      'Invalid logic on {count, plural, one {page {pages}} other {pages {pages}}}. Fix the rules marked in red to save your changes.',
+      'Invalid logic on {pageCount, plural, one {page {pages}} other {pages {pages}}}{questionCount, plural, =0 {} one { (question {questions})} other { (questions {questions})}}. Fix the rules marked "Invalid logic" to save your changes.',
   },
   staleDataErrorMessage: {
     id: 'app.components.formBuilder.staleDataErrorMessage2',

@@ -91,6 +91,7 @@ import {
 import {
   SaveErrors,
   ValidationErrorsById,
+  fieldsWithLogicErrors,
   fieldsWithVisibleErrors,
   hasErrorsBesidesLogic,
   mapServerErrors,
@@ -234,12 +235,25 @@ const FormEdit = ({
   );
   const hasErrors =
     idsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
-  const logicErrorPages = useMemo(() => {
+  const idsWithLogicErrors = useMemo(
+    () => fieldsWithLogicErrors(fields, validationErrors, saveErrors),
+    [fields, validationErrors, saveErrors]
+  );
+  // The numbers the canvas shows, to say where the invalid logic is.
+  const logicErrorPlaces = useMemo(() => {
     const numbers = getFieldNumbers(fields);
-    return pagesWithLogicErrors(fields, validationErrors, saveErrors).map(
-      (page) => numbers[page.id]
-    );
-  }, [fields, validationErrors, saveErrors]);
+    return {
+      pages: pagesWithLogicErrors(fields, idsWithLogicErrors).map(
+        (page) => numbers[page.id]
+      ),
+      questions: fields
+        .filter(
+          (field) =>
+            field.input_type !== 'page' && idsWithLogicErrors.has(field.id)
+        )
+        .map((question) => numbers[question.id]),
+    };
+  }, [fields, idsWithLogicErrors]);
   const hasOtherErrors =
     saveErrors.general ||
     hasErrorsBesidesLogic(fields, idsWithErrors, validationErrors, saveErrors);
@@ -516,7 +530,8 @@ const FormEdit = ({
                       isDirty={isDirty}
                       hasErrors={hasErrors}
                       hasOtherErrors={hasOtherErrors}
-                      logicErrorPages={logicErrorPages}
+                      logicErrorPages={logicErrorPlaces.pages}
+                      logicErrorQuestions={logicErrorPlaces.questions}
                       staleData={saveErrors.staleData}
                     />
                     {lockedByAssistant && (
@@ -529,6 +544,7 @@ const FormEdit = ({
                         fields={fields}
                         selectedId={selectedField?.id}
                         idsWithErrors={idsWithErrors}
+                        idsWithLogicErrors={idsWithLogicErrors}
                         builderConfig={builderConfig}
                         actions={fieldActions}
                       />

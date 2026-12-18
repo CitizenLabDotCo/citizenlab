@@ -172,22 +172,31 @@ const errorAttributes = (
   ...Object.keys(serverErrorsFor(saveErrors, field) ?? {}),
 ];
 
+// The pages and questions whose logic has an error.
+export const fieldsWithLogicErrors = (
+  fields: IFlatCustomField[],
+  validationErrors: ValidationErrorsById,
+  saveErrors: SaveErrors
+): ReadonlySet<string> =>
+  new Set(
+    fields
+      .filter((field) =>
+        errorAttributes(field, validationErrors, saveErrors).includes('logic')
+      )
+      .map((field) => field.id)
+  );
+
 // The pages, in form order, whose logic or whose questions' logic has an
 // error.
 export const pagesWithLogicErrors = (
   fields: IFlatCustomField[],
-  validationErrors: ValidationErrorsById,
-  saveErrors: SaveErrors
+  idsWithLogicErrors: ReadonlySet<string>
 ): IFlatCustomField[] => {
   const pages: IFlatCustomField[] = [];
   let page: IFlatCustomField | undefined;
   fields.forEach((field) => {
     if (field.input_type === 'page') page = field;
-    if (
-      page &&
-      !pages.includes(page) &&
-      errorAttributes(field, validationErrors, saveErrors).includes('logic')
-    ) {
+    if (page && !pages.includes(page) && idsWithLogicErrors.has(field.id)) {
       pages.push(page);
     }
   });
