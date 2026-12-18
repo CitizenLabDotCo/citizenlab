@@ -12,7 +12,6 @@ import useLocalize from 'hooks/useLocalize';
 import useProjectBackofficeRedesign from 'hooks/useProjectBackofficeRedesign';
 
 import PhonePreviewBackdrop from 'containers/Admin/projects/_shared/components/PhonePreviewBackdrop';
-import PreviewProjectButton from 'containers/Admin/projects/_shared/components/PreviewProjectButton';
 import StageSkeleton from 'containers/Admin/projects/project/backofficeRedesign/WorkspaceSkeleton/StageSkeleton';
 
 import PagePreview from 'components/admin/PagePreview';
@@ -90,9 +89,7 @@ const ProjectPage = () => {
   });
 
   return (
-    <PhonePreviewBackdrop
-      action={redesign && <PreviewProjectButton slug={slug} />}
-    >
+    <PhonePreviewBackdrop>
       <Modal
         size={440}
         isOpen={groupsFailedOpen}
