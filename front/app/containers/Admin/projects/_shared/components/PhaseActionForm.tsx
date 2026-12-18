@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { IPermissionData, IPhasePermissionAction } from 'api/permissions/types';
+import { IPhasePermissionAction } from 'api/permissions/types';
 import useInheritPhasePermission from 'api/phase_permissions/useInheritPhasePermission';
 import useOverridePhasePermission from 'api/phase_permissions/useOverridePhasePermission';
 import usePhasePermissions from 'api/phase_permissions/usePhasePermissions';
@@ -14,6 +14,8 @@ import { Changes } from 'components/admin/ActionForm/types';
 
 import { useIntl } from 'utils/cl-intl';
 
+import withStaged from './withStaged';
+
 interface Props {
   phaseId: string;
   action: IPhasePermissionAction;
@@ -24,25 +26,6 @@ interface Props {
   staged?: Changes;
   onStage?: (changes: Changes) => void;
 }
-
-// The permission as it will be once the staged changes are saved.
-const withStaged = (
-  permission: IPermissionData,
-  staged: Changes
-): IPermissionData => {
-  const { group_ids, ...attributes } = staged;
-
-  return {
-    ...permission,
-    attributes: { ...permission.attributes, ...attributes },
-    relationships: group_ids
-      ? {
-          ...permission.relationships,
-          groups: { data: group_ids.map((id) => ({ id, type: 'group' })) },
-        }
-      : permission.relationships,
-  };
-};
 
 /** A phase action's permission form, saving each change as it is made unless the caller stages them. */
 const PhaseActionForm = ({

@@ -12344,6 +12344,16 @@
     "verified_at": "2026-03-18T11:50:36.653533Z",
     "verified_by": "Admin"
   },
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:36:20.190760Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:36:20.190760Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.ProjectPageBuilder.editableContent": {
     "state": "verified",
     "verified_at": "2026-09-03T09:36:28.508506Z",

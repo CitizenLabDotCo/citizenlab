@@ -1,7 +1,9 @@
-/* The underline alone says it is a link, so it shows in every state. */
+/* The underline alone says it is a link, so it shows in every state. The
+   size comes from the text the link sits in, so it never stands out. */
 .link {
-  composes: bodyLink from '../typography.module.css';
   composes: ringOutside from '../focus.module.css';
+  font: inherit;
+  text-decoration: underline;
   color: var(--gv-text-secondary);
   cursor: pointer;
   transition-property: color;
