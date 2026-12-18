@@ -8,7 +8,7 @@ imports all use it as is.
 ## Shape
 
 ```
-builder save (CustomField#logic) ── Pruner: drops deleted options, values off the scale, …
+builder save (CustomField#logic) ── Pruner: drops rules on deleted options, values off the scale, …
         │                             Validator
         ▼
  form_logic_* rows (Store.write! / Store.read; CustomField#logic for the API)
@@ -108,7 +108,7 @@ walk goes on with the page after it.
 | `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
 | `conditions.rb` | Evaluates a rule and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
-| `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
+| `pruner.rb` | Before a builder save: drops the rules on answers and questions that are no longer in the form |
 | `validator.rb` | In-memory validation, errors with a path into the logic |
 | `reference_walker.rb` | `references`, `remap`, `keep_questions`; rewriting rules for the `Pruner` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |

@@ -207,9 +207,10 @@ const usesQuestionsOffPage = (
 
 // Drops the pages' jumps that use a question, statement or answer that is no
 // longer in the form, as saving does (FormLogic::Pruner). Saving also drops a
-// jump on a question on another page. The builder keeps that one until saving, because saving first moves a moved
-// question's jumps to its new page. A jump on several questions that are no
-// longer all on its page can't move, so it goes right away.
+// jump on a question on another page. The builder keeps that one until
+// saving, because saving first moves a moved question's jumps to its new page.
+// A jump on several questions that are no longer all on its page can't move,
+// so it goes right away.
 // Returns the same array when nothing changed.
 export const pruneJumps = (fields: IFlatCustomField[]): IFlatCustomField[] => {
   const fieldsById = new Map(fields.map((field) => [field.id, field]));
