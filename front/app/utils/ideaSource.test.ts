@@ -65,22 +65,28 @@ describe('getIdeaSource', () => {
       expect(getIdeaSource(SURVEY).entry_point).toBe('platform');
     });
 
-    it('is the popup on a visit when that popup was shown and clicked', () => {
+    it('is the popup on the homepage when that popup was shown and clicked', () => {
       const module = startVisit('/en');
-      module.notePopupShown('popup_on_visit');
+      module.notePopupShown('popup_homepage');
       module.notePopupClicked(SURVEY);
 
-      expect(module.getIdeaSource(SURVEY).entry_point).toBe('popup_on_visit');
+      expect(module.getIdeaSource(SURVEY).entry_point).toBe('popup_homepage');
     });
 
-    it('is the popup after an action when that popup was shown and clicked', () => {
+    it('is the popup after a vote when that popup was shown and clicked', () => {
       const module = startVisit('/en/projects/park-plans');
-      module.notePopupShown('popup_after_action');
+      module.notePopupShown('popup_after_vote');
       module.notePopupClicked(SURVEY);
 
-      expect(module.getIdeaSource(SURVEY).entry_point).toBe(
-        'popup_after_action'
-      );
+      expect(module.getIdeaSource(SURVEY).entry_point).toBe('popup_after_vote');
+    });
+
+    it('is the preview when an admin opened the popup as a preview and clicked it', () => {
+      const module = startVisit('/en/admin/community-monitor/settings/popup');
+      module.notePopupShown('popup_preview');
+      module.notePopupClicked(SURVEY);
+
+      expect(module.getIdeaSource(SURVEY).entry_point).toBe('popup_preview');
     });
 
     it('is the platform when a popup that was never noted as shown is clicked', () => {
@@ -90,18 +96,18 @@ describe('getIdeaSource', () => {
       expect(module.getIdeaSource(SURVEY).entry_point).toBe('platform');
     });
 
-    it('is the widget when the monitor block was clicked', () => {
+    it('is the widget on the homepage when that monitor block was clicked', () => {
       const module = startVisit('/en');
-      module.noteWidgetClicked(SURVEY);
+      module.noteWidgetClicked('content_builder_widget_homepage', SURVEY);
 
       expect(module.getIdeaSource(SURVEY).entry_point).toBe(
-        'content_builder_widget'
+        'content_builder_widget_homepage'
       );
     });
 
     it('does not credit an invitation for a different survey', () => {
       const module = startVisit('/en');
-      module.noteWidgetClicked(SURVEY);
+      module.noteWidgetClicked('content_builder_widget_homepage', SURVEY);
 
       expect(module.getIdeaSource(OTHER_SURVEY).entry_point).toBe('platform');
     });

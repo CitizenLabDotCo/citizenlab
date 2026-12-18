@@ -1,15 +1,11 @@
 import eventEmitter from 'utils/eventEmitter';
+import { PopupEntryPoint } from 'utils/ideaSource';
 
 const TRIGGER_COMMUNITY_MONITOR_MODAL = 'triggerCommunityMonitorModal';
 
-export function triggerCommunityMonitorModal({
-  preview,
-}: {
-  preview: boolean;
-}) {
-  eventEmitter.emit(TRIGGER_COMMUNITY_MONITOR_MODAL, { preview });
+export function triggerCommunityMonitorModal(entryPoint: PopupEntryPoint) {
+  eventEmitter.emit(TRIGGER_COMMUNITY_MONITOR_MODAL, entryPoint);
 }
 
-export const triggerCommunityMonitorModal$ = eventEmitter.observeEvent<Event>(
-  TRIGGER_COMMUNITY_MONITOR_MODAL
-);
+export const triggerCommunityMonitorModal$ =
+  eventEmitter.observeEvent<PopupEntryPoint>(TRIGGER_COMMUNITY_MONITOR_MODAL);

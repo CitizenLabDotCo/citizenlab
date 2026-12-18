@@ -3003,7 +3003,7 @@ CREATE TABLE public.form_logic_conditions (
     jump_id uuid,
     field_rule_id uuid,
     source_statement_id uuid,
-    CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY (ARRAY[('present'::character varying)::text, ('absent'::character varying)::text, ('eq'::character varying)::text, ('one_of'::character varying)::text, ('none_of'::character varying)::text, ('contains_any'::character varying)::text, ('contains_all'::character varying)::text, ('contains_other_than'::character varying)::text, ('gt'::character varying)::text, ('gte'::character varying)::text, ('lt'::character varying)::text, ('lte'::character varying)::text]))),
+    CONSTRAINT form_logic_conditions_operator CHECK (((operator)::text = ANY ((ARRAY['present'::character varying, 'absent'::character varying, 'eq'::character varying, 'one_of'::character varying, 'none_of'::character varying, 'contains_any'::character varying, 'contains_all'::character varying, 'contains_other_than'::character varying, 'gt'::character varying, 'gte'::character varying, 'lt'::character varying, 'lte'::character varying])::text[]))),
     CONSTRAINT form_logic_conditions_parent CHECK (((jump_id IS NULL) <> (field_rule_id IS NULL)))
 );
 
@@ -11287,6 +11287,7 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261218091754'),
 ('20261216140000'),
 ('20261216130000'),
 ('20261216120000'),

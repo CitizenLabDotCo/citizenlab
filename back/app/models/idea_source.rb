@@ -23,7 +23,11 @@ class IdeaSource < ApplicationRecord
   # How the survey was opened: through one of the monitor's own invitations, from a widget on
   # another website ('embedded_widget'), from another page of the platform, or by a visit that
   # started on the survey itself ('direct_link'). 'unknown' means the front end sent no usable value.
-  ENTRY_POINTS = %w[popup_on_visit popup_after_action content_builder_widget embedded_widget platform direct_link unknown].freeze
+  ENTRY_POINTS = %w[
+    popup_homepage popup_custom_page popup_project_custom_page popup_after_event popup_after_vote popup_preview
+    content_builder_widget_homepage content_builder_widget_custom_page content_builder_widget_project_custom_page
+    embedded_widget platform direct_link unknown
+  ].freeze
 
   # A host name only: a full address can hold a path or a query with personal data.
   REFERRER_DOMAIN_MAX_LENGTH = 253
