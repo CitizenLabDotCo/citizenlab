@@ -304,10 +304,13 @@ module BulkImportIdeas::Exporters
 
       option = answer_label(question, answer)
       return unless option
-      return "<em>#{logic_t('logic_if_answered_end', option: option, question: question_num)}</em>" if end_page?(target_id)
+
+      # Options of a multiple choice question are ticked, as its display conditions say.
+      key = question.supports_multiple_selection? ? 'logic_if_ticked_option' : 'logic_if_answered'
+      return "<em>#{logic_t("#{key}_end", option: option, question: question_num)}</em>" if end_page?(target_id)
 
       label = @section_labels[target_id]
-      "<em>#{logic_t('logic_if_answered_go_to', option: option, question: question_num, section: label)}</em>" if label
+      "<em>#{logic_t("#{key}_go_to", option: option, question: question_num, section: label)}</em>" if label
     end
 
     # The letter of an option as printed, or a scale value as it is.

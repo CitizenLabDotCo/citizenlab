@@ -414,6 +414,33 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       end
     end
 
+    %i[custom_field_multiselect custom_field_multiselect_image].each do |factory|
+      context "jumps on an option of a #{factory} question" do
+        let!(:multiselect) do
+          create(factory, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|
+            field.insert_at(select_field.ordering + 1)
+          end
+        end
+
+        it 'says the option was ticked' do
+          options = multiselect.options.order(:ordering)
+          store_logic(custom_form, page1.id => { 'jumps' => [
+            jump(multiselect, :contains_any, [options.first.id], goto: page2),
+            jump(multiselect, :contains_any, [options.second.id], goto: 'end')
+          ] })
+          pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+          gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+          fields = build_field_hashes_from(pf)
+          gen.attach_logic_instructions(fields)
+
+          expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
+            '<em>If you ticked <strong>A</strong> for Question 2, go to <strong>Section B</strong> next.</em>',
+            '<em>If you ticked <strong>B</strong> for Question 2, you <strong>do not</strong> need to answer any further questions.</em>'
+          ]
+        end
+      end
+    end
+
     context 'a jump on several options ticked together' do
       let!(:multiselect) do
         create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' }).tap do |field|

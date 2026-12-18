@@ -373,6 +373,8 @@ en:
       logic_otherwise_no_further_questions: 'Otherwise, you <strong>do not</strong> need to answer any further questions.'
       logic_if_answered_go_to: 'If you answered <strong>%{option}</strong> for Question %{question}, go to <strong>%{section}</strong> next.'
       logic_if_answered_end: 'If you answered <strong>%{option}</strong> for Question %{question}, you <strong>do not</strong> need to answer any further questions.'
+      logic_if_ticked_option_go_to: 'If you ticked <strong>%{option}</strong> for Question %{question}, go to <strong>%{section}</strong> next.'
+      logic_if_ticked_option_end: 'If you ticked <strong>%{option}</strong> for Question %{question}, you <strong>do not</strong> need to answer any further questions.'
       logic_if_not_answered_go_to: 'If you did not answer Question %{question}, go to <strong>%{section}</strong> next.'
       logic_if_not_answered_end: 'If you did not answer Question %{question}, you <strong>do not</strong> need to answer any further questions.'
       logic_number_first_that_applies: 'For Question %{question}, follow only the first of these instructions that matches your answer.'
