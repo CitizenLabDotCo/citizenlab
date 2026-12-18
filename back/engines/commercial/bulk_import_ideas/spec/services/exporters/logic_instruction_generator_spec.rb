@@ -687,6 +687,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
   describe '#attach_display_instructions' do
     let(:red) { select_field.options.first }
     let(:blue) { select_field.options.second }
+    # The second page is the last one before the end page.
+    let(:skip_to_end) { '<br><em>Otherwise, you <strong>do not</strong> need to answer any further questions.</em>' }
 
     # A single condition is stored as a rule of one condition.
     def display_instruction(field, condition, locale: 'en')
@@ -718,7 +720,17 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
 
     it 'describes the condition of a page as one of its section' do
       expect(display_instruction(page2, { 'field' => select_field.id, 'op' => 'present' }))
-        .to eq '<em>Only fill in this section if you answered Question 1.</em>'
+        .to eq "<em>Only fill in this section if you answered Question 1.</em>#{skip_to_end}"
+    end
+
+    it 'says which section to go to when the section is not for the respondent' do
+      page3 = create(:custom_field_page, resource: custom_form, title_multiloc: { 'en' => 'Third page' })
+      page3.insert_at(end_page.ordering)
+
+      expect(display_instruction(page2, { 'field' => select_field.id, 'op' => 'present' }).split('<br>')).to eq [
+        '<em>Only fill in this section if you answered Question 1.</em>',
+        '<em>Otherwise, go to <strong>Section C</strong> next.</em>'
+      ]
     end
 
     it 'describes ticked options and scale values' do
@@ -753,7 +765,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       expect(display_instruction(text_field, { 'field' => multiselect.id, 'op' => 'none_of', 'value' => [options.second.id] }))
         .to eq '<em>Only answer this question if you answered Question 2, but <strong>did not</strong> tick <strong>B</strong>.</em>'
       expect(display_instruction(page2, { 'field' => multiselect.id, 'op' => 'none_of', 'value' => options.map(&:id) }))
-        .to eq '<em>Only fill in this section if you answered Question 2, but ticked none of: <strong>A, B</strong>.</em>'
+        .to eq "<em>Only fill in this section if you answered Question 2, but ticked none of: <strong>A, B</strong>.</em>#{skip_to_end}"
     end
 
     it 'describes a comparison on a number question' do
@@ -763,7 +775,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       expect(display_instruction(text_field, { 'field' => number.id, 'op' => 'lt', 'value' => 18 }))
         .to eq '<em>Only answer this question if your answer to Question 2 was less than <strong>18</strong>.</em>'
       expect(display_instruction(page2, { 'field' => number.id, 'op' => 'gte', 'value' => 2.5 }))
-        .to eq '<em>Only fill in this section if your answer to Question 2 was <strong>2.5</strong> or more.</em>'
+        .to eq "<em>Only fill in this section if your answer to Question 2 was <strong>2.5</strong> or more.</em>#{skip_to_end}"
     end
 
     it 'describes a condition on a matrix statement' do
@@ -775,7 +787,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       expect(display_instruction(text_field, condition.merge('op' => 'one_of', 'value' => [1, 2])))
         .to eq '<em>Only answer this question if your answer to “We should send more animals into space” in Question 2 was one of: <strong>Strongly disagree, 2</strong>.</em>'
       expect(display_instruction(page2, condition.merge('op' => 'none_of', 'value' => [5])))
-        .to eq '<em>Only fill in this section if you answered “We should send more animals into space” in Question 2, but <strong>not</strong> with <strong>Strongly agree</strong>.</em>'
+        .to eq "<em>Only fill in this section if you answered “We should send more animals into space” in Question 2, but <strong>not</strong> with <strong>Strongly agree</strong>.</em>#{skip_to_end}"
       expect(display_instruction(text_field, condition.merge('op' => 'absent')))
         .to eq '<em>Only answer this question if you <strong>did not</strong> answer “We should send more animals into space” in Question 2.</em>'
     end
@@ -820,7 +832,8 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       ] }).split('<br>')).to eq [
         '<em>Only fill in this section if <strong>at least one</strong> of these applies to you:</em>',
         '&bull; <em>You answered Question 2, but <strong>did not</strong> tick <strong>B</strong>.</em>',
-        '&bull; <em>You answered <strong>Strongly disagree</strong> for “We should send more animals into space” in Question 3.</em>'
+        '&bull; <em>You answered <strong>Strongly disagree</strong> for “We should send more animals into space” in Question 3.</em>',
+        '<em>Otherwise, you <strong>do not</strong> need to answer any further questions.</em>'
       ]
     end
 

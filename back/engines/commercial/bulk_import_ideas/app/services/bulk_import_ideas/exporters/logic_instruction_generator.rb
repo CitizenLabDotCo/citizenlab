@@ -54,7 +54,10 @@ module BulkImportIdeas::Exporters
     def attach_display_instructions(fields)
       fields.each do |field|
         instruction = display_instruction(field, fields)
-        field[:display_instruction] = instruction if instruction
+        next unless instruction
+
+        instruction = [instruction, skipped_section_instruction(field[:id])].compact.join('<br>') if field[:input_type] == 'page'
+        field[:display_instruction] = instruction
       end
     end
 
@@ -66,6 +69,7 @@ module BulkImportIdeas::Exporters
         @section_labels[page.id] = logic_t('logic_section', letter: index_to_letter(index))
       end
 
+      @page_ids = @printable_fields.select(&:page?).map(&:id)
       @questions = @printable_fields.reject(&:page?).index_by(&:id)
       @walker = FormLogic.walker(@printable_fields.select(&:id))
       @logic_pages = @walker.pages.index_by(&:id)
@@ -99,6 +103,13 @@ module BulkImportIdeas::Exporters
 
       label = @section_labels[target_id]
       logic_line("#{prefix}go_to_section", section: label) if label
+    end
+
+    # Where respondents go when a section isn't for them: the section after it, as a hidden page is
+    # skipped with its jumps and default.
+    def skipped_section_instruction(page_id)
+      next_page_id = @page_ids[@page_ids.index(page_id) + 1]
+      next_page_id && page_logic_instruction(next_page_id, otherwise: true)
     end
 
     # One line per answer on the printed form (each option or scale value, then no answer) that
