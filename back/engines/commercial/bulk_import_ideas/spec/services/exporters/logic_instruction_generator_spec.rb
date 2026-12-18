@@ -346,10 +346,36 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
           '<em>If <strong>at least one</strong> of these applies to you, go to <strong>Section B</strong> next:</em>',
           '&bull; <em>You answered Question 1, but with none of: <strong>A, B</strong>.</em>',
           '&bull; <em>You <strong>did not</strong> answer Question 2.</em>',
-          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
-          '&bull; <em>You answered <strong>B</strong> for Question 1.</em>',
+          '<em>If you answered <strong>B</strong> for Question 1, go to <strong>Section B</strong> next.</em>',
           '<em>Otherwise, go to <strong>Section B</strong> next.</em>'
         ]
+      end
+
+      it 'describes a rule on one condition in one sentence' do
+        sports = create(:custom_field_multiselect, :with_options, resource: custom_form, title_multiloc: { 'en' => 'Sports' })
+        sports.insert_at(number_field.ordering + 1)
+        options = sports.options.order(:ordering)
+        several = { 'when' => { 'all' => [logic_condition(select_field, :present), logic_condition(number_field, :present)] }, 'goto' => 'end' }
+        sentences = {
+          logic_condition(select_field, :none_of, [red.id]) => 'If you answered Question 1, but <strong>not</strong> with <strong>A</strong>, go to <strong>Section B</strong> next.',
+          logic_condition(select_field, :one_of, [red.id, blue.id]) => 'If your answer to Question 1 was one of: <strong>A, B</strong>, go to <strong>Section B</strong> next.',
+          logic_condition(select_field, :present) => 'If you answered Question 1, go to <strong>Section B</strong> next.',
+          logic_condition(number_field, :absent) => 'If you did not answer Question 2, go to <strong>Section B</strong> next.',
+          logic_condition(number_field, :lt, 18) => 'If your answer to Question 2 was less than <strong>18</strong>, go to <strong>Section B</strong> next.',
+          logic_condition(sports, :contains_any, options.map(&:id)) => 'If you ticked at least one of <strong>A, B</strong> for Question 3, go to <strong>Section B</strong> next.',
+          logic_condition(sports, :contains_other_than, [options.first.id]) => 'If, for Question 3, you ticked something other than <strong>A</strong>, go to <strong>Section B</strong> next.',
+          logic_condition(sports, :none_of, options.map(&:id)) => 'If you answered Question 3, but ticked none of: <strong>A, B</strong>, go to <strong>Section B</strong> next.'
+        }
+
+        sentences.each do |condition, sentence|
+          store_logic(custom_form, page1.id => { 'jumps' => [several, { 'when' => { 'any' => [condition] }, 'goto' => page2.id }] })
+          pf = IdeaCustomFieldsService.new(custom_form).printable_fields
+          gen = described_class.new(pf, IdeaCustomFieldsService.new(custom_form).all_fields, 'en')
+          fields = build_field_hashes_from(pf)
+          gen.attach_logic_instructions(fields)
+
+          expect(fields.find { |f| f[:id] == sports.id }[:logic_instructions].split('<br>').last).to eq "<em>#{sentence}</em>"
+        end
       end
 
       it 'leaves out a rule with a condition it cannot describe' do
@@ -448,7 +474,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         end
       end
 
-      it 'describes it as a rule, since no single answer matches it' do
+      it 'describes it in one sentence, since no single answer matches it' do
         options = multiselect.options.order(:ordering)
         store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :contains_all, options.map(&:id), goto: page2)] })
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
@@ -457,12 +483,11 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         gen.attach_logic_instructions(fields)
 
         expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
-          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
-          '&bull; <em>You ticked all of these for Question 2: <strong>A, B</strong>.</em>'
+          '<em>If you ticked all of <strong>A, B</strong> for Question 2, go to <strong>Section B</strong> next.</em>'
         ]
       end
 
-      it 'describes a jump on none of the options as a rule, since ticking one of them as well stops it' do
+      it 'describes a jump on none of the options in one sentence, since ticking one of them as well stops it' do
         option = multiselect.options.order(:ordering).first
         store_logic(custom_form, page1.id => { 'jumps' => [jump(multiselect, :none_of, [option.id], goto: page2)] })
         pf = IdeaCustomFieldsService.new(custom_form).printable_fields
@@ -471,8 +496,7 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
         gen.attach_logic_instructions(fields)
 
         expect(fields.find { |f| f[:id] == multiselect.id }[:logic_instructions].split('<br>')).to eq [
-          '<em>If this applies to you, go to <strong>Section B</strong> next:</em>',
-          '&bull; <em>You answered Question 2, but <strong>did not</strong> tick <strong>A</strong>.</em>'
+          '<em>If you answered Question 2, but <strong>did not</strong> tick <strong>A</strong>, go to <strong>Section B</strong> next.</em>'
         ]
       end
     end

@@ -143,19 +143,67 @@ module BulkImportIdeas::Exporters
       ["<em>#{logic_t('logic_rules_first_that_applies')}</em>", *rules]
     end
 
+    # A rule on one condition is a single sentence; a rule on several lists its conditions under a
+    # line saying whether all or one of them must apply.
     def rule_logic_instruction(jump, field_hashes)
       rule = jump['when']
       return unless FormLogic::Conditions.rule?(rule)
 
-      match = single_condition(rule) ? nil : FormLogic::Conditions.match_of(rule)
+      condition = single_condition(rule)
+      return condition_jump_line(condition, jump['goto'], field_hashes) if condition
+
       conditions = condition_lines(FormLogic::Conditions.conditions_of(rule), field_hashes)
       return unless conditions
 
-      lead = { 'all' => 'if_all_apply', 'any' => 'if_any_apply', nil => 'if_this_applies' }.fetch(match)
+      lead = { 'all' => 'if_all_apply', 'any' => 'if_any_apply' }.fetch(FormLogic::Conditions.match_of(rule))
       return [logic_line("logic_#{lead}_end"), *conditions].join('<br>') if end_page?(jump['goto'])
 
       label = @section_labels[jump['goto']]
       label && [logic_line("logic_#{lead}_go_to", section: label), *conditions].join('<br>')
+    end
+
+    # "If <condition>, go to <section> next." for a jump on one condition, or nil when the
+    # condition or its target can't be printed.
+    def condition_jump_line(condition, target_id, field_hashes)
+      key, params = condition_jump_key(condition, field_hashes)
+      return unless key
+      return logic_line("logic_if_#{key}_end", **params) if end_page?(target_id)
+
+      label = @section_labels[target_id]
+      logic_line("logic_if_#{key}_go_to", **params, section: label) if label
+    end
+
+    # The message of a jump on the condition, as in `logic_if_<key>_go_to`, and its parameters.
+    def condition_jump_key(condition, field_hashes)
+      return unless condition.is_a?(Hash)
+
+      source = @questions[condition['field']]
+      question_num = field_hashes.find { |f| f[:id] == condition['field'] }&.dig(:question_number_int)
+      operator = condition['op']
+      return unless source && question_num
+      return statement_jump_key(source, condition, question_num) if condition.key?('statement')
+      return ["number_#{operator}", { question: question_num, value: number_label(condition['value']) }] if FormLogic::Conditions.number_comparison?(operator, source.input_type)
+      return unless FormLogic::Conditions.operators_for(source.input_type).include?(operator)
+      return [operator == 'absent' ? 'not_answered' : operator, { question: question_num }] if FormLogic::Conditions.valueless?(operator)
+
+      labels = Array(condition['value']).map { |value| value_label(source, value) }
+      return if labels.empty? || labels.any?(&:nil?)
+
+      variant = display_variant(operator, labels.size, source)
+      [variant == 'answered_option' ? 'answered' : variant, { question: question_num, option: labels.first, options: labels.join(', ') }]
+    end
+
+    def statement_jump_key(source, condition, question_num)
+      statement = statement_title(source, condition['statement'])
+      operator = condition['op']
+      return unless statement && STATEMENT_JUMP_OPERATORS.include?(operator)
+      return ["statement_#{operator}", { question: question_num, statement: statement }] if FormLogic::Conditions.valueless?(operator)
+
+      values = Array(condition['value']).map { |value| scale_label(source, value) }
+      return if values.empty?
+
+      variant = operator == 'one_of' && values.one? ? 'answered_option' : operator
+      ["statement_#{variant}", { question: question_num, statement: statement, value: values.first, values: values.join(', ') }]
     end
 
     # One line per condition, or nil when one of them can't be printed.
