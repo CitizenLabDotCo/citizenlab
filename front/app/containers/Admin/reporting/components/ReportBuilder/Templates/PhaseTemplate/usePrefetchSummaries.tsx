@@ -9,7 +9,7 @@ import useAnalysisSummaries from 'api/analysis_summaries/useAnalysisSummaries';
 import { IFlatCustomField } from 'api/custom_fields/types';
 import useCustomFields from 'api/custom_fields/useCustomFields';
 
-import { removeRefs } from 'containers/Admin/projects/project/analysis/Insights/util';
+import { markdownToHtml } from 'containers/Admin/projects/project/analysis/Insights/util';
 
 import { useLocation } from 'utils/router';
 
@@ -80,14 +80,8 @@ const usePrefetchSummaries = ({
 export default usePrefetchSummaries;
 
 // Helper functions
-const formatSummaryText = (summaryText: string): string => {
-  const textWithoutRefs = removeRefs(summaryText || '');
-  const textWithParagraphs = textWithoutRefs.replace(
-    /(\r\n|\n|\r)/gm,
-    '</p><p>'
-  );
-  return `<p>${textWithParagraphs}</p>`;
-};
+const formatSummaryText = (summaryText: string): string =>
+  markdownToHtml(summaryText || '');
 
 const filterSurveyQuestions = (customFields?: IFlatCustomField[]): string[] => {
   if (!customFields) return [];

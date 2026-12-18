@@ -12,7 +12,10 @@ import useAnalysisQuestion from 'api/analysis_questions/useAnalysisQuestion';
 import InsightBody from 'containers/Admin/projects/project/analysis/Insights/InsightBody';
 import InsightFooter from 'containers/Admin/projects/project/analysis/Insights/InsightFooter';
 import QuestionHeader from 'containers/Admin/projects/project/analysis/Insights/QuestionHeader';
-import { removeRefs } from 'containers/Admin/projects/project/analysis/Insights/util';
+import {
+  escapeHtml,
+  markdownToHtml,
+} from 'containers/Admin/projects/project/analysis/Insights/util';
 
 import TextMultiloc from '../Widgets/TextMultiloc';
 
@@ -66,9 +69,9 @@ const Question = ({
           component={
             <TextMultiloc
               text={{
-                [selectedLocale]: `<p><strong>${question}</strong></p><p>${removeRefs(
-                  answer
-                ).replace(/(\r\n|\n|\r)/gm, '</p><p>')}</p>`,
+                [selectedLocale]: `<p><strong>${escapeHtml(
+                  question
+                )}</strong></p>${markdownToHtml(answer)}`,
               }}
             />
           }
