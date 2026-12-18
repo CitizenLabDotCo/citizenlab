@@ -9,7 +9,6 @@ import React, {
 import { Box, stylingConsts, colors } from '@citizenlab/cl2-component-library';
 import { useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
-import { FocusOn } from 'react-focus-on';
 
 import { constructFlatCustomFields } from 'api/custom_fields/constructFlatCustomFields';
 import customFieldsKeys from 'api/custom_fields/keys';
@@ -40,6 +39,7 @@ import LogicModal from 'components/FormBuilder/components/LogicModal';
 import SurveyAssistant from 'components/FormBuilder/components/SurveyAssistant';
 import surveyAssistantMessages from 'components/FormBuilder/components/SurveyAssistant/messages';
 import HelmetIntl from 'components/HelmetIntl';
+import FullPageFocusOn from 'components/UI/FullPageFocusOn';
 import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
@@ -456,7 +456,7 @@ const FormEdit = ({
     >
       <HelmetIntl title={messages.helmetTitle} />
       {/* The modal is outside the form's focus lock, so the lock is off while it is open. */}
-      <FocusOn enabled={!logicPage}>
+      <FullPageFocusOn enabled={!logicPage}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -566,7 +566,7 @@ const FormEdit = ({
             </Drop>
           </DragAndDrop>
         </form>
-      </FocusOn>
+      </FullPageFocusOn>
       {logicFieldId && logicPage && (
         <LogicModal
           fields={fields}

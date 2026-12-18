@@ -2,7 +2,8 @@ import React from 'react';
 
 import { Box, colors, stylingConsts } from '@citizenlab/cl2-component-library';
 import { createPortal } from 'react-dom';
-import { FocusOn } from 'react-focus-on';
+
+import FullPageFocusOn from 'components/UI/FullPageFocusOn';
 
 import InputPreview from './InputPreview';
 import InputsList from './InputsList';
@@ -25,7 +26,7 @@ const Analysis = () => {
       bgColor={colors.background}
       h="100vh"
     >
-      <FocusOn>
+      <FullPageFocusOn>
         <SelectedInputContext>
           <TopBar />
           <Box
@@ -74,7 +75,7 @@ const Analysis = () => {
             </Box>
           </Box>
         </SelectedInputContext>
-      </FocusOn>
+      </FullPageFocusOn>
     </Box>,
     modalPortalElement
   );
