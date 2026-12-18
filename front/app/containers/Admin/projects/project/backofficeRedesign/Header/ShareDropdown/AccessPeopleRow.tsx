@@ -84,7 +84,6 @@ const AccessPeopleRow = ({ user, isAuthUser, onRemove }: Props) => {
           </Button>
           <Menu placement="bottom end">
             <MenuItem
-              variant="danger"
               onAction={() => onRemove(user)}
               data-cy="e2e-share-remove-manager"
             >
