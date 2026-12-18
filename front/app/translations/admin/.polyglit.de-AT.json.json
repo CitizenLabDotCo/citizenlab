@@ -21269,6 +21269,11 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.AdminPage.ProjectEdit.survey.line": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:30:25.204672Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.AdminPage.ProjectEdit.survey.linear_scale2": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
@@ -21283,6 +21288,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.multipoint": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:30:25.204672Z",
+    "verified_by": "Jelena"
   },
   "app.containers.AdminPage.ProjectEdit.survey.multiselectText2": {
     "state": "verified",
@@ -21328,6 +21338,11 @@
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.polygon": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:30:25.204672Z",
+    "verified_by": "Jelena"
   },
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": {
     "state": "verified",
