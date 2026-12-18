@@ -416,7 +416,7 @@ describe('LogicModal', () => {
       render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);
 
       await user.click(screen.getByRole('tab', { name: 'Show and hide (0)' }));
-      await user.click(screen.getByRole('button', { name: 'Add condition' }));
+      await user.click(screen.getByRole('button', { name: 'Add rule' }));
       await user.click(screen.getByRole('menuitem', { name: 'Do you cycle?' }));
 
       expect(display('bike')).toEqual({ all: [carIsYes] });
