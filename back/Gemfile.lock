@@ -8,6 +8,7 @@ PATH
       graphql (~> 2.3)
       idea_custom_fields
       kaminari (~> 1.2)
+      mcp_server
       multi_tenancy
       rails (~> 7.2)
       ros-apartment (>= 2.9.0)

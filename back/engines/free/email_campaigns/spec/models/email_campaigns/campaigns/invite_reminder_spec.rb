@@ -35,6 +35,17 @@ RSpec.describe EmailCampaigns::Campaigns::InviteReminder do
     end
   end
 
+  describe '#generate_commands' do
+    it 'reminds of an invitation that nobody sent, such as one of a Compass push' do
+      invite = create(:invite, inviter: nil)
+      activity = create(:activity, item: invite, action: 'not_accepted_since_3_days')
+
+      command = create(:invite_reminder_campaign).generate_commands(recipient: invite.invitee, activity: activity).first
+
+      expect(command[:event_payload]).to include(inviter_first_name: nil, invitee_last_name: invite.invitee.last_name)
+    end
+  end
+
   describe '.consentable_for?' do
     it 'is true for a pending invitee' do
       expect(described_class.consentable_for?(build(:invited_user))).to be true
