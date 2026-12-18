@@ -13,6 +13,7 @@ import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
 import sharedMessages from 'containers/Admin/projects/_shared/components/messages';
+import PreviewProjectButton from 'containers/Admin/projects/_shared/components/PreviewProjectButton';
 import { useWorkspaceHeader } from 'containers/Admin/sideBar/WorkspaceHeaderContext';
 
 import { usePageSave } from 'components/admin/PageSaveContext';
@@ -186,6 +187,7 @@ const WorkspaceHeader = ({
       </div>
 
       <div className={styles.actions}>
+        <PreviewProjectButton slug={project.attributes.slug} />
         {!editingMap &&
           (inPhase || pageSave?.dirty ? (
             <SaveChangesButton

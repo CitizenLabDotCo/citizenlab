@@ -11,7 +11,6 @@ import useProjectById from 'api/projects/useProjectById';
 import useLocale from 'hooks/useLocale';
 
 import PhonePreviewBackdrop from 'containers/Admin/projects/_shared/components/PhonePreviewBackdrop';
-import PreviewProjectButton from 'containers/Admin/projects/_shared/components/PreviewProjectButton';
 
 import PhasePreviewFrame from 'components/admin/PhasePreview';
 import { usePhasePreviewDraft } from 'components/admin/PhasePreview/DraftContext';
@@ -59,7 +58,7 @@ const PhasePreview = ({ projectId, phase: givenPhase }: Props) => {
   }).href;
 
   return (
-    <PhonePreviewBackdrop action={<PreviewProjectButton slug={slug} />}>
+    <PhonePreviewBackdrop>
       <PhasePreviewFrame
         key={phase?.id ?? 'new'}
         src={src}

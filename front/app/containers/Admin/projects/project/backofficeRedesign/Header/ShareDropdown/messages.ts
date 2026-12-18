@@ -33,6 +33,27 @@ export default defineMessages({
     id: 'app.containers.Admin.projects.project.shareRolePending',
     defaultMessage: 'Pending',
   },
+  shareAccessMenu: {
+    id: 'app.containers.Admin.projects.project.shareAccessMenu',
+    defaultMessage: 'Access of {name}',
+  },
+  shareRemoveManager: {
+    id: 'app.containers.Admin.projects.project.shareRemoveManager',
+    defaultMessage: 'Remove',
+  },
+  shareRemoveManagerTitle: {
+    id: 'app.containers.Admin.projects.project.shareRemoveManagerTitle',
+    defaultMessage: 'Remove manager',
+  },
+  shareRemoveManagerText: {
+    id: 'app.containers.Admin.projects.project.shareRemoveManagerText',
+    defaultMessage:
+      '{name} will no longer be able to manage this project. You can invite them again later.',
+  },
+  shareRemoveManagerCancel: {
+    id: 'app.containers.Admin.projects.project.shareRemoveManagerCancel',
+    defaultMessage: 'Cancel',
+  },
   sharePreviewExplanation: {
     id: 'app.containers.Admin.projects.project.sharePreviewExplanation',
     defaultMessage:
