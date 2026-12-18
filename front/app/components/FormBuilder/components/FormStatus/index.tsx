@@ -22,6 +22,10 @@ type FormStatusProps = {
   phaseId: string;
   isDirty: boolean;
   hasErrors: boolean;
+  // Errors that aren't about logic, which get the general message.
+  hasOtherErrors: boolean;
+  // The numbers of the pages with invalid logic, in form order.
+  logicErrorPages: number[];
   staleData: boolean;
 };
 
@@ -38,12 +42,14 @@ const FormStatus = ({
   phaseId,
   isDirty,
   hasErrors,
+  hasOtherErrors,
+  logicErrorPages,
   staleData,
 }: FormStatusProps) => {
   const { data: submissionCount } = useFormSubmissionCount({
     phaseId,
   });
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatList } = useIntl();
   const [accessRightsMessageIsVisible, setAccessRightsMessageIsVisible] =
     useState(true);
 
@@ -85,14 +91,31 @@ const FormStatus = ({
 
       {showWarnings()}
 
-      {hasErrors && (
+      {hasErrors &&
+        (staleData || hasOtherErrors || logicErrorPages.length === 0) && (
+          <Box mb="8px">
+            <Error
+              marginTop="8px"
+              marginBottom="8px"
+              text={formatMessage(
+                staleData
+                  ? messages.staleDataErrorMessage
+                  : messages.errorMessage
+              )}
+              scrollIntoView={false}
+            />
+          </Box>
+        )}
+
+      {!staleData && logicErrorPages.length > 0 && (
         <Box mb="8px">
           <Error
             marginTop="8px"
             marginBottom="8px"
-            text={formatMessage(
-              staleData ? messages.staleDataErrorMessage : messages.errorMessage
-            )}
+            text={formatMessage(messages.logicErrorMessage, {
+              count: logicErrorPages.length,
+              pages: formatList(logicErrorPages.map(String)),
+            })}
             scrollIntoView={false}
           />
         </Box>

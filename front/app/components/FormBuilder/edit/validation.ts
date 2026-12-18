@@ -140,6 +140,8 @@ type VisibleErrorsParams = {
 
 // The fields shown with errors on the canvas: validation errors once the
 // field was left or a save failed, server errors while the field is unchanged.
+// Logic errors show right away: moving a question or page can cause them in
+// fields the admin never opened.
 export const fieldsWithVisibleErrors = ({
   fields,
   validationErrors,
@@ -149,11 +151,60 @@ export const fieldsWithVisibleErrors = ({
 }: VisibleErrorsParams): ReadonlySet<string> =>
   new Set(
     fields
-      .filter(
-        (field) =>
-          (validationErrors[field.id] &&
-            (saveFailed || visitedIds.has(field.id))) ||
+      .filter((field) => {
+        const errors = validationErrors[field.id];
+        return (
+          (errors &&
+            (saveFailed || visitedIds.has(field.id) || 'logic' in errors)) ||
           serverErrorsFor(saveErrors, field)
-      )
+        );
+      })
       .map((field) => field.id)
+  );
+
+// The attributes with an error, from validation or the server.
+const errorAttributes = (
+  field: IFlatCustomField,
+  validationErrors: ValidationErrorsById,
+  saveErrors: SaveErrors
+) => [
+  ...Object.keys(validationErrors[field.id] ?? {}),
+  ...Object.keys(serverErrorsFor(saveErrors, field) ?? {}),
+];
+
+// The pages, in form order, whose logic or whose questions' logic has an
+// error.
+export const pagesWithLogicErrors = (
+  fields: IFlatCustomField[],
+  validationErrors: ValidationErrorsById,
+  saveErrors: SaveErrors
+): IFlatCustomField[] => {
+  const pages: IFlatCustomField[] = [];
+  let page: IFlatCustomField | undefined;
+  fields.forEach((field) => {
+    if (field.input_type === 'page') page = field;
+    if (
+      page &&
+      !pages.includes(page) &&
+      errorAttributes(field, validationErrors, saveErrors).includes('logic')
+    ) {
+      pages.push(page);
+    }
+  });
+  return pages;
+};
+
+// Whether a field shown with errors has one that isn't about logic.
+export const hasErrorsBesidesLogic = (
+  fields: IFlatCustomField[],
+  idsWithErrors: ReadonlySet<string>,
+  validationErrors: ValidationErrorsById,
+  saveErrors: SaveErrors
+) =>
+  fields.some(
+    (field) =>
+      idsWithErrors.has(field.id) &&
+      errorAttributes(field, validationErrors, saveErrors).some(
+        (attribute) => attribute !== 'logic'
+      )
   );

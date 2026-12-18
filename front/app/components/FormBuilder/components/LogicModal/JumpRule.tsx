@@ -68,8 +68,14 @@ const JumpRule = ({
   const { pageLabel, ruleSummary } = useLogicLabels(fields);
   const { when } = jump;
   const targetId = jumpTarget(fields, jump);
-  const target = targets.find(({ id }) => id === targetId);
   const error = jumpError(fields, page.id, jump);
+  // A target that is no longer after the page, e.g. after moving the question,
+  // stays shown with the error until another page is picked.
+  const target = fields.find(
+    (field) => field.id === targetId && field.input_type === 'page'
+  );
+  const options =
+    target && !targets.includes(target) ? [target, ...targets] : targets;
 
   return (
     <RuleCard
@@ -133,7 +139,7 @@ const JumpRule = ({
             }
             data-cy="e2e-logic-jump-target"
           >
-            {targets.map((page) => (
+            {options.map((page) => (
               <ListBoxOption key={page.id} id={page.id}>
                 {pageLabel(page)}
               </ListBoxOption>

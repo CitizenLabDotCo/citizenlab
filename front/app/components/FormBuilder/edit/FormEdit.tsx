@@ -53,6 +53,7 @@ import {
   pageDNDType,
 } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
+import { getFieldNumbers } from '../components/utils';
 import { followNewDisplaySource } from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
@@ -91,8 +92,10 @@ import {
   SaveErrors,
   ValidationErrorsById,
   fieldsWithVisibleErrors,
+  hasErrorsBesidesLogic,
   mapServerErrors,
   noSaveErrors,
+  pagesWithLogicErrors,
   serverErrorsFor,
   validateFields,
 } from './validation';
@@ -231,6 +234,15 @@ const FormEdit = ({
   );
   const hasErrors =
     idsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
+  const logicErrorPages = useMemo(() => {
+    const numbers = getFieldNumbers(fields);
+    return pagesWithLogicErrors(fields, validationErrors, saveErrors).map(
+      (page) => numbers[page.id]
+    );
+  }, [fields, validationErrors, saveErrors]);
+  const hasOtherErrors =
+    saveErrors.general ||
+    hasErrorsBesidesLogic(fields, idsWithErrors, validationErrors, saveErrors);
 
   const selectedField = selection
     ? fields.find((field) => field.id === selection.id)
@@ -503,6 +515,8 @@ const FormEdit = ({
                       phaseId={phaseId}
                       isDirty={isDirty}
                       hasErrors={hasErrors}
+                      hasOtherErrors={hasOtherErrors}
+                      logicErrorPages={logicErrorPages}
                       staleData={saveErrors.staleData}
                     />
                     {lockedByAssistant && (

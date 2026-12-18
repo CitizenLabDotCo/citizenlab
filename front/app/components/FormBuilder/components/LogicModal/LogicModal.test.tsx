@@ -106,6 +106,22 @@ describe('LogicModal', () => {
     expect(second).toHaveAttribute('data-highlighted');
   });
 
+  it('opens a rule whose page is no longer after it, and still shows that page', () => {
+    const carToP1: Jump = { when: { all: [carIsYes] }, goto: 'p1' };
+    render(
+      <Harness initial={form([carToP1, bikeYes])} target={{ pageId: 'p1' }} />
+    );
+
+    const [invalid, valid] = rules();
+    expect(invalid).toHaveAttribute('data-expanded');
+    expect(invalid).toHaveTextContent('About you');
+    expect(invalid).not.toHaveTextContent('…');
+    expect(
+      within(invalid).getAllByText('Pick a page after this one').length
+    ).toBeGreaterThan(0);
+    expect(valid).not.toHaveAttribute('data-expanded');
+  });
+
   it('keeps every rule closed when opened from the page', () => {
     render(
       <Harness initial={form([carYes, bikeYes])} target={{ pageId: 'p1' }} />
