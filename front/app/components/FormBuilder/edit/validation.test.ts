@@ -7,8 +7,11 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import { createValidationSchema } from './utils';
 import {
   fieldsWithVisibleErrors,
+  hasErrorsBesidesLogic,
   mapServerErrors,
   noSaveErrors,
+  fieldsWithLogicErrors,
+  pagesWithLogicErrors,
   serverErrorsFor,
   validateFields,
 } from './validation';
@@ -304,5 +307,85 @@ describe('fieldsWithVisibleErrors', () => {
         saveErrors,
       })
     ).toEqual(new Set());
+  });
+});
+
+describe('logic errors', () => {
+  // q1 was moved from page 1 to page 2, and its rule went to page 2.
+  const movedForm = (selectAttributes: Partial<IFlatCustomField> = {}) => [
+    page('p1'),
+    page('p2', { logic: { jumps: [optionJump('p2')] } }),
+    select('q1', selectAttributes),
+    page('end', { key: 'form_end' }),
+  ];
+
+  it('shows logic errors right away, before the field was left or saved', () => {
+    const fields = movedForm();
+
+    expect(
+      fieldsWithVisibleErrors({
+        fields,
+        validationErrors: validateFields(fields, schema),
+        saveErrors: noSaveErrors,
+        saveFailed: false,
+        visitedIds: new Set(),
+      })
+    ).toEqual(new Set(['p2', 'q1']));
+  });
+
+  it('finds the pages and questions whose logic has an error', () => {
+    const fields = movedForm();
+
+    expect(
+      fieldsWithLogicErrors(
+        fields,
+        validateFields(fields, schema),
+        noSaveErrors
+      )
+    ).toEqual(new Set(['p2', 'q1']));
+  });
+
+  it('names the pages whose logic or questions have a logic error, once each', () => {
+    const fields = movedForm();
+
+    expect(pagesWithLogicErrors(fields, new Set(['p2', 'q1']))).toEqual([
+      fields[1],
+    ]);
+  });
+
+  it('includes logic errors from the server', () => {
+    const fields = makeForm();
+    const saveErrors = mapServerErrors(
+      { errors: { 1: { logic: [{ error: 'invalid' }] } } },
+      fields
+    );
+
+    expect(fieldsWithLogicErrors(fields, {}, saveErrors)).toEqual(
+      new Set(['q1'])
+    );
+  });
+
+  it('tells whether a field shown with errors also has another one', () => {
+    const fields = movedForm();
+    const validationErrors = validateFields(fields, schema);
+    const idsWithErrors = new Set(['p2', 'q1']);
+    expect(
+      hasErrorsBesidesLogic(
+        fields,
+        idsWithErrors,
+        validationErrors,
+        noSaveErrors
+      )
+    ).toBe(false);
+
+    const untitled = movedForm({ title_multiloc: { en: '' } });
+    expect(
+      hasErrorsBesidesLogic(
+        untitled,
+        idsWithErrors,
+        validateFields(untitled, schema),
+        noSaveErrors
+      )
+    ).toBe(true);
   });
 });

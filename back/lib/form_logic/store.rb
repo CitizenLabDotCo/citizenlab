@@ -62,22 +62,9 @@ module FormLogic
       forget_answer!(FormLogicCondition.where(source_statement_id: statement.id))
     end
 
-    # Before an option is deleted: the option leaves the list. An answer for a deleted option counts
-    # as any other answer, so an excluding list (`none_of`, `contains_other_than`) that is left
-    # empty matches any answer. A rule with a `contains_all` condition on it, or with another
-    # condition whose list is left empty, is dropped.
+    # Before an option is deleted, like a deleted question: every rule with a condition on it.
     def forget_option!(option)
-      links = FormLogicConditionOption.where(option_id: option.id).includes(condition: %i[condition_options jump field_rule])
-      dead = links.select do |link|
-        condition = link.condition
-        remaining = condition.condition_options.count { |other| other.option_id != option.id }
-        next true if condition.operator == 'contains_all' || (remaining.zero? && Conditions::EXCLUDING_OPERATORS.exclude?(condition.operator))
-
-        link.delete
-        condition.update!(operator: 'present', value: nil) if remaining.zero?
-        false
-      end
-      forget_rules!(dead.map(&:condition))
+      forget_answer!(FormLogicCondition.where(id: FormLogicConditionOption.where(option_id: option.id).select(:condition_id)))
     end
 
     def forget_answer!(conditions)
@@ -160,7 +147,7 @@ module FormLogic
       end
 
       # [match, conditions] for a rule; nil when a condition can't be stored (its question, its
-      # statement or all its options are not in the form), which drops the rule.
+      # statement or one of its options is not in the form), which drops the rule.
       def storable(rule)
         conditions = Conditions.rule?(rule) ? Conditions.conditions_of(rule) : []
         raise UnsupportedLogic, "can't store #{rule.inspect}" if conditions.empty? || conditions.any? { |condition| !Conditions.condition?(condition) || !condition.key?('op') }
@@ -175,10 +162,7 @@ module FormLogic
         return nil if condition.key?('statement') && source.statement_ids.exclude?(condition['statement'])
         return condition unless condition['value'].is_a?(Array) && source.options.any?
 
-        option_ids = condition['value'] & source.option_ids
-        return condition.merge('value' => option_ids) if option_ids.any?
-
-        Conditions::EXCLUDING_OPERATORS.include?(condition['op']) ? Conditions.any_answer(condition) : nil
+        condition if (condition['value'] - source.option_ids).empty?
       end
 
       def write_conditions(rule, conditions)

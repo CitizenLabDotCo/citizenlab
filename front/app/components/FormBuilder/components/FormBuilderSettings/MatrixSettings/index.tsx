@@ -3,7 +3,15 @@ import React from 'react';
 import { Title, Box } from '@citizenlab/cl2-component-library';
 import { SupportedLocale } from 'typings';
 
-import { IMatrixStatementsType } from 'api/custom_fields/types';
+import {
+  IFlatCustomField,
+  IMatrixStatementsType,
+} from 'api/custom_fields/types';
+
+import {
+  scaleValueAboveInLogic,
+  statementInLogic,
+} from 'components/FormBuilder/edit/logic';
 
 import { useIntl } from 'utils/cl-intl';
 
@@ -15,11 +23,14 @@ import messages from './messages';
 
 type Props = {
   editor: FieldEditor;
+  // All of the builder's fields, to tell whether rules use a statement or
+  // a scale answer.
+  fields: IFlatCustomField[];
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
 };
 
-const MatrixSettings = ({ editor, locales, platformLocale }: Props) => {
+const MatrixSettings = ({ editor, locales, platformLocale, fields }: Props) => {
   const { formatMessage } = useIntl();
   const { field, update, touch, error } = editor;
 
@@ -30,6 +41,9 @@ const MatrixSettings = ({ editor, locales, platformLocale }: Props) => {
       </Title>
       <LinearAndRatingSettings
         editor={editor}
+        isAboveInLogic={(maximum) =>
+          scaleValueAboveInLogic(fields, field.id, maximum)
+        }
         platformLocale={platformLocale}
         locales={locales}
       />
@@ -54,6 +68,7 @@ const MatrixSettings = ({ editor, locales, platformLocale }: Props) => {
         platformLocale={platformLocale}
         inputType={field.input_type}
         listType="statement"
+        isInLogic={(id) => statementInLogic(fields, field.id, id)}
       />
     </Box>
   );

@@ -8,7 +8,7 @@ imports all use it as is.
 ## Shape
 
 ```
-builder save (CustomField#logic) ── Pruner: drops deleted options, values off the scale, …
+builder save (CustomField#logic) ── Pruner: drops rules on deleted options, values off the scale, …
         │                             Validator
         ▼
  form_logic_* rows (Store.write! / Store.read; CustomField#logic for the API)
@@ -61,11 +61,10 @@ Conditions are flat: one level of all/any per jump or field rule. A page's jumps
 none match, the page goes to its next page row, if it has one. "Any other answer" is stored as what the engine runs: `none_of` /
 `contains_other_than` with the options or values that have their own rule.
 
-Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a deleted option
-leaves its list (an excluding list left empty matches any answer); a jump to a deleted page ends
-the survey, as does a next page row pointing to it. A rule with a condition that uses a deleted question or statement, or that can no
-longer match because of a deleted option, is dropped as a whole, `all` and `any` alike, as the
-`Pruner` and the form builder do.
+Deleting what a row refers to (`Store.forget_field!`, `Store.forget_statement!`, `Store.forget_option!`): a rule with a
+condition that uses a deleted question, statement or option is dropped as a whole, `all` and `any` alike, as the `Pruner`
+and the form builder do (which warns before deleting something rules use). A jump to a deleted page ends the survey, as
+does a next page row pointing to it.
 
 `Store.read` gives the rows as engine logic per page and question (`CustomForm#logic_by_field`
 keeps it per form), which `CustomField#logic` and the API serve. A jump to the end page reads as
@@ -109,7 +108,7 @@ walk goes on with the page after it.
 | `operators.json` | The operators, per input type and as the builder offers them; copied to the frontend |
 | `conditions.rb` | Evaluates a rule and its operators; wrong types give false, never an error |
 | `survey_walker.rb` | Walks the fields and their logic for one set of answers: path, visible, required, kept answers |
-| `pruner.rb` | Before a builder save: drops answers and questions the logic can no longer apply to |
+| `pruner.rb` | Before a builder save: drops the rules on answers and questions that are no longer in the form |
 | `validator.rb` | In-memory validation, errors with a path into the logic |
 | `reference_walker.rb` | `references`, `remap`, `keep_questions`; rewriting rules for the `Pruner` |
 | `submission_guard.rb` | Drops unseen answers, finds missing required ones; `:shadow` (default) or `:enforce` |

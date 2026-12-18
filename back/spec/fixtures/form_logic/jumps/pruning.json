@@ -1,5 +1,5 @@
 {
-  "description": "How saving (FormLogic::Pruner) and the form builder (pruneJumps, after every change) drop what a page's jumps use that is no longer in the form. `expected` is each page's jumps after saving; `builder_expected`, when given, what the builder keeps until then.",
+  "description": "How saving (FormLogic::Pruner) and the form builder (pruneJumps, after every change) drop what a page's jumps use that is no longer in the form. `expected` is each page's jumps afterwards.",
   "cases": [
     {
       "description": "keeps jumps whose answers all still exist",
@@ -149,7 +149,7 @@
       }
     },
     {
-      "description": "drops a deleted option from a jump's list",
+      "description": "drops a jump when one of its options is gone",
       "fields": [
         {
           "id": "p1",
@@ -198,26 +198,11 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
-      "description": "turns any-other-answer into is-answered when the other answers are all gone",
+      "description": "drops an any-other-answer jump when one of the other answers is gone",
       "fields": [
         {
           "id": "p1",
@@ -265,23 +250,11 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "present"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
-      "description": "turns includes-something-other-than into is-answered when its answers are all gone",
+      "description": "drops an includes-something-other-than jump when its answers are gone",
       "fields": [
         {
           "id": "p1",
@@ -329,19 +302,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "m",
-                  "op": "present"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
@@ -470,7 +431,7 @@
       }
     },
     {
-      "description": "drops a scale value above the maximum from a jump's list",
+      "description": "drops a jump when one of its scale values is above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -510,22 +471,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "s",
-                  "op": "none_of",
-                  "value": [
-                    2
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
+        "p1": []
       }
     },
     {
@@ -954,7 +900,7 @@
       }
     },
     {
-      "description": "drops a matrix value above the maximum",
+      "description": "drops a jump on a matrix value above the maximum",
       "fields": [
         {
           "id": "p1",
@@ -1020,23 +966,7 @@
         }
       ],
       "expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "x",
-                  "statement": "x-1",
-                  "op": "one_of",
-                  "value": [
-                    5
-                  ]
-                }
-              ]
-            },
-            "goto": "p2"
-          }
-        ]
+        "p1": []
       }
     },
     {
@@ -1230,7 +1160,7 @@
       }
     },
     {
-      "description": "drops a jump on a question on another page when saving; the builder keeps it, so moving a question doesn't lose its jumps before saving moves them",
+      "description": "drops a jump on a question on another page (the builder first moves it with its question, tidyLogic)",
       "fields": [
         {
           "id": "p1",
@@ -1279,28 +1209,10 @@
       ],
       "expected": {
         "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "all": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
       }
     },
     {
-      "description": "drops a no-answer jump on a required question",
+      "description": "keeps a no-answer jump on a required question, which is unanswered when show/hide hides it",
       "fields": [
         {
           "id": "p1",
@@ -1346,7 +1258,19 @@
         }
       ],
       "expected": {
-        "p1": []
+        "p1": [
+          {
+            "when": {
+              "all": [
+                {
+                  "field": "q",
+                  "op": "absent"
+                }
+              ]
+            },
+            "goto": "p3"
+          }
+        ]
       }
     },
     {
@@ -1416,7 +1340,7 @@
       }
     },
     {
-      "description": "drops a rule on one question on another page when saving; the builder keeps it, so moving the question doesn't lose it before saving moves it",
+      "description": "drops a rule on one question on another page (the builder first moves it with its question, tidyLogic)",
       "fields": [
         {
           "id": "p1",
@@ -1461,92 +1385,6 @@
               "key": "b"
             }
           ]
-        },
-        {
-          "id": "p3",
-          "input_type": "page"
-        }
-      ],
-      "expected": {
-        "p1": []
-      },
-      "builder_expected": {
-        "p1": [
-          {
-            "when": {
-              "any": [
-                {
-                  "field": "q",
-                  "op": "one_of",
-                  "value": [
-                    "q-a"
-                  ]
-                },
-                {
-                  "field": "q",
-                  "op": "absent"
-                }
-              ]
-            },
-            "goto": "p3"
-          }
-        ]
-      }
-    },
-    {
-      "description": "drops a whole rule with no answer on a required question",
-      "fields": [
-        {
-          "id": "p1",
-          "input_type": "page",
-          "logic": {
-            "jumps": [
-              {
-                "when": {
-                  "any": [
-                    {
-                      "field": "q",
-                      "op": "absent"
-                    },
-                    {
-                      "field": "r",
-                      "op": "present"
-                    }
-                  ]
-                },
-                "goto": "p3"
-              }
-            ]
-          }
-        },
-        {
-          "id": "q",
-          "input_type": "select",
-          "options": [
-            {
-              "id": "q-a",
-              "key": "a"
-            },
-            {
-              "id": "q-b",
-              "key": "b"
-            }
-          ],
-          "required": true
-        },
-        {
-          "id": "r",
-          "input_type": "select",
-          "options": [
-            {
-              "id": "r-a",
-              "key": "a"
-            }
-          ]
-        },
-        {
-          "id": "p2",
-          "input_type": "page"
         },
         {
           "id": "p3",

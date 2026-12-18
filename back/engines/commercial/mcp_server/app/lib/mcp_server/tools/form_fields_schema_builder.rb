@@ -235,11 +235,11 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           condition with `one_of` or `contains_any` on one answer, `none_of`,
           `contains_other_than`, `present` or `absent`; other jumps are dropped on save.
 
-          A new page, option or statement is referenced by the id it's created with. Options and
-          statements that no longer exist, values off the scale and a jump on `absent` for a required question are
-          dropped on save, and so is a jump on a question that isn't on the jump's page (for
-          instance after the question moved to another page). When one condition of a rule is
-          dropped, its whole jump or `display` is dropped.
+          A new page, option or statement is referenced by the id it's created with. A jump or
+          `display` is dropped on save as a whole when one of its conditions uses a question,
+          statement or option that no longer exists, or a value off the scale. So is a jump on a
+          question that isn't on the jump's page (for instance after the question moved to another
+          page).
         DESC
       },
 

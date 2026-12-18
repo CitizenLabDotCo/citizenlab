@@ -11,6 +11,7 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
+  builderOperators,
   comparesNumber,
   isMatrix,
   isNumber,
@@ -36,7 +37,6 @@ type Props = {
   condition: Condition;
   // The questions the condition can use.
   sources: IFlatCustomField[];
-  operators: (source: IFlatCustomField) => Operator[];
   onChange: (condition: Condition) => void;
   // Only when the rule has other conditions.
   onRemove?: () => void;
@@ -50,7 +50,6 @@ const ConditionFields = ({
   label,
   condition,
   sources,
-  operators,
   onChange,
   onRemove,
   questionError,
@@ -71,7 +70,7 @@ const ConditionFields = ({
 
   const onSourceChange = (id: string) => {
     const next = sources.find((field) => field.id === id);
-    if (next) onChange(conditionFor(next, operators(next)[0]));
+    if (next) onChange(conditionFor(next, builderOperators(next)[0]));
   };
 
   const onOperatorChange = (op: Operator) => {
@@ -152,12 +151,12 @@ const ConditionFields = ({
                 size={32}
                 value={condition.op}
                 onChange={(key) => {
-                  const op = operators(source).find((o) => o === key);
+                  const op = builderOperators(source).find((o) => o === key);
                   if (op) onOperatorChange(op);
                 }}
                 data-cy="e2e-logic-condition-operator"
               >
-                {operators(source).map((op) => (
+                {builderOperators(source).map((op) => (
                   <ListBoxOption key={op} id={op}>
                     {operatorLabel(op, source)}
                   </ListBoxOption>

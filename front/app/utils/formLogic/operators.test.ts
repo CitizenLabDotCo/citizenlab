@@ -19,7 +19,6 @@ describe('operators.json', () => {
     const used = [
       ...definition.valueless,
       ...definition.lists,
-      ...definition.excluding,
       ...definition.comparisons,
       ...definition.other_input_types,
       ...definition.by_input_type.flatMap(({ operators }) => operators),

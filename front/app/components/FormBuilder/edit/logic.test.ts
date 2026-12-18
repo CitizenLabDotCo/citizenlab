@@ -6,16 +6,23 @@ import { makeCustomField } from 'utils/testUtils/customFields';
 import {
   followNewQuestionId,
   hasLogicTargeting,
+  hasPageJumps,
   isTargetAfter,
+  optionInLogic,
   pageNext,
   pruneJumps,
+  pruneLogic,
+  questionIdsInLogic,
   questionRules,
   removeLogicTargeting,
+  scaleValueAboveInLogic,
   setQuestionRules,
   sortJumpsFarthestFirst,
+  statementInLogic,
   tidyLogic,
   withPageNext,
 } from './logic';
+import { deleteField } from './state';
 
 const page = (id: string, attributes: Partial<IFlatCustomField> = {}) =>
   makeCustomField({ id, input_type: 'page', ...attributes });
@@ -615,5 +622,146 @@ describe('isTargetAfter', () => {
     expect(isTargetAfter(fields, 'q1', undefined)).toBe(true);
     expect(isTargetAfter(fields, 'q2', 'p2')).toBe(false);
     expect(isTargetAfter(fields, 'q1', 'unknown')).toBe(false);
+  });
+});
+
+describe('what logic uses', () => {
+  const fields = [
+    ...form({
+      jumps: [
+        {
+          when: { all: [{ field: 'q1', op: 'none_of', value: ['q1-a'] }] },
+          goto: 'p3',
+        },
+      ],
+    }),
+    makeCustomField({
+      id: 'matrix',
+      input_type: 'matrix_linear_scale',
+      matrix_statements: [
+        { id: 'safety', key: 'safety', title_multiloc: {} },
+        { id: 'clean', key: 'clean', title_multiloc: {} },
+      ],
+    }),
+    makeCustomField({
+      id: 'shown',
+      input_type: 'text',
+      logic: {
+        display: {
+          all: [{ field: 'matrix', statement: 'safety', op: 'present' }],
+        },
+      },
+    }),
+  ];
+
+  it('lists the questions rules use, and those with a display rule', () => {
+    expect([...questionIdsInLogic(fields)].sort()).toEqual([
+      'matrix',
+      'q1',
+      'shown',
+    ]);
+  });
+
+  it('tells whether rules use an option, also in an any-other-answer list', () => {
+    expect(optionInLogic(fields, 'q1', 'q1-a')).toBe(true);
+    expect(optionInLogic(fields, 'q1', 'q1-b')).toBe(false);
+    expect(optionInLogic(fields, 'q2', 'q1-a')).toBe(false);
+  });
+
+  it('tells whether rules use a matrix statement', () => {
+    expect(statementInLogic(fields, 'matrix', 'safety')).toBe(true);
+    expect(statementInLogic(fields, 'matrix', 'clean')).toBe(false);
+  });
+
+  it('tells whether rules use scale answers above a maximum', () => {
+    const scaleFields = [
+      ...form({
+        jumps: [
+          {
+            when: { all: [{ field: 'scale', op: 'none_of', value: [4] }] },
+            goto: 'p3',
+          },
+        ],
+      }),
+      makeCustomField({
+        id: 'shown',
+        input_type: 'text',
+        logic: {
+          display: {
+            all: [
+              {
+                field: 'matrix',
+                statement: 'safety',
+                op: 'one_of',
+                value: [2, 5],
+              },
+            ],
+          },
+        },
+      }),
+    ];
+
+    expect(scaleValueAboveInLogic(scaleFields, 'scale', 3)).toBe(true);
+    expect(scaleValueAboveInLogic(scaleFields, 'scale', 4)).toBe(false);
+    expect(scaleValueAboveInLogic(scaleFields, 'matrix', 4)).toBe(true);
+    expect(scaleValueAboveInLogic(scaleFields, 'matrix', 5)).toBe(false);
+  });
+
+  it('tells whether a page has jumps', () => {
+    expect(hasPageJumps(fields[0])).toBe(true);
+    expect(hasPageJumps(fields[3])).toBe(false);
+  });
+});
+
+describe('pruneLogic', () => {
+  const q1IsA: Jump = {
+    when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+    goto: 'p3',
+  };
+
+  it('moves the jumps of a question to the page it was dragged to right away', () => {
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [q1IsA] });
+
+    const result = pruneLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [q1IsA] });
+  });
+
+  it('keeps those jumps when the page they came from is then deleted', () => {
+    const fields = pruneLogic([
+      page('p1', { logic: { jumps: [q1IsA] } }),
+      page('p2'),
+      select('q1'),
+      page('p3'),
+    ]);
+
+    const result = pruneLogic(deleteField(fields, 'p1'));
+
+    expect(logicOf(result, 'p2')).toEqual({ jumps: [q1IsA] });
+  });
+
+  it('drops a jump on two questions that are no longer on the same page', () => {
+    const both: Jump = {
+      when: {
+        all: [
+          { field: 'q1', op: 'one_of', value: ['q1-a'] },
+          { field: 'scale', op: 'present' },
+        ],
+      },
+      goto: 'p3',
+    };
+    const [p1, q1, scale, p2, q2, ...rest] = form({ jumps: [both] });
+
+    const result = pruneLogic([p1, scale, p2, q1, q2, ...rest]);
+
+    expect(logicOf(result, 'p1')).toEqual({});
+    expect(logicOf(result, 'p2')).toEqual({});
+  });
+
+  it('returns the same array when nothing changed', () => {
+    const fields = form({ jumps: [q1IsA] });
+
+    expect(pruneLogic(fields)).toBe(fields);
   });
 });

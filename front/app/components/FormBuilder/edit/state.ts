@@ -43,9 +43,9 @@ export const moveField = (
 };
 
 // Built-in fields are disabled instead of deleted. A deleted question's rules
-// go with it. A deleted page's questions join the page before it; those of the
-// first page move to the next page. Its jumps go with them, after those of
-// the page that gets them.
+// go with it. A deleted page's questions join the page before it, and its
+// jumps go with them, after those of that page. The first page can only be
+// deleted when it has no questions, as they would have no page before them.
 export const deleteField = (
   fields: IFlatCustomField[],
   id: string
@@ -62,25 +62,19 @@ export const deleteField = (
     return setQuestionRules(fields, id, []).filter((field) => field.id !== id);
   }
 
-  if (index === 0) {
-    const nextPageIndex = fields.findIndex(
-      (field, i) => i !== 0 && field.input_type === 'page'
-    );
-    if (nextPageIndex === -1) return fields.slice(1);
-    const moved = moveJumps(fields, field, fields[nextPageIndex].id);
-    return [
-      moved[nextPageIndex],
-      ...moved.slice(1, nextPageIndex),
-      ...moved.slice(nextPageIndex + 1),
-    ];
-  }
-
   const previousPage = fields
     .slice(0, index)
     .reverse()
     .find((field) => field.input_type === 'page');
-  const moved = previousPage
-    ? moveJumps(fields, field, previousPage.id)
-    : fields;
-  return moved.filter((field) => field.id !== id);
+  if (!previousPage) {
+    return isEmptyFirstPage(fields, id)
+      ? fields.filter((field) => field.id !== id)
+      : fields;
+  }
+  return moveJumps(fields, field, previousPage.id).filter(
+    (field) => field.id !== id
+  );
 };
+
+export const isEmptyFirstPage = (fields: IFlatCustomField[], id: string) =>
+  fields[0]?.id === id && fields[1]?.input_type === 'page';
