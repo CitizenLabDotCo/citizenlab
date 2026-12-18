@@ -4,11 +4,12 @@ import { Box } from '@citizenlab/cl2-component-library';
 import { SerializedNodes } from '@craftjs/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
-import { FocusOn } from 'react-focus-on';
 import styled from 'styled-components';
 import { SupportedLocale } from 'typings';
 
 import fileAttachmentsKeys from 'api/file_attachments/keys';
+
+import FullPageFocusOn from 'components/UI/FullPageFocusOn';
 
 import { DEFAULT_PADDING } from '../constants';
 
@@ -68,11 +69,11 @@ export const FullScreenPreviewWrapper = ({
   }, [onUpdateDraftData, onUpdateLocale, queryClient]);
 
   return (
-    <FocusOn>
+    <FullPageFocusOn>
       <StyledPreviewBox data-testid="contentBuilderEditModePreviewContent">
         <Box p={padding || DEFAULT_PADDING}>{children}</Box>
       </StyledPreviewBox>
-    </FocusOn>
+    </FullPageFocusOn>
   );
 };
 
