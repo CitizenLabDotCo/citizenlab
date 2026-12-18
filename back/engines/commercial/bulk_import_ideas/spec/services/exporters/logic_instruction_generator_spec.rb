@@ -2,12 +2,6 @@
 
 require 'rails_helper'
 
-RSpec.configure do |config|
-  config.before(:suite) do
-    I18n.load_path += Rails.root.glob('engines/commercial/bulk_import_ideas/spec/fixtures/locales/*.yml')
-  end
-end
-
 describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
   let(:project) { create(:project) }
   let(:phase) { create(:native_survey_phase, project: project, with_permissions: true) }
