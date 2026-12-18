@@ -251,7 +251,8 @@ export const FormField = memo(
               <Box display="flex" alignItems="center" height="100%" flex="2">
                 <Box display="block">
                   <FieldTitle
-                    hasErrors={hasErrors}
+                    // The "Invalid logic" badge marks a logic error instead.
+                    hasErrors={hasErrors && !hasLogicError}
                     field={field}
                     fieldNumber={fieldNumber}
                     action={
