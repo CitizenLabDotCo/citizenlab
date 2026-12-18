@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { IOptionsType } from 'api/custom_fields/types';
 
@@ -80,5 +80,62 @@ describe('Removing an option that logic uses', () => {
 
     await userEvent.click(removeButtons()[0]);
     expect(screen.getByText(STATEMENT_IN_LOGIC)).toBeInTheDocument();
+  });
+});
+
+// Keeps the options in state, as the form builder does, so that a change
+// renders again.
+const StatefulOptions = ({ initial }: { initial: IOptionsType[] }) => {
+  const [current, setCurrent] = useState(initial);
+  return (
+    <>
+      <ConfigOptionsWithLocaleSwitcher
+        options={current}
+        onChange={(change) => setCurrent(change)}
+        onBlur={jest.fn()}
+        locales={['en']}
+        platformLocale="en"
+        inputType="select"
+        isInLogic={(id) => id === 'other'}
+      />
+      <output data-testid="options">
+        {current.map((option) => option.id).join(',')}
+      </output>
+    </>
+  );
+};
+
+describe('Enter in the options', () => {
+  const withOther: IOptionsType[] = [
+    { id: 'a', title_multiloc: { en: 'A' } },
+    { id: 'other', title_multiloc: { en: 'Other' }, other: true },
+  ];
+  const optionIds = () => screen.getByTestId('options').textContent;
+
+  it('confirms turning off "Other" without adding an option', async () => {
+    render(<StatefulOptions initial={withOther} />);
+
+    await userEvent.click(
+      document.querySelector<HTMLElement>(
+        '[data-cy="e2e-other-option-toggle"] input'
+      ) as HTMLElement
+    );
+    document
+      .querySelector<HTMLElement>(
+        '[data-cy="e2e-confirm-delete-with-logic"] button'
+      )
+      ?.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(optionIds()).toBe('a');
+  });
+
+  it('still adds an option from an option input', async () => {
+    render(<StatefulOptions initial={withOther} />);
+
+    document.querySelector<HTMLElement>('#e2e-option-input-0')?.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(optionIds().split(',')).toHaveLength(3);
   });
 });

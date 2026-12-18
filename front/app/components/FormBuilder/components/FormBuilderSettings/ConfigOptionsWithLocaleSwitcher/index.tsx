@@ -230,9 +230,18 @@ const ConfigOptionsWithLocaleSwitcher = ({
       p="0"
       m="0"
       onBlur={onBlur}
-      // Enter in one of the option inputs adds an option.
+      // Enter in one of the option inputs adds an option. Not on a button, as
+      // Enter also clicks it, nor in the confirmation dialog, whose events
+      // reach this handler through its portal.
       onKeyDown={(event: React.KeyboardEvent) => {
-        if (event.key === 'Enter') addOption();
+        const { target } = event;
+        if (
+          event.key === 'Enter' &&
+          target instanceof HTMLInputElement &&
+          target.type === 'text'
+        ) {
+          addOption();
+        }
       }}
       id="select-options"
     >
