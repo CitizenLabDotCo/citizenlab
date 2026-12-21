@@ -31,10 +31,10 @@ RSpec.describe IdeaSource do
     let(:idea) { create(:idea) }
 
     it 'creates the source of the idea' do
-      source = described_class.record(idea, entry_point: 'popup_on_visit', referrer_domain: 'www.op-online.de')
+      source = described_class.record(idea, entry_point: 'popup_homepage', referrer_domain: 'www.op-online.de')
 
       expect(source).to be_persisted
-      expect(source).to have_attributes(idea: idea, entry_point: 'popup_on_visit', referrer_domain: 'www.op-online.de')
+      expect(source).to have_attributes(idea: idea, entry_point: 'popup_homepage', referrer_domain: 'www.op-online.de')
     end
 
     it 'stores an entry point it does not know as unknown' do
@@ -55,7 +55,7 @@ RSpec.describe IdeaSource do
       create(:idea_source, idea: idea)
       expect(ErrorReporter).to receive(:report).with(an_instance_of(ActiveRecord::RecordInvalid))
 
-      expect(described_class.record(idea, entry_point: 'popup_on_visit')).to be_nil
+      expect(described_class.record(idea, entry_point: 'popup_homepage')).to be_nil
     end
 
     it 'leaves the surrounding transaction usable when the insert fails' do
@@ -63,7 +63,7 @@ RSpec.describe IdeaSource do
       allow(ErrorReporter).to receive(:report)
 
       described_class.transaction do
-        described_class.record(idea, entry_point: 'popup_on_visit')
+        described_class.record(idea, entry_point: 'popup_homepage')
 
         expect { create(:idea) }.not_to raise_error
       end

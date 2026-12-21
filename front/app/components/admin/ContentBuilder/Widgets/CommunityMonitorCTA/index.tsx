@@ -16,6 +16,7 @@ import useCommunityMonitorProject from 'api/community_monitor/useCommunityMonito
 import usePhase from 'api/phases/usePhase';
 import { getPhaseActionDescriptor } from 'api/phases/utils';
 
+import useInvitationEntryPoint from 'hooks/useInvitationEntryPoint';
 import useLocalize from 'hooks/useLocalize';
 
 import {
@@ -27,8 +28,8 @@ import SurveyTimeToComplete from 'components/SurveyTimeToComplete';
 import { trackEventByName } from 'utils/analytics';
 import { useIntl } from 'utils/cl-intl';
 import clHistory from 'utils/cl-router/history';
+import { isPage } from 'utils/helperUtils';
 import { noteWidgetClicked } from 'utils/ideaSource';
-import { removeUrlLocale } from 'utils/removeUrlLocale';
 import { useLocation } from 'utils/router';
 
 import SentimentQuestionPreview from './assets/SentimentQuestionPreview.png';
@@ -61,18 +62,20 @@ const CommunityMonitorCTA = ({
 
   const isSurveyLive = phase?.data.attributes.submission_enabled;
   const { pathname } = useLocation();
+  const entryPoint = useInvitationEntryPoint('content_builder_widget');
 
   const goToCommunityMonitorSurvey = () => {
     if (phaseId) {
       // Kept apart so the homepage event still counts only homepage clicks.
       trackEventByName(
-        removeUrlLocale(pathname) === '/'
+        isPage('home', pathname)
           ? tracks.communityMonitorHomepageWidgetClickedAndRedirected
           : tracks.communityMonitorCustomPageWidgetClickedAndRedirected
       );
 
       const surveyPath = `/projects/${project.data.attributes.slug}/surveys/new/${phaseId}`;
-      noteWidgetClicked(surveyPath);
+      // A click in a builder is not a resident's, and has no entry point.
+      if (entryPoint) noteWidgetClicked(entryPoint, surveyPath);
 
       // Redirect to the survey page
       clHistory.push(surveyPath);

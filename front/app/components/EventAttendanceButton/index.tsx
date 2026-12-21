@@ -232,7 +232,7 @@ const EventAttendanceButton = ({ event }: EventAttendanceButtonProps) => {
         event={event}
         onClose={() => {
           setConfirmationModalVisible(false);
-          triggerPostActionEvents({});
+          triggerPostActionEvents('popup_after_event');
         }}
       />
       <ScreenReaderOnly aria-live="polite">
