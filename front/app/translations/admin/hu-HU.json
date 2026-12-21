@@ -3974,7 +3974,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Válaszok fogadása",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Opcionális",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Ha nincs hozzáadva logika, a kérdőív a normál menetrendet követi. Ha az oldalhoz és a kérdésekhez is tartozik logika, a kérdés logikája élvez elsőbbséget. Győződjön meg róla, hogy ez összhangban van a tervezett kérdőívfolyamattal. További információért látogasson el a {supportPageLink} oldalra.",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Helyszín",
   "app.containers.AdminPage.ProjectEdit.survey.polygon": "Terület",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Biztosan el akarja hagyni az oldalt?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "A jelenlegi módosításai nem lesznek mentve.",
