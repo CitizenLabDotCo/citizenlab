@@ -13,6 +13,10 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.untitledPage',
     defaultMessage: 'Page {number}',
   },
+  untitledQuestion: {
+    id: 'app.components.formBuilder.logicModal.untitledQuestion',
+    defaultMessage: 'Question {number}',
+  },
   ending: {
     id: 'app.components.formBuilder.logicModal.ending',
     defaultMessage: 'Ending',

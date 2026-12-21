@@ -109,6 +109,7 @@ const JumpRule = ({
       data-cy="e2e-logic-jump-rule"
     >
       <ConditionList
+        fields={fields}
         rule={when}
         sources={sources}
         onChange={(rule) => onChange({ ...jump, when: rule })}
