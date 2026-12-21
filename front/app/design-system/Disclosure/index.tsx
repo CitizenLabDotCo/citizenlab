@@ -39,7 +39,7 @@ type DisclosureHeaderProps = SharedProps & {
   // Next to the toggle rather than in it, such as an IconButton that opens a
   // Menu.
   actions?: ReactNode;
-  // Marks the card the person is working on: selected border, tinted header.
+  // Marks the card the person is working on with the selected border.
   isHighlighted?: boolean;
   children?: ReactNode;
   'data-cy'?: string;
