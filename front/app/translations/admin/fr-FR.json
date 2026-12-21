@@ -2950,7 +2950,7 @@
   "app.containers.Admin.projects.projectHeader.ScheduleLaunchModal.unlisted": "non répertorié",
   "app.containers.Admin.projects.projectHeader.ScheduleLaunchModal.when": "Quand",
   "app.containers.Admin.projects.projectHeader.ScheduleLaunchModal.whoCanFindProject2": "Qui peut voir ce projet ?",
-  "app.containers.Admin.projects.setupReview.failed": "La révision n'a pas pu être enregistrée. Sélectionnez la carte pour réessayer.",
+  "app.containers.Admin.projects.setupReview.failed": "Cette carte n'a pas pu être marquée comme vérifiée. Cliquez dessus pour réessayer.",
   "app.containers.Admin.projects.shared.SettingsPanel.collapseAll": "Tout réduire",
   "app.containers.Admin.projects.shared.SettingsPanel.expandAll": "Tout développer",
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": "Demandez une modification de ce rapport. Par exemple : raccourcir le résumé ou ajouter un graphique de la participation par âge.",
