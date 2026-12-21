@@ -1,15 +1,14 @@
-import React, { PureComponent, createRef } from 'react';
+import React, { useState } from 'react';
 
 import { colors } from '@citizenlab/cl2-component-library';
-import GetAppConfiguration, {
-  GetAppConfigurationChildProps,
-} from 'resources/GetAppConfiguration';
 import styled from 'styled-components';
+
+import useAppConfiguration from 'api/app_configuration/useAppConfiguration';
 
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 
-import { FormattedMessage } from 'utils/cl-intl';
-import { isNilOrError } from 'utils/helperUtils';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
+import { escapeHtml } from 'utils/textUtils';
 
 import messages from '../../messages';
 
@@ -26,88 +25,60 @@ const CodeSnippet = styled.textarea`
   user-select: all;
 `;
 
-interface InputProps {
+interface Props {
   path: string;
   width: number;
   height: number;
+  headerText?: string;
 }
 
-interface DataProps {
-  tenant: GetAppConfigurationChildProps;
-}
+const WidgetCode = ({ path, width, height, headerText }: Props) => {
+  const { data: appConfiguration } = useAppConfiguration();
+  const { formatMessage } = useIntl();
+  const [copied, setCopied] = useState(false);
 
-interface Props extends InputProps, DataProps {}
+  if (!appConfiguration) return null;
 
-interface State {
-  copied: boolean;
-}
-class WidgetCode extends PureComponent<Props & DataProps, State> {
-  snippetRef = createRef<HTMLTextAreaElement>();
+  const host = appConfiguration.data.attributes.host;
+  // Screen readers announce the iframe by its title.
+  const title = escapeHtml(
+    headerText || formatMessage(messages.fieldHeaderTextDefault)
+  );
+  const text = `<iframe src="https://${host}/widgets${path}" title="${title}" width="${width}" height="${height}" frameborder="0" scrolling="no"></iframe>`;
 
-  constructor(props: Props & DataProps) {
-    super(props);
-    this.state = {
-      copied: false,
-    };
-  }
-
-  handleFocus = (event) => {
+  const handleFocus = (event: React.FocusEvent<HTMLTextAreaElement>) => {
     event.target.select();
   };
 
-  copy = (ref) => () => {
-    ref.current.select();
-    if (document.execCommand('copy')) {
-      this.setState({ copied: true });
-      setTimeout(() => this.setState({ copied: false }), 3000);
-
-      const selection = window.getSelection();
-
-      if (selection) {
-        selection.removeAllRanges();
-      }
-    }
+  const copy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    });
   };
 
-  render() {
-    const { path, tenant, width, height } = this.props;
+  return (
+    <>
+      <h1>
+        <FormattedMessage {...messages.htmlCodeTitle} />
+      </h1>
+      <p>
+        <FormattedMessage {...messages.htmlCodeExplanation} />
+      </p>
+      <CodeSnippet value={text} readOnly onFocus={handleFocus} />
+      <ButtonWithLink
+        onClick={copy}
+        buttonStyle={'admin-dark'}
+        bgColor={copied ? colors.success : colors.primary}
+      >
+        {copied ? (
+          <FormattedMessage {...messages.copied} />
+        ) : (
+          <FormattedMessage {...messages.copyToClipboard} />
+        )}
+      </ButtonWithLink>
+    </>
+  );
+};
 
-    if (isNilOrError(tenant)) return null;
-
-    const text = `<iframe src="https://${tenant.attributes.host}/widgets${path}" width="${width}" height="${height}" frameborder="0" scrolling="no"></iframe>`;
-
-    return (
-      <>
-        <h1>
-          <FormattedMessage {...messages.htmlCodeTitle} />
-        </h1>
-        <p>
-          <FormattedMessage {...messages.htmlCodeExplanation} />
-        </p>
-        <CodeSnippet
-          value={text}
-          readOnly
-          onFocus={this.handleFocus}
-          ref={this.snippetRef}
-        />
-        <ButtonWithLink
-          onClick={this.copy(this.snippetRef)}
-          buttonStyle={'admin-dark'}
-          bgColor={this.state.copied ? colors.success : colors.primary}
-        >
-          {this.state.copied ? (
-            <FormattedMessage {...messages.copied} />
-          ) : (
-            <FormattedMessage {...messages.copyToClipboard} />
-          )}
-        </ButtonWithLink>
-      </>
-    );
-  }
-}
-
-export default (inputProps: InputProps) => (
-  <GetAppConfiguration>
-    {(tenant) => <WidgetCode {...inputProps} tenant={tenant} />}
-  </GetAppConfiguration>
-);
+export default WidgetCode;
