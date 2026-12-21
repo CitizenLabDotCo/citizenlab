@@ -2,6 +2,7 @@ import useCustomPageById from 'api/custom_pages/useCustomPageById';
 import useCustomPageBySlug from 'api/custom_pages/useCustomPageBySlug';
 import useProjectBySlug from 'api/projects/useProjectBySlug';
 
+import { isPage } from 'utils/helperUtils';
 import { useLocation, useParams } from 'utils/router';
 
 // The builder routes carry the project's id; the project's front office carries its slug. A
@@ -14,8 +15,7 @@ const useWidgetProjectId = () => {
   const { pathname } = useLocation();
   const onProjectRoute = pathname.includes('/projects/');
   const projectSlug = onProjectRoute ? slug : undefined;
-  const pageSlug =
-    !onProjectRoute && pathname.includes('/pages/') ? slug : undefined;
+  const pageSlug = isPage('static_page', pathname) ? slug : undefined;
   const { data: project } = useProjectBySlug(projectSlug);
   const { data: customPageById } = useCustomPageById(
     projectId ? undefined : customPageId

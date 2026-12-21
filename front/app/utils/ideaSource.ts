@@ -1,9 +1,19 @@
 import { removeUrlLocale } from 'utils/removeUrlLocale';
 
-type PopupEntryPoint = 'popup_on_visit' | 'popup_after_action';
+export type PopupEntryPoint =
+  | 'popup_homepage'
+  | 'popup_custom_page'
+  | 'popup_project_custom_page'
+  | 'popup_after_event'
+  | 'popup_after_vote'
+  | 'popup_preview';
+export type ContentBuilderWidgetEntryPoint =
+  | 'content_builder_widget_homepage'
+  | 'content_builder_widget_custom_page'
+  | 'content_builder_widget_project_custom_page';
 type EntryPoint =
   | PopupEntryPoint
-  | 'content_builder_widget'
+  | ContentBuilderWidgetEntryPoint
   | 'embedded_widget'
   | 'platform'
   | 'direct_link';
@@ -34,7 +44,6 @@ export const notePopupShown = (entryPoint: PopupEntryPoint) => {
 // An invitation counts for the survey it led to only, so a later survey in the
 // same visit is not credited to it.
 export const notePopupClicked = (surveyPath: string) => {
-  // A popup that was opened as a preview was never noted as shown.
   if (!popupEntryPoint) return;
 
   invitation = {
@@ -43,11 +52,11 @@ export const notePopupClicked = (surveyPath: string) => {
   };
 };
 
-export const noteWidgetClicked = (surveyPath: string) => {
-  invitation = {
-    entryPoint: 'content_builder_widget',
-    surveyPath: normalizePath(surveyPath),
-  };
+export const noteWidgetClicked = (
+  entryPoint: ContentBuilderWidgetEntryPoint,
+  surveyPath: string
+) => {
+  invitation = { entryPoint, surveyPath: normalizePath(surveyPath) };
 };
 
 const getReferrerHost = () => {

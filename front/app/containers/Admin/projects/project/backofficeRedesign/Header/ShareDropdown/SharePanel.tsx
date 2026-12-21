@@ -7,6 +7,7 @@ import TextField from 'design-system/TextField';
 import useAuthUser from 'api/me/useAuthUser';
 import useAddProjectModerator from 'api/project_moderators/useAddProjectModerator';
 import { IProjectData } from 'api/projects/types';
+import { IUserData } from 'api/users/types';
 import useUsers from 'api/users/useUsers';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
@@ -48,9 +49,15 @@ interface Props {
   project: IProjectData;
   linkCopied: boolean;
   onLinkCopied: () => void;
+  onRemoveManager: (user: IUserData) => void;
 }
 
-const SharePanel = ({ project, linkCopied, onLinkCopied }: Props) => {
+const SharePanel = ({
+  project,
+  linkCopied,
+  onLinkCopied,
+  onRemoveManager,
+}: Props) => {
   const { formatMessage } = useIntl();
   const isPreviewLinkEnabled = useFeatureFlag({ name: 'project_preview_link' });
   const { data: authUser } = useAuthUser();
@@ -146,6 +153,7 @@ const SharePanel = ({ project, linkCopied, onLinkCopied }: Props) => {
               key={person.id}
               user={person}
               isAuthUser={person.id === authUser?.data.id}
+              onRemove={onRemoveManager}
             />
           ))}
         </div>

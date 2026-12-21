@@ -43,5 +43,15 @@
     "state": "verified",
     "verified_at": "2026-08-11T14:34:54.057052Z",
     "verified_by": "Jelena"
+  },
+  "decidim_importer.private_space_members": {
+    "state": "verified",
+    "verified_at": "2026-12-21T09:50:48.383019Z",
+    "verified_by": "Jelena"
+  },
+  "decidim_importer.untitled_folder": {
+    "state": "verified",
+    "verified_at": "2026-12-21T09:50:48.383019Z",
+    "verified_by": "Jelena"
   }
 }

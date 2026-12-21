@@ -31,6 +31,13 @@ import ProjectSidebar from './projectPage/ProjectSidebar';
 
 type WorkspacePage = 'newPhase' | 'event' | 'project';
 
+const FULL_PAGE_ROUTES = [
+  '/$locale/admin/projects/$projectId/phases/$phaseId/form/edit',
+  '/$locale/admin/projects/$projectId/phases/$phaseId/survey-form/edit',
+  '/$locale/admin/projects/$projectId/phases/$phaseId/input-importer',
+  '/$locale/admin/projects/$projectId/analysis/$analysisId',
+] as const;
+
 const workspacePage = (
   onNewPhaseRoute: boolean,
   onEventRoute: boolean
@@ -52,6 +59,9 @@ const AdminProjectsProjectIndex = ({ project }: { project: IProjectData }) => {
   const onEventRoute = !!matchRoute({
     to: '/$locale/admin/projects/$projectId/events/$id',
   });
+  // The invitation to the new back office waits for a regular page rather
+  // than opening over an editor that covers the whole page.
+  const onFullPageRoute = FULL_PAGE_ROUTES.some((to) => matchRoute({ to }));
   const projectId = project.id;
   const page = workspacePage(onNewPhaseRoute, onEventRoute);
 
@@ -104,7 +114,7 @@ const AdminProjectsProjectIndex = ({ project }: { project: IProjectData }) => {
       overflow="hidden"
     >
       <EarlyAccessBanner inset />
-      <IntroModal />
+      {!onFullPageRoute && <IntroModal />}
       <ProjectHeader projectId={projectId} />
       <Box display="flex" flexGrow={1} minHeight="0" overflow="hidden">
         <ProjectSidebar projectId={projectId} />

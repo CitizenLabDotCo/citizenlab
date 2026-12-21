@@ -37,12 +37,12 @@ resource 'Ideas' do
       let(:custom_field_name1) { 'test value' }
 
       context 'when a source is sent' do
-        let(:entry_point) { 'popup_on_visit' }
+        let(:entry_point) { 'popup_homepage' }
         let(:referrer_domain) { 'www.op-online.de' }
 
         example_request 'Create a survey response with its source' do
           assert_status 201
-          expect(created_idea.idea_source).to have_attributes(entry_point: 'popup_on_visit', referrer_domain: 'www.op-online.de')
+          expect(created_idea.idea_source).to have_attributes(entry_point: 'popup_homepage', referrer_domain: 'www.op-online.de')
           expect(response_body).not_to include('op-online')
           # The duplicate check marks the response as before.
           expect(created_idea.author_hash).to be_present

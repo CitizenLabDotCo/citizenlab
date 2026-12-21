@@ -89,3 +89,9 @@
   margin: 0;
   color: var(--gv-text-secondary);
 }
+
+.removeText {
+  composes: body from '../../../../../../../design-system/typography.module.css';
+  margin: 0;
+  color: var(--gv-text-primary);
+}

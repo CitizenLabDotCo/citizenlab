@@ -75,9 +75,9 @@ module DecidimImporter
 
     # The sibling CSVs read for each consumed component type, as `type => [[glob, acc-key], ...]`. Budgets
     # and meetings instead nest per-record subdirectories (see {#read_budgets}/{#read_meetings}); other
-    # types (awesome_iframe, …) have no consumed sidecar — only their manifest is recorded. A
-    # proposals component's `*--attachments.csv` (per-proposal) differs from the container-level one read
-    # by {#read_container}.
+    # types (awesome_iframe, …) have no consumed sidecar — only their manifest is recorded. A proposals or
+    # blogs component's `*--attachments.csv` (per proposal or post) differs from the container-level one
+    # read by {#read_container}.
     COMPONENT_SIDECARS = {
       # `comment{s,}-votes` matches both the usual `comments-votes.csv` and the singular `comment-votes.csv`
       # variant some exports emit (identical columns) — otherwise the singular file is silently skipped.
@@ -88,7 +88,7 @@ module DecidimImporter
         ['*--proposal-notes.csv', :proposal_notes], ['*--proposal-votes.csv', :proposal_votes]],
       SURVEYS_COMPONENT => [['*--answers.csv', :survey_answers]],
       ACCOUNTABILITY_COMPONENT => [['*--statuses.csv', :accountability_statuses], ['*--results.csv', :results]],
-      BLOGS_COMPONENT => [['*--posts.csv', :blog_posts]],
+      BLOGS_COMPONENT => [['*--posts.csv', :blog_posts], ['*--attachments.csv', :blog_post_attachments]],
       # Debates → ideas in an ideation phase; their comments/followers reuse the shared streams (identical
       # columns to proposals'), so the existing extractors handle them once a debate is registered as an idea.
       DEBATES_COMPONENT => [['*--debates.csv', :debates], ['*--comments.csv', :comments],
@@ -112,15 +112,16 @@ module DecidimImporter
 
     # Reads every process and assembly directory, aggregating rows by model: container rows into
     # `:projects`, their attachments/collections/categories, and — from each container's components —
-    # proposals, comments, followers, endorsements, results, budgets, blog posts, meetings (+ attachments),
-    # and every component manifest into `:components` (which drives phase generation and skip-logging).
+    # proposals, comments, followers, endorsements, results, budgets, blog posts (+ attachments), meetings
+    # (+ attachments), and every component manifest into `:components` (which drives phase generation and
+    # skip-logging).
     # Decidim steps are deliberately not read.
     def read_containers(root)
       acc = { projects: [], attachments: [], attachment_collections: [], categories: [], proposals: [],
               proposal_states: [], comments: [], comment_votes: [], followers: [], endorsements: [],
               proposal_attachments: [],
               proposal_notes: [], proposal_votes: [], results: [], accountability_statuses: [], components: [],
-              survey_answers: [], budgets: [], budget_projects: [], orders: [], blog_posts: [],
+              survey_answers: [], budgets: [], budget_projects: [], orders: [], blog_posts: [], blog_post_attachments: [],
               meetings: [], meeting_attachments: [], debates: [], process_roles: [] }
       CONTAINERS.each do |container|
         container_dirs(root, container).each { |dir| read_container(dir, container, acc) }

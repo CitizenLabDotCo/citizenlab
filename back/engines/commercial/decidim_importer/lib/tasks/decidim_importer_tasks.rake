@@ -72,6 +72,10 @@ namespace :decidim_importer do
       creator.skipped_survey_responses.each { |s| report_warn "  skipped response #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_pages.each { |s| report_warn "  skipped page #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_blog_posts.each { |s| report_warn "  skipped blog post #{s[:uid]}: #{s[:reason]}" }
+      if creator.blog_post_files.positive?
+        report_line "  attached #{creator.blog_post_files} files to #{creator.blog_posts_with_files} blog posts"
+      end
+      creator.skipped_blog_post_attachments.each { |s| report_warn "  skipped blog post attachment #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_meetings.each { |s| report_warn "  skipped meeting #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_meeting_attachments.each { |s| report_warn "  skipped meeting attachment #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_files.each { |s| report_warn "  skipped file #{s[:uid]}: #{s[:reason]}" }
