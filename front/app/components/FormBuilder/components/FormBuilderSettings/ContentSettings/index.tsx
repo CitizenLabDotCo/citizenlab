@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 import { Box, Text } from '@citizenlab/cl2-component-library';
 
@@ -10,6 +10,7 @@ import useLocale from 'hooks/useLocale';
 import { SectionField } from 'components/admin/Section';
 import {
   getAdditionalSettings,
+  hasAnswerOptions,
   ResolvedFormBuilderConfig,
 } from 'components/FormBuilder/utils';
 
@@ -31,12 +32,15 @@ type ContentSettingsProps = {
   builderConfig: ResolvedFormBuilderConfig;
   // All of the builder's fields, to tell whether rules use an option.
   fields: IFlatCustomField[];
+  // Goes under the answers of a question that has them, else at the bottom.
+  logicButton?: ReactNode;
 };
 
 const ContentSettings = ({
   editor,
   builderConfig,
   fields,
+  logicButton,
 }: ContentSettingsProps) => {
   const { field, update, touch, error } = editor;
   const { projectId } = useParams({ strict: false });
@@ -45,6 +49,7 @@ const ContentSettings = ({
   const lockedAttributes = field.constraints?.locks?.attributes ?? [];
   const platformLocale = useLocale();
   const isFieldGrouping = field.input_type === 'page';
+  const logicBelowAnswers = hasAnswerOptions(field.input_type);
 
   if (!locales) {
     return null;
@@ -105,7 +110,13 @@ const ContentSettings = ({
           </SectionField>
         </>
       )}
-      {getAdditionalSettings(editor, locales, platformLocale, fields)}
+      {getAdditionalSettings(
+        editor,
+        locales,
+        platformLocale,
+        fields,
+        logicBelowAnswers ? logicButton : undefined
+      )}
       {!isFieldGrouping && (
         <SectionField id="e2e-required-toggle">
           <SettingToggle
@@ -124,6 +135,7 @@ const ContentSettings = ({
       )}
       <AnswerVisibilityToggle editor={editor} builderConfig={builderConfig} />
       <AnswerFilterToggle editor={editor} />
+      {!logicBelowAnswers && logicButton}
     </Box>
   );
 };

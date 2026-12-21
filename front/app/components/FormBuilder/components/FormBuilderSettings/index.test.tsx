@@ -15,7 +15,17 @@ import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import FormBuilderSettings from '.';
 
-jest.mock('./ContentSettings', () => () => <div>Content settings</div>);
+jest.mock(
+  './ContentSettings',
+  () =>
+    ({ logicButton }: { logicButton?: React.ReactNode }) =>
+      (
+        <div>
+          Content settings
+          {logicButton}
+        </div>
+      )
+);
 jest.mock('./LogicSettings', () => () => <div>Logic settings</div>);
 jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 

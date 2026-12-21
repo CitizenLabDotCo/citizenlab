@@ -5,6 +5,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { replaceField } from 'components/FormBuilder/edit/state';
 import { createValidationSchema } from 'components/FormBuilder/edit/utils';
 import {
@@ -41,6 +43,8 @@ jest.mock('components/UI/ImagesDropzone', () => ({
     />
   ),
 }));
+
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 jest.mock('utils/router', () => ({
   ...jest.requireActual('utils/router'),
@@ -350,5 +354,44 @@ describe('FormBuilderSettings state', () => {
     expect(
       document.getElementById('e2e-title-multiloc-error')
     ).toBeInTheDocument();
+  });
+});
+
+describe('FormBuilderSettings logic button', () => {
+  beforeEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(false);
+  });
+
+  const follows = (earlier: Element | null, later: Element | null) =>
+    !!earlier &&
+    !!later &&
+    !!(
+      earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+  it('sits under the button that adds an answer', () => {
+    const fields = makeFields();
+    renderPanel({ initialFields: fields, id: 'choice' });
+
+    const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
+    const logic = screen.getByRole('button', { name: 'Add logic' });
+    const otherToggle = document.querySelector(
+      '[data-cy="e2e-other-option-toggle"]'
+    );
+    expect(follows(addAnswer, logic)).toBe(true);
+    expect(follows(logic, otherToggle)).toBe(true);
+  });
+
+  it('sits at the bottom for a question without answers', () => {
+    const fields = makeFields();
+    renderPanel({ initialFields: fields, id: 'q' });
+
+    const required = document.getElementById('e2e-required-toggle');
+    const logic = screen.getByRole('button', { name: 'Add logic' });
+    expect(follows(required, logic)).toBe(true);
   });
 });

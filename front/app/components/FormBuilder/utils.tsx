@@ -85,13 +85,19 @@ export const getIsPostingEnabled = (
   return false;
 };
 
+// The questions whose settings list their answers.
+export const hasAnswerOptions = (inputType: ICustomFieldInputType) =>
+  ['select', 'multiselect', 'multiselect_image', 'ranking'].includes(inputType);
+
 // TODO: Clean this up and make it an actual component
 // Function to return additional settings based on input type
 export function getAdditionalSettings(
   editor: FieldEditor,
   locales: SupportedLocale[],
   platformLocale: SupportedLocale,
-  fields: IFlatCustomField[]
+  fields: IFlatCustomField[],
+  // Shown under the answers, for questions that have them.
+  logicButton?: React.ReactNode
 ) {
   const { field, update, touch, error } = editor;
   const optionsEditor = (
@@ -106,6 +112,7 @@ export function getAdditionalSettings(
       platformLocale={platformLocale}
       inputType={field.input_type}
       isInLogic={(id) => optionInLogic(fields, field.id, id)}
+      logicButton={logicButton}
     />
   );
 

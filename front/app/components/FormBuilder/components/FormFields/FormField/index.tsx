@@ -260,7 +260,6 @@ export const FormField = memo(
                         <Box display="flex" alignItems="center" gap="8px">
                           {opensLogic && (
                             <ShowLogicButton
-                              hasLogic
                               onClick={() => actions.onOpenLogic(field.id)}
                             />
                           )}
