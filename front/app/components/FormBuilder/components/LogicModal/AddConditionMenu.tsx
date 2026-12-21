@@ -39,11 +39,11 @@ const AddConditionMenu = ({ fields, candidates, onAdd }: Props) => {
         variant="quiet"
         size={28}
         icon="plus-16"
-        data-cy="e2e-logic-add-condition"
+        data-cy="e2e-logic-add-rule"
       >
-        {formatMessage(messages.addCondition)}
+        {formatMessage(messages.addRule)}
       </Button>
-      <Menu aria-label={formatMessage(messages.addCondition)}>
+      <Menu aria-label={formatMessage(messages.addRule)}>
         {candidates.map((field) => (
           <MenuItem
             key={field.id}

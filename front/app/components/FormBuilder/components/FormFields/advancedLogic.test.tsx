@@ -77,13 +77,17 @@ const form = (jumps: Jump[]) => [
   makeCustomField({ id: 'end', key: 'form_end', input_type: 'page' }),
 ];
 
-const renderCanvas = (fields: IFlatCustomField[]) =>
+const renderCanvas = (
+  fields: IFlatCustomField[],
+  idsWithLogicErrors: ReadonlySet<string> = new Set()
+) =>
   render(
     <DragAndDrop onDragEnd={() => undefined}>
       <Drop id="droppable" type={pageDNDType}>
         <FormFields
           fields={fields}
-          idsWithErrors={new Set()}
+          idsWithErrors={idsWithLogicErrors}
+          idsWithLogicErrors={idsWithLogicErrors}
           builderConfig={builderConfig}
           actions={actions}
         />
@@ -128,5 +132,25 @@ describe('FormFields with advanced survey logic', () => {
 
     await userEvent.click(screen.getByText('Rules overlap'));
     expect(actions.onOpenLogic).toHaveBeenCalledWith('p1');
+  });
+
+  it('marks the page and question with invalid logic next to their logic button', () => {
+    renderCanvas(
+      form([
+        {
+          when: { all: [{ field: 'q1', op: 'one_of', value: ['q1-a'] }] },
+          goto: 'p1',
+        },
+      ]),
+      new Set(['p1', 'q1'])
+    );
+
+    const badges = screen.getAllByText('Invalid logic');
+    expect(badges).toHaveLength(2);
+    badges.forEach((badge) =>
+      expect(badge.closest('[data-cy="e2e-field-row"]')?.textContent).toContain(
+        'Show logic'
+      )
+    );
   });
 });

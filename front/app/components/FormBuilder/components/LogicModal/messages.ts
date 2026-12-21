@@ -188,10 +188,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.isNotAnswered',
     defaultMessage: 'is not answered',
   },
-  addCondition: {
-    id: 'app.components.formBuilder.logicModal.addCondition',
-    defaultMessage: 'Add condition',
-  },
   addAnotherCondition: {
     id: 'app.components.formBuilder.logicModal.addAnotherCondition',
     defaultMessage: 'Add another condition',

@@ -101,16 +101,18 @@ describe('deleteField', () => {
     expect(result[2].enabled).toBe(false);
   });
 
-  it('moves the next page to the front when the first page is deleted', () => {
+  it('keeps the first page while it has questions', () => {
     const fields = makeFields();
 
-    expect(ids(deleteField(fields, fields[0].id))).toEqual([
-      'p2',
-      'q1',
-      'built-in',
-      'q2',
-      'end',
-    ]);
+    expect(deleteField(fields, fields[0].id)).toBe(fields);
+  });
+
+  it('removes an empty first page', () => {
+    const fields = makeFields().filter(
+      (field) => !['q1', 'built-in'].includes(field.id)
+    );
+
+    expect(ids(deleteField(fields, 'p1'))).toEqual(['p2', 'q2', 'end']);
   });
 
   it('removes a page that is not the first', () => {
@@ -151,16 +153,6 @@ describe('deleteField', () => {
       expect(ids(result)).toEqual(['p1', 'q1', 'q2', 'p3', 'end']);
       expect(result[0].logic).toEqual({
         jumps: [jump('q1', 'p3'), jump('q2', 'end')],
-      });
-    });
-
-    it('gives those of the first page to the next page', () => {
-      const result = deleteField(makeFieldsWithJumps(), 'p1');
-
-      expect(ids(result)).toEqual(['p2', 'q1', 'q2', 'p3', 'end']);
-      expect(result[0].logic).toEqual({
-        jumps: [jump('q2', 'end'), jump('q1', 'p3')],
-        next: 'p3',
       });
     });
   });

@@ -46,7 +46,6 @@ const LogicSettings = ({
   const { field } = editor;
   const selectOptions = field.options;
   const linearScaleMaximum = field.maximum ?? 0;
-  const fieldRequired = field.required;
   const validationError = editor.error('logic')?.message;
   const onLogicChange = (logic: LogicType) => {
     editor.update({ logic });
@@ -85,16 +84,13 @@ const LogicSettings = ({
 
   // Add options for 'any_other_answer' and 'no_answer'
   if (answers) {
-    answers.push({
-      key: ANY_OTHER_ANSWER,
-      label: formatMessage(messages.logicPanelAnyOtherAnswer),
-    });
-    if (!fieldRequired) {
-      answers.push({
-        key: NO_ANSWER,
-        label: formatMessage(messages.logicPanelNoAnswer),
-      });
-    }
+    answers.push(
+      {
+        key: ANY_OTHER_ANSWER,
+        label: formatMessage(messages.logicPanelAnyOtherAnswer),
+      },
+      { key: NO_ANSWER, label: formatMessage(messages.logicPanelNoAnswer) }
+    );
   }
 
   return (

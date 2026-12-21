@@ -53,20 +53,17 @@ import {
   pageDNDType,
 } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
-import {
-  followNewDisplaySource,
-  pruneDisplayConditions,
-} from '../displayConditions';
+import { getFieldNumbers } from '../components/utils';
+import { followNewDisplaySource } from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
 import {
   followNewQuestionId,
   pageOf,
-  pruneJumps,
+  pruneLogic,
   removeLogicTargeting,
   sortJumpsFarthestFirst,
-  tidyLogic,
 } from './logic';
 import {
   PanelState,
@@ -94,18 +91,17 @@ import {
 import {
   SaveErrors,
   ValidationErrorsById,
+  fieldsWithLogicErrors,
   fieldsWithVisibleErrors,
+  hasErrorsBesidesLogic,
   mapServerErrors,
   noSaveErrors,
+  pagesWithLogicErrors,
   serverErrorsFor,
   validateFields,
 } from './validation';
 
 const VALIDATION_DELAY_MS = 300;
-
-// Drops what the logic uses that is no longer in the form, after every change.
-const pruneLogic = (fields: IFlatCustomField[]) =>
-  pruneJumps(pruneDisplayConditions(fields));
 
 type FormEditProps = {
   initialFields: IFlatCustomField[];
@@ -239,6 +235,28 @@ const FormEdit = ({
   );
   const hasErrors =
     idsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
+  const idsWithLogicErrors = useMemo(
+    () => fieldsWithLogicErrors(fields, validationErrors, saveErrors),
+    [fields, validationErrors, saveErrors]
+  );
+  // The numbers the canvas shows, to say where the invalid logic is.
+  const logicErrorPlaces = useMemo(() => {
+    const numbers = getFieldNumbers(fields);
+    return {
+      pages: pagesWithLogicErrors(fields, idsWithLogicErrors).map(
+        (page) => numbers[page.id]
+      ),
+      questions: fields
+        .filter(
+          (field) =>
+            field.input_type !== 'page' && idsWithLogicErrors.has(field.id)
+        )
+        .map((question) => numbers[question.id]),
+    };
+  }, [fields, idsWithLogicErrors]);
+  const hasOtherErrors =
+    saveErrors.general ||
+    hasErrorsBesidesLogic(fields, idsWithErrors, validationErrors, saveErrors);
 
   const selectedField = selection
     ? fields.find((field) => field.id === selection.id)
@@ -276,7 +294,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: orderJumps(tidyLogic(sent)).map((field) =>
+        customFields: orderJumps(sent).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -511,6 +529,9 @@ const FormEdit = ({
                       phaseId={phaseId}
                       isDirty={isDirty}
                       hasErrors={hasErrors}
+                      hasOtherErrors={hasOtherErrors}
+                      logicErrorPages={logicErrorPlaces.pages}
+                      logicErrorQuestions={logicErrorPlaces.questions}
                       staleData={saveErrors.staleData}
                     />
                     {lockedByAssistant && (
@@ -523,6 +544,7 @@ const FormEdit = ({
                         fields={fields}
                         selectedId={selectedField?.id}
                         idsWithErrors={idsWithErrors}
+                        idsWithLogicErrors={idsWithLogicErrors}
                         builderConfig={builderConfig}
                         actions={fieldActions}
                       />

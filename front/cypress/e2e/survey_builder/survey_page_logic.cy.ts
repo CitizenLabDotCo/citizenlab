@@ -67,7 +67,7 @@ describe('Survey page logic', () => {
       .find('[data-cy="e2e-more-field-actions"]')
       .click();
     cy.get('.e2e-more-actions-list').contains('button', 'Delete').click();
-    cy.dataCy('e2e-confirm-delete-page-and-logic').click();
+    cy.dataCy('e2e-confirm-delete-with-logic').click();
     cy.dataCy('e2e-field-row').should('have.length', 4);
 
     // The first page goes on to the next page again

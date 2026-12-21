@@ -1,16 +1,11 @@
 # frozen_string_literal: true
 
 module FormLogic
-  # Drops what the logic of a form can no longer apply to, before it is validated and saved:
-  # answers its question no longer has (a deleted option, a scale value above the maximum), a
-  # jump on "no answer" to a required question, conditions on a question or matrix statement that
-  # is not in the form, and a jump on a question that is not on the jump's page. This is what
-  # saving has always done with such leftovers, instead of refusing the form.
-  # A display condition keeps "no answer" on a required question: a hidden or skipped required
-  # question is unanswered.
-  #
-  # A dropped answer leaves its list, as with a deleted option (Store.forget_option!); a condition
-  # left without anything to match drops its rule.
+  # Drops what the logic of a form can no longer apply to, before it is validated and saved: a
+  # rule with a condition on a question, matrix statement or answer (a deleted option, a scale value
+  # above the maximum) that is not in the form, and a jump on a question that is not on the jump's
+  # page. The whole rule goes, as with a deleted question or option (Store.forget_field!,
+  # Store.forget_option!), so the form builder can say which rules a deletion removes.
   class Pruner
     LOGIC_KEYS = %w[jumps next display].freeze
 
@@ -47,15 +42,10 @@ module FormLogic
       # A deleted statement, or none: conditions on the whole matrix were possible before statements.
       return nil if source.matrix? && source.statement_ids.exclude?(condition['statement'])
       return nil if jump_page_id && @page_ids[source.id] != jump_page_id
-      return nil if jump_page_id && condition['op'] == 'absent' && source.required
       return condition unless condition['value'].is_a?(Array) && Conditions::LIST_OPERATORS.include?(condition['op'])
 
-      known = scale?(source) ? condition['value'].select { |value| scale_value?(source, value) } : condition['value'] & source.option_ids
-      return condition if known.size == condition['value'].size
-      return nil if condition['op'] == 'contains_all'
-      return condition.merge('value' => known) if known.any?
-
-      Conditions::EXCLUDING_OPERATORS.include?(condition['op']) ? Conditions.any_answer(condition) : nil
+      known = scale?(source) ? condition['value'].all? { |value| scale_value?(source, value) } : (condition['value'] - source.option_ids).empty?
+      condition if known
     end
 
     # The page each question is on: the last page before it.

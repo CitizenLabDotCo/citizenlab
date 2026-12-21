@@ -13,9 +13,11 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 
 import {
   builderOperators,
+  displayConditionError,
   displaySources,
 } from 'components/FormBuilder/displayConditions';
 import {
+  jumpError,
   jumpSources,
   jumpsOf,
   conditionFor,
@@ -60,10 +62,20 @@ const LogicModal = ({ fields, target, onFieldsChange, onClose }: Props) => {
   const shown = onPage.filter(({ logic }) => logic.display);
 
   const highlightedId = target.questionId;
+  // Open: the rules about the question, and the ones with an error.
   const openFor = (questionId: string | undefined) =>
-    jumps.map((jump) => !!questionId && usesQuestion(jump, questionId));
+    jumps.map(
+      (jump) =>
+        (!!questionId && usesQuestion(jump, questionId)) ||
+        (!!page && !!jumpError(fields, page.id, jump))
+    );
   const shownFor = (questionId: string | undefined) =>
-    shown.filter(({ id }) => id === questionId).map(({ id }) => id);
+    shown
+      .filter(
+        (field) =>
+          field.id === questionId || !!displayConditionError(field, fields)
+      )
+      .map(({ id }) => id);
 
   // Starts on Show and hide for a question that can't carry a jump, or when
   // that is all the logic there is about what it was opened from.

@@ -1859,6 +1859,16 @@
     "verified_at": "2026-04-21T16:04:48.126199Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.DatePhasePicker.endTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.DatePhasePicker.startTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.DatePickers.DateRangePicker.Calendar.clearEndDate": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -16079,6 +16089,11 @@
     "verified_at": "2026-05-05T10:13:20.282727Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.setupReview.failed": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": {
     "state": "verified",
     "verified_at": "2026-12-18T15:37:15.929828Z",
@@ -18097,6 +18112,46 @@
   "app.containers.Admin.users.UserAssignedItems.thisUserCanManageSpaces": {
     "state": "verified",
     "verified_at": "2026-05-20T09:44:14.615047Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.autoSaveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.configureMap": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.editMap": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.invalidCenterAndZoom": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaved": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.retryMapPositionSave": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.saveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.DashboardPage.Report.totalUsers": {
@@ -22554,6 +22609,156 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.ColorTones.affordableHomes": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.buttonLabelOnPrimary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.buttonOnDeepWidget": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.carbonNeutral": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.changePrimaryColor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.changeTextColor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.contrastChecks": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.darkBlockTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.deep": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.description2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.exact": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.exploreProjects": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.fifteenMinuteCity": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.figuresOnCards": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.ideasAndVotes": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.pale": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.primary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.projectsOpenNow": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.ratio": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.registeredResidents": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.samplesCaption2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.secondary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.seeAllAmbitions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.soft": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.textOnDeepWidget": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.textOnSoft": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.title2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.CustomSignupFields.addANewDemographicQuestion": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -22757,6 +22962,16 @@
   "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.title": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.471017Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.toggleDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.toggleLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.Topics.DefaultInputTopics.addDefaultInputTopicButton": {
@@ -23079,6 +23294,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.brandingDescriptionWithWidgetTheme": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.brandingTitle": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23148,6 +23368,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaButton": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaModalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaModalWarning": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.demographicQuestions": {
     "state": "verified",
@@ -23354,6 +23589,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.otherRegistrationSettings": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.overlayToggleLabel": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23404,6 +23644,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.registration.VisitingPermission.platformAccessTitle1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.registrationHelperTextDescription2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23438,6 +23683,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.secondaryColorThemedWidgetsHint": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.selectApprovers": {
     "state": "verified",
@@ -23503,6 +23753,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.subtitleBullet4": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.subtitleMaxCharError": {
     "state": "verified",
@@ -23649,6 +23904,66 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitle1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitleBullet1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitleBullet5": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCalm": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCalmDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCivic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCivicDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCustomFontNote": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeFriendly": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeFriendlyDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SideBar.administrator": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23754,6 +24069,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SideBar.platformNavigation": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SideBar.processing": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23763,6 +24083,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SideBar.productFeedback": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SideBar.projectManager": {
     "state": "verified",
@@ -25699,6 +26024,11 @@
     "verified_at": "2026-04-10T09:35:45.426183Z",
     "verified_by": "Adrien"
   },
+  "app.containers.AdminPage.widgets.fieldQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.widgets.fieldRelativeLink": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -25808,6 +26138,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.widgets.surveyClosedNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.widgets.surveyGroupsNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.widgets.tabCommunityMonitor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.widgets.tabIdeas": {
     "state": "verified",

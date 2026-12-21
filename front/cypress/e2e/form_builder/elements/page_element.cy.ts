@@ -92,7 +92,7 @@ describe('Form builder page element', () => {
     cy.url().should('include', `projects/${projectSlug}`);
   });
 
-  it('does not let the user delete the page if there is only one page', () => {
+  it('does not let the user delete the first page while it has questions, or the only page', () => {
     cy.visit(`admin/projects/${projectId}/phases/${phaseId}/survey-form/edit`);
 
     // Add a second page using the custom command
@@ -110,15 +110,20 @@ describe('Form builder page element', () => {
       force: true,
     });
 
-    // Check that we have options to delete the first page since we have two pages
+    // The first page has a question, so it can't be deleted
     cy.dataCy('e2e-field-row')
       .first()
       .find('[data-cy="e2e-more-field-actions"]')
-      .should('exist');
-    cy.dataCy('e2e-more-field-actions').eq(0).click({ force: true });
-    cy.get('.e2e-more-actions-list button').contains('Delete').click();
+      .should('not.exist');
 
-    // Check that we don't have options to delete the first page since we only have one page
+    // The second page can
+    cy.contains('[data-cy="e2e-field-row"]', 'Page title')
+      .find('[data-cy="e2e-more-field-actions"]')
+      .click();
+    cy.get('.e2e-more-actions-list button').contains('Delete').click();
+    cy.contains('[data-cy="e2e-field-row"]', 'Page title').should('not.exist');
+
+    // The only page can't be deleted
     cy.dataCy('e2e-field-row')
       .first()
       .find('[data-cy="e2e-more-field-actions"]')

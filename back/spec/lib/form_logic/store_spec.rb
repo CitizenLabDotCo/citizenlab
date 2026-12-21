@@ -191,16 +191,18 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)).to eq(logic)
     end
 
-    it 'drops a rule on a question that is not in the form, and an option list without known options' do
+    it 'drops a rule on a question or an option that is not in the form' do
+      kept = { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [monthly.id] }] }, 'goto' => page4.id }
       logic = { page1.id => { 'jumps' => [
         { 'when' => { 'all' => [{ 'field' => SecureRandom.uuid, 'op' => 'present' }] }, 'goto' => page3.id },
-        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [SecureRandom.uuid] }] }, 'goto' => page3.id },
-        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'none_of', 'value' => [SecureRandom.uuid] }] }, 'goto' => page4.id }
+        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [monthly.id, SecureRandom.uuid] }] }, 'goto' => page3.id },
+        { 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'none_of', 'value' => [SecureRandom.uuid] }] }, 'goto' => page4.id },
+        kept
       ] } }
 
       described_class.write!(form, fields, logic)
 
-      expect(described_class.read(form)).to eq(page1.id => { 'jumps' => [{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'present' }] }, 'goto' => page4.id }] })
+      expect(described_class.read(form)).to eq(page1.id => { 'jumps' => [kept] })
     end
 
     it 'refuses conditions that are not flat' do
@@ -223,15 +225,15 @@ RSpec.describe FormLogic::Store do
       described_class.write!(form, fields, page1.id => { 'jumps' => jumps })
     end
 
-    it 'takes a deleted option out of a list' do
+    it 'drops a rule whose list has the deleted option next to others' do
       write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id, monthly.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps'].first['when']['all'].sole['value']).to eq([monthly.id])
+      expect(described_class.read(form)).to eq({})
     end
 
-    it 'drops a rule whose list loses its last option, or a contains_all rule' do
+    it 'drops a rule whose list loses its last option' do
       write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'one_of', 'value' => [never.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
@@ -239,12 +241,12 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)).to eq({})
     end
 
-    it 'turns an emptied excluding list into any answer' do
+    it 'drops an excluding rule on the deleted option' do
       write([{ 'when' => { 'all' => [{ 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] }] }, 'goto' => page3.id }])
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps'].first['when']).to eq('all' => [{ 'field' => often.id, 'op' => 'present' }])
+      expect(described_class.read(form)).to eq({})
     end
 
     it 'drops a rule that uses a deleted question' do
@@ -283,7 +285,7 @@ RSpec.describe FormLogic::Store do
       expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'all' => [{ 'field' => satisfied.id, 'op' => 'present' }] }, 'goto' => page3.id }])
     end
 
-    it 'keeps an all rule whose excluding condition is left without options' do
+    it 'drops an all rule whose excluding condition uses the deleted option' do
       write([{ 'when' => { 'all' => [
         { 'field' => often.id, 'op' => 'none_of', 'value' => [never.id] },
         { 'field' => satisfied.id, 'op' => 'present' }
@@ -291,10 +293,7 @@ RSpec.describe FormLogic::Store do
 
       never.destroy!
 
-      expect(described_class.read(form)[page1.id]['jumps']).to eq([{ 'when' => { 'all' => [
-        { 'field' => often.id, 'op' => 'present' },
-        { 'field' => satisfied.id, 'op' => 'present' }
-      ] }, 'goto' => page4.id }])
+      expect(described_class.read(form)).to eq({})
     end
 
     context 'with a matrix' do

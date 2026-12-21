@@ -6,6 +6,7 @@ import Select from 'design-system/Select';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
+import { builderOperators } from 'components/FormBuilder/displayConditions';
 import { conditionFor } from 'components/FormBuilder/edit/jumps';
 
 import { useIntl } from 'utils/cl-intl';
@@ -15,7 +16,7 @@ import {
   ruleOf,
   matchOf,
 } from 'utils/formLogic/conditions';
-import { Condition, Rule, Match, Operator } from 'utils/formLogic/types';
+import { Condition, Rule, Match } from 'utils/formLogic/types';
 
 import ConditionFields from './ConditionFields';
 import styles from './LogicModal.module.css';
@@ -25,7 +26,6 @@ type Props = {
   rule: Rule;
   // The questions the conditions can use.
   sources: IFlatCustomField[];
-  operators: (source: IFlatCustomField) => Operator[];
   onChange: (rule: Rule) => void;
   errorsFor: (condition: Condition) => {
     questionError?: string;
@@ -35,13 +35,7 @@ type Props = {
 
 // The conditions of a rule: one, or several that must all be true, or of
 // which at least one must be true. Each row says If, And or Or.
-const ConditionList = ({
-  rule,
-  sources,
-  operators,
-  onChange,
-  errorsFor,
-}: Props) => {
+const ConditionList = ({ rule, sources, onChange, errorsFor }: Props) => {
   const { formatMessage } = useIntl();
   const conditions = conditionsOf(rule);
   const match = matchOf(rule);
@@ -52,7 +46,10 @@ const ConditionList = ({
   const add = () => {
     const source = sources.at(0);
     if (source) {
-      update([...conditions, conditionFor(source, operators(source)[0])]);
+      update([
+        ...conditions,
+        conditionFor(source, builderOperators(source)[0]),
+      ]);
     }
   };
 
@@ -90,7 +87,6 @@ const ConditionList = ({
           label={rowLabel(index)}
           condition={condition}
           sources={sources}
-          operators={operators}
           onChange={(next) =>
             update(conditions.map((c, i) => (i === index ? next : c)))
           }
