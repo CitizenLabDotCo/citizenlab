@@ -47,6 +47,14 @@ RSpec.describe Files::FileUploader do
       file = tempfile_with('archive.zip', empty_zip_bytes)
       expect { uploader.cache!(file) }.not_to raise_error
     end
+
+    # CarrierWave checks the type each extension names against the content type allowlist.
+    SafeUploadAllowlist::EXTENSIONS.each do |extension|
+      it "accepts a .#{extension} file whose content cannot be identified" do
+        file = tempfile_with("upload.#{extension}", "\x00\x01\x02\x03".b)
+        expect { uploader.cache!(file) }.not_to raise_error
+      end
+    end
   end
 
   describe '#fog_attributes' do
@@ -105,6 +113,13 @@ RSpec.describe Files::FileUploader do
 
     it 'rejects an SVG' do
       file = tempfile_with('image.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+      expect { uploader.cache!(file) }.to raise_error(CarrierWave::IntegrityError)
+    end
+
+    # A web server may answer a request for page.html with the precompressed page.html.gz.
+    it 'rejects a gzipped HTML file' do
+      file = tempfile_with('page.gz', "\x1F\x8B\x08\x00".b)
+      file.define_singleton_method(:original_filename) { 'page.html.gz' }
       expect { uploader.cache!(file) }.to raise_error(CarrierWave::IntegrityError)
     end
   end
