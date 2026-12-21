@@ -146,29 +146,6 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
       end
     end
 
-    context 'a question without a title in the language of the form' do
-      before do
-        select_field.update!(title_multiloc: { 'fr-FR' => 'Champ de sélection' })
-        select_field.options.first.update!(title_multiloc: { 'fr-FR' => 'Simple 1' })
-        store_field_logic(page_field, { 'jumps' => [jump(select_field, :one_of, [select_field.options.first.id], goto: 'end')] })
-      end
-
-      def question_titles(service)
-        Nokogiri::HTML(service.export).css('div#questions div.question h3').map { |h3| h3.text.squish }
-      end
-
-      it 'is left out without logic' do
-        expect(question_titles(service).join).not_to include 'Champ de sélection'
-      end
-
-      it 'is printed in another language with logic, so its instructions can name it' do
-        html = Nokogiri::HTML(described_class.new(phase, 'en', false, include_logic: true).export)
-        expect(html.css("div##{select_field.id} h3").text.squish).to start_with '3. Champ de sélection'
-        expect(html.css("div##{select_field.id}").text).to include 'A) Simple 1'
-        expect(html.text.squish).to include 'If you answered A for Question 3, you do not need to answer any further questions.'
-      end
-    end
-
     context 'a matrix column without a label' do
       before { matrix_field.update!(linear_scale_label_2_multiloc: {}) }
 

@@ -122,9 +122,7 @@ module BulkImportIdeas::Exporters
       question_num = 0
       current_page_id = nil
       fields = printable_fields.filter_map do |field|
-        # With logic, a question without a title in this language is printed in another language
-        # (handle_title falls back), so instructions can name it by its number.
-        next if field.title_multiloc[@locale].blank? && !field.page? && !@include_logic
+        next if field.title_multiloc[@locale].blank? && !field.page?
         next if field.title_multiloc[@locale].blank? && field.description_multiloc[@locale].blank? && !@include_logic
 
         current_page_id = field.id if field.page?
