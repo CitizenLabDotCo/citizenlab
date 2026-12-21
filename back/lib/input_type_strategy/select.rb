@@ -26,10 +26,6 @@ module InputTypeStrategy
       true
     end
 
-    def supports_logic?
-      true
-    end
-
     def json_schema
       schema = { type: 'string' }
       option_keys = custom_field.ordered_transformed_options.map(&:key)

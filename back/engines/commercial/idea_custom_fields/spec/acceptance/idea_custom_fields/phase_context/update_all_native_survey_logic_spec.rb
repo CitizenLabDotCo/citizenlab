@@ -86,23 +86,24 @@ resource 'Idea Custom Fields' do
       expect(page1.reload.logic).to eq({ 'jumps' => [jump(select_field, :one_of, [cat.id], goto: 'end')], 'next' => 'end' })
     end
 
-    example 'Drops the no-answer jump of a required select without an error', document: false do
+    example 'Keeps the no-answer jump of a required select', document: false do
       jumps = [jump(select_field, :one_of, [cat.id], goto: page3), jump(select_field, :absent, goto: page2)]
       do_request form_params(select_field => { required: true }, page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.first] })
+      expect(page1.reload.logic).to eq({ 'jumps' => jumps })
     end
 
-    example 'Drops unknown options from a jump, and a jump left without options, without an error', document: false do
+    example 'Drops every jump on an unknown option, also with known options, without an error', document: false do
       jumps = [
         jump(select_field, :one_of, %w[unknown-option-1], goto: page3),
-        jump(select_field, :one_of, ['unknown-option-2', dog.id], goto: page3)
+        jump(select_field, :one_of, ['unknown-option-2', dog.id], goto: page3),
+        jump(select_field, :one_of, [dog.id], goto: 'end')
       ]
       do_request form_params(page1 => { logic: { jumps: } })
 
       assert_status 200
-      expect(stored_values(page1)).to eq [dog.id]
+      expect(page1.reload.logic).to eq({ 'jumps' => [jumps.third] })
     end
 
     example 'Drops the jump on an option deleted in the same request', document: false do
@@ -145,14 +146,14 @@ resource 'Idea Custom Fields' do
       expect(stored_values(page2)).to eq [1]
     end
 
-    example 'Drops the no-answer jump of a linear scale that is made required', document: false do
+    example 'Keeps the no-answer jump of a linear scale that is made required', document: false do
       jumps = [jump(scale_field, :one_of, [2], goto: 'end'), jump(scale_field, :absent, goto: page3), jump(scale_field, :none_of, [2], goto: page3)]
       store_field_logic(page2, { 'jumps' => jumps })
       do_request form_params(scale_field => { required: true }, page2 => { logic: { jumps: } })
 
       assert_status 200
       expect(scale_field.reload.required).to be true
-      expect(page2.reload.logic).to eq({ 'jumps' => [jumps.first, jumps.third] })
+      expect(page2.reload.logic).to eq({ 'jumps' => jumps })
     end
 
     example 'Drops the linear scale jumps above a lowered maximum', document: false do
@@ -414,12 +415,12 @@ resource 'Idea Custom Fields' do
         expect(stored_values(page2)).to eq [1]
       end
 
-      example 'Drops the no-answer jump of a rating question that is made required', document: false do
+      example 'Keeps the no-answer jump of a rating question that is made required', document: false do
         jumps = [jump(rating_field, :absent, goto: page3), jump(rating_field, :present, goto: 'end')]
         do_request rating_request(required: true, page2_logic: { jumps: })
 
         assert_status 200
-        expect(page2.reload.logic).to eq({ 'jumps' => [jumps.second] })
+        expect(page2.reload.logic).to eq({ 'jumps' => jumps })
       end
 
       example 'Drops the rating jumps above a lowered maximum', document: false do
@@ -577,16 +578,55 @@ resource 'Idea Custom Fields' do
       end
     end
 
-    example 'Drops a jump on a new multiselect question', document: false do
-      multiselect_id = '00000000-0000-4000-8000-0000000000b1'
-      option_id = '00000000-0000-4000-8000-00000000000a'
-      request = form_params(page1 => { logic: { jumps: [{ when: { all: [{ field: multiselect_id, op: 'contains_any', value: [option_id] }] }, goto: page3.id }] } })
-      request[:custom_fields].insert(2, {
-        id: multiselect_id,
-        input_type: 'multiselect',
-        title_multiloc: { en: 'New multiselect' },
-        options: [{ id: option_id, title_multiloc: { en: 'A' } }]
-      })
+    context 'with a new multiselect question' do
+      let(:multiselect_id) { '00000000-0000-4000-8000-0000000000b1' }
+      let(:option_a) { '00000000-0000-4000-8000-00000000000a' }
+      let(:option_b) { '00000000-0000-4000-8000-00000000000b' }
+
+      def multiselect_request(jumps)
+        form_params(page1 => { logic: { jumps: } }).tap do |request|
+          request[:custom_fields].insert(2, {
+            id: multiselect_id,
+            input_type: 'multiselect',
+            title_multiloc: { en: 'New multiselect' },
+            options: [{ id: option_a, title_multiloc: { en: 'A' } }, { id: option_b, title_multiloc: { en: 'B' } }]
+          })
+        end
+      end
+
+      def multiselect_jump(op, values, goto:)
+        { 'when' => { 'all' => [{ 'field' => multiselect_id, 'op' => op, 'value' => values }] }, 'goto' => goto }
+      end
+
+      example 'Drops its jumps without advanced survey logic', document: false do
+        do_request multiselect_request([multiselect_jump('contains_any', [option_a], goto: page3.id)])
+
+        assert_status 200
+        expect(page1.reload.logic).to eq({})
+      end
+
+      example 'Stores its jumps with advanced survey logic, in their order', document: false do
+        SettingsService.new.activate_feature!('advanced_survey_logic')
+        jumps = [
+          multiselect_jump('contains_all', [option_a, option_b], goto: 'end'),
+          multiselect_jump('contains_any', [option_a], goto: page3.id),
+          multiselect_jump('none_of', [option_a], goto: page2.id),
+          {
+            'when' => { 'any' => [{ 'field' => multiselect_id, 'op' => 'contains_other_than', 'value' => [option_a] }, logic_condition(select_field, :one_of, [cat.id])] },
+            'goto' => page3.id
+          }
+        ]
+        do_request multiselect_request(jumps)
+
+        assert_status 200
+        expect(response_logic(page1)).to eq({ 'jumps' => jumps })
+      end
+    end
+
+    example 'Drops a new jump on a multiselect question created before multiselect logic was discontinued without jumps', document: false do
+      multiselect_field = create(:custom_field_multiselect, :with_options, resource: custom_form, created_at: Time.utc(2025, 6, 1)).tap { |field| field.insert_at(2) }
+      request = form_params(page1 => { logic: { jumps: [jump(multiselect_field, :contains_any, [multiselect_field.options.first.id], goto: page3)] } })
+      request[:custom_fields].insert(2, field_params(multiselect_field))
       do_request request
 
       assert_status 200
@@ -605,6 +645,21 @@ resource 'Idea Custom Fields' do
 
       assert_status 200
       expect(page1.reload.logic).to eq({ 'jumps' => [select_jump] })
+    end
+
+    example 'Keeps the stored jumps of a multiselect question created just before multiselect logic was discontinued, not of one created at that time', document: false do
+      before_cutoff, at_cutoff = [Time.utc(2026, 1, 17, 23, 59, 59), Time.utc(2026, 1, 18)].map.with_index do |created_at, index|
+        create(:custom_field_multiselect, :with_options, resource: custom_form, created_at:).tap { |field| field.insert_at(2 + index) }
+      end
+      kept_jump = jump(before_cutoff, :contains_any, [before_cutoff.options.first.id], goto: page3)
+      logic = { 'jumps' => [kept_jump, jump(at_cutoff, :contains_any, [at_cutoff.options.first.id], goto: page3)] }
+      store_field_logic(page1, logic)
+      request = form_params(page1 => { logic: })
+      request[:custom_fields].insert(2, field_params(before_cutoff), field_params(at_cutoff))
+      do_request request
+
+      assert_status 200
+      expect(page1.reload.logic).to eq({ 'jumps' => [kept_jump] })
     end
 
     context 'with a multiselect question created before multiselect logic was discontinued' do

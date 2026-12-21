@@ -72,6 +72,10 @@ namespace :decidim_importer do
       creator.skipped_survey_responses.each { |s| report_warn "  skipped response #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_pages.each { |s| report_warn "  skipped page #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_blog_posts.each { |s| report_warn "  skipped blog post #{s[:uid]}: #{s[:reason]}" }
+      if creator.blog_post_files.positive?
+        report_line "  attached #{creator.blog_post_files} files to #{creator.blog_posts_with_files} blog posts"
+      end
+      creator.skipped_blog_post_attachments.each { |s| report_warn "  skipped blog post attachment #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_meetings.each { |s| report_warn "  skipped meeting #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_meeting_attachments.each { |s| report_warn "  skipped meeting attachment #{s[:uid]}: #{s[:reason]}" }
       creator.skipped_files.each { |s| report_warn "  skipped file #{s[:uid]}: #{s[:reason]}" }
@@ -79,6 +83,9 @@ namespace :decidim_importer do
       creator.adjusted_records.each { |a| report_warn "  adjusted #{a[:uid]}: #{a[:note]}" }
       if creator.dropped_birthyears.positive?
         report_warn "  left out #{creator.dropped_birthyears} out-of-range birth years"
+      end
+      if creator.flattened_replies.positive?
+        report_warn "  flattened #{creator.flattened_replies} deep replies, #{creator.mentioned_replies} with a mention"
       end
       write_app_config_json(creator, path)
       write_url_mapping_csv(creator, path)

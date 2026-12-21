@@ -1,7 +1,5 @@
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import { builderOperators } from 'components/FormBuilder/displayConditions';
-
 import { Condition, Rule, Jump } from 'utils/formLogic/types';
 import { makeCustomField } from 'utils/testUtils/customFields';
 
@@ -10,7 +8,6 @@ import {
   hasLogic,
   jumpConflicts,
   jumpError,
-  jumpOperators,
   jumpSources,
   conditionFor,
   moveJump,
@@ -82,57 +79,16 @@ describe('jumpSources', () => {
     ]);
   });
 
-  it('leaves out multiple choice questions without jumps', () => {
-    const fields = [page('p1'), choice('multi', 'multiselect'), page('p2')];
+  it.each(['multiselect', 'multiselect_image'] as const)(
+    'includes %s questions without jumps',
+    (inputType) => {
+      const fields = [page('p1'), choice('multi', inputType), page('p2')];
 
-    expect(jumpSources(fields, 'p1')).toEqual([]);
-  });
-});
-
-describe('jumpOperators', () => {
-  it('offers the operators of display conditions for each type', () => {
-    const sources = [
-      choice('q'),
-      makeCustomField({ id: 'mood', input_type: 'sentiment_linear_scale' }),
-      scale,
-      choice('m', 'multiselect'),
-      age,
-    ];
-    sources.forEach((source) =>
-      expect(jumpOperators(source)).toEqual(builderOperators(source))
-    );
-    expect(jumpOperators(scale)).toEqual([
-      'one_of',
-      'none_of',
-      'present',
-      'absent',
-    ]);
-    expect(jumpOperators(choice('m', 'multiselect'))).toEqual([
-      'contains_any',
-      'contains_all',
-      'none_of',
-      'contains_other_than',
-      'present',
-      'absent',
-    ]);
-    expect(jumpOperators(age)).toEqual([
-      'lt',
-      'lte',
-      'gt',
-      'gte',
-      'eq',
-      'present',
-      'absent',
-    ]);
-  });
-
-  it('leaves out "is not answered" for a required question', () => {
-    expect(jumpOperators(choice('q', 'select', { required: true }))).toEqual([
-      'one_of',
-      'none_of',
-      'present',
-    ]);
-  });
+      expect(jumpSources(fields, 'p1').map((field) => field.id)).toEqual([
+        'multi',
+      ]);
+    }
+  );
 });
 
 describe('conditionFor', () => {
@@ -180,6 +136,19 @@ describe('newJump', () => {
   it('uses the first question and goes to the page after the next one', () => {
     expect(newJump(form(), 'p1')).toEqual(
       jump({ field: 'q1', op: 'one_of', value: ['q1-a'] }, 'p3')
+    );
+  });
+
+  it('starts a rule on a multiple choice question with its first answer', () => {
+    const fields = [
+      page('p1'),
+      choice('multi', 'multiselect'),
+      page('p2'),
+      page('p3'),
+    ];
+
+    expect(newJump(fields, 'p1')).toEqual(
+      jump({ field: 'multi', op: 'contains_any', value: ['multi-a'] }, 'p3')
     );
   });
 
@@ -361,20 +330,6 @@ describe('on a matrix question', () => {
     statement,
     op,
     ...(value !== undefined && { value }),
-  });
-
-  it('offers the scale operators, without "is not answered" when required', () => {
-    expect(jumpOperators(matrix)).toEqual([
-      'one_of',
-      'none_of',
-      'present',
-      'absent',
-    ]);
-    expect(jumpOperators({ ...matrix, required: true })).toEqual([
-      'one_of',
-      'none_of',
-      'present',
-    ]);
   });
 
   it('starts a condition on the first statement, or keeps the given one', () => {

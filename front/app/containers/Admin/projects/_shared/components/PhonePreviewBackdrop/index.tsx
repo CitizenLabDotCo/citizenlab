@@ -8,11 +8,10 @@ const DOTTED_BACKGROUND = `radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.04
 
 interface Props {
   children: ReactNode;
-  action?: ReactNode;
 }
 
 // The area behind a phone preview that fills a project tab.
-const PhonePreviewBackdrop = ({ children, action }: Props) => {
+const PhonePreviewBackdrop = ({ children }: Props) => {
   const redesign = useProjectBackofficeRedesign();
 
   return (
@@ -22,11 +21,6 @@ const PhonePreviewBackdrop = ({ children, action }: Props) => {
       background={redesign ? colors.grey100 : DOTTED_BACKGROUND}
     >
       {children}
-      {action && (
-        <Box position="absolute" top="16px" right="16px">
-          {action}
-        </Box>
-      )}
     </Box>
   );
 };

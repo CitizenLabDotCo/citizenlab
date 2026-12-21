@@ -10,12 +10,15 @@ import ScaleLabelInput from './ScaleLabelsInput';
 
 interface Props {
   editor: FieldEditor;
+  // Whether rules use answers above this maximum, which lowering it deletes.
+  isAboveInLogic: (maximum: number) => boolean;
   locales: SupportedLocale[];
   platformLocale: SupportedLocale;
 }
 
 const LinearAndRatingSettings = ({
   editor,
+  isAboveInLogic,
   platformLocale,
   locales,
 }: Props) => {
@@ -24,7 +27,7 @@ const LinearAndRatingSettings = ({
   return (
     <>
       <Box mb="16px">
-        <RangeInput editor={editor} />
+        <RangeInput editor={editor} isAboveInLogic={isAboveInLogic} />
       </Box>
       {(inputType === 'matrix_linear_scale' ||
         inputType === 'linear_scale') && (

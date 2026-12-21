@@ -184,7 +184,11 @@ const FormBuilderSettings = ({
         </Box>
       )}
       {(!showTabs || currentTab === 'content') && (
-        <ContentSettings editor={editor} builderConfig={builderConfig} />
+        <ContentSettings
+          editor={editor}
+          builderConfig={builderConfig}
+          fields={fields}
+        />
       )}
       {showTabs && currentTab === 'logic' && (
         <LogicSettings

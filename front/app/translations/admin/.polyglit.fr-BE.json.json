@@ -309,6 +309,11 @@
     "verified_at": "2026-03-23T15:34:46.362142Z",
     "verified_by": "Adrien"
   },
+  "app.components.Admin.Campaigns.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T09:13:29.051038Z",
+    "verified_by": "Cindy EB"
+  },
   "app.components.Admin.Campaigns.sent": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -587,6 +592,41 @@
   "app.components.FormSync.unlockScanningTooltip2": {
     "state": "verified",
     "verified_at": "2026-04-17T14:58:06.941111Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.cannotDropBelowPageContent": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.cannotDropHere": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.cannotDropInFixedHeader": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.dropZoneTag": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.fixedZoneNote": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.fixedZoneTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.ProjectPageBuilder.DropFeedback.placeHere": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
     "verified_by": "Adrien"
   },
   "app.components.ProjectTemplatePreview.close": {
@@ -1379,9 +1419,109 @@
     "verified_at": "2026-10-28T13:19:15.868690Z",
     "verified_by": "Cindy EB"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.blockDisabled": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.blockLoadError": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.customBlockTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.dataTab": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.howItsCalculated": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.linkedScreensAreLive2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.noSettings": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.numbersTakenOn": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openDemographics": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openEvents": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openInputs": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openParticipants": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openRepresentativeness": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openUsers": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.openVisitors": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.settingsTab": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceComments": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceCommentsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceContributions": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceContributionsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceCount": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceEvents": {
@@ -1389,9 +1529,49 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceEventsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputPhases": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputPhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputQuestionAnswers": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputQuestionAnswersDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceInputReactions": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputReactionsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputTags": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputTagsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceInputVotes": {
@@ -1399,9 +1579,29 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputVotesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceInputs": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceInputsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourcePageviews": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourcePageviewsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceParticipants": {
@@ -1409,9 +1609,19 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceParticipantsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourcePhases": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourcePhasesDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceProjects": {
@@ -1419,9 +1629,29 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceProjectsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceReferenceDistributions": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceReferenceDistributionsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceRegistrations": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceRegistrationsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceSessions": {
@@ -1429,9 +1659,29 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceSessionsDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceUserQuestionAnswers": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceUserQuestionAnswersDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.CustomBlocks.sourceUsers": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.CustomBlocks.sourceUsersDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.CustomBlocks.sources": {
@@ -1439,14 +1689,59 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.CustomBlocks.whatsIncluded": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.Widgets.AccordionMultiloc.accordionInstructions3": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.components.admin.ContentBuilder.Widgets.Events.byArea": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.bySpace": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.byTopic": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.Widgets.Events.eventsListTitle": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.471017Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.everyProject": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.heading": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.howMany": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.howManyAtMost": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.includeArchived": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.Widgets.Events.noEventsToDisplay": {
@@ -1454,14 +1749,54 @@
     "verified_at": "2026-11-09T09:16:26.700113Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.Widgets.Events.pastEvents": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.selectAreas": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.selectSpaces": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.Widgets.Events.selectTopics": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.471017Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.ContentBuilder.Widgets.Events.showAllPaginated2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.ContentBuilder.Widgets.Events.showEmptyMessage": {
     "state": "verified",
     "verified_at": "2026-11-09T09:16:26.700113Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.showLimited": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.upcomingEvents": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.whichEvents2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.ContentBuilder.Widgets.Events.whichProjects": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.ContentBuilder.Widgets.SurveyQuestionResultWidget.emptyField": {
@@ -1488,6 +1823,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.components.admin.ContentBuilder.Widgets.ThemedDivider.dividerTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.components.admin.DatePhasePicker.Input.endTime": {
     "state": "verified",
@@ -1517,6 +1857,16 @@
   "app.components.admin.DatePhasePicker.Input.startTime": {
     "state": "verified",
     "verified_at": "2026-04-21T16:04:48.126199Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.DatePhasePicker.endTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.DatePhasePicker.startTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
     "verified_by": "Adrien"
   },
   "app.components.admin.DatePickers.DateRangePicker.Calendar.clearEndDate": {
@@ -7024,6 +7374,26 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.pagesAndMenu.ContentBuilder.CraftComponents.shared.headingLevel1": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.pagesAndMenu.ContentBuilder.CraftComponents.shared.headingLevel2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.pagesAndMenu.ContentBuilder.CraftComponents.shared.titleHeadingLevel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.pagesAndMenu.ContentBuilder.CraftComponents.shared.titleHeadingLevelDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.pagesAndMenu.ContentBuilder.FollowedItems.defaultTitle": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -7153,6 +7523,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.CraftComponents.CommunityMonitor.communityMonitorCTADescription2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.CraftComponents.CommunityMonitor.communityMonitorCTATitle2": {
     "state": "verified",
@@ -7289,6 +7664,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXDays1": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.ProjectCarrousel.startsInXWeeks": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -7358,6 +7738,11 @@
     "state": "verified",
     "verified_at": "2026-07-03T11:42:15.197039Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.MenuTab.navBarMaxItems2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.pagesAndMenu.containers.MenuTab.newMenuItem": {
     "state": "verified",
@@ -7513,6 +7898,16 @@
     "state": "verified",
     "verified_at": "2026-07-03T11:42:15.197039Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.addToMenu": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.pagesAndMenu.containers.PagesTab.defaultItem": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.pagesAndMenu.containers.PagesTab.deletePage": {
     "state": "verified",
@@ -15694,6 +16089,46 @@
     "verified_at": "2026-05-05T10:13:20.282727Z",
     "verified_by": "Cindy EB"
   },
+  "app.containers.Admin.projects.setupReview.failed": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.placeholder": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.send": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.sendFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.stop": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.title": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.working": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.Templates.PhaseTemplate.phaseReport": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -15754,14 +16189,129 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshData": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataError": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataLastRefreshed2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.TopBar.refreshDataNeverRefreshed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.TopBar.titleTaken": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.reporting.components.ReportBuilder.TopBar.versionHistory": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.close": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dataRefreshedByUser": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dataRefreshedByYou": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dayAndTime": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.dayAndTimeRange": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.deletedUser": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsEditedByUser": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.detailsEditedByYou": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.editedByAi": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.editedByUser": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.editedByYou": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.generatedByAi2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.loadingFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.noChanges2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.requestedByUser": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.requestedByYou": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.title": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.today": {
     "state": "verified",
     "verified_at": "2026-12-14T07:37:04.056811Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.VersionHistory.yesterday": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets.ChartWidgets.ActiveUsersWidget.ChartWidgetSettings.comparedToPreviousXDays": {
@@ -16004,6 +16554,26 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Cover.defaultEyebrow": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Cover.eyebrowLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Cover.footnoteLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Cover.showLogoLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Cover.subtitleLabel": {
     "state": "verified",
     "verified_at": "2026-10-29T21:36:14.583219Z",
@@ -16019,15 +16589,65 @@
     "verified_at": "2026-12-14T07:37:04.056811Z",
     "verified_by": "Adrien"
   },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Divider.divider": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Divider.variantDots": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Divider.variantHairline": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Divider.variantLabel": {
     "state": "verified",
     "verified_at": "2026-10-26T13:30:56.416187Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.Divider.variantSection": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
     "verified_by": "Adrien"
   },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets.ImageMultiloc.Settings.stretch": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.addFigure": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.captionLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.emptyInBuilder": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.keyFigures": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.removeFigure": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.KeyFigures.valueLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets.PageBreak.pageBreak": {
     "state": "verified",
@@ -16128,6 +16748,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.TableOfContents.contents": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.TableOfContents.empty": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.Admin.reporting.components.ReportBuilder.Widgets.TableOfContents.headingLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.reporting.components.ReportBuilder.Widgets._shared.description": {
     "state": "verified",
@@ -17477,6 +18112,46 @@
   "app.containers.Admin.users.UserAssignedItems.thisUserCanManageSpaces": {
     "state": "verified",
     "verified_at": "2026-05-20T09:44:14.615047Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.autoSaveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.configureMap": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.editMap": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.invalidCenterAndZoom": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaveFailed": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.mapPositionSaved": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.retryMapPositionSave": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.CustomMapConfigPage.saveZoomHelp": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.DashboardPage.Report.totalUsers": {
@@ -20499,6 +21174,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.ProjectEdit.survey.line": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:24:56.586803Z",
+    "verified_by": "stephanie"
+  },
   "app.containers.AdminPage.ProjectEdit.survey.linear_scale2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -20513,6 +21193,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.multipoint": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:24:56.586803Z",
+    "verified_by": "stephanie"
   },
   "app.containers.AdminPage.ProjectEdit.survey.multiselectText2": {
     "state": "verified",
@@ -20558,6 +21243,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.ProjectEdit.survey.polygon": {
+    "state": "verified",
+    "verified_at": "2026-12-16T15:24:56.586803Z",
+    "verified_by": "stephanie"
   },
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": {
     "state": "verified",
@@ -21919,6 +22609,156 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.ColorTones.affordableHomes": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.belowMinimum2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.buttonLabelOnPrimary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.buttonOnDeepWidget": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.carbonNeutral": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.changePrimaryColor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.changeTextColor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.checksBelowMinimum2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.contrastChecks": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.darkBlockTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.deep": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.description2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.exact": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.exploreProjects": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.fifteenMinuteCity": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.figuresOnCards": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.ideasAndVotes": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.lightBlockTitle2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.pale": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.primary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.projectsOpenNow": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.ratio": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.registeredResidents": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.samplesCaption2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.secondary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.seeAllAmbitions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.soft": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.textOnDeepWidget": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.textOnSoft": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ColorTones.title2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.CustomSignupFields.addANewDemographicQuestion": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -22122,6 +22962,16 @@
   "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.title": {
     "state": "verified",
     "verified_at": "2026-10-26T13:27:19.471017Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.toggleDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.ExcludeAdminsAndModeratorsFromStatistics.toggleLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
     "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.Topics.DefaultInputTopics.addDefaultInputTopicButton": {
@@ -22444,6 +23294,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.brandingDescriptionWithWidgetTheme": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.brandingTitle": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -22513,6 +23368,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaButton": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaModalTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.deleteAreaModalWarning": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.demographicQuestions": {
     "state": "verified",
@@ -22719,6 +23589,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.otherRegistrationSettings": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.overlayToggleLabel": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -22769,6 +23644,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.registration.VisitingPermission.platformAccessTitle1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SettingsPage.registrationHelperTextDescription2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -22803,6 +23683,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.secondaryColorThemedWidgetsHint": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.selectApprovers": {
     "state": "verified",
@@ -22868,6 +23753,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SettingsPage.subtitleBullet4": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SettingsPage.subtitleMaxCharError": {
     "state": "verified",
@@ -23014,6 +23904,66 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitle1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitleBullet1": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.visitingPermission.subtitleBullet5": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCalm": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCalmDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCivic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCivicDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeCustomFontNote": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeFriendly": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeFriendlyDescription": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.SettingsPage.widgetThemeTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SideBar.administrator": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23119,6 +24069,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.AdminPage.SideBar.platformNavigation": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.SideBar.processing": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -23128,6 +24083,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.SideBar.productFeedback": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.SideBar.projectManager": {
     "state": "verified",
@@ -25064,6 +26024,11 @@
     "verified_at": "2026-04-10T09:35:45.426183Z",
     "verified_by": "Adrien"
   },
+  "app.containers.AdminPage.widgets.fieldQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.AdminPage.widgets.fieldRelativeLink": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -25173,6 +26138,21 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.AdminPage.widgets.surveyClosedNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.widgets.surveyGroupsNotice": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.AdminPage.widgets.tabCommunityMonitor": {
+    "state": "verified",
+    "verified_at": "2026-12-21T10:24:13.021739Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.widgets.tabIdeas": {
     "state": "verified",
@@ -25709,6 +26689,11 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.admin.ContentBuilder.IframeMultiloc.noUrlPrompt": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.admin.ContentBuilder.IframeMultiloc.url": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -25743,6 +26728,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.admin.ContentBuilder.addNewPage": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.allFilesAlreadyUsed": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.admin.ContentBuilder.buttonMultiloc": {
     "state": "verified",
@@ -25929,6 +26924,26 @@
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
   },
+  "app.containers.admin.ContentBuilder.noFilesYet": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.noPageSelected": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.noPagesAvailable": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.pageMissing": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.admin.ContentBuilder.participationBox": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -25964,6 +26979,21 @@
     "verified_at": "2026-07-30T14:39:35.394876Z",
     "verified_by": "Adrien"
   },
+  "app.containers.admin.ContentBuilder.projectPageLink": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.refreshFiles": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.ContentBuilder.refreshPages": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
+  },
   "app.containers.admin.ContentBuilder.selectFile2": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
@@ -25973,6 +27003,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.admin.ContentBuilder.selectPage2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.admin.ContentBuilder.textMultiloc": {
     "state": "verified",
@@ -26008,6 +27043,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "app.containers.admin.ContentBuilder.uploadFilesToPage": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "app.containers.admin.ContentBuilder.urlPlaceholder": {
     "state": "verified",
@@ -26273,6 +27313,166 @@
     "state": "verified",
     "verified_at": "2026-06-24T07:14:30.807370Z",
     "verified_by": "stephanie"
+  },
+  "app.containers.admin.content_builder.html_block.variable_comments": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_event_registrations": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_events_held": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_ideas": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_inputs_accepted": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_inputs_with_official_response": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_offline_votes": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_online_votes": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_participants": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_projects_finished": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_projects_open": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_proposals": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variable_survey_responses": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_figures_intro": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_figures_title": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_hint_2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_intro": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_link": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_freshness": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_off": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_text_only": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_typo": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_note_visible": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_off": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_folder": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_page": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_platform": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_project": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scope_space": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scopes_intro_2": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_scopes_title": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
+  },
+  "app.containers.admin.content_builder.html_block.variables_title": {
+    "state": "verified",
+    "verified_at": "2026-12-18T12:47:27.947106Z",
+    "verified_by": "Adrien"
   },
   "app.containers.admin.ideaStatuses.all.addIdeaStatus": {
     "state": "verified",
@@ -27743,6 +28943,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.691309Z",
     "verified_by": "Admin"
+  },
+  "front.app.containers.Admin.pagesAndMenu.containers.ContentBuilder.components.Widgets._shared.AdminPubsCarrousel.AdminPubCard.projects": {
+    "state": "verified",
+    "verified_at": "2026-12-18T15:37:15.929828Z",
+    "verified_by": "Adrien"
   },
   "pagesAndMenu.GenericHeroBannerForm.BannerImageFields.imageSupportPageText": {
     "state": "verified",

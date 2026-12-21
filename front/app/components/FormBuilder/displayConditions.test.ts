@@ -171,7 +171,7 @@ describe('pruneDisplayConditions', () => {
     });
   });
 
-  it('takes a deleted option out of the list', () => {
+  it('drops a condition whose list has a deleted option next to others', () => {
     const field = withDisplay(text, {
       field: 'colour',
       op: 'one_of',
@@ -179,11 +179,11 @@ describe('pruneDisplayConditions', () => {
     });
 
     expect(
-      pruneDisplayConditions([page('p1'), select, field])[2].logic.display
-    ).toEqual({ all: [{ field: 'colour', op: 'one_of', value: ['red'] }] });
+      pruneDisplayConditions([page('p1'), select, field])[2].logic
+    ).toEqual({});
   });
 
-  it('drops a condition left without options, unless it excludes them', () => {
+  it('drops a condition on a deleted option, also one that excludes it', () => {
     const including = withDisplay(text, {
       field: 'colour',
       op: 'one_of',
@@ -202,21 +202,19 @@ describe('pruneDisplayConditions', () => {
     ]);
 
     expect(pruned[2].logic).toEqual({});
-    expect(pruned[3].logic.display).toEqual({
-      all: [{ field: 'colour', op: 'present' }],
-    });
+    expect(pruned[3].logic).toEqual({});
   });
 
-  it('drops scale values above a lowered maximum', () => {
+  it('drops a condition on a scale value above a lowered maximum', () => {
     const field = withDisplay(text, {
       field: 'score',
       op: 'one_of',
       value: [1, 5],
     });
 
-    expect(
-      pruneDisplayConditions([page('p1'), scale, field])[2].logic.display
-    ).toEqual({ all: [{ field: 'score', op: 'one_of', value: [1] }] });
+    expect(pruneDisplayConditions([page('p1'), scale, field])[2].logic).toEqual(
+      {}
+    );
   });
 });
 
@@ -254,10 +252,16 @@ describe('followNewDisplaySource', () => {
     });
   });
 
-  it('drops a condition on answers, which the new type may not offer', () => {
+  it('keeps conditions on answers when a single choice question becomes multiple choice', () => {
     const shown = withDisplay(
       makeCustomField({ id: 'shown', input_type: 'text', logic: {} }),
-      { field: 'colour', op: 'one_of', value: ['red'] }
+      {
+        any: [
+          { field: 'colour', op: 'one_of', value: ['red'] },
+          { field: 'colour', op: 'none_of', value: ['red', 'blue'] },
+          { field: 'colour', op: 'absent' },
+        ],
+      }
     );
     const multiselect = makeCustomField({
       ...select,
@@ -271,6 +275,16 @@ describe('followNewDisplaySource', () => {
       multiselect
     );
 
-    expect(fields[2].logic.display).toBeUndefined();
+    expect(fields[2].logic.display).toEqual({
+      any: [
+        { field: 'colour-multi', op: 'contains_any', value: ['red'] },
+        {
+          field: 'colour-multi',
+          op: 'contains_other_than',
+          value: ['red', 'blue'],
+        },
+        { field: 'colour-multi', op: 'absent' },
+      ],
+    });
   });
 });

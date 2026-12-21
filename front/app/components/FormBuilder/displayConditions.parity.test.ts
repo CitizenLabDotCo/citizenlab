@@ -40,12 +40,10 @@ type PruningCase = {
   expected: Record<string, Condition | null>;
 };
 
-// `builder_expected`, when given, is what the builder keeps until saving.
 type JumpPruningCase = {
   description: string;
   fields: FixtureField[];
   expected: Record<string, Jump[]>;
-  builder_expected?: Record<string, Jump[]>;
 };
 
 type ErrorCase = {
@@ -102,9 +100,7 @@ describe('form logic parity with the backend', () => {
       (testCase) => {
         it(testCase.description, () => {
           const pruned = pruneJumps(testCase.fields.map(toField));
-          const expected = testCase.builder_expected ?? testCase.expected;
-
-          Object.entries(expected).forEach(([pageId, jumps]) => {
+          Object.entries(testCase.expected).forEach(([pageId, jumps]) => {
             const page = pruned.find(({ id }) => id === pageId);
             expect(page?.logic.jumps ?? []).toEqual(jumps);
           });

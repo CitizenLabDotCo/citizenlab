@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 
 import { Box, colors, stylingConsts } from '@citizenlab/cl2-component-library';
 import { createPortal } from 'react-dom';
-import { FocusOn } from 'react-focus-on';
 
 import ImportExcelModal from 'components/admin/InputImporterModals/ImportExcelModal';
 import ImportPdfModal from 'components/admin/InputImporterModals/ImportPdfModal';
+import FullPageFocusOn from 'components/UI/FullPageFocusOn';
 
 import { useParams } from 'utils/router';
 
@@ -37,7 +37,7 @@ const InputImporter = () => {
         bgColor={colors.background}
         h="100vh"
       >
-        <FocusOn>
+        <FullPageFocusOn>
           <TopBar
             onClickPDFImport={openImportPdfModal}
             onClickExcelImport={openImportExcelModal}
@@ -51,7 +51,7 @@ const InputImporter = () => {
               onClickExcelImport={openImportExcelModal}
             />
           </Box>
-        </FocusOn>
+        </FullPageFocusOn>
       </Box>
       <ImportExcelModal
         projectId={projectId}

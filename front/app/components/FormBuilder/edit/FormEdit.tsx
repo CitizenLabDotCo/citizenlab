@@ -9,7 +9,6 @@ import React, {
 import { Box, stylingConsts, colors } from '@citizenlab/cl2-component-library';
 import { useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
-import { FocusOn } from 'react-focus-on';
 
 import { constructFlatCustomFields } from 'api/custom_fields/constructFlatCustomFields';
 import customFieldsKeys from 'api/custom_fields/keys';
@@ -40,6 +39,7 @@ import LogicModal from 'components/FormBuilder/components/LogicModal';
 import SurveyAssistant from 'components/FormBuilder/components/SurveyAssistant';
 import surveyAssistantMessages from 'components/FormBuilder/components/SurveyAssistant/messages';
 import HelmetIntl from 'components/HelmetIntl';
+import FullPageFocusOn from 'components/UI/FullPageFocusOn';
 import Warning from 'components/UI/Warning';
 
 import { useIntl } from 'utils/cl-intl';
@@ -53,20 +53,17 @@ import {
   pageDNDType,
 } from '../components/FormFields/constants';
 import FormStatus from '../components/FormStatus';
-import {
-  followNewDisplaySource,
-  pruneDisplayConditions,
-} from '../displayConditions';
+import { getFieldNumbers } from '../components/utils';
+import { followNewDisplaySource } from '../displayConditions';
 import messages from '../messages';
 import { ResolvedFormBuilderConfig } from '../utils';
 
 import {
   followNewQuestionId,
   pageOf,
-  pruneJumps,
+  pruneLogic,
   removeLogicTargeting,
   sortJumpsFarthestFirst,
-  tidyLogic,
 } from './logic';
 import {
   PanelState,
@@ -94,18 +91,17 @@ import {
 import {
   SaveErrors,
   ValidationErrorsById,
+  fieldsWithLogicErrors,
   fieldsWithVisibleErrors,
+  hasErrorsBesidesLogic,
   mapServerErrors,
   noSaveErrors,
+  pagesWithLogicErrors,
   serverErrorsFor,
   validateFields,
 } from './validation';
 
 const VALIDATION_DELAY_MS = 300;
-
-// Drops what the logic uses that is no longer in the form, after every change.
-const pruneLogic = (fields: IFlatCustomField[]) =>
-  pruneJumps(pruneDisplayConditions(fields));
 
 type FormEditProps = {
   initialFields: IFlatCustomField[];
@@ -239,6 +235,28 @@ const FormEdit = ({
   );
   const hasErrors =
     idsWithErrors.size > 0 || saveErrors.general || saveErrors.staleData;
+  const idsWithLogicErrors = useMemo(
+    () => fieldsWithLogicErrors(fields, validationErrors, saveErrors),
+    [fields, validationErrors, saveErrors]
+  );
+  // The numbers the canvas shows, to say where the invalid logic is.
+  const logicErrorPlaces = useMemo(() => {
+    const numbers = getFieldNumbers(fields);
+    return {
+      pages: pagesWithLogicErrors(fields, idsWithLogicErrors).map(
+        (page) => numbers[page.id]
+      ),
+      questions: fields
+        .filter(
+          (field) =>
+            field.input_type !== 'page' && idsWithLogicErrors.has(field.id)
+        )
+        .map((question) => numbers[question.id]),
+    };
+  }, [fields, idsWithLogicErrors]);
+  const hasOtherErrors =
+    saveErrors.general ||
+    hasErrorsBesidesLogic(fields, idsWithErrors, validationErrors, saveErrors);
 
   const selectedField = selection
     ? fields.find((field) => field.id === selection.id)
@@ -276,7 +294,7 @@ const FormEdit = ({
       const response = await updateFormCustomFields({
         projectId,
         phaseId,
-        customFields: orderJumps(tidyLogic(sent)).map((field) =>
+        customFields: orderJumps(sent).map((field) =>
           transformFieldForSubmission(field, sent)
         ),
         customForm: {
@@ -324,32 +342,37 @@ const FormEdit = ({
     }
   };
 
-  const onFieldChange = useCallback((id: string, change: FieldChange) => {
-    // Only a type switch gives a field a new id, and it doesn't use a function.
-    const newId = typeof change === 'function' ? undefined : change.id;
-    const idChanged = newId !== undefined && newId !== id;
-    setFields((fields) => {
-      const updated = replaceField(fields, id, (field) => ({
-        ...field,
-        ...(typeof change === 'function' ? change(field) : change),
-      }));
-      // A changed type gives a question a new id, and options and statements
-      // can be deleted: logic that uses them goes too, except what still means
-      // the same for the new type (followNewQuestionId, followNewDisplaySource).
-      return pruneLogic(
-        idChanged
-          ? followNewDisplaySource(
-              followNewQuestionId(updated, id, newId),
-              id,
-              newId
-            )
-          : updated
-      );
-    });
-    if (idChanged) {
-      setPanel((current) => followNewId(current, id, newId));
-    }
-  }, []);
+  const onFieldChange = useCallback(
+    (id: string, change: FieldChange) => {
+      // Only a type switch gives a field a new id, and it doesn't use a function.
+      const newId = typeof change === 'function' ? undefined : change.id;
+      const idChanged = newId !== undefined && newId !== id;
+      setFields((fields) => {
+        const updated = replaceField(fields, id, (field) => ({
+          ...field,
+          ...(typeof change === 'function' ? change(field) : change),
+        }));
+        // A changed type gives a question a new id, and options and statements
+        // can be deleted: logic that uses them goes too, except what still means
+        // the same for the new type (followNewQuestionId, followNewDisplaySource).
+        return pruneLogic(
+          idChanged
+            ? followNewDisplaySource(
+                followNewQuestionId(updated, id, newId, {
+                  advancedLogic: displayConditionsEnabled,
+                }),
+                id,
+                newId
+              )
+            : updated
+        );
+      });
+      if (idChanged) {
+        setPanel((current) => followNewId(current, id, newId));
+      }
+    },
+    [displayConditionsEnabled]
+  );
 
   // Every row gets these: they must stay the same object, or every memoized
   // row re-renders on every change.
@@ -456,7 +479,7 @@ const FormEdit = ({
     >
       <HelmetIntl title={messages.helmetTitle} />
       {/* The modal is outside the form's focus lock, so the lock is off while it is open. */}
-      <FocusOn enabled={!logicPage}>
+      <FullPageFocusOn enabled={!logicPage}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -506,6 +529,9 @@ const FormEdit = ({
                       phaseId={phaseId}
                       isDirty={isDirty}
                       hasErrors={hasErrors}
+                      hasOtherErrors={hasOtherErrors}
+                      logicErrorPages={logicErrorPlaces.pages}
+                      logicErrorQuestions={logicErrorPlaces.questions}
                       staleData={saveErrors.staleData}
                     />
                     {lockedByAssistant && (
@@ -518,6 +544,7 @@ const FormEdit = ({
                         fields={fields}
                         selectedId={selectedField?.id}
                         idsWithErrors={idsWithErrors}
+                        idsWithLogicErrors={idsWithLogicErrors}
                         builderConfig={builderConfig}
                         actions={fieldActions}
                       />
@@ -566,7 +593,7 @@ const FormEdit = ({
             </Drop>
           </DragAndDrop>
         </form>
-      </FocusOn>
+      </FullPageFocusOn>
       {logicFieldId && logicPage && (
         <LogicModal
           fields={fields}

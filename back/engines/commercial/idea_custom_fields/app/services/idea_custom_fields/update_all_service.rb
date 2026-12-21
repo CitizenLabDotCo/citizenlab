@@ -11,6 +11,8 @@ module IdeaCustomFields
     # offers too; to support another, change both in the same change.
     # A rule has at most this many conditions, as in the builder.
     MAX_CONDITIONS = 20
+    MULTIPLE_CHOICE_TYPES = %w[multiselect multiselect_image].freeze
+    LEGACY_MULTISELECT_JUMPS_CUTOFF = Time.utc(2026, 1, 18)
 
     attr_reader :custom_form, :custom_fields_params, :current_user, :errors
 
@@ -358,7 +360,7 @@ module IdeaCustomFields
       value.nil? ? {} : JSON.parse(value.to_json)
     end
 
-    # Whether a question supports logic can change without the jumps changing (a copied multiselect
+    # Whether a question supports jumps can change without the jumps changing (a copied multiselect
     # is no longer a legacy one, advanced survey logic is turned off), and the builder can't show or
     # remove such jumps, so they are dropped rather than refused. Without advanced survey logic,
     # the builder only shows a jump as a rule of its question (see advanced_jump?).
@@ -392,7 +394,8 @@ module IdeaCustomFields
 
       operator = condition['op']
       return false unless FormLogic::Conditions::LIST_OPERATORS.include?(operator)
-      return false if FormLogic::Conditions::EXCLUDING_OPERATORS.include?(operator)
+      # "Any other answer", whatever the list.
+      return false if %w[none_of contains_other_than].include?(operator)
 
       operator == 'contains_all' || (condition['value'].is_a?(Array) && condition['value'].size > 1)
     end
@@ -425,13 +428,23 @@ module IdeaCustomFields
       { error: :too_many_conditions, path: path, value: count } if count > MAX_CONDITIONS
     end
 
-    # Jumps on sentiment, number and matrix questions need advanced survey logic; the other
-    # question types had jumps before that feature existed.
+    # Which questions and pages can have jumps: FormLogic::Conditions::JUMP_SOURCES (operators.json).
     def supports_jumps?(field)
-      return false unless field.supports_logic?
-      return advanced_survey_logic? if %w[sentiment_linear_scale number matrix_linear_scale].include?(field.input_type)
+      sources = FormLogic::Conditions::JUMP_SOURCES
+      return true if sources['always'].include?(field.input_type)
+      return false unless sources['advanced'].include?(field.input_type)
 
-      true
+      advanced_survey_logic? || legacy_multiselect_jumps?(field)
+    end
+
+    # Multiple choice questions created before jumps on them were discontinued keep the jumps they
+    # already have without advanced survey logic.
+    def legacy_multiselect_jumps?(field)
+      MULTIPLE_CHOICE_TYPES.include?(field.input_type) &&
+        field.persisted? &&
+        field.created_at.present? &&
+        field.created_at < LEGACY_MULTISELECT_JUMPS_CUTOFF &&
+        FormLogicCondition.where.not(jump_id: nil).exists?(source_field_id: field.id)
     end
 
     def display_conditions_allowed?

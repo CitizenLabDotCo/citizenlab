@@ -31,9 +31,6 @@
   "draft": {
     "nl-NL": "concept"
   },
-  "Communtiy Monitor": {
-    "de-DE": "Stimmungsbarometer"
-  },
   "content builder": {
     "nl-NL": "content builder"
   },
@@ -61,6 +58,9 @@
   },
   "information (participation method)": {
     "nl-NL": "informatie delen"
+  },
+  "attachments": {
+    "fr-FR": "pièces jointes"
   },
   "survey respondents": {
     "nl-NL": "deelnemers van de vragenlijst"
@@ -102,6 +102,9 @@
   "users": {
     "de-DE": "Nutzende",
     "nl-NL": "gebruikers"
+  },
+  "city": {
+    "de-DE": "Kommune"
   },
   "finished": {
     "nl-NL": "afgelopen"
@@ -224,6 +227,7 @@
   },
   "input manager": {
     "da-DK": "input manager",
+    "de-DE": "Beitragsmanager",
     "nl-NL": "beheer bijdragen-pagina"
   },
   "poll": {
@@ -334,9 +338,10 @@
     "nl-NL": "voorstel"
   },
   "volunteer": {
-    "fr-FR": "bénévole"
+    "fr-FR": "volontaire"
   },
   "community monitor": {
+    "de-DE": "Stimmungsbarometer",
     "nl-NL": "gemeenschapsmonitor"
   },
   "rank": {
@@ -450,6 +455,9 @@
     "fr-FR": "affirmation",
     "nl-NL": "stelling"
   },
+  "census data": {
+    "de-DE": "Zensusdaten"
+  },
   "preview (noun)": {
     "nl-NL": "voorvertoning"
   },
@@ -478,6 +486,9 @@
     "da-DK": "gem",
     "fr-FR": "enregistrer",
     "nl-NL": "opslaan"
+  },
+  "official feedback": {
+    "fr-FR": "mise à jour officielle"
   },
   "custom page": {
     "nl-NL": "aanpasbare pagina"

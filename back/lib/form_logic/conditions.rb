@@ -39,10 +39,10 @@ module FormLogic
     VALUELESS_OPERATORS = DEFINITION['valueless'].freeze
     NUMERIC_OPERATORS = DEFINITION['comparisons'].freeze
     LIST_OPERATORS = DEFINITION['lists'].freeze
-    EXCLUDING_OPERATORS = DEFINITION['excluding'].freeze
     OPERATORS_BY_INPUT_TYPE = DEFINITION['by_input_type'].each_with_object({}) do |group, by_type|
       group['input_types'].each { |input_type| by_type[input_type] = group['operators'].freeze }
     end.freeze
+    JUMP_SOURCES = DEFINITION['jump_sources'].freeze
     # Input types whose answer is a number from 1 to the field's maximum.
     SCALE_TYPES = %w[linear_scale rating sentiment_linear_scale].freeze
     MATCHES = %w[all any].freeze
@@ -67,11 +67,6 @@ module FormLogic
     # Whether the value has the shape of a single condition (not a rule, not a `not`).
     def condition?(value)
       value.is_a?(Hash) && value.key?('field') && (value.keys - CONDITION_KEYS).empty?
-    end
-
-    # The condition an excluding condition becomes when its list is empty.
-    def any_answer(condition)
-      condition.except('value').merge('op' => 'present')
     end
 
     # The operators a condition may use with a question of this input type as its source, as the

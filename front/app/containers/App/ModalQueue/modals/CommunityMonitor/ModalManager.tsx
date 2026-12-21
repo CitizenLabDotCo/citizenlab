@@ -8,28 +8,24 @@ import usePhase from 'api/phases/usePhase';
 import { getPhaseActionDescriptor } from 'api/phases/utils';
 
 import useFeatureFlag from 'hooks/useFeatureFlag';
+import useInvitationEntryPoint from 'hooks/useInvitationEntryPoint';
 
 import { notePopupShown } from 'utils/ideaSource';
 import { isAdmin, isModerator } from 'utils/permissions/roles';
-import { useLocation } from 'utils/router';
 
 import { useModalQueue } from '../..';
 
 import { triggerCommunityMonitorModal$ } from './events';
-import { isAllowedOnUrl } from './utils';
 
 const CommunityMonitorModalManager = () => {
-  const location = useLocation();
   const { queueModal } = useModalQueue();
+  const visitEntryPoint = useInvitationEntryPoint('popup');
 
   const { data: authUser } = useAuthUser();
   const isAdminOrModerator = isAdmin(authUser) || isModerator(authUser);
 
   const isDevelopmentOrCI =
     process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
-
-  // If the user is on a custom page or the homepage, we can show the modal
-  const allowedOnUrl = isAllowedOnUrl(location.pathname);
 
   // Check if the community monitor is enabled
   const isCommunityMonitorEnabled = useFeatureFlag({
@@ -61,22 +57,17 @@ const CommunityMonitorModalManager = () => {
       ? phase.data.attributes.survey_popup_frequency
       : 100; // Default to 100% if not set
 
-  const shouldShowModal = useCallback(
-    (overrideAllowdOnUrl?: boolean) => {
-      const show =
-        !isAdminOrModerator &&
-        (allowedOnUrl || overrideAllowdOnUrl) && // After certain actions or for admin preview, we can ovverride this check
-        isCommunityMonitorEnabled &&
-        isSurveyLive &&
-        userPermittedToTakeSurvey &&
-        Math.random() < surveyPopupFrequency / 100 &&
-        !isDevelopmentOrCI;
-
-      return show;
-    },
+  // Whether the popup may show to this visitor at all. Where and when is up to the callers.
+  const canShowModal = useCallback(
+    () =>
+      !isAdminOrModerator &&
+      isCommunityMonitorEnabled &&
+      isSurveyLive &&
+      userPermittedToTakeSurvey &&
+      Math.random() < surveyPopupFrequency / 100 &&
+      !isDevelopmentOrCI,
     [
       isAdminOrModerator,
-      allowedOnUrl,
       isCommunityMonitorEnabled,
       isSurveyLive,
       userPermittedToTakeSurvey,
@@ -85,29 +76,28 @@ const CommunityMonitorModalManager = () => {
     ]
   );
 
-  // Display the modal if it should be shown
+  // Display the modal on the pages where it shows by itself
   useEffect(() => {
-    if (shouldShowModal()) {
-      notePopupShown('popup_on_visit');
+    if (visitEntryPoint && canShowModal()) {
+      notePopupShown(visitEntryPoint);
       queueModal('community-monitor');
     }
-  }, [shouldShowModal, queueModal]);
+  }, [visitEntryPoint, canShowModal, queueModal]);
 
   // Listen for any action that triggers the community monitor modal
   useEffect(() => {
     const subscription = triggerCommunityMonitorModal$.subscribe((event) => {
-      if (event.eventValue['preview']) {
-        // If the admin is triggering a preview, we open the modal directly
-        queueModal('community-monitor');
-      } else if (shouldShowModal(true)) {
-        // Otherwise, we check first if we should show it
-        notePopupShown('popup_after_action');
+      const entryPoint = event.eventValue;
+
+      // An admin's preview always opens. Anything else is checked first.
+      if (entryPoint === 'popup_preview' || canShowModal()) {
+        notePopupShown(entryPoint);
         queueModal('community-monitor');
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [shouldShowModal, queueModal]);
+  }, [canShowModal, queueModal]);
 
   return null;
 };

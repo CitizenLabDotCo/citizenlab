@@ -7,7 +7,6 @@ import { IFlatCustomField } from 'api/custom_fields/types';
 import useLocalize from 'hooks/useLocalize';
 
 import {
-  builderOperators,
   conditionError,
   displaySources,
 } from 'components/FormBuilder/displayConditions';
@@ -76,7 +75,6 @@ const VisibilityRule = ({
         <ConditionList
           rule={display}
           sources={sources}
-          operators={builderOperators}
           onChange={onChange}
           errorsFor={(condition) => {
             const error = conditionError(condition, sources);

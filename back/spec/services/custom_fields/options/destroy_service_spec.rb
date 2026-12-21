@@ -65,7 +65,7 @@ describe CustomFields::Options::DestroyService do
       end
     end
 
-    context 'when the last option with a jump of a select is destroyed' do
+    context 'when an option with jumps of a select is destroyed' do
       let(:form) { create(:custom_form) }
       let!(:page1) { create(:custom_field_page, resource: form) }
       let!(:select_field) { create(:custom_field_select, :with_options, resource: form) }
@@ -79,10 +79,10 @@ describe CustomFields::Options::DestroyService do
         ] })
       end
 
-      it 'turns the jump on any other answer into one on any answer' do
+      it 'drops the jump on any other answer too' do
         service.destroy!(option, current_user)
 
-        expect(page1.reload.logic).to eq('jumps' => [jump(select_field, :present, goto: page)])
+        expect(FormLogicJump.where(page_id: page1.id)).to be_empty
       end
 
       it 'leaves the logic untouched when the destroyed option has no jump' do

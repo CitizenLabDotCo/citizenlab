@@ -22,6 +22,12 @@ type FormStatusProps = {
   phaseId: string;
   isDirty: boolean;
   hasErrors: boolean;
+  // Errors that aren't about logic, which get the general message.
+  hasOtherErrors: boolean;
+  // The numbers of the pages with invalid logic, and of the questions with
+  // invalid logic of their own, in form order.
+  logicErrorPages: number[];
+  logicErrorQuestions: number[];
   staleData: boolean;
 };
 
@@ -38,12 +44,15 @@ const FormStatus = ({
   phaseId,
   isDirty,
   hasErrors,
+  hasOtherErrors,
+  logicErrorPages,
+  logicErrorQuestions,
   staleData,
 }: FormStatusProps) => {
   const { data: submissionCount } = useFormSubmissionCount({
     phaseId,
   });
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatList } = useIntl();
   const [accessRightsMessageIsVisible, setAccessRightsMessageIsVisible] =
     useState(true);
 
@@ -85,14 +94,33 @@ const FormStatus = ({
 
       {showWarnings()}
 
-      {hasErrors && (
+      {hasErrors &&
+        (staleData || hasOtherErrors || logicErrorPages.length === 0) && (
+          <Box mb="8px">
+            <Error
+              marginTop="8px"
+              marginBottom="8px"
+              text={formatMessage(
+                staleData
+                  ? messages.staleDataErrorMessage
+                  : messages.errorMessage
+              )}
+              scrollIntoView={false}
+            />
+          </Box>
+        )}
+
+      {!staleData && logicErrorPages.length > 0 && (
         <Box mb="8px">
           <Error
             marginTop="8px"
             marginBottom="8px"
-            text={formatMessage(
-              staleData ? messages.staleDataErrorMessage : messages.errorMessage
-            )}
+            text={formatMessage(messages.logicErrorMessage, {
+              pageCount: logicErrorPages.length,
+              pages: formatList(logicErrorPages.map(String)),
+              questionCount: logicErrorQuestions.length,
+              questions: formatList(logicErrorQuestions.map(String)),
+            })}
             scrollIntoView={false}
           />
         </Box>

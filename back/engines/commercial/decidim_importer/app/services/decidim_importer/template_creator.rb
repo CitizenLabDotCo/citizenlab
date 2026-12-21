@@ -82,6 +82,7 @@ module DecidimImporter
       run_survey_responses
       run_static_pages
       run_blog_posts
+      run_blog_post_attachments
       run_meetings
       run_meeting_attachments
       run_files
@@ -174,6 +175,16 @@ module DecidimImporter
       @phase_projector&.skipped || []
     end
 
+    # Replies to replies moved under their top-level comment (Go Vocal shows one level of replies), and
+    # how many of them start with an @mention of the author they answered.
+    def flattened_replies
+      @comments_extractor&.flattened_replies || 0
+    end
+
+    def mentioned_replies
+      @comments_extractor&.mentioned_replies || 0
+    end
+
     # Proposals/comments that couldn't be imported (e.g. their phase or proposal wasn't created).
     def skipped_participation
       (@proposals_extractor&.skipped || []) + (@comments_extractor&.skipped || [])
@@ -250,6 +261,20 @@ module DecidimImporter
       @meetings_extractor&.skipped || []
     end
 
+    # Blog post attachments that couldn't be imported as page files (post not imported / no URL).
+    def skipped_blog_post_attachments
+      @blog_post_attachments_extractor&.skipped || []
+    end
+
+    # Files placed on blog post pages, and how many pages got at least one.
+    def blog_post_files
+      @blog_post_attachments_extractor&.attached_files || 0
+    end
+
+    def blog_posts_with_files
+      @blog_post_attachments_extractor&.pages_with_files || 0
+    end
+
     # Meeting attachments that couldn't be imported as event files (meeting not imported / no URL).
     def skipped_meeting_attachments
       @meeting_attachments_extractor&.skipped || []
@@ -291,10 +316,11 @@ module DecidimImporter
       @private_space_members_extractor&.skipped || []
     end
 
-    # Folders and projects imported with a change the admins should know about (an untitled folder, a
-    # private space's visibility).
+    # Folders, projects and survey questions imported with a change the admins should know about (an
+    # untitled folder, a private space's visibility, extra free-text options).
     def adjusted_records
-      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || [])
+      (@folders_extractor&.adjusted || []) + (@private_space_members_extractor&.adjusted || []) +
+        (@surveys_extractor&.adjusted || [])
     end
 
     private
@@ -459,6 +485,15 @@ module DecidimImporter
 
       @blog_posts_extractor = build_extractor(Extractors::BlogPostsExtractor, :blog_posts)
       @blog_page_ids = @blog_posts_extractor.run.map { |page| page.attributes['id'] }
+    end
+
+    # Decidim blog post attachments → `Files::File`s on the imported posts' static pages, shown in each page's
+    # layout. Runs after the blog posts.
+    def run_blog_post_attachments
+      return unless @rows_by_model.key?(:blog_post_attachments)
+
+      @blog_post_attachments_extractor = build_extractor(Extractors::BlogPostAttachmentsExtractor, :blog_post_attachments)
+      @blog_post_attachments_extractor.run
     end
 
     # Decidim categories → project `InputTopic`s (after the projects extractor so the project resolves).

@@ -110,6 +110,31 @@ RSpec.describe DecidimImporter::TemplateCreator do
       expect(layout_file_ids).not_to include(file['id'])
     end
 
+    it 'imports a blog post attachment as a file on the post’s page, and maps the body link to it' do
+      creator = described_class.from_directory(export_root)
+      template = creator.build_template.models['models']
+
+      file = template['files/file'].find { |f| f['name'] == 'Plan de la toiture.pdf' }
+      page = template['static_page'].find { |p| p['title_multiloc']['fr-FR'] == 'Végétalisation du toit de la mairie' }
+      attachment = template['files/file_attachment'].find { |fa| fa['file_ref'].equal?(file) }
+      expect(attachment['attachable_ref']).to be(page)
+      expect(template['files/files_project'].find { |fp| fp['file_ref'].equal?(file) }['project_ref'])
+        .to be(page['project_ref'])
+
+      layout = template['content_builder/layout'].find { |l| l['content_buildable_ref'].equal?(page) }
+      file_ids = layout['craftjs_json'].values
+        .select { |n| n['type'].is_a?(Hash) && n['type']['resolvedName'] == 'FileAttachment' }
+        .map { |n| n.dig('props', 'fileId') }
+      expect(file_ids).to eq([file['id']])
+
+      # Named after its title, the file is found by its source URL's filename.
+      expect(creator.link_map.file_refs).to include(
+        'https://example.decidim.org/rails/active_storage/blobs/redirect/abc/Plan%20toiture.pdf' => file['id']
+      )
+      expect(creator.skipped_blog_post_attachments.map { |s| s[:uid] }).to eq(['decidim--attachment--701'])
+      expect([creator.blog_post_files, creator.blog_posts_with_files]).to eq([1, 1])
+    end
+
     it 'keeps the Decidim slug on the imported project' do
       template = described_class.from_directory(export_root).build_template.models['models']
       espaces = template['project'].find { |p| p['title_multiloc']['fr-FR'] == 'Espaces verts' }
@@ -353,6 +378,19 @@ RSpec.describe DecidimImporter::TemplateCreator do
         expect(anonymous.answer_for_key('field_10')&.value).to eq('Reponse sans auteur connu')
       end
 
+      it 'imports a free-text answer option as the field\'s "other" option, keeping its text answers' do
+        survey_phase = project.phases.find_by(participation_method: 'native_survey')
+        multiselect = survey_phase.custom_form.custom_fields.find_by(input_type: 'multiselect')
+
+        expect(multiselect.options.order(:ordering).map { |o| [o.key, o.other] })
+          .to eq([['option_102', false], ['option_103', false], ['other', true]])
+        expect(multiselect.other_option_text_field&.key).to eq('field_12_other')
+
+        response = Idea.where(creation_phase: survey_phase).order(:created_at).last
+        expect(response.answer_for_key('field_12')&.value).to eq(['other'])
+        expect(response.answer_for_key('field_12_other')&.value).to eq('Trottinette')
+      end
+
       it 'resolves the posting permission of a native_survey phase from the global permission' do
         survey_phase = project.phases.find_by(participation_method: 'native_survey')
         # The phase gets no permission of its own until an admin overrides the
@@ -405,7 +443,7 @@ RSpec.describe DecidimImporter::TemplateCreator do
       it 'imports comment votes as up/down-reactions on the comments, keeping author-less ones' do
         thread = Idea.find_by(title_multiloc: { 'fr-FR' => "Plus d'arbres" }).comments.order(:created_at)
         commented = thread.first  # comment--1
-        replied = thread.last     # comment--2
+        replied = thread.second   # comment--2
         user2 = User.find_by(unique_code: 'decidim-user-2')
         user3 = User.find_by(unique_code: 'decidim-user-3')
 
@@ -440,12 +478,21 @@ RSpec.describe DecidimImporter::TemplateCreator do
         expect(feedback.body_multiloc['fr-FR']).to include('acceptée')
 
         thread = accepted.comments.order(:created_at)
-        expect(thread.size).to eq(2)
-        expect(thread.last.parent).to eq(thread.first)
+        expect(thread.size).to eq(3)
+        expect(thread.second.parent).to eq(thread.first)
 
         # A comment whose Decidim author was filtered out is imported author-less.
         rejected = Idea.find_by(title_multiloc: { 'fr-FR' => 'Pistes cyclables' })
         expect(rejected.comments.first.author).to be_nil
+      end
+
+      it 'hangs a reply to a reply off the top-level comment, starting with a mention of the user it answered' do
+        thread = Idea.find_by(title_multiloc: { 'fr-FR' => "Plus d'arbres" }).comments.order(:created_at)
+        answered = User.find_by(unique_code: 'decidim-user-3') # author of comment--2, which comment--4 answers
+        mention = MentionService.new.add_span_around("@#{answered.id}", answered)
+
+        expect(thread.last.parent).to eq(thread.first) # comment--4
+        expect(thread.last.body_multiloc['fr-FR']).to eq("<p>#{mention} Merci pour la réponse.</p>")
       end
 
       it 'imports proposal notes as private internal comments on the idea' do

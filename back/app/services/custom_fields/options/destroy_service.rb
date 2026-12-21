@@ -32,7 +32,7 @@ module CustomFields
         end
       end
 
-      # The rows drop the option themselves (FormLogic::Store.forget_option!).
+      # The rows drop the rules on the option themselves (FormLogic::Store.forget_option!).
       def update_form_logic(option)
         cf = option.custom_field
         return unless cf.resource_type == 'CustomForm' && cf.resource

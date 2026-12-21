@@ -76,8 +76,10 @@ export const useFieldEditor = ({
     field,
     update,
     error: (attribute) => {
+      // Logic errors show right away, as on the canvas.
       const message =
-        validationErrors && (showAllErrors || touched.has(attribute))
+        validationErrors &&
+        (showAllErrors || touched.has(attribute) || attribute === 'logic')
           ? firstMessage(validationErrors, attribute)
           : undefined;
       const apiError = serverErrors?.[attribute];

@@ -225,20 +225,20 @@ class McpServer::Tools::FormFieldsSchemaBuilder
           operators are refused.
 
           A jump's conditions use questions on its page. Jumps can overlap: the first jump in
-          the list that matches wins. Jumps on sentiment_linear_scale, number and
-          matrix_linear_scale are only saved with the advanced survey logic feature; otherwise
-          they are dropped on save. Older multiselect questions that already have jumps keep
-          supporting them; other multiselects can't have jumps.
+          the list that matches wins. Jumps on sentiment_linear_scale, number,
+          matrix_linear_scale, multiselect and multiselect_image are only saved with the advanced
+          survey logic feature; otherwise they are dropped on save, except on older multiselect
+          questions that already have jumps.
 
           Without the advanced survey logic feature, a jump is only saved when it has a single
           condition with `one_of` or `contains_any` on one answer, `none_of`,
           `contains_other_than`, `present` or `absent`; other jumps are dropped on save.
 
-          A new page, option or statement is referenced by the id it's created with. Options and
-          statements that no longer exist, values off the scale and a jump on `absent` for a required question are
-          dropped on save, and so is a jump on a question that isn't on the jump's page (for
-          instance after the question moved to another page). When one condition of a rule is
-          dropped, its whole jump or `display` is dropped.
+          A new page, option or statement is referenced by the id it's created with. A jump or
+          `display` is dropped on save as a whole when one of its conditions uses a question,
+          statement or option that no longer exists, or a value off the scale. So is a jump on a
+          question that isn't on the jump's page (for instance after the question moved to another
+          page).
         DESC
       },
 

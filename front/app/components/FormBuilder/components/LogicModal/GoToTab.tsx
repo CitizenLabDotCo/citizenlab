@@ -12,11 +12,11 @@ import {
   jumpSources,
   jumpTargets,
   moveJump,
-  usesQuestion,
 } from 'components/FormBuilder/edit/jumps';
 import {
   isTargetAfter,
   pageNext,
+  usesQuestion,
   withPageNext,
 } from 'components/FormBuilder/edit/logic';
 

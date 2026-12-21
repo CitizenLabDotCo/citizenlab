@@ -65,3 +65,11 @@ ignore:
   # classes that nothing in our stack mounts. Revisit with the Rack 3 bump.
   - GHSA-pf75-2v58-7mxg # CookieTossing: one request poisons later requests
   - GHSA-vvhm-j6m8-64cw # JsonCsrf / RemoteToken / RemoteReferrer: missing Referer bypass
+
+  # jwt 2.10.3: fixed only in 3.3.1 (no 2.x backport), and jwt 3 first needs
+  # googleauth and signet bumped (both require jwt < 3.0). The flaw needs a validly
+  # signed token whose `nbf` is not a number. The tokens we sign ourselves never
+  # set `nbf`, and the Admin API verifier turns the check off. The remaining
+  # tokens come from identity providers (Azure AD, Google), which sign them and
+  # emit a numeric `nbf`. Revisit with the jwt 3 bump (TAN-9428).
+  - GHSA-gp6v-qjfx-hrxc # non-numeric `nbf` bypasses the Not Before check

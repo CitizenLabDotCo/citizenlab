@@ -46,6 +46,93 @@ RSpec.describe DecidimImporter::Extractors::CommentsExtractor do
     expect(records.last.attributes['parent_ref']).to be(ref_map.fetch('decidim-comment-1').attributes)
   end
 
+  describe 'replies to replies' do
+    before do
+      ref_map.register('decidim-user-2', DecidimImporter::Record.new('user',
+        { 'unique_code' => 'decidim-user-2', 'first_name' => 'Léa', 'last_name' => 'Dupont' }))
+      ref_map.register('decidim-user-3', DecidimImporter::Record.new('user',
+        { 'unique_code' => 'decidim-user-3', 'first_name' => "O'Neil" }))
+    end
+
+    def reply(id, parent, depth, author:, body: '{"fr":"Réponse"}')
+      row('uid' => "decidim-comment-#{id}", 'depth' => depth.to_s, 'commentable' => "decidim-comment-#{parent}",
+        'author' => author, 'body' => body)
+    end
+
+    let(:extractor) { described_class.new(rows, ref_map, locale_mapper: mapper, primary_locale: 'fr-FR') }
+    let(:rows) do
+      [
+        row,
+        reply(2, 1, 1, author: 'decidim-user-2'),
+        reply(3, 2, 2, author: 'decidim-user-3', body: '{"fr":"<p>Oui</p><p>Et non</p>"}'),
+        reply(4, 3, 3, author: 'decidim-user-999'),
+        reply(5, 4, 4, author: 'decidim-user-1')
+      ]
+    end
+
+    def attrs(id)
+      ref_map.fetch("decidim-comment-#{id}").attributes
+    end
+
+    def mention(uid, name)
+      %(<span class="cl-mention-user" data-user-id="#{uid}" data-link-profile="false">@#{name}</span> )
+    end
+
+    it 'hangs them off the top-level comment, starting with an @mention of the author they answered' do
+      extractor.run
+      top = attrs(1)
+
+      expect(attrs(2)['parent_ref']).to be(top) # a direct reply doesn't change
+      expect(attrs(2)['body_multiloc']).to eq('fr-FR' => 'Réponse')
+      expect(attrs(3)['parent_ref']).to be(top)
+      expect(attrs(3)['body_multiloc'])
+        .to eq('fr-FR' => "<p>#{mention('decidim-user-2', 'Léa D.')}Oui</p><p>Et non</p>")
+      expect(attrs(4)['parent_ref']).to be(top)
+      expect(attrs(4)['body_multiloc']).to eq('fr-FR' => "#{mention('decidim-user-3', 'O&#39;Neil')}Réponse")
+      # The answered comment's author wasn't imported: moved, but no mention.
+      expect(attrs(5)['parent_ref']).to be(top)
+      expect(attrs(5)['body_multiloc']).to eq('fr-FR' => 'Réponse')
+      expect([extractor.flattened_replies, extractor.mentioned_replies]).to eq([3, 2])
+    end
+
+    context 'with bodies that do not open with a paragraph' do
+      let(:rows) do
+        [
+          row,
+          reply(2, 1, 1, author: 'decidim-user-2'),
+          reply(3, 2, 2, author: 'decidim-user-1', body: '{"fr":"<ul><li>Un</li><li>Deux</li></ul>"}'),
+          reply(4, 2, 2, author: 'decidim-user-1', body: '{"fr":"<h2>Titre</h2><p>Oui</p>"}'),
+          reply(5, 2, 2, author: 'decidim-user-1', body: '{"fr":"<img src=\"a.png\"><p>Oui</p>"}'),
+          reply(6, 2, 2, author: 'decidim-user-1', body: '{"fr":"<pre>code</pre>"}')
+        ]
+      end
+
+      it 'puts the mention at the start of the first line of text' do
+        extractor.run
+        lea = mention('decidim-user-2', 'Léa D.')
+
+        expect(attrs(3)['body_multiloc']).to eq('fr-FR' => "<ul><li>#{lea}Un</li><li>Deux</li></ul>")
+        expect(attrs(4)['body_multiloc']).to eq('fr-FR' => "<h2>#{lea}Titre</h2><p>Oui</p>")
+        expect(attrs(5)['body_multiloc']).to eq('fr-FR' => %(<p>#{lea.rstrip}</p><img src="a.png"><p>Oui</p>))
+        expect(attrs(6)['body_multiloc']).to eq('fr-FR' => "<p>#{lea.rstrip}</p><pre>code</pre>")
+      end
+    end
+
+    it 'leaves the mention out when the answered author has no name' do
+      ref_map.register('decidim-user-4', DecidimImporter::Record.new('user',
+        { 'unique_code' => 'decidim-user-4', 'first_name' => DecidimImporter::Extractors::UsersExtractor::UNKNOWN_NAME }))
+      extractor = described_class.new(
+        [row, reply(2, 1, 1, author: 'decidim-user-4'), reply(3, 2, 2, author: 'decidim-user-1')],
+        ref_map, locale_mapper: mapper, primary_locale: 'fr-FR'
+      )
+      extractor.run
+
+      expect(attrs(3)['parent_ref']).to be(attrs(1))
+      expect(attrs(3)['body_multiloc']).to eq('fr-FR' => 'Réponse')
+      expect([extractor.flattened_replies, extractor.mentioned_replies]).to eq([1, 0])
+    end
+  end
+
   it 'imports a comment whose author was filtered out as author-less' do
     attrs = extract([row('author' => 'decidim-user-999')]).first.attributes
     expect(attrs).not_to have_key('author_ref')

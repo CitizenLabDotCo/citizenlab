@@ -1,16 +1,37 @@
 import React from 'react';
 
 import { BoxMarginProps, Text } from '@citizenlab/cl2-component-library';
-import { get } from 'lodash-es';
 
-import messages from 'containers/Admin/projects/project/surveyFormAssets/messages';
+import { ICustomFieldInputType } from 'api/custom_fields/types';
 
-import { useIntl } from 'utils/cl-intl';
+import { MessageDescriptor, useIntl } from 'utils/cl-intl';
 
 import inputTypeMessages from '../messages';
 
+import messages from './messages';
+
+const INPUT_TYPE_LABELS: Partial<
+  Record<ICustomFieldInputType, MessageDescriptor>
+> = {
+  ranking: messages.ranking,
+  matrix_linear_scale: messages.matrix_linear_scale,
+  multiselect: messages.multiselect,
+  select: messages.select,
+  linear_scale: messages.linear_scale,
+  sentiment_linear_scale: messages.sentiment_linear_scale,
+  rating: messages.rating,
+  multiline_text: messages.multiline_text,
+  text: messages.text,
+  multiselect_image: messages.multiselect_image,
+  multipoint: messages.multipoint,
+  line: messages.line,
+  polygon: messages.polygon,
+  file_upload: messages.file_upload,
+  shapefile_upload: messages.shapefile_upload,
+};
+
 interface Props {
-  inputType: string;
+  inputType: ICustomFieldInputType;
   required: boolean;
   totalSubmissions: number;
   totalResponses: number;
@@ -25,14 +46,12 @@ const InputType = ({
   ...props
 }: Props & BoxMarginProps) => {
   const { formatMessage } = useIntl();
-  const inputTypeText = get(messages, inputType, '');
+  const inputTypeText = INPUT_TYPE_LABELS[inputType];
 
   const requiredOrOptionalText = required
     ? formatMessage(inputTypeMessages.required)
     : formatMessage(inputTypeMessages.optional);
 
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   const inputTypeLabel = inputTypeText
     ? `${totalResponses}/${totalSubmissions} - ${formatMessage(
         inputTypeText

@@ -128,7 +128,7 @@ const CTAButton = ({ phase, project }: Props) => {
             );
           }
 
-          triggerPostActionEvents({});
+          triggerPostActionEvents('popup_after_vote');
         },
         onError: () => {
           setProcessing(false);

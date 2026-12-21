@@ -9,10 +9,13 @@ import useFeatureFlag from 'hooks/useFeatureFlag';
 import { hasJumpConflict, hasLogic } from 'components/FormBuilder/edit/jumps';
 import {
   hasLogicTargeting,
+  hasPageJumps,
+  questionIdsInLogic,
   questionRules,
 } from 'components/FormBuilder/edit/logic';
 import { ResolvedFormBuilderConfig } from 'components/FormBuilder/utils';
 
+import { isEmptyFirstPage } from '../../edit/state';
 import { detectConflictsByPage, getNestedGroupData } from '../../edit/utils';
 import { Drag, Drop } from '../DragAndDrop';
 import { getFieldNumbers } from '../utils';
@@ -27,6 +30,8 @@ interface FormFieldsProps {
   selectedId?: string;
   // Fields to show as having errors.
   idsWithErrors: ReadonlySet<string>;
+  // Pages and questions whose logic has an error, marked next to their logic.
+  idsWithLogicErrors: ReadonlySet<string>;
   builderConfig: ResolvedFormBuilderConfig;
   actions: FieldActions;
 }
@@ -44,6 +49,7 @@ const FormFields = ({
   fields,
   selectedId,
   idsWithErrors,
+  idsWithLogicErrors,
   builderConfig,
   actions,
 }: FormFieldsProps) => {
@@ -56,6 +62,7 @@ const FormFields = ({
     [nestedGroupData]
   );
   const fieldNumbers = useMemo(() => getFieldNumbers(fields), [fields]);
+  const idsInLogic = useMemo(() => questionIdsInLogic(fields), [fields]);
   // FormField is memoized, so the props below are plain values or keep their
   // identity (see its Props). Only rows that show logic need the other
   // fields, so the others can skip re-rendering when an unrelated field
@@ -87,6 +94,7 @@ const FormFields = ({
         field={field}
         isSelected={field.id === selectedId}
         hasErrors={idsWithErrors.has(field.id)}
+        hasLogicError={idsWithLogicErrors.has(field.id)}
         fieldNumber={fieldNumbers[field.id]}
         conflictMessage={
           isPage && !advancedLogic
@@ -98,10 +106,14 @@ const FormFields = ({
         }
         opensLogic={opensLogic}
         logicContext={showsLogic ? logicContext : undefined}
-        isOnlyPage={field.input_type === 'page' && realPageCount === 1}
-        hasLinkedLogic={
-          field.input_type === 'page' && hasLogicTargeting(fields, field)
+        isLockedPage={
+          isPage &&
+          (realPageCount === 1 ||
+            (field.id === fields[0]?.id && !isEmptyFirstPage(fields, field.id)))
         }
+        hasLinkedLogic={isPage && hasLogicTargeting(fields, field)}
+        pageHasJumps={isPage && hasPageJumps(field)}
+        usedInLogic={!isPage && !field.code && idsInLogic.has(field.id)}
         builderConfig={builderConfig}
         actions={actions}
       />
