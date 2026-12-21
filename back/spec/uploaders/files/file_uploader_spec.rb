@@ -115,5 +115,12 @@ RSpec.describe Files::FileUploader do
       file = tempfile_with('image.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>')
       expect { uploader.cache!(file) }.to raise_error(CarrierWave::IntegrityError)
     end
+
+    # A web server may answer a request for page.html with the precompressed page.html.gz.
+    it 'rejects a gzipped HTML file' do
+      file = tempfile_with('page.gz', "\x1F\x8B\x08\x00".b)
+      file.define_singleton_method(:original_filename) { 'page.html.gz' }
+      expect { uploader.cache!(file) }.to raise_error(CarrierWave::IntegrityError)
+    end
   end
 end
