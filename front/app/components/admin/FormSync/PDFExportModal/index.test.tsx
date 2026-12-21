@@ -1,12 +1,16 @@
 import React from 'react';
 
-import { LogicType } from 'api/custom_fields/types';
+import { IFlatCustomField, LogicType } from 'api/custom_fields/types';
 
 import { saveSurveyAsPDF } from 'containers/Admin/projects/project/surveyFormAssets/saveSurveyAsPDF';
 
 import { render, screen, userEvent, waitFor } from 'utils/testUtils/rtl';
 
 import PDFExportModal from './index';
+
+// The real hook, as the error names a question by its title in another
+// language, which the shared mock doesn't do.
+jest.unmock('hooks/useLocalize');
 
 jest.mock('api/phases/usePhase', () => () => ({
   data: {
@@ -40,7 +44,9 @@ jest.mock(
   () => ({ saveSurveyAsPDF: jest.fn(() => Promise.resolve()) })
 );
 
-let mockCustomFields: { data: { id: string; logic: LogicType }[] } = {
+let mockCustomFields: {
+  data: (Pick<IFlatCustomField, 'id' | 'logic'> & Partial<IFlatCustomField>)[];
+} = {
   data: [],
 };
 jest.mock('api/custom_fields/useCustomFields', () => () => mockCustomFields);
@@ -140,5 +146,65 @@ describe('PDFExportModal form logic option', () => {
         expect.objectContaining({ include_logic: true })
       )
     );
+  });
+});
+
+describe('PDFExportModal questions without a title in the language of the PDF', () => {
+  const question = {
+    logic: {},
+    enabled: true,
+    include_in_printed_form: true,
+    input_type: 'select' as const,
+  };
+
+  beforeEach(() => {
+    jest.mocked(saveSurveyAsPDF).mockClear();
+    mockCustomFields = {
+      data: [
+        { ...question, id: 'page', input_type: 'page', title_multiloc: {} },
+        {
+          ...question,
+          id: 'untitled',
+          title_multiloc: { en: '', 'nl-BE': 'Vraag een' },
+          options: [{ title_multiloc: { en: 'Yes' } }],
+        },
+        {
+          ...question,
+          id: 'untitled-option',
+          title_multiloc: { en: 'Your city' },
+          options: [{ title_multiloc: { 'nl-BE': 'Gent' } }],
+        },
+        {
+          ...question,
+          id: 'not-printed',
+          include_in_printed_form: false,
+          title_multiloc: { 'nl-BE': 'Niet geprint' },
+        },
+        {
+          ...question,
+          id: 'titled',
+          title_multiloc: { en: 'Your age' },
+          options: [{ title_multiloc: { en: '18-25' } }],
+        },
+      ],
+    };
+  });
+
+  it.each<[string, 'panel' | undefined]>([
+    ['legacy', undefined],
+    ['panel', 'panel'],
+  ])('names them and does not download the PDF (%s)', async (_, variant) => {
+    renderModal(variant);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Download PDF form/ })
+    );
+
+    expect(
+      await screen.findByText(
+        /these questions have no text in English, for the question or one of its answer options: Vraag een and Your city\./
+      )
+    ).toBeInTheDocument();
+    expect(saveSurveyAsPDF).not.toHaveBeenCalled();
   });
 });

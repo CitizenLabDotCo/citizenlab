@@ -63,4 +63,9 @@ export default defineMessages({
     defaultMessage:
       'This option will add text instructions to the PDF to indicate which sections to answer next, depending on the form logic configured.',
   },
+  questionsMissingTitles: {
+    id: 'app.containers.Admin.projects.all.questionsMissingTitles',
+    defaultMessage:
+      "The PDF can't be made in {language}, because {count, plural, one {this question has no text} other {these questions have no text}} in {language}, for the question or one of its answer options: {questions}. Add the missing text in {language} in the form builder, then download the PDF again.",
+  },
 });

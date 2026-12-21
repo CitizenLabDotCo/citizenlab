@@ -18,10 +18,12 @@ import { IPhaseData } from 'api/phases/types';
 import usePhase from 'api/phases/usePhase';
 
 import useLocale from 'hooks/useLocale';
+import useLocalize from 'hooks/useLocalize';
 
 import { saveIdeaFormAsPDF } from 'containers/Admin/projects/project/inputForm/saveIdeaFormAsPDF';
 import { supportsNativeSurvey } from 'containers/Admin/projects/project/inputImporter/ReviewSection/utils';
 import { saveSurveyAsPDF } from 'containers/Admin/projects/project/surveyFormAssets/saveSurveyAsPDF';
+import { appLocalePairs } from 'containers/App/constants';
 
 import { FormType } from 'components/FormBuilder/utils';
 import Feedback from 'components/HookForm/Feedback';
@@ -36,6 +38,7 @@ import messages from './messages';
 import MultilocFieldCollapsible from './MultilocFieldCollapsible';
 import PanelExportModal from './PanelExportModal';
 import PersonalDataCheckbox from './PersonalDataCheckbox';
+import questionsMissingTitles from './questionsMissingTitles';
 
 export interface FormPDFExportFormValues {
   print_start_multiloc?: Multiloc;
@@ -87,10 +90,11 @@ const PDFExportModal = ({
   phase,
   variant,
 }: PDFExportModalProps) => {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatList } = useIntl();
   const [loading, setLoading] = useState(false);
   const theme = useTheme();
   const locale = useLocale();
+  const localize = useLocalize();
   const { data: customForm } = useCustomForm(phase);
   const { mutateAsync: updateCustomForm } = useUpdateCustomForm(phase);
   const { data: customFields } = useCustomFields({ phaseId: phase.id });
@@ -136,6 +140,31 @@ const PDFExportModal = ({
   };
 
   const handleExport = async (formValues: FormPDFExportFormValues) => {
+    const untitledQuestions = questionsMissingTitles(
+      customFields ?? [],
+      locale
+    );
+    if (untitledQuestions.length > 0) {
+      methods.setError('root.questionsMissingTitles', {
+        message: formatMessage(messages.questionsMissingTitles, {
+          language: appLocalePairs[locale],
+          count: untitledQuestions.length,
+          questions: formatList(
+            untitledQuestions.map(({ title_multiloc }) =>
+              localize(title_multiloc, {
+                // localize keeps a title stored as '', so name the question by
+                // its first title that has text.
+                fallback: Object.values(title_multiloc).find((title) =>
+                  title.trim()
+                ),
+              })
+            )
+          ),
+        }),
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
