@@ -448,13 +448,13 @@ describe('LogicModal', () => {
       await user.click(screen.getByRole('tab', { name: 'Show and hide (0)' }));
       await user.click(screen.getByRole('button', { name: 'Add rule' }));
       expect(
-        screen.getByRole('menuitem', { name: 'Question 1' })
+        screen.getByRole('menuitem', { name: '<Question 1>' })
       ).toBeInTheDocument();
-      await user.click(screen.getByRole('menuitem', { name: 'Question 2' }));
+      await user.click(screen.getByRole('menuitem', { name: '<Question 2>' }));
 
       expect(display('bike')).toEqual({ all: [carIsYes] });
       expect(
-        screen.getByRole('button', { name: /Show Question 2/ })
+        screen.getByRole('button', { name: /Show <Question 2>/ })
       ).toBeInTheDocument();
     });
 
