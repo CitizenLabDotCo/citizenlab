@@ -176,6 +176,16 @@ describe('PDFExportModal questions without a title in the language of the PDF', 
         },
         {
           ...question,
+          id: 'untitled-statement',
+          input_type: 'matrix_linear_scale',
+          title_multiloc: { en: 'Do you agree?' },
+          matrix_statements: [
+            { id: 's1', key: 's1', title_multiloc: { en: 'Parks' } },
+            { id: 's2', key: 's2', title_multiloc: { en: ' ' } },
+          ],
+        },
+        {
+          ...question,
           id: 'not-printed',
           include_in_printed_form: false,
           title_multiloc: { 'nl-BE': 'Niet geprint' },
@@ -202,7 +212,7 @@ describe('PDFExportModal questions without a title in the language of the PDF', 
 
     expect(
       await screen.findByText(
-        /these questions have no text in English, for the question or one of its answer options: Vraag een and Your city\./
+        /these questions have no text in English, for the question or one of its answer options or statements: Vraag een, Your city, and Do you agree\?\./
       )
     ).toBeInTheDocument();
     expect(saveSurveyAsPDF).not.toHaveBeenCalled();
