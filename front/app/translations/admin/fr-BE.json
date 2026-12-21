@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projet",
   "app.containers.Admin.projects.all.notes": "Notes",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Cette option ajoutera les champs prénom, nom et adresse e-mail au PDF exporté. Ces informations permettront de créer automatiquement un compte pour les participants hors ligne lors de l’import des formulaires papier numérisés.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Le PDF ne peut pas être généré en {language}, car {count, plural, one {cette question n'a pas de texte} other {ces questions n'ont pas de texte}} en {language}, pour la question ou l'une de ses options de réponse ou affirmations : {questions}. Ajoutez le texte manquant en {language} dans l'outil de création de formulaires, puis téléchargez à nouveau le PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Regrouper par",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Erreur lors du chargement des résultats",
   "app.containers.Admin.projects.insights.voting.idea": "Idée",

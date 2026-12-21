@@ -209,8 +209,16 @@ ur-PK:
       logic_if_all_apply_go_to: 'اگر ان <strong>تمام</strong> کا اطلاق آپ پر ہوتا ہے، تو آگے <strong>%{section}</strong> پر جائیں:'
       logic_if_answered_end: اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> جواب دیا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_if_answered_go_to: اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> جواب دیا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_answered_other_than_option_end: اگر آپ نے سوال %{question} کا جواب دیا، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_answered_other_than_option_go_to: اگر آپ نے سوال %{question} کا جواب دیا، لیکن <strong>%{option}</strong> کے ساتھ <strong>نہیں</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_any_apply_end: 'اگر ان میں سے <strong>کم از کم ایک</strong> کا اطلاق آپ پر ہوتا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے:'
       logic_if_any_apply_go_to: 'اگر ان میں سے <strong>کم از کم ایک</strong> کا اطلاق آپ پر ہوتا ہے، تو آگے <strong>%{section}</strong> پر جائیں:'
+      logic_if_contains_all_end: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> تمام پر نشان لگایا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_contains_all_go_to: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> تمام پر نشان لگایا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_contains_any_end: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> میں سے کم از کم ایک پر نشان لگایا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_contains_any_go_to: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> میں سے کم از کم ایک پر نشان لگایا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_none_of_end: 'اگر آپ نے سوال %{question} کا جواب دیا، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔'
+      logic_if_none_of_go_to: 'اگر آپ نے سوال %{question} کا جواب دیا، لیکن ان میں سے کسی کے ساتھ نہیں: <strong>%{options}</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔'
       logic_if_not_answered_end: اگر آپ نے سوال %{question} کا جواب نہیں دیا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_if_not_answered_go_to: اگر آپ نے سوال %{question} کا جواب نہیں دیا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_number_eq_end: اگر سوال %{question} کا آپ کا جواب بالکل <strong>%{value}</strong> تھا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
@@ -225,6 +233,10 @@ ur-PK:
       logic_if_number_lte_go_to: اگر سوال %{question} کا آپ کا جواب <strong>%{value}</strong> یا اس سے کم تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_number_present_end: اگر آپ نے سوال %{question} کا جواب دیا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_if_number_present_go_to: اگر آپ نے سوال %{question} کا جواب دیا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_one_of_end: 'اگر سوال %{question} کا آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔'
+      logic_if_one_of_go_to: 'اگر سوال %{question} کا آپ کا جواب ان میں سے ایک تھا: <strong>%{options}</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔'
+      logic_if_present_end: اگر آپ نے سوال %{question} کا جواب دیا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_present_go_to: اگر آپ نے سوال %{question} کا جواب دیا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_statement_absent_end: اگر آپ نے سوال %{question} میں "%{statement}" جواب نہیں دیا تھا، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_if_statement_absent_go_to: اگر آپ نے سوال %{question} میں "%{statement}" جواب نہیں دیا تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_statement_answered_option_end: اگر آپ نے سوال %{question} میں “%{statement}” کے لیے <strong>%{value}</strong> جواب دیا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
@@ -239,8 +251,19 @@ ur-PK:
       logic_if_statement_present_go_to: اگر آپ نے سوال %{question} میں "%{statement}" جواب دیا تھا، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_if_this_applies_end: 'اگر اس کا اطلاق آپ پر ہوتا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے:'
       logic_if_this_applies_go_to: 'اگر اس کا اطلاق آپ پر ہوتا ہے، تو آگے <strong>%{section}</strong> پر جائیں:'
+      logic_if_ticked_none_of_end: 'اگر آپ نے سوال %{question} کا جواب دیا، لیکن ان میں سے کسی پر نشان نہیں لگایا: <strong>%{options}</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔'
+      logic_if_ticked_none_of_go_to: 'اگر آپ نے سوال %{question} کا جواب دیا، لیکن ان میں سے کسی پر نشان نہیں لگایا: <strong>%{options}</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔'
+      logic_if_ticked_option_end: اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> پر نشان لگایا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_ticked_option_go_to: اگر آپ نے سوال %{question} کے لیے <strong>%{option}</strong> پر نشان لگایا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_ticked_other_than_option_end: اگر آپ نے سوال %{question} کا جواب دیا، لیکن <strong>%{option}</strong> پر نشان <strong>نہیں لگایا</strong>، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_ticked_other_than_option_go_to: اگر آپ نے سوال %{question} کا جواب دیا، لیکن <strong>%{option}</strong> پر نشان <strong>نہیں لگایا</strong>، تو آگے <strong>%{section}</strong> پر جائیں۔
+      logic_if_ticked_something_other_than_end: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> کے علاوہ کسی اور پر نشان لگایا ہے، تو آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_if_ticked_something_other_than_go_to: اگر آپ نے سوال %{question} کے لیے <strong>%{options}</strong> کے علاوہ کسی اور پر نشان لگایا ہے، تو آگے <strong>%{section}</strong> پر جائیں۔
       logic_no_further_questions: آپ کے جوابات کی بنیاد پر، آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
+      logic_no_further_questions2: آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_number_first_that_applies: سوال %{question} کے لیے، ان ہدایات میں سے صرف پہلی پر عمل کریں جو آپ کے جواب سے مطابقت رکھتی ہو۔
+      logic_otherwise_go_to_section: بصورت دیگر، آگے <strong>%{section}</strong> پر جائیں۔
+      logic_otherwise_no_further_questions: بصورت دیگر، آپ کو مزید کسی سوال کا جواب دینے کی <strong>ضرورت نہیں</strong> ہے۔
       logic_rules_first_that_applies: ان ہدایات میں سے صرف پہلی پر عمل کریں جس کا اطلاق آپ پر ہوتا ہو۔
       logic_section: سیکشن %{letter}
       logic_show_question_if_absent: صرف اس صورت میں اس سوال کا جواب دیں اگر آپ نے سوال %{question} کا جواب <strong>نہیں</strong> دیا ہے۔

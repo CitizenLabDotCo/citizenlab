@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "پروجیکٹ",
   "app.containers.Admin.projects.all.notes": "نوٹس",
   "app.containers.Admin.projects.all.personalDataExplanation5": "یہ آپشن برآمد شدہ پی ڈی ایف میں پہلا نام، آخری نام، اور ای میل فیلڈز شامل کر دے گا۔ کاغذی فارم اپ لوڈ کرنے پر، ہم اس ڈیٹا کو آف لائن سروے کے جواب دہندہ کے لیے ایک اکاؤنٹ خودکار بنانے کے لیے استعمال کریں گے۔",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "{language} میں PDF نہیں بنائی جا سکتی، کیونکہ {language} میں {count, plural, one {اس سوال کا کوئی متن نہیں ہے} other {ان سوالات کا کوئی متن نہیں ہے}}، سوال کے لیے یا اس کے جواب کے اختیارات یا بیانات میں سے کسی ایک کے لیے: {questions}۔ فارم بلڈر میں {language} میں غائب متن شامل کریں، پھر PDF دوبارہ ڈاؤن لوڈ کریں۔",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "کلسٹر کی طرف سے",
   "app.containers.Admin.projects.insights.voting.errorLoading": "ووٹ کے نتائج لوڈ کرنے میں خرابی۔",
   "app.containers.Admin.projects.insights.voting.idea": "خیال",

@@ -209,8 +209,16 @@ nb-NO:
       logic_if_all_apply_go_to: 'Hvis <strong>alle</strong> disse gjelder deg, gå videre til <strong>%{section}</strong>:'
       logic_if_answered_end: Hvis du svarte <strong>%{option}</strong> på spørsmål %{question}, trenger du <strong>ikke</strong> å besvare flere spørsmål.
       logic_if_answered_go_to: Hvis du svarte <strong>%{option}</strong> på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_answered_other_than_option_go_to: Hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> med <strong>%{option}</strong>, gå videre til <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Hvis <strong>minst ett</strong> av disse gjelder deg, trenger du <strong>ikke</strong> å svare på flere spørsmål:'
       logic_if_any_apply_go_to: 'Hvis <strong>minst ett</strong> av disse gjelder deg, gå videre til <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Hvis du krysset av for alle <strong>%{options}</strong> på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_contains_all_go_to: Hvis du krysset av for alle <strong>%{options}</strong> på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_contains_any_end: Hvis du krysset av for minst én av <strong>%{options}</strong> på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_contains_any_go_to: Hvis du krysset av for minst én av <strong>%{options}</strong> på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Hvis du svarte på spørsmål %{question}, men ikke med noen av: <strong>%{options}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
+      logic_if_none_of_go_to: 'Hvis du svarte på spørsmål %{question}, men ikke med noen av: <strong>%{options}</strong>, gå videre til <strong>%{section}</strong>.'
       logic_if_not_answered_end: Hvis du ikke svarte på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_not_answered_go_to: Hvis du ikke svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_number_eq_end: Hvis svaret ditt på spørsmål %{question} var nøyaktig <strong>%{value}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.
@@ -225,6 +233,10 @@ nb-NO:
       logic_if_number_lte_go_to: Hvis svaret ditt på spørsmål %{question} var <strong>%{value}</strong> eller mindre, gå til <strong>%{section}</strong> neste.
       logic_if_number_present_end: Hvis du svarte på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_number_present_go_to: Hvis du svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Hvis svaret ditt på spørsmål %{question} var ett av følgende: <strong>%{options}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
+      logic_if_one_of_go_to: 'Hvis svaret ditt på spørsmål %{question} var ett av følgende: <strong>%{options}</strong>, gå videre til <strong>%{section}</strong>.'
+      logic_if_present_end: Hvis du svarte på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_present_go_to: Hvis du svarte på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_statement_absent_end: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_if_statement_absent_go_to: Hvis du ikke svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Hvis du svarte <strong>%{value}</strong> på «%{statement}» i spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
@@ -239,8 +251,19 @@ nb-NO:
       logic_if_statement_present_go_to: Hvis du svarte «%{statement}» i spørsmål %{question}, gå videre til <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Hvis dette gjelder deg, trenger du <strong>ikke</strong> å svare på flere spørsmål:'
       logic_if_this_applies_go_to: 'Hvis dette gjelder deg, gå videre til <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.'
+      logic_if_ticked_none_of_go_to: 'Hvis du svarte på spørsmål %{question}, men ikke krysset av for noen av: <strong>%{options}</strong>, gå videre til <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_ticked_option_go_to: Hvis du krysset av for <strong>%{option}</strong> på spørsmål %{question}, gå videre til <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_ticked_other_than_option_go_to: Hvis du svarte på spørsmål %{question}, men <strong>ikke</strong> krysset av for <strong>%{option}</strong>, gå videre til <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Hvis du på spørsmål %{question} krysset av for noe annet enn <strong>%{options}</strong>, trenger du <strong>ikke</strong> å svare på flere spørsmål.
+      logic_if_ticked_something_other_than_go_to: Hvis du på spørsmål %{question} krysset av for noe annet enn <strong>%{options}</strong>, gå videre til <strong>%{section}</strong>.
       logic_no_further_questions: Basert på svarene dine trenger du <strong>ikke</strong> å besvare flere spørsmål.
+      logic_no_further_questions2: Du trenger <strong>ikke</strong> å svare på flere spørsmål.
       logic_number_first_that_applies: For spørsmål %{question}, følg bare den første av disse instruksjonene som samsvarer med svaret ditt.
+      logic_otherwise_go_to_section: Ellers, gå videre til <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: Ellers trenger du <strong>ikke</strong> å svare på flere spørsmål.
       logic_rules_first_that_applies: Følg bare den første av disse instruksjonene som gjelder deg.
       logic_section: Del %{letter}
       logic_show_question_if_absent: Svar bare på dette spørsmålet hvis du <strong>ikke</strong> svarte på spørsmål %{question}.

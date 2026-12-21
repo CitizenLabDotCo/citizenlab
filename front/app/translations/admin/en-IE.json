@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Project",
   "app.containers.Admin.projects.all.notes": "Notes",
   "app.containers.Admin.projects.all.personalDataExplanation5": "This option will add the first name, last name, and email fields to the exported PDF. Upon uploading the paper form, we will use that data to auto-generate an account for the offline survey respondent.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "The PDF cannot be generated in {language}, because {count, plural, one {this question has no text} other {these questions have no text}} in {language}, for the question or one of its answer options or statements: {questions}. Add the missing text in {language} in the form builder, then download the PDF again.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Cluster by",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Error loading vote results",
   "app.containers.Admin.projects.insights.voting.idea": "Idea",

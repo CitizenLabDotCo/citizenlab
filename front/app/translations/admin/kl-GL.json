@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Suliniut",
   "app.containers.Admin.projects.all.notes": "Allattukkat",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Periarfissap matuma ateq, kinguliaq e-maililu PDF-imut annisinneqartumut ilanngutissavai. Pappialakkut immersugassap ikkunnerani, paasissutissat taakku atuisup offline-mik akisup kontuanik pilersitsinermut atorneqassapput.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF {language}-mi suliarineqarsinnaanngilaq, pissutigalugu {count, plural, one {apeqqut una oqaasertaqanngimmat} other {apeqqutit uku oqaasertaqanngimmata}} {language}-mi, apeqqummut imaluunniit akissutissanut imaluunniit oqaaseqaatinut tunngatillugu: {questions}. {language}-mi oqaasertat amigaataasut immersugassiorfimmi ikkunniakkit, taava PDF aammaarlutit aasinnaavat.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Immikkoortiteruk uunga",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Taasinerit inernerisa aaneqarneranni kukkusoqarpoq",
   "app.containers.Admin.projects.insights.voting.idea": "Isumassarsiaq",

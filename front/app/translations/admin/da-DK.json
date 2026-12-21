@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Noter",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Denne mulighed tilføjer felterne fornavn, efternavn og e-mail til den eksporterede PDF. Når vi uploader papirformularen, bruger vi disse data til automatisk at generere en konto til offline-respondenten.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF'en kan ikke oprettes på {language}, fordi {count, plural, one {dette spørgsmål mangler tekst} other {disse spørgsmål mangler tekst}} på {language}, enten for spørgsmålet eller en af dets svarmuligheder eller udsagn: {questions}. Tilføj den manglende tekst på {language} i formularbyggeren, og download derefter PDF'en igen.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klynge af",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Fejl ved indlæsning af afstemningsresultater",
   "app.containers.Admin.projects.insights.voting.idea": "{tenantName, select, DeloitteDK {Indlæg} other {Idé}}",

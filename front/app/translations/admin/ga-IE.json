@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Tionscadal",
   "app.containers.Admin.projects.all.notes": "Nótaí",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Cuirfidh an rogha seo na réimsí céadainm, sloinne, agus ríomhphoist leis an PDF onnmhairithe. Tar éis an fhoirm pháipéir a uaslódáil, úsáidfimid na sonraí sin chun cuntas a ghiniúint go huathoibríoch don fhreagróir suirbhé as líne.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Ní féidir an PDF a chruthú i {language}, mar {count, plural, one {níl aon téacs ag an gceist seo} other {níl aon téacs ag na ceisteanna seo}} i {language}, don cheist nó do cheann dá roghanna freagraí nó ráitis: {questions}. Cuir an téacs atá in easnamh leis i {language} sa tógálaí foirmeacha, ansin íoslódáil an PDF arís.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Braisle de réir",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Earráid ag luchtú thorthaí vótála",
   "app.containers.Admin.projects.insights.voting.idea": "Smaoineamh",

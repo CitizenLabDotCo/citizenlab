@@ -211,8 +211,16 @@ lt-LT:
       logic_if_all_apply_go_to: 'Jei jums tinka <strong>visos</strong> šios sąlygos, toliau eikite į skiltį <strong>%{section}</strong>:'
       logic_if_answered_end: Jei į %{question} klausimą atsakėte <strong>%{option}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_if_answered_go_to: Jei į %{question} klausimą atsakėte <strong>%{option}</strong>, toliau eikite į skiltį <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Jei atsakėte į %{question} klausimą, bet <strong>nepasirinkote</strong> <strong>%{option}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_answered_other_than_option_go_to: Jei atsakėte į %{question} klausimą, bet <strong>nepasirinkote</strong> <strong>%{option}</strong>, toliau eikite į <strong>%{section}</strong> dalį.
       logic_if_any_apply_end: 'Jei jums tinka <strong>bent vienas</strong> iš šių punktų, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus:'
       logic_if_any_apply_go_to: 'Jei jums tinka <strong>bent vienas</strong> iš šių punktų, toliau eikite į skiltį <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Jei pažymėjote visus <strong>%{options}</strong> atsakydami į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_contains_all_go_to: Jei pažymėjote visus <strong>%{options}</strong> atsakydami į %{question} klausimą, toliau eikite į <strong>%{section}</strong> dalį.
+      logic_if_contains_any_end: Jei pažymėjote bent vieną iš <strong>%{options}</strong> atsakydami į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_contains_any_go_to: Jei pažymėjote bent vieną iš <strong>%{options}</strong> atsakydami į %{question} klausimą, toliau eikite į <strong>%{section}</strong> dalį.
+      logic_if_none_of_end: 'Jei atsakėte į %{question} klausimą, bet nepasirinkote nė vieno iš: <strong>%{options}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.'
+      logic_if_none_of_go_to: 'Jei atsakėte į %{question} klausimą, bet nepasirinkote nė vieno iš: <strong>%{options}</strong>, toliau eikite į <strong>%{section}</strong> dalį.'
       logic_if_not_answered_end: Jei neatsakėte į klausimą %{question}, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
       logic_if_not_answered_go_to: Jei neatsakėte į klausimą %{question}, toliau eikite į <strong>%{section}</strong>.
       logic_if_number_eq_end: Jei jūsų atsakymas į %{question} klausimą buvo lygiai <strong>%{value}</strong>, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
@@ -227,6 +235,10 @@ lt-LT:
       logic_if_number_lte_go_to: Jei jūsų atsakymas į %{question} klausimą buvo <strong>%{value}</strong> arba mažesnis, toliau eikite į <strong>%{section}</strong>.
       logic_if_number_present_end: Jei atsakėte į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
       logic_if_number_present_go_to: Jei atsakėte į klausimą %{question}, toliau eikite į dalį <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Jei jūsų atsakymas į %{question} klausimą buvo vienas iš: <strong>%{options}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.'
+      logic_if_one_of_go_to: 'Jei jūsų atsakymas į %{question} klausimą buvo vienas iš: <strong>%{options}</strong>, toliau eikite į <strong>%{section}</strong> dalį.'
+      logic_if_present_end: Jei atsakėte į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_present_go_to: Jei atsakėte į %{question} klausimą, toliau eikite į <strong>%{section}</strong> dalį.
       logic_if_statement_absent_end: Jei į %{question} klausimą neatsakėte „%{statement}“, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_if_statement_absent_go_to: Jei į %{question} klausimą neatsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Jei %{question} klausime į teiginį „%{statement}“ atsakėte <strong>%{value}</strong>, jums <strong>nereikia</strong> atsakyti į jokius tolesnius klausimus.
@@ -241,8 +253,19 @@ lt-LT:
       logic_if_statement_present_go_to: Jei į %{question} klausimą atsakėte „%{statement}“, toliau eikite į <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Jei tai jums tinka, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus:'
       logic_if_this_applies_go_to: 'Jei tai jums tinka, toliau eikite į skiltį <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.'
+      logic_if_ticked_none_of_go_to: 'Jei atsakėte į %{question} klausimą, bet nepažymėjote nė vieno iš: <strong>%{options}</strong>, toliau eikite į <strong>%{section}</strong> dalį.'
+      logic_if_ticked_option_end: Jei pažymėjote <strong>%{option}</strong> atsakydami į %{question} klausimą, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_ticked_option_go_to: Jei pažymėjote <strong>%{option}</strong> atsakydami į %{question} klausimą, toliau eikite į <strong>%{section}</strong> dalį.
+      logic_if_ticked_other_than_option_end: Jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_ticked_other_than_option_go_to: Jei atsakėte į %{question} klausimą, bet <strong>nepažymėjote</strong> <strong>%{option}</strong>, toliau eikite į <strong>%{section}</strong> dalį.
+      logic_if_ticked_something_other_than_end: Jei atsakydami į %{question} klausimą pažymėjote ką nors kita nei <strong>%{options}</strong>, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_if_ticked_something_other_than_go_to: Jei atsakydami į %{question} klausimą pažymėjote ką nors kita nei <strong>%{options}</strong>, toliau eikite į <strong>%{section}</strong> dalį.
       logic_no_further_questions: Atsižvelgiant į jūsų atsakymus, jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
+      logic_no_further_questions2: Jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_number_first_that_applies: Atsakydami į klausimą %{question}, vadovaukitės tik pirmąja iš šių instrukcijų, kuri atitinka jūsų atsakymą.
+      logic_otherwise_go_to_section: Priešingu atveju toliau eikite į <strong>%{section}</strong> dalį.
+      logic_otherwise_no_further_questions: Priešingu atveju jums <strong>nereikia</strong> atsakyti į jokius kitus klausimus.
       logic_rules_first_that_applies: Vadovaukitės tik pirma jums tinkančia instrukcija.
       logic_section: Skiltis %{letter}
       logic_show_question_if_absent: Atsakykite į šį klausimą tik tuo atveju, jei <strong>neatsakėte</strong> į klausimą %{question}.

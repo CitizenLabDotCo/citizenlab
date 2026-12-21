@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projet",
   "app.containers.Admin.projects.all.notes": "Notizen",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Dës Optioun füügt d'Felder Virnumm, Familljennumm an E-Mail un den exportéierte PDF bäi. Beim Eropluede vum Pabeierformulaire benotze mir dës Donnéeën, fir automatesch e Kont fir den Offline-Ëmfro-Participant ze erstellen.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Den PDF kann net op {language} erstallt ginn, well {count, plural, one {dës Fro keen Text huet} other {dës Froe keen Text hunn}} op {language}, fir d'Fro oder eng vun hiren Äntwertoptiounen oder Aussoen: {questions}. Füügt de feelenden Text op {language} am Formular-Builder bäi, an luet den PDF dann nach eng Kéier erof.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Gruppéieren no",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Feeler beim Luede vun den Ofstëmmungsresultater",
   "app.containers.Admin.projects.insights.voting.idea": "Iddi",

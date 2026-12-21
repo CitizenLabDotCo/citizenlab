@@ -209,8 +209,16 @@ hu-HU:
       logic_if_all_apply_go_to: 'Ha az alábbiak <strong>mindegyike</strong> igaz Önre, lépjen tovább a(z) <strong>%{section}</strong> szakaszra:'
       logic_if_answered_end: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_answered_go_to: Ha a(z) %{question}. kérdésre a(z) <strong>%{option}</strong> választ adta, folytassa a(z) <strong>%{section}</strong> szakasszal.
+      logic_if_answered_other_than_option_end: Ha megválaszolta a(z) %{question}. kérdést, de <strong>nem</strong> a(z) <strong>%{option}</strong> választ adta, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_answered_other_than_option_go_to: Ha megválaszolta a(z) %{question}. kérdést, de <strong>nem</strong> a(z) <strong>%{option}</strong> választ adta, folytassa a(z) <strong>%{section}</strong> résszel.
       logic_if_any_apply_end: 'Ha az alábbiak közül <strong>legalább egy</strong> igaz Önre, <strong>nem kell</strong> több kérdésre válaszolnia:'
       logic_if_any_apply_go_to: 'Ha az alábbiak közül <strong>legalább egy</strong> igaz Önre, lépjen a(z) <strong>%{section}</strong> részre:'
+      logic_if_contains_all_end: 'Ha a(z) %{question}. kérdésnél az összes alábbit bejelölte: <strong>%{options}</strong>, <strong>nem kell</strong> további kérdésekre válaszolnia.'
+      logic_if_contains_all_go_to: 'Ha a(z) %{question}. kérdésnél az összes alábbit bejelölte: <strong>%{options}</strong>, folytassa a(z) <strong>%{section}</strong> résszel.'
+      logic_if_contains_any_end: 'Ha a(z) %{question}. kérdésnél legalább egyet bejelölt az alábbiak közül: <strong>%{options}</strong>, <strong>nem kell</strong> további kérdésekre válaszolnia.'
+      logic_if_contains_any_go_to: 'Ha a(z) %{question}. kérdésnél legalább egyet bejelölt az alábbiak közül: <strong>%{options}</strong>, folytassa a(z) <strong>%{section}</strong> résszel.'
+      logic_if_none_of_end: 'Ha megválaszolta a(z) %{question}. kérdést, de nem az alábbiak egyikével: <strong>%{options}</strong>, <strong>nem kell</strong> további kérdésekre válaszolnia.'
+      logic_if_none_of_go_to: 'Ha megválaszolta a(z) %{question}. kérdést, de nem az alábbiak egyikével: <strong>%{options}</strong>, folytassa a(z) <strong>%{section}</strong> résszel.'
       logic_if_not_answered_end: Ha nem válaszolt a(z) %{question}. kérdésre, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_not_answered_go_to: Ha nem válaszolt a(z) %{question}. kérdésre, lépjen a(z) <strong>%{section}</strong> részre.
       logic_if_number_eq_end: Ha a(z) %{question}. kérdésre adott válasza pontosan <strong>%{value}</strong> volt, <strong>nem kell</strong> további kérdésekre válaszolnia.
@@ -225,6 +233,10 @@ hu-HU:
       logic_if_number_lte_go_to: Ha a(z) %{question}. kérdésre adott válasza <strong>%{value}</strong> vagy kevesebb volt, lépjen a(z) <strong>%{section}</strong> szakaszra.
       logic_if_number_present_end: Ha válaszolt a(z) %{question}. kérdésre, <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_if_number_present_go_to: Ha válaszolt a(z) %{question}. kérdésre, folytassa a(z) <strong>%{section}</strong> résszel.
+      logic_if_one_of_end: 'Ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>, <strong>nem kell</strong> további kérdésekre válaszolnia.'
+      logic_if_one_of_go_to: 'Ha a(z) %{question}. kérdésre adott válasza az alábbiak egyike volt: <strong>%{options}</strong>, folytassa a(z) <strong>%{section}</strong> résszel.'
+      logic_if_present_end: Ha megválaszolta a(z) %{question}. kérdést, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_present_go_to: Ha megválaszolta a(z) %{question}. kérdést, folytassa a(z) <strong>%{section}</strong> résszel.
       logic_if_statement_absent_end: Ha nem a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, <strong>nem kell</strong> több kérdésre válaszolnia.
       logic_if_statement_absent_go_to: Ha nem a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, lépjen a(z) <strong>%{section}</strong> szakaszra.
       logic_if_statement_answered_option_end: Ha a(z) %{question}. kérdésnél a(z) „%{statement}” állításra azt válaszolta, hogy <strong>%{value}</strong>, akkor <strong>nem kell</strong> további kérdésekre válaszolnia.
@@ -239,8 +251,19 @@ hu-HU:
       logic_if_statement_present_go_to: Ha a(z) „%{statement}” választ adta a(z) %{question}. kérdésnél, lépjen a(z) <strong>%{section}</strong> szakaszra.
       logic_if_this_applies_end: 'Ha ez igaz Önre, <strong>nem kell</strong> több kérdésre válaszolnia:'
       logic_if_this_applies_go_to: 'Ha ez igaz Önre, lépjen tovább a(z) <strong>%{section}</strong> szakaszra:'
+      logic_if_ticked_none_of_end: 'Ha megválaszolta a(z) %{question}. kérdést, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>, <strong>nem kell</strong> további kérdésekre válaszolnia.'
+      logic_if_ticked_none_of_go_to: 'Ha megválaszolta a(z) %{question}. kérdést, de az alábbiak közül egyiket sem jelölte be: <strong>%{options}</strong>, folytassa a(z) <strong>%{section}</strong> résszel.'
+      logic_if_ticked_option_end: Ha a(z) %{question}. kérdésnél bejelölte a(z) <strong>%{option}</strong> lehetőséget, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_ticked_option_go_to: Ha a(z) %{question}. kérdésnél bejelölte a(z) <strong>%{option}</strong> lehetőséget, folytassa a(z) <strong>%{section}</strong> résszel.
+      logic_if_ticked_other_than_option_end: Ha megválaszolta a(z) %{question}. kérdést, de <strong>nem</strong> jelölte be a(z) <strong>%{option}</strong> lehetőséget, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_ticked_other_than_option_go_to: Ha megválaszolta a(z) %{question}. kérdést, de <strong>nem</strong> jelölte be a(z) <strong>%{option}</strong> lehetőséget, folytassa a(z) <strong>%{section}</strong> résszel.
+      logic_if_ticked_something_other_than_end: Ha a(z) %{question}. kérdésnél a(z) <strong>%{options}</strong> lehetőségeken kívül mást jelölt be, <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_if_ticked_something_other_than_go_to: Ha a(z) %{question}. kérdésnél a(z) <strong>%{options}</strong> lehetőségeken kívül mást jelölt be, folytassa a(z) <strong>%{section}</strong> résszel.
       logic_no_further_questions: A válaszai alapján <strong>nem kell</strong> további kérdésekre válaszolnia.
+      logic_no_further_questions2: <strong>Nem kell</strong> további kérdésekre válaszolnia.
       logic_number_first_that_applies: A(z) %{question}. kérdés esetén csak az első olyan utasítást kövesse, amely megfelel a válaszának.
+      logic_otherwise_go_to_section: Ellenkező esetben folytassa a(z) <strong>%{section}</strong> résszel.
+      logic_otherwise_no_further_questions: Ellenkező esetben <strong>nem kell</strong> további kérdésekre válaszolnia.
       logic_rules_first_that_applies: Csak az első olyan utasítást kövesse, amely igaz Önre.
       logic_section: '%{letter}. szakasz'
       logic_show_question_if_absent: Csak akkor válaszoljon erre a kérdésre, ha <strong>nem</strong> válaszolt a(z) %{question}. kérdésre.

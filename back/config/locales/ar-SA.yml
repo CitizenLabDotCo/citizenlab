@@ -213,8 +213,16 @@ ar-SA:
       logic_if_all_apply_go_to: 'إذا كانت <strong>جميع</strong> هذه الخيارات تنطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
       logic_if_answered_end: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_if_answered_go_to: إذا كانت إجابتك <strong>%{option}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_answered_other_than_option_end: إذا أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_answered_other_than_option_go_to: إذا أجبت على السؤال %{question}، ولكن <strong>ليس</strong> بـ <strong>%{option}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_any_apply_end: 'إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
       logic_if_any_apply_go_to: 'إذا كان <strong>واحد على الأقل</strong> من هذه الشروط ينطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
+      logic_if_contains_all_end: إذا اخترت جميع <strong>%{options}</strong> للسؤال %{question}، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_contains_all_go_to: إذا اخترت جميع <strong>%{options}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_contains_any_end: إذا اخترت خياراً واحداً على الأقل من <strong>%{options}</strong> للسؤال %{question}، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_contains_any_go_to: إذا اخترت خياراً واحداً على الأقل من <strong>%{options}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_none_of_end: 'إذا أجبت على السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.'
+      logic_if_none_of_go_to: 'إذا أجبت على السؤال %{question}، ولكن ليس بأي من: <strong>%{options}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.'
       logic_if_not_answered_end: إذا لم تجب على السؤال %{question}، فـ <strong>لا يلزمك</strong> الإجابة على أي أسئلة أخرى.
       logic_if_not_answered_go_to: إذا لم تجب على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_number_eq_end: إذا كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> تماماً، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
@@ -229,6 +237,10 @@ ar-SA:
       logic_if_number_lte_go_to: إذا كانت إجابتك على السؤال %{question} هي <strong>%{value}</strong> أو أقل، فانتقل إلى <strong>%{section}</strong> تالياً.
       logic_if_number_present_end: إذا أجبت على السؤال %{question}، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_if_number_present_go_to: إذا أجبت على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> تالياً.
+      logic_if_one_of_end: 'إذا كانت إجابتك على السؤال %{question} هي واحدة من: <strong>%{options}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.'
+      logic_if_one_of_go_to: 'إذا كانت إجابتك على السؤال %{question} هي واحدة من: <strong>%{options}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.'
+      logic_if_present_end: إذا أجبت على السؤال %{question}، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_present_go_to: إذا أجبت على السؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_statement_absent_end: إذا لم تكن إجابتك هي "%{statement}" في السؤال رقم %{question}، فأنت <strong>لست بحاجة</strong> للإجابة عن أي أسئلة أخرى.
       logic_if_statement_absent_go_to: إذا لم تكن إجابتك هي "%{statement}" في السؤال رقم %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_statement_answered_option_end: إذا كانت إجابتك <strong>%{value}</strong> عن "%{statement}" في السؤال %{question}، فـ <strong>لا يلزمك</strong> الإجابة عن أي أسئلة أخرى.
@@ -243,8 +255,19 @@ ar-SA:
       logic_if_statement_present_go_to: إذا كانت إجابتك هي "%{statement}" في السؤال رقم %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_if_this_applies_end: 'إذا كان هذا ينطبق عليك، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى:'
       logic_if_this_applies_go_to: 'إذا كان هذا ينطبق عليك، فانتقل إلى <strong>%{section}</strong> تالياً:'
+      logic_if_ticked_none_of_end: 'إذا أجبت على السؤال %{question}، ولكن لم تختر أيًا من: <strong>%{options}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.'
+      logic_if_ticked_none_of_go_to: 'إذا أجبت على السؤال %{question}، ولكن لم تختر أيًا من: <strong>%{options}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.'
+      logic_if_ticked_option_end: إذا اخترت <strong>%{option}</strong> للسؤال %{question}، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_ticked_option_go_to: إذا اخترت <strong>%{option}</strong> للسؤال %{question}، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_ticked_other_than_option_end: إذا أجبت على السؤال %{question}، ولكن <strong>لم</strong> تختر <strong>%{option}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_ticked_other_than_option_go_to: إذا أجبت على السؤال %{question}، ولكن <strong>لم</strong> تختر <strong>%{option}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_if_ticked_something_other_than_end: إذا اخترت للسؤال %{question} شيئاً آخر غير <strong>%{options}</strong>، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_if_ticked_something_other_than_go_to: إذا اخترت للسؤال %{question} شيئاً آخر غير <strong>%{options}</strong>، فانتقل إلى <strong>%{section}</strong> بعد ذلك.
       logic_no_further_questions: بناءً على إجاباتك، <strong>فلست بحاجة</strong> للإجابة على أي أسئلة أخرى.
+      logic_no_further_questions2: أنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_number_first_that_applies: بالنسبة للسؤال %{question}، اتبع فقط أولى هذه التعليمات التي تتطابق مع إجابتك.
+      logic_otherwise_go_to_section: بخلاف ذلك، انتقل إلى <strong>%{section}</strong> بعد ذلك.
+      logic_otherwise_no_further_questions: بخلاف ذلك، فأنت <strong>لست بحاجة</strong> للإجابة على أي أسئلة أخرى.
       logic_rules_first_that_applies: اتبع فقط أولى هذه التعليمات التي تنطبق عليك.
       logic_section: القسم %{letter}
       logic_show_question_if_absent: يرجى الإجابة على هذا السؤال فقط إذا <strong>لم</strong> تجب على السؤال %{question}.

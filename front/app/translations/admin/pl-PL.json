@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Uwagi",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Ta opcja doda pola imienia, nazwiska i adresu e-mail do wyeksportowanego pliku PDF. Po przesłaniu papierowego formularza użyjemy tych danych do automatycznego wygenerowania konta dla respondenta ankiety offline.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Nie można wygenerować pliku PDF w języku {language}, ponieważ {count, plural, one {to pytanie nie ma treści} other {te pytania nie mają treści}} w języku {language} (w przypadku pytania, opcji odpowiedzi lub stwierdzeń): {questions}. Dodaj brakujący tekst w języku {language} w kreatorze formularzy, a następnie ponownie pobierz plik PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klaster wg.",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Błąd ładowania wyników głosowania",
   "app.containers.Admin.projects.insights.voting.idea": "Pomysł",

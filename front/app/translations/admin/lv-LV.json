@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekts",
   "app.containers.Admin.projects.all.notes": "Piezīmes",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Izmantojot šo opciju, eksportētajam PDF dokumentam tiks pievienoti vārda, uzvārda un e-pasta lauki. Pēc papīra veidlapas augšupielādes mēs izmantosim šos datus, lai automātiski izveidotu kontu bezsaistes aptaujas respondentam.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF failu nevar izveidot {language} valodā, jo {count, plural, one {šim jautājumam nav teksta} other {šiem jautājumiem nav teksta}} {language} valodā — pašam jautājumam vai kādai no tā atbilžu iespējām vai apgalvojumiem: {questions}. Pievienojiet trūkstošo tekstu {language} valodā formu konstruktorā un pēc tam vēlreiz lejupielādējiet PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klasteris, ko",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Kļūda, ielādējot balsošanas rezultātus",
   "app.containers.Admin.projects.insights.voting.idea": "Ideja",

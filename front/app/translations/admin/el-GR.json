@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Έργο",
   "app.containers.Admin.projects.all.notes": "Σημειώσεις",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Αυτή η επιλογή θα προσθέσει τα πεδία όνομα, επώνυμο και email στο εξαγόμενο PDF. Με τη μεταφόρτωση της έντυπης φόρμας, θα χρησιμοποιήσουμε αυτά τα δεδομένα για την αυτόματη δημιουργία λογαριασμού για τον συμμετέχοντα της offline έρευνας.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Το PDF δεν μπορεί να δημιουργηθεί στα {language}, επειδή {count, plural, one {αυτή η ερώτηση δεν έχει κείμενο} other {αυτές οι ερωτήσεις δεν έχουν κείμενο}} στα {language}, για την ερώτηση ή μία από τις επιλογές απάντησης ή τις δηλώσεις της: {questions}. Προσθέστε το κείμενο που λείπει στα {language} στο εργαλείο δημιουργίας φόρμας και, στη συνέχεια, κατεβάστε ξανά το PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Ομαδοποίηση κατά",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Σφάλμα κατά τη φόρτωση των αποτελεσμάτων της ψηφοφορίας",
   "app.containers.Admin.projects.insights.voting.idea": "Ιδέα",

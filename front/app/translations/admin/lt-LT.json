@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projektas",
   "app.containers.Admin.projects.all.notes": "Pastabos",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Naudojant šią parinktį į eksportuojamą PDF failą bus įtraukti vardo, pavardės ir el. pašto laukai. Įkėlus popierinę formą, šiuos duomenis panaudosime automatiniam neprisijungusio apklausos respondento paskyros sukūrimui.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF failo negalima sukurti {language} kalba, nes {count, plural, one {šis klausimas neturi teksto} other {šie klausimai neturi teksto}} {language} kalba (klausimui, vienam iš jo atsakymų variantų arba teiginių): {questions}. Pridėkite trūkstamą tekstą {language} kalba formų kūrimo įrankyje, tada vėl atsisiųskite PDF failą.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klasteris pagal",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Klaida įkeliant balsavimo rezultatus",
   "app.containers.Admin.projects.insights.voting.idea": "Idėja",

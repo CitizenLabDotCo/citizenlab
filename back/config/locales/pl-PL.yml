@@ -211,8 +211,16 @@ pl-PL:
       logic_if_all_apply_go_to: 'Jeśli dotyczą Cię <strong>wszystkie</strong> te punkty, przejdź następnie do sekcji <strong>%{section}</strong>:'
       logic_if_answered_end: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_if_answered_go_to: Jeśli Twoja odpowiedź na pytanie %{question} to <strong>%{option}</strong>, przejdź następnie do <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Jeśli udzielono odpowiedzi na pytanie %{question}, ale <strong>nie wybrano</strong> opcji <strong>%{option}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_answered_other_than_option_go_to: Jeśli udzielono odpowiedzi na pytanie %{question}, ale <strong>nie wybrano</strong> opcji <strong>%{option}</strong>, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Jeśli dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów, <strong>nie musisz</strong> odpowiadać na dalsze pytania:'
       logic_if_any_apply_go_to: 'Jeśli dotyczy Cię <strong>przynajmniej jeden</strong> z poniższych punktów, przejdź do sekcji <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Jeśli zaznaczono wszystkie opcje <strong>%{options}</strong> w pytaniu %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_contains_all_go_to: Jeśli zaznaczono wszystkie opcje <strong>%{options}</strong> w pytaniu %{question}, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_contains_any_end: Jeśli zaznaczono co najmniej jedną z opcji <strong>%{options}</strong> w pytaniu %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_contains_any_go_to: Jeśli zaznaczono co najmniej jedną z opcji <strong>%{options}</strong> w pytaniu %{question}, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Jeśli udzielono odpowiedzi na pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.'
+      logic_if_none_of_go_to: 'Jeśli udzielono odpowiedzi na pytanie %{question}, ale nie wybrano żadnej z opcji: <strong>%{options}</strong>, przejdź do sekcji <strong>%{section}</strong>.'
       logic_if_not_answered_end: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_if_not_answered_go_to: Jeśli nie odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do <strong>%{section}</strong>.
       logic_if_number_eq_end: Jeśli Twoja odpowiedź na pytanie %{question} wynosiła dokładnie <strong>%{value}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
@@ -227,6 +235,10 @@ pl-PL:
       logic_if_number_lte_go_to: Jeśli Twoja odpowiedź na pytanie %{question} wynosiła <strong>%{value}</strong> lub mniej, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_number_present_end: Jeśli odpowiedziałeś(-aś) na pytanie %{question}, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
       logic_if_number_present_go_to: Jeśli odpowiedziałeś(-aś) na pytanie %{question}, przejdź następnie do sekcji <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Jeśli odpowiedzią na pytanie %{question} była jedna z opcji: <strong>%{options}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.'
+      logic_if_one_of_go_to: 'Jeśli odpowiedzią na pytanie %{question} była jedna z opcji: <strong>%{options}</strong>, przejdź do sekcji <strong>%{section}</strong>.'
+      logic_if_present_end: Jeśli udzielono odpowiedzi na pytanie %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_present_go_to: Jeśli udzielono odpowiedzi na pytanie %{question}, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_statement_absent_end: Jeśli w pytaniu %{question} nie wybrano odpowiedzi „%{statement}”, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
       logic_if_statement_absent_go_to: Jeśli w pytaniu %{question} nie wybrano odpowiedzi „%{statement}”, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Jeśli Twoja odpowiedź na „%{statement}” w pytaniu %{question} brzmiała <strong>%{value}</strong>, <strong>nie musisz</strong> odpowiadać na kolejne pytania.
@@ -241,8 +253,19 @@ pl-PL:
       logic_if_statement_present_go_to: Jeśli Twoja odpowiedź w pytaniu %{question} to „%{statement}”, przejdź do sekcji <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Jeśli to Cię dotyczy, <strong>nie musisz</strong> odpowiadać na dalsze pytania:'
       logic_if_this_applies_go_to: 'Jeśli to Cię dotyczy, przejdź następnie do sekcji <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Jeśli udzielono odpowiedzi na pytanie %{question}, ale nie zaznaczono żadnej z opcji: <strong>%{options}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.'
+      logic_if_ticked_none_of_go_to: 'Jeśli udzielono odpowiedzi na pytanie %{question}, ale nie zaznaczono żadnej z opcji: <strong>%{options}</strong>, przejdź do sekcji <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Jeśli zaznaczono opcję <strong>%{option}</strong> w pytaniu %{question}, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_ticked_option_go_to: Jeśli zaznaczono opcję <strong>%{option}</strong> w pytaniu %{question}, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Jeśli udzielono odpowiedzi na pytanie %{question}, ale <strong>nie zaznaczono</strong> opcji <strong>%{option}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_ticked_other_than_option_go_to: Jeśli udzielono odpowiedzi na pytanie %{question}, ale <strong>nie zaznaczono</strong> opcji <strong>%{option}</strong>, przejdź do sekcji <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Jeśli w pytaniu %{question} zaznaczono opcję inną niż <strong>%{options}</strong>, <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_if_ticked_something_other_than_go_to: Jeśli w pytaniu %{question} zaznaczono opcję inną niż <strong>%{options}</strong>, przejdź do sekcji <strong>%{section}</strong>.
       logic_no_further_questions: Na podstawie Twoich odpowiedzi <strong>nie musisz</strong> odpowiadać na dalsze pytania.
+      logic_no_further_questions2: <strong>Nie musisz</strong> odpowiadać na dalsze pytania.
       logic_number_first_that_applies: W przypadku pytania %{question} postępuj zgodnie z pierwszą z poniższych instrukcji, która pasuje do Twojej odpowiedzi.
+      logic_otherwise_go_to_section: W przeciwnym razie przejdź do sekcji <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: W przeciwnym razie <strong>nie musisz</strong> odpowiadać na dalsze pytania.
       logic_rules_first_that_applies: Postępuj zgodnie tylko z pierwszą z tych instrukcji, która Cię dotyczy.
       logic_section: Sekcja %{letter}
       logic_show_question_if_absent: Odpowiedz na to pytanie tylko wtedy, gdy <strong>nie</strong> udzielono odpowiedzi na Pytanie %{question}.

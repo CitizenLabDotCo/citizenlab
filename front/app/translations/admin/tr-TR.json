@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Proje",
   "app.containers.Admin.projects.all.notes": "Notlar",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Bu seçenek, dışa aktarılan PDF'ye ad, soyad ve e-posta alanlarını ekleyecektir. Kağıt formu yükledikten sonra, çevrimdışı anket katılımcısı için otomatik olarak bir hesap oluşturmak üzere bu verileri kullanacağız.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF {language} dilinde oluşturulamıyor çünkü {language} dilinde, soru veya cevap seçeneklerinden ya da ifadelerinden biri için {count, plural, one {bu sorunun metni bulunmuyor} other {bu soruların metni bulunmuyor}}: {questions}. Form oluşturucuda {language} dilindeki eksik metni ekleyin ve ardından PDF'yi tekrar indirin.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Küme tarafından",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Oylama sonuçları yüklenirken hata oluştu",
   "app.containers.Admin.projects.insights.voting.idea": "Fikir",

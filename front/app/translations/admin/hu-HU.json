@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Jegyzetek",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Ez az opció hozzáadja a keresztnév, vezetéknév és e-mail mezőket az exportált PDF-hez. A papíralapú űrlap feltöltésekor ezeket az adatokat használjuk fel az offline kérdőív kitöltőjének automatikus fiók létrehozásához.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "A PDF nem hozható létre {language} nyelven, mert {count, plural, one {ennek a kérdésnek nincs szövege} other {ezeknek a kérdéseknek nincs szövege}} {language} nyelven a kérdésnél, vagy valamelyik válaszlehetőségnél vagy állításnál: {questions}. Adja meg a hiányzó szöveget {language} nyelven az űrlapkészítőben, majd töltse le újra a PDF-et.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Csoportosítás alapja",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Hiba történt a szavazási eredmények betöltésekor",
   "app.containers.Admin.projects.insights.voting.idea": "Ötlet",

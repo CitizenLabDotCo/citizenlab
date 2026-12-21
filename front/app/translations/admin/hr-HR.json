@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Bilješke",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Ova će opcija dodati polja za ime, prezime i e-poštu u izvezeni PDF. Nakon prijenosa papirnatog obrasca, te ćemo podatke koristiti za automatsko generiranje računa za ispitanika izvan mreže u anketi.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF se ne može izraditi na jeziku {language} jer {count, plural, one {ovo pitanje nema tekst} other {ova pitanja nemaju tekst}} na jeziku {language}, za pitanje ili jednu od njegovih opcija odgovora ili tvrdnji: {questions}. Dodajte tekst koji nedostaje na jeziku {language} u alatu za izradu obrazaca, a zatim ponovno preuzmite PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Grupiraj po",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Pogreška pri učitavanju rezultata glasanja",
   "app.containers.Admin.projects.insights.voting.idea": "Ideja",

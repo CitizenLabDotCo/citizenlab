@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projeto",
   "app.containers.Admin.projects.all.notes": "Notas",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Essa opção adicionará os campos de nome, sobrenome e email ao PDF exportado. Ao carregar o formulário impresso, usaremos esses dados para gerar automaticamente uma conta para o respondente da pesquisa off-line.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "O PDF não pode ser gerado em {language} porque {count, plural, one {esta pergunta não tem texto} other {estas perguntas não têm texto}} em {language}, seja na pergunta ou em uma de suas opções de resposta ou afirmações: {questions}. Adicione o texto que falta em {language} no construtor de formulários e baixe o PDF novamente.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Agrupamento por",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Erro ao carregar os resultados da votação",
   "app.containers.Admin.projects.insights.voting.idea": "Ideia",

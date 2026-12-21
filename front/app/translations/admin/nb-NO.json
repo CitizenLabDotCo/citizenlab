@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Prosjekt",
   "app.containers.Admin.projects.all.notes": "Merknader",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Dette alternativet legger til fornavn, etternavn og e-postfelt i den eksporterte PDF-filen. Når du laster opp papirskjemaet, bruker vi disse dataene til å automatisk generere en konto for respondenten som ikke er koblet til undersøkelsen.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF-en kan ikke opprettes på {language}, fordi {count, plural, one {dette spørsmålet mangler tekst} other {disse spørsmålene mangler tekst}} på {language}, enten for selve spørsmålet eller et av svaralternativene eller påstandene: {questions}. Legg til den manglende teksten på {language} i skjemabyggeren, og last deretter ned PDF-en på nytt.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klynge av",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Feil ved innlasting av avstemningsresultater",
   "app.containers.Admin.projects.insights.voting.idea": "Idé",

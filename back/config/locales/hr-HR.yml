@@ -210,8 +210,16 @@ hr-HR:
       logic_if_all_apply_go_to: 'Ako se <strong>sve</strong> od ovoga odnosi na vas, sljedeće idite na <strong>%{section}</strong>:'
       logic_if_answered_end: Ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_answered_go_to: Ako ste odgovorili <strong>%{option}</strong> na pitanje %{question}, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Ako ste odgovorili na pitanje %{question}, ali <strong>ne</strong> s <strong>%{option}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_answered_other_than_option_go_to: Ako ste odgovorili na pitanje %{question}, ali <strong>ne</strong> s <strong>%{option}</strong>, prijeđite na <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Ako se na vas odnosi <strong>barem jedno</strong> od navedenog, <strong>ne trebate</strong> odgovarati na daljnja pitanja:'
       logic_if_any_apply_go_to: 'Ako se na vas odnosi <strong>barem jedno</strong> od navedenog, prijeđite na <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Ako ste označili sve od <strong>%{options}</strong> za pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_contains_all_go_to: Ako ste označili sve od <strong>%{options}</strong> za pitanje %{question}, prijeđite na <strong>%{section}</strong>.
+      logic_if_contains_any_end: Ako ste označili barem jednu od <strong>%{options}</strong> za pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_contains_any_go_to: Ako ste označili barem jednu od <strong>%{options}</strong> za pitanje %{question}, prijeđite na <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Ako ste odgovorili na pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.'
+      logic_if_none_of_go_to: 'Ako ste odgovorili na pitanje %{question}, ali ni s jednim od: <strong>%{options}</strong>, prijeđite na <strong>%{section}</strong>.'
       logic_if_not_answered_end: Ako niste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_not_answered_go_to: Ako niste odgovorili na pitanje %{question}, prijeđite na <strong>%{section}</strong>.
       logic_if_number_eq_end: Ako je vaš odgovor na pitanje %{question} bio točno <strong>%{value}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
@@ -226,6 +234,10 @@ hr-HR:
       logic_if_number_lte_go_to: Ako je vaš odgovor na pitanje %{question} bio <strong>%{value}</strong> ili manje, sljedeće idite na <strong>%{section}</strong>.
       logic_if_number_present_end: Ako ste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_number_present_go_to: Ako ste odgovorili na pitanje %{question}, sljedeće idite na <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Ako je vaš odgovor na pitanje %{question} bio jedan od: <strong>%{options}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.'
+      logic_if_one_of_go_to: 'Ako je vaš odgovor na pitanje %{question} bio jedan od: <strong>%{options}</strong>, prijeđite na <strong>%{section}</strong>.'
+      logic_if_present_end: Ako ste odgovorili na pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_present_go_to: Ako ste odgovorili na pitanje %{question}, prijeđite na <strong>%{section}</strong>.
       logic_if_statement_absent_end: Ako niste odgovorili s „%{statement}” na %{question}. pitanje, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_if_statement_absent_go_to: Ako niste odgovorili s „%{statement}” na %{question}. pitanje, zatim idite na <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Ako ste odgovorili <strong>%{value}</strong> na „%{statement}” u pitanju %{question}, <strong>ne morate</strong> odgovarati na daljnja pitanja.
@@ -240,8 +252,19 @@ hr-HR:
       logic_if_statement_present_go_to: Ako ste na %{question}. pitanje odgovorili s „%{statement}”, zatim idite na <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Ako se ovo odnosi na vas, <strong>ne trebate</strong> odgovarati na daljnja pitanja:'
       logic_if_this_applies_go_to: 'Ako se ovo odnosi na vas, sljedeće idite na <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.'
+      logic_if_ticked_none_of_go_to: 'Ako ste odgovorili na pitanje %{question}, ali niste označili ništa od: <strong>%{options}</strong>, prijeđite na <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Ako ste označili <strong>%{option}</strong> za pitanje %{question}, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_ticked_option_go_to: Ako ste označili <strong>%{option}</strong> za pitanje %{question}, prijeđite na <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_ticked_other_than_option_go_to: Ako ste odgovorili na pitanje %{question}, ali <strong>niste</strong> označili <strong>%{option}</strong>, prijeđite na <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Ako ste za pitanje %{question} označili nešto drugo osim <strong>%{options}</strong>, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_if_ticked_something_other_than_go_to: Ako ste za pitanje %{question} označili nešto drugo osim <strong>%{options}</strong>, prijeđite na <strong>%{section}</strong>.
       logic_no_further_questions: Na temelju vaših odgovora, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
+      logic_no_further_questions2: <strong>Ne trebate</strong> odgovarati na daljnja pitanja.
       logic_number_first_that_applies: Za pitanje %{question}, slijedite samo prvu od ovih uputa koja odgovara vašem odgovoru.
+      logic_otherwise_go_to_section: U suprotnom, prijeđite na <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: U suprotnom, <strong>ne trebate</strong> odgovarati na daljnja pitanja.
       logic_rules_first_that_applies: Slijedite samo prvu od ovih uputa koja se odnosi na vas.
       logic_section: Odjeljak %{letter}
       logic_show_question_if_absent: Odgovorite na ovo pitanje samo ako <strong>niste</strong> odgovorili na Pitanje %{question}.
