@@ -47,6 +47,14 @@ RSpec.describe Files::FileUploader do
       file = tempfile_with('archive.zip', empty_zip_bytes)
       expect { uploader.cache!(file) }.not_to raise_error
     end
+
+    # CarrierWave checks the type each extension names against the content type allowlist.
+    SafeUploadAllowlist::EXTENSIONS.each do |extension|
+      it "accepts a .#{extension} file whose content cannot be identified" do
+        file = tempfile_with("upload.#{extension}", "\x00\x01\x02\x03".b)
+        expect { uploader.cache!(file) }.not_to raise_error
+      end
+    end
   end
 
   describe '#fog_attributes' do
