@@ -175,7 +175,7 @@ export const addDisplayCondition = (
   choice: Omit<RuleChoice, 'goTo'>
 ) => {
   showLogicTab('Show and hide');
-  logicModal().find('[data-cy="e2e-logic-add-condition"]').click();
+  logicModal().find('[data-cy="e2e-logic-add-rule"]').click();
   cy.contains('[role="menuitem"]', exactly(forField)).click();
   const card = () =>
     logicModal()

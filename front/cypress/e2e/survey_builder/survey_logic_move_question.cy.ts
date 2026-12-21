@@ -32,7 +32,7 @@ type FieldParams = Record<string, unknown>;
 // What happens to logic when a question is dragged to another page in the
 // builder:
 // - A page's jumps only use questions on that page. A jump that only uses the
-//   moved question moves with it to its new page when saving, keeping its
+//   moved question moves with it to its new page right away, keeping its
 //   order. A jump on several questions can't follow them all, so it is
 //   dropped as soon as they are no longer on the same page.
 // - A show/hide condition belongs to the question or page it shows, so it

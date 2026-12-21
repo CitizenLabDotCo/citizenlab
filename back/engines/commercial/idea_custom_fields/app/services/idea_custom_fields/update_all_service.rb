@@ -394,7 +394,8 @@ module IdeaCustomFields
 
       operator = condition['op']
       return false unless FormLogic::Conditions::LIST_OPERATORS.include?(operator)
-      return false if FormLogic::Conditions::EXCLUDING_OPERATORS.include?(operator)
+      # "Any other answer", whatever the list.
+      return false if %w[none_of contains_other_than].include?(operator)
 
       operator == 'contains_all' || (condition['value'].is_a?(Array) && condition['value'].size > 1)
     end

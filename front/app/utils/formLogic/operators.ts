@@ -11,7 +11,6 @@ const operators = (names: string[]) => names as Operator[];
 
 export const VALUELESS_OPERATORS = operators(definition.valueless);
 export const LIST_OPERATORS = operators(definition.lists);
-export const EXCLUDING_OPERATORS = operators(definition.excluding);
 
 const OPERATORS_BY_INPUT_TYPE = new Map<string, Operator[]>(
   definition.by_input_type.flatMap((group) =>

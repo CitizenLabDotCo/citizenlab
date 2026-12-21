@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   Box,
@@ -10,16 +10,31 @@ import {
 
 import { useIntl } from 'utils/cl-intl';
 
+import LogicDeletionModal from '../../LogicDeletionModal';
+import logicDeletionMessages from '../../LogicDeletionModal/messages';
 import { FieldEditor } from '../fieldEditor';
 
 import messages from './messages';
 
 interface Props {
   editor: FieldEditor;
+  // Whether rules use answers above this maximum, which lowering it deletes.
+  isAboveInLogic: (maximum: number) => boolean;
 }
 
-const RangeInput = ({ editor: { field, update } }: Props) => {
+const RangeInput = ({ editor: { field, update }, isAboveInLogic }: Props) => {
   const { formatMessage } = useIntl();
+  const [confirmingMaximum, setConfirmingMaximum] = useState<number | null>(
+    null
+  );
+
+  const changeMaximum = (maximum: number) => {
+    if (isAboveInLogic(maximum)) {
+      setConfirmingMaximum(maximum);
+    } else {
+      update({ maximum });
+    }
+  };
 
   const rangeOptions = [
     { value: 2, label: '2' },
@@ -53,11 +68,25 @@ const RangeInput = ({ editor: { field, update } }: Props) => {
             value={field.maximum}
             options={rangeOptions}
             onChange={(option) => {
-              update({ maximum: Number(option.value) });
+              changeMaximum(Number(option.value));
             }}
           />
         </Box>
       </Box>
+      <LogicDeletionModal
+        opened={confirmingMaximum !== null}
+        close={() => setConfirmingMaximum(null)}
+        onDelete={() => {
+          if (confirmingMaximum !== null) {
+            update({ maximum: confirmingMaximum });
+          }
+        }}
+        explanations={[logicDeletionMessages.scaleValueUsedInLogic]}
+        confirmQuestion={logicDeletionMessages.confirmLowerMaximum}
+        // Choosing an option of the select also fires a click on it, after
+        // the change that opened this.
+        closeOnClickOutside={false}
+      />
     </Box>
   );
 };

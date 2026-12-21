@@ -56,11 +56,10 @@ describe('LogicSettings answers', () => {
     expect(screen.getByText('If not answered')).toBeInTheDocument();
   });
 
-  it('does not offer a no-answer rule for a required question', () => {
+  it('offers a no-answer rule for a required question too, as show/hide can leave it unanswered', () => {
     renderLogicSettings(select(true));
 
-    expect(screen.getByText('If any other answer')).toBeInTheDocument();
-    expect(screen.queryByText('If not answered')).not.toBeInTheDocument();
+    expect(screen.getByText('If not answered')).toBeInTheDocument();
   });
 
   it('leaves out options without a title in the current locale', () => {

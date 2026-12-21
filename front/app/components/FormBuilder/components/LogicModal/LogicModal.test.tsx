@@ -106,6 +106,22 @@ describe('LogicModal', () => {
     expect(second).toHaveAttribute('data-highlighted');
   });
 
+  it('opens a rule whose page is no longer after it, and still shows that page', () => {
+    const carToP1: Jump = { when: { all: [carIsYes] }, goto: 'p1' };
+    render(
+      <Harness initial={form([carToP1, bikeYes])} target={{ pageId: 'p1' }} />
+    );
+
+    const [invalid, valid] = rules();
+    expect(invalid).toHaveAttribute('data-expanded');
+    expect(invalid).toHaveTextContent('About you');
+    expect(invalid).not.toHaveTextContent('…');
+    expect(
+      within(invalid).getAllByText('Pick a page after this one').length
+    ).toBeGreaterThan(0);
+    expect(valid).not.toHaveAttribute('data-expanded');
+  });
+
   it('keeps every rule closed when opened from the page', () => {
     render(
       <Harness initial={form([carYes, bikeYes])} target={{ pageId: 'p1' }} />
@@ -416,7 +432,7 @@ describe('LogicModal', () => {
       render(<Harness initial={form([])} target={{ pageId: 'p1' }} />);
 
       await user.click(screen.getByRole('tab', { name: 'Show and hide (0)' }));
-      await user.click(screen.getByRole('button', { name: 'Add condition' }));
+      await user.click(screen.getByRole('button', { name: 'Add rule' }));
       await user.click(screen.getByRole('menuitem', { name: 'Do you cycle?' }));
 
       expect(display('bike')).toEqual({ all: [carIsYes] });
