@@ -589,7 +589,7 @@ de-DE:
       participation_device_hash: Geräte-ID der Teilnehmenden
       participation_device_os: Betriebssystem der Teilnehmenden
       participation_device_type: Gerätetyp der Teilnehmenden
-      participation_location_city: Stadt der Teilnehmenden
+      participation_location_city: Kommune der Teilnehmenden
       participation_location_country: Land der Teilnehmenden
       participation_location_latitude: Breitengrad der Teilnehmenden
       participation_location_longitude: Längengrad der Teilnehmenden

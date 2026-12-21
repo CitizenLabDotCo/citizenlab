@@ -48,7 +48,9 @@ type pageKeys =
   | 'email-settings'
   | 'pages_menu'
   | 'event_page'
-  | 'ideas_feed';
+  | 'ideas_feed'
+  | 'home'
+  | 'static_page';
 
 export function isPage(pageKey: pageKeys, pathName: string) {
   /**
@@ -83,6 +85,19 @@ export function isPage(pageKey: pageKeys, pathName: string) {
       return pathnameWithoutLocale.startsWith('/events/');
     case 'ideas_feed':
       return pathnameWithoutLocale.includes('/ideas-feed');
+    case 'home': {
+      // Read from the address itself: `removeUrlLocale` also gives '/' for a single segment
+      // that is not a locale.
+      const segments = pathName.split('/').filter(Boolean);
+
+      return (
+        segments.length === 0 ||
+        (segments.length === 1 && locales.includes(segments[0]))
+      );
+    }
+    case 'static_page':
+      // The address says nothing about the kind of page: custom or built-in is the page's `code`.
+      return /^\/pages\/[^/]+$/.test(pathnameWithoutLocale);
   }
 }
 

@@ -10,6 +10,8 @@ import PointMap from 'components/admin/Graphs/PointMap';
 
 import { useIntl } from 'utils/cl-intl';
 
+import useRegisterMapView from './useRegisterMapView';
+
 interface Props {
   multipointResponses: { answer: GeoJSON.MultiPoint }[];
   mapConfigId?: string;
@@ -26,6 +28,7 @@ const MultipointLocationQuestion = ({
   heatmap,
 }: Props) => {
   const { formatMessage } = useIntl();
+  const registerMapView = useRegisterMapView(customFieldId);
 
   // Every pin is plotted on its own, so pins from one respondent are not grouped.
   // The GeoJSON export keeps the per-response grouping.
@@ -59,6 +62,7 @@ const MultipointLocationQuestion = ({
         mapConfig={mapConfig}
         layerTitle={formatMessage(surveyResultMessages.responses)}
         layerId={`responsesLayer_${customFieldId}`}
+        onInit={registerMapView}
         heatmap={heatmap}
       />
     </div>

@@ -7,7 +7,7 @@ import navbarKeys from 'api/navbar/keys';
 import { fetchNavbarItems } from 'api/navbar/useNavbarItems';
 
 import { queryClient } from 'utils/cl-react-query/queryClient';
-import matchPath from 'utils/matchPath';
+import { isPage } from 'utils/helperUtils';
 
 const prefetchData = () => {
   queryClient.prefetchQuery({
@@ -22,22 +22,12 @@ const prefetchData = () => {
 
   const pathname = window.location.pathname;
 
-  if (isHomepage(pathname)) {
+  if (isPage('home', pathname)) {
     queryClient.prefetchQuery({
       queryKey: contentBuilderKeys.item({ contentBuildableId: 'homepage' }),
       queryFn: () => fetchContentBuilderLayout('homepage'),
     });
   }
-};
-
-const HOMEPAGE_PATHS = ['/', '/:locale'];
-
-const isHomepage = (pathname: string) => {
-  const matchedPath = matchPath(pathname, {
-    paths: HOMEPAGE_PATHS,
-    exact: true,
-  });
-  return !!matchedPath?.isExact;
 };
 
 export default prefetchData;

@@ -1,19 +1,13 @@
-import { triggerCommunityMonitorModal } from './ModalQueue/modals/CommunityMonitor/events';
+import { PopupEntryPoint } from 'utils/ideaSource';
 
-type TriggerPostActionEventsParams = {
-  preview?: boolean;
-};
+import { triggerCommunityMonitorModal } from './ModalQueue/modals/CommunityMonitor/events';
 
 /*
 // triggerPostActionEvents:
 //
 // Description: This function is used to trigger any post-action events.
 // Example: When a user attends an event, this function can be called to trigger the community monitor modal.
-//
-// Note: Can be extended to include more configuration in the future as needed.
 */
-export function triggerPostActionEvents({
-  preview = false,
-}: TriggerPostActionEventsParams) {
-  setTimeout(() => triggerCommunityMonitorModal({ preview }), 2000);
+export function triggerPostActionEvents(entryPoint: PopupEntryPoint) {
+  setTimeout(() => triggerCommunityMonitorModal(entryPoint), 2000);
 }

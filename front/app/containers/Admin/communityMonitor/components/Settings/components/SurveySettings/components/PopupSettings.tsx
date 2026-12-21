@@ -92,7 +92,7 @@ const PopupSettings = () => {
           px="12px"
           py="0px"
           onClick={() => {
-            triggerCommunityMonitorModal({ preview: true });
+            triggerCommunityMonitorModal('popup_preview');
           }}
         >
           {formatMessage(messages.preview)}
