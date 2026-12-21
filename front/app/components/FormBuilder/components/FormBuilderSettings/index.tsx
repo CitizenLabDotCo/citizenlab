@@ -180,16 +180,10 @@ const FormBuilderSettings = ({
           editor={editor}
           builderConfig={builderConfig}
           fields={fields}
-          logicButton={
-            canHaveLogic &&
-            displayConditionsEnabled && (
-              <LogicButton
-                hasLogic={hasLogic(fields, field)}
-                onClick={onOpenLogic}
-              />
-            )
-          }
         />
+      )}
+      {canHaveLogic && displayConditionsEnabled && (
+        <LogicButton hasLogic={hasLogic(fields, field)} onClick={onOpenLogic} />
       )}
       {showTabs && currentTab === 'logic' && (
         <LogicSettings

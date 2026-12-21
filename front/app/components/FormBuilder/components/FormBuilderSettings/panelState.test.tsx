@@ -373,22 +373,9 @@ describe('FormBuilderSettings logic button', () => {
       earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
     );
 
-  it('sits under the button that adds an answer', () => {
+  it.each(['q', 'choice'])('sits at the bottom of the panel (%s)', (id) => {
     const fields = makeFields();
-    renderPanel({ initialFields: fields, id: 'choice' });
-
-    const addAnswer = document.querySelector('[data-cy="e2e-add-answer"]');
-    const logic = screen.getByRole('button', { name: 'Add logic' });
-    const otherToggle = document.querySelector(
-      '[data-cy="e2e-other-option-toggle"]'
-    );
-    expect(follows(addAnswer, logic)).toBe(true);
-    expect(follows(logic, otherToggle)).toBe(true);
-  });
-
-  it('sits at the bottom for a question without answers', () => {
-    const fields = makeFields();
-    renderPanel({ initialFields: fields, id: 'q' });
+    renderPanel({ initialFields: fields, id });
 
     const required = document.getElementById('e2e-required-toggle');
     const logic = screen.getByRole('button', { name: 'Add logic' });

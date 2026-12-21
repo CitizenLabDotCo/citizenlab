@@ -54,8 +54,6 @@ interface Props {
   listType?: ListType;
   // Whether rules use the option, so that removing it asks to confirm.
   isInLogic?: (id: string) => boolean;
-  // Opens the question's logic, under the button that adds an answer.
-  logicButton?: React.ReactNode;
 }
 
 // The "other" option always comes last.
@@ -78,7 +76,6 @@ const ConfigOptionsWithLocaleSwitcher = ({
   platformLocale,
   inputType,
   isInLogic,
-  logicButton,
 }: Props) => {
   const [selectedLocale, setSelectedLocale] =
     useState<SupportedLocale>(platformLocale);
@@ -334,7 +331,6 @@ const ConfigOptionsWithLocaleSwitcher = ({
         />
 
         <SettingErrorMessage error={error} />
-        {logicButton}
 
         <LogicDeletionModal
           opened={confirmingRemoval !== null}
