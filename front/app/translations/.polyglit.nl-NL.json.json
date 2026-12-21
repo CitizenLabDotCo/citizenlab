@@ -5374,6 +5374,11 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.components.formBuilder.addLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
   "app.components.formBuilder.addStatement": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -5994,6 +5999,16 @@
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
   },
+  "app.components.formBuilder.logicConflicts.overlappingRules": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicConflicts.overlappingRulesTooltip": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
   "app.components.formBuilder.logicConflicts.questionVsPageLogic": {
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
@@ -6003,6 +6018,421 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.components.formBuilder.logicDeletionModal.cancel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.confirmDeletion": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.confirmLowerMaximum": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.confirmQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.delete": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.optionUsedInLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.pageDisplayDeleted": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.pageNextDeleted": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.questionUsedInLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.rulesGoToPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.rulesMoveToPreviousPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.scaleValueUsedInLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicDeletionModal.statementUsedInLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicErrorMessage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.addAnotherCondition": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.addRule": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.afterThisPageGoTo": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.and": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.answers": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.answersError": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.conditionActions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.delete": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.ending": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.goTo": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.goToTab2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.hasCondition": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.hiddenQuestionNote": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.if": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.includesAllOf": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.includesAnyOf": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.includesNoneOf": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.includesOtherThan": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isAnswered": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isAnsweredButNot": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isAtLeast": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isAtMost": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isEqualTo": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isLessThan": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isMoreThan": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isNotAnswered": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.isOneOf": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.match": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.matchAll": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.matchAny": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.maxConditions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.moveDown": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.moveUp": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.needsEarlierQuestion": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.nextPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.noConditions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.noJumpSources2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.noJumpTargets": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.noRules": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.number": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.numberError": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.operator": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.or": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.otherwiseGoTo": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.pageTitle": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.question": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.questionError": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.questionStatement": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.removeCondition": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.ruleActions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.rulesHint": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.runThisFirst": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.runsFirst": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.scaleValueWithLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.show": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.showAndHideTab2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.showThisPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.statement": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.summary": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.summaryAndMore": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.summaryOrMore": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.summaryWithoutAnswers": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.tabs": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.target": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.targetError": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.then": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.thisPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.titleForPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.components.formBuilder.logicModal.untitledPage": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
   },
   "app.components.formBuilder.logicNoAnswer2": {
     "state": "verified",
@@ -6348,6 +6778,11 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.components.formBuilder.showLogic": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
   },
   "app.components.formBuilder.showResponseToUsersToggleLabel": {
     "state": "verified",
@@ -12168,6 +12603,16 @@
     "state": "verified",
     "verified_at": "2026-03-18T11:49:32.340815Z",
     "verified_by": "Admin"
+  },
+  "app.containers.ProjectPageBuilder.cannotSaveWhileUploading": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
+  },
+  "app.containers.ProjectPageBuilder.cannotSaveWithErrors": {
+    "state": "verified",
+    "verified_at": "2026-12-21T17:06:25.742008Z",
+    "verified_by": "Luuc"
   },
   "app.containers.ProjectPageBuilder.editableContent": {
     "state": "verified",
