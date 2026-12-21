@@ -98,11 +98,10 @@ module BulkImportIdeas::Exporters
     # After the question rules, the page default starts with "Otherwise", as it only applies when
     # none of them does.
     def page_logic_instruction(target_id, otherwise:)
-      prefix = otherwise ? 'logic_otherwise_' : 'logic_'
-      return logic_line("#{prefix}no_further_questions") if end_page?(target_id)
+      return logic_line(otherwise ? 'logic_otherwise_no_further_questions' : 'logic_no_further_questions2') if end_page?(target_id)
 
       label = @section_labels[target_id]
-      logic_line("#{prefix}go_to_section", section: label) if label
+      logic_line(otherwise ? 'logic_otherwise_go_to_section' : 'logic_go_to_section', section: label) if label
     end
 
     # Where respondents go when a section isn't for them: the section after it, as a hidden page is
