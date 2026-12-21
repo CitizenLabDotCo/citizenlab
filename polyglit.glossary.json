@@ -106,6 +106,9 @@
     "de-DE": "Nutzende",
     "nl-NL": "gebruikers"
   },
+  "city": {
+    "de-DE": "Kommune"
+  },
   "finished": {
     "nl-NL": "afgelopen"
   },
