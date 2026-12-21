@@ -61,6 +61,12 @@ describe BulkImportIdeas::Exporters::LogicInstructionGenerator do
       expect(gen.option_title(multiselect, opt1, 0)).to eq 'A) Option 1'
       expect(gen.option_title(multiselect, opt2, 1)).to eq 'B) Option 2'
     end
+
+    it 'uses the title in another language when the option has none in this one' do
+      option = select_field.options.first
+      option.update!(title_multiloc: { 'fr-FR' => 'Rouge' })
+      expect(generator.option_title(select_field, option, 0)).to eq 'A) Rouge'
+    end
   end
 
   describe 'labels beyond Z' do

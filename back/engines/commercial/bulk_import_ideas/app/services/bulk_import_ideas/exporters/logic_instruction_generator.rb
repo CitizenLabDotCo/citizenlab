@@ -23,9 +23,10 @@ module BulkImportIdeas::Exporters
       raw_title.present? ? "#{section_label}: #{raw_title}" : section_label
     end
 
-    # Returns option title with letter prefix (A), B), C)...) for selection fields
+    # Returns option title with letter prefix (A), B), C)...) for selection fields. Like the
+    # question's title, it falls back to another language.
     def option_title(field, option, index)
-      title = option.title_multiloc[@locale]
+      title = I18n.with_locale(@locale) { MultilocService.new.t(option.title_multiloc) }
       if field.supports_single_selection? || field.supports_multiple_selection?
         title = "#{index_to_letter(index)}) #{title}"
       end
