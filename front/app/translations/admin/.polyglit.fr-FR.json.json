@@ -1859,6 +1859,16 @@
     "verified_at": "2026-04-21T16:04:47.956648Z",
     "verified_by": "Adrien"
   },
+  "app.components.admin.DatePhasePicker.endTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.admin.DatePhasePicker.startTimeLabel": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
+  },
   "app.components.admin.DatePickers.DateRangePicker.Calendar.clearEndDate": {
     "state": "verified",
     "verified_at": "2026-03-18T11:50:36.553503Z",
@@ -16118,6 +16128,11 @@
     "state": "verified",
     "verified_at": "2026-05-05T10:13:20.125083Z",
     "verified_by": "Cindy EB"
+  },
+  "app.containers.Admin.projects.setupReview.failed": {
+    "state": "verified",
+    "verified_at": "2026-12-21T12:04:54.792049Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.reporting.components.ReportBuilder.ChatPanel.emptyState": {
     "state": "verified",
