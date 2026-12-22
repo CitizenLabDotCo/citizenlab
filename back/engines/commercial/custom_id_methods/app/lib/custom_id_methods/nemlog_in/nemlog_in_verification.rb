@@ -78,10 +78,14 @@ module CustomIdMethods::NemlogIn
 
     def entitled?(auth)
       minimum_age = config[:minimum_age]
-      return true if minimum_age.blank?
-
       age = auth.extra.raw_info['https://data.gov.dk/model/core/eid/age'].to_i
-      raise Verification::VerificationService::NotEntitledError, 'under_minimum_age' if age < minimum_age
+      raise Verification::VerificationService::NotEntitledError, 'under_minimum_age' if minimum_age.present? && age < minimum_age
+
+      # Refused even when the user already has a municipality code. That is acceptable because
+      # KKI failures should be rare, and KKI is only used on platforms where NemLog-in is not
+      # the main way to log in, so nobody gets locked out of regular login.
+      kki_configured = CustomIdMethods::NemlogIn::KkiLocationApi.new.configured?
+      raise Verification::VerificationService::NotEntitledError, 'service_error' if kki_configured && lookup_municipality_code(auth).blank?
 
       true
     end
