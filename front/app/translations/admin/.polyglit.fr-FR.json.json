@@ -2791,8 +2791,8 @@
   },
   "app.components.admin.PostManager.projectsTabTooltipContent": {
     "state": "verified",
-    "verified_at": "2026-03-18T11:50:36.553503Z",
-    "verified_by": "Admin"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.components.admin.PostManager.proposalFormTitle": {
     "state": "verified",
@@ -8516,8 +8516,8 @@
   },
   "app.containers.Admin.projects.PhasePlacement.moveToSpotlightSurveysExplanation": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.moveToSpotlightSurveysTitle": {
     "state": "verified",
@@ -8526,18 +8526,18 @@
   },
   "app.containers.Admin.projects.PhasePlacement.moveToTimeline": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.moveToTimelineExplanation": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.moveToTimelineTitle": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.movedToSpotlight": {
     "state": "verified",
@@ -8551,8 +8551,8 @@
   },
   "app.containers.Admin.projects.PhasePlacement.newLastPhase": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.openEndedBlocker": {
     "state": "verified",
@@ -8626,13 +8626,13 @@
   },
   "app.containers.Admin.projects.PhasePlacement.timelineGap": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects.PhasePlacement.timelinePageRemoved": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.Admin.projects._shared.components.ProjectSetupForm.ProjectContextSection.approvalNeededWithSpaces": {
     "state": "verified",
@@ -22796,18 +22796,18 @@
   },
   "app.containers.AdminPage.ProjectTimeline.placementLabel2": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectTimeline.placementOnTimelineDescription2": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectTimeline.placementSpotlightDescription": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.388310Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:09.804143Z",
+    "verified_by": "Adrien"
   },
   "app.containers.AdminPage.ProjectTimeline.previewSurveyCTALabel": {
     "state": "verified",
