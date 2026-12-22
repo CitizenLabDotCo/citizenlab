@@ -196,7 +196,8 @@
     "nl-NL": "geliked"
   },
   "timeline": {
-    "de-DE": "Zeitleiste"
+    "de-DE": "Zeitleiste",
+    "fr-FR": "ligne du temps"
   },
   "comments (on inputs)": {
     "da-DK": "kommentar",
@@ -408,6 +409,7 @@
   },
   "spotlight survey": {
     "de-DE": "zusätzliche Umfrage",
+    "fr-FR": "enquête parallèle",
     "nl-NL": "uitgelichte vragenlijst"
   },
   "early access": {
