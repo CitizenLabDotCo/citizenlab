@@ -35,6 +35,13 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
       : formatMessage(messages.untitledPage, { number });
   };
 
+  // A question without a title in this language still needs a name.
+  const questionLabel = (question: IFlatCustomField) =>
+    localize(question.title_multiloc) ||
+    formatMessage(messages.untitledQuestion, {
+      number: fieldNumbers[question.id],
+    });
+
   // An answer a condition can list: an option's title, or a scale value, with
   // its label on a matrix.
   const answerLabel = ({
@@ -54,7 +61,7 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
     condition: Condition,
     source: IFlatCustomField
   ) => {
-    const question = localize(source.title_multiloc);
+    const question = questionLabel(source);
     const statement = conditionStatement(condition, source);
     return statement
       ? formatMessage(messages.questionStatement, {
@@ -150,7 +157,7 @@ const useLogicLabels = (fields: IFlatCustomField[]) => {
     );
   };
 
-  return { pageLabel, ruleSummary, operatorLabel, answerLabel };
+  return { pageLabel, questionLabel, ruleSummary, operatorLabel, answerLabel };
 };
 
 export default useLogicLabels;

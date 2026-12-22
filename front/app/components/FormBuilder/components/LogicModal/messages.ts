@@ -13,6 +13,11 @@ export default defineMessages({
     id: 'app.components.formBuilder.logicModal.untitledPage',
     defaultMessage: 'Page {number}',
   },
+  untitledQuestion: {
+    id: 'app.components.formBuilder.logicModal.untitledQuestion',
+    // The quotes keep the angle brackets from being read as a tag.
+    defaultMessage: "'<'Question {number}'>'",
+  },
   ending: {
     id: 'app.components.formBuilder.logicModal.ending',
     defaultMessage: 'Ending',

@@ -438,6 +438,26 @@ describe('LogicModal', () => {
       expect(display('bike')).toEqual({ all: [carIsYes] });
     });
 
+    it('numbers the questions that have no title', async () => {
+      const user = userEvent.setup();
+      const untitled = form([]).map((field) =>
+        field.input_type === 'page' ? field : { ...field, title_multiloc: {} }
+      );
+      render(<Harness initial={untitled} target={{ pageId: 'p1' }} />);
+
+      await user.click(screen.getByRole('tab', { name: 'Show and hide (0)' }));
+      await user.click(screen.getByRole('button', { name: 'Add rule' }));
+      expect(
+        screen.getByRole('menuitem', { name: '<Question 1>' })
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole('menuitem', { name: '<Question 2>' }));
+
+      expect(display('bike')).toEqual({ all: [carIsYes] });
+      expect(
+        screen.getByRole('button', { name: /Show <Question 2>/ })
+      ).toBeInTheDocument();
+    });
+
     it('shows a question only when all of several conditions are true', async () => {
       const user = userEvent.setup();
       render(

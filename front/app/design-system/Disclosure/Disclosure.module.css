@@ -155,14 +155,8 @@
   color: var(--gv-icon-primary);
 }
 
-/* After the hover and open rules, so a highlighted header stays tinted. */
 .card[data-highlighted] {
   border-color: var(--gv-border-selected);
-}
-
-.card[data-highlighted] > .heading > .trigger,
-.card[data-highlighted] > .headerRow {
-  background: var(--gv-surface-selected-row);
 }
 
 .title {

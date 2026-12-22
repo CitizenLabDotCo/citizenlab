@@ -4,8 +4,6 @@ import Menu, { MenuItem } from 'design-system/Menu';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import useLocalize from 'hooks/useLocalize';
-
 import {
   conditionError,
   displaySources,
@@ -41,8 +39,7 @@ const VisibilityRule = ({
   onDelete,
 }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
-  const { ruleSummary } = useLogicLabels(fields);
+  const { questionLabel, ruleSummary } = useLogicLabels(fields);
   const { display } = field.logic;
   const isPage = field.input_type === 'page';
   const sources = displaySources(field, fields);
@@ -53,7 +50,7 @@ const VisibilityRule = ({
         isPage
           ? formatMessage(messages.showThisPage)
           : formatMessage(messages.show, {
-              question: localize(field.title_multiloc),
+              question: questionLabel(field),
             })
       }
       icon="eye-16"
@@ -73,6 +70,7 @@ const VisibilityRule = ({
     >
       {display && (
         <ConditionList
+          fields={fields}
           rule={display}
           sources={sources}
           onChange={onChange}

@@ -23,6 +23,7 @@ import styles from './LogicModal.module.css';
 import messages from './messages';
 
 type Props = {
+  fields: IFlatCustomField[];
   rule: Rule;
   // The questions the conditions can use.
   sources: IFlatCustomField[];
@@ -35,7 +36,13 @@ type Props = {
 
 // The conditions of a rule: one, or several that must all be true, or of
 // which at least one must be true. Each row says If, And or Or.
-const ConditionList = ({ rule, sources, onChange, errorsFor }: Props) => {
+const ConditionList = ({
+  fields,
+  rule,
+  sources,
+  onChange,
+  errorsFor,
+}: Props) => {
   const { formatMessage } = useIntl();
   const conditions = conditionsOf(rule);
   const match = matchOf(rule);
@@ -86,6 +93,7 @@ const ConditionList = ({ rule, sources, onChange, errorsFor }: Props) => {
           key={index}
           label={rowLabel(index)}
           condition={condition}
+          fields={fields}
           sources={sources}
           onChange={(next) =>
             update(conditions.map((c, i) => (i === index ? next : c)))

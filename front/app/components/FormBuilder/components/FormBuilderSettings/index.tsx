@@ -28,11 +28,11 @@ import { trackEventByName } from 'utils/analytics';
 import { FormattedMessage } from 'utils/cl-intl';
 
 import messages from '../messages';
-import ShowLogicButton from '../ShowLogicButton';
 import tracks from '../tracks';
 
 import ContentSettings from './ContentSettings';
 import { FieldChange, useFieldEditor } from './fieldEditor';
+import LogicButton from './LogicButton';
 import LogicSettings from './LogicSettings';
 import { supportsJumps } from './LogicSettings/supportsJumps';
 import PrintSupportTooltip from './PrintSupportTooltip';
@@ -142,14 +142,6 @@ const FormBuilderSettings = ({
           </Box>
         </Box>
       )}
-      {canHaveLogic && displayConditionsEnabled && (
-        <Box display="flex" mb="24px">
-          <ShowLogicButton
-            hasLogic={hasLogic(fields, field)}
-            onClick={onOpenLogic}
-          />
-        </Box>
-      )}
       {showTabs && (
         <Box display="flex" width="100%" mb="40px">
           <Box
@@ -189,6 +181,9 @@ const FormBuilderSettings = ({
           builderConfig={builderConfig}
           fields={fields}
         />
+      )}
+      {canHaveLogic && displayConditionsEnabled && (
+        <LogicButton hasLogic={hasLogic(fields, field)} onClick={onOpenLogic} />
       )}
       {showTabs && currentTab === 'logic' && (
         <LogicSettings

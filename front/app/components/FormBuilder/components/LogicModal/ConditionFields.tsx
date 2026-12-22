@@ -35,6 +35,7 @@ type Props = {
   // If, And or Or.
   label: string;
   condition: Condition;
+  fields: IFlatCustomField[];
   // The questions the condition can use.
   sources: IFlatCustomField[];
   onChange: (condition: Condition) => void;
@@ -49,6 +50,7 @@ type Props = {
 const ConditionFields = ({
   label,
   condition,
+  fields,
   sources,
   onChange,
   onRemove,
@@ -57,7 +59,7 @@ const ConditionFields = ({
 }: Props) => {
   const { formatMessage } = useIntl();
   const localize = useLocalize();
-  const { answerLabel, operatorLabel } = useLogicLabels(sources);
+  const { answerLabel, operatorLabel, questionLabel } = useLogicLabels(fields);
   const source = sources.find(({ id }) => id === condition.field);
   const values = source
     ? sourceValues(source).map((value) => ({
@@ -116,7 +118,7 @@ const ConditionFields = ({
         >
           {sources.map((field) => (
             <ListBoxOption key={field.id} id={field.id}>
-              {localize(field.title_multiloc)}
+              {questionLabel(field)}
             </ListBoxOption>
           ))}
         </Select>

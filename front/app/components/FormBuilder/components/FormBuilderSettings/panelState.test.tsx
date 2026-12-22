@@ -5,6 +5,8 @@ import {
   IFlatCustomField,
 } from 'api/custom_fields/types';
 
+import useFeatureFlag from 'hooks/useFeatureFlag';
+
 import { replaceField } from 'components/FormBuilder/edit/state';
 import { createValidationSchema } from 'components/FormBuilder/edit/utils';
 import {
@@ -41,6 +43,8 @@ jest.mock('components/UI/ImagesDropzone', () => ({
     />
   ),
 }));
+
+jest.mock('hooks/useFeatureFlag', () => jest.fn(() => false));
 
 jest.mock('utils/router', () => ({
   ...jest.requireActual('utils/router'),
@@ -350,5 +354,31 @@ describe('FormBuilderSettings state', () => {
     expect(
       document.getElementById('e2e-title-multiloc-error')
     ).toBeInTheDocument();
+  });
+});
+
+describe('FormBuilderSettings logic button', () => {
+  beforeEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.mocked(useFeatureFlag).mockReturnValue(false);
+  });
+
+  const follows = (earlier: Element | null, later: Element | null) =>
+    !!earlier &&
+    !!later &&
+    !!(
+      earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+  it.each(['q', 'choice'])('sits at the bottom of the panel (%s)', (id) => {
+    const fields = makeFields();
+    renderPanel({ initialFields: fields, id });
+
+    const required = document.getElementById('e2e-required-toggle');
+    const logic = screen.getByRole('button', { name: 'Add logic' });
+    expect(follows(required, logic)).toBe(true);
   });
 });

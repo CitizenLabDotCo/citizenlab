@@ -72,6 +72,7 @@ const IconsAndBadges = ({ field, displayBuiltInFields }: Props) => {
               my="0px"
               fontSize="xs"
               fontWeight="bold"
+              whiteSpace="nowrap"
             >
               <FormattedMessage {...messages.conditional} />
             </Text>

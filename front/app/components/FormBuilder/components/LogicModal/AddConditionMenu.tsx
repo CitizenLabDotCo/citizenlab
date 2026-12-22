@@ -5,13 +5,12 @@ import Menu, { MenuItem, MenuTrigger } from 'design-system/Menu';
 
 import { IFlatCustomField } from 'api/custom_fields/types';
 
-import useLocalize from 'hooks/useLocalize';
-
 import { displaySources } from 'components/FormBuilder/displayConditions';
 
 import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
+import useLogicLabels from './useLogicLabels';
 
 type Props = {
   fields: IFlatCustomField[];
@@ -23,7 +22,7 @@ type Props = {
 // Picks the page or question to show only for some answers.
 const AddConditionMenu = ({ fields, candidates, onAdd }: Props) => {
   const { formatMessage } = useIntl();
-  const localize = useLocalize();
+  const { questionLabel } = useLogicLabels(fields);
 
   const disabledReason = (field: IFlatCustomField) => {
     if (field.logic.display) return formatMessage(messages.hasCondition);
@@ -53,7 +52,7 @@ const AddConditionMenu = ({ fields, candidates, onAdd }: Props) => {
           >
             {field.input_type === 'page'
               ? formatMessage(messages.thisPage)
-              : localize(field.title_multiloc)}
+              : questionLabel(field)}
           </MenuItem>
         ))}
       </Menu>
