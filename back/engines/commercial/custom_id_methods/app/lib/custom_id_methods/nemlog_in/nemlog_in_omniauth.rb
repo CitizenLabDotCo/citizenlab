@@ -33,11 +33,12 @@ module CustomIdMethods::NemlogIn
       }
     }.freeze
 
+    KKI_LOOKUP_KEY = 'kki_lookup'
+
     def profile_to_user_attrs(auth)
       unique_code   = auth.extra.raw_info['https://data.gov.dk/model/core/eid/person/pid'] # NOTE: No email so we identify a user by unique code
       first_name    = auth.extra.raw_info['https://data.gov.dk/model/core/eid/firstName']
       last_name     = auth.extra.raw_info['https://data.gov.dk/model/core/eid/lastName']
-      cpr_number    = auth.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber']
       birthdate     = auth.extra.raw_info['https://data.gov.dk/model/core/eid/dateOfBirth']
       locale = AppConfiguration.instance.settings.dig('core', 'locales').first
 
@@ -45,8 +46,10 @@ module CustomIdMethods::NemlogIn
       birthyear_key = config[:birthyear_custom_field_key]
       municipality_key = 'municipality_code'
 
+      municipality_code = lookup_municipality_code(auth)
+
       custom_field_values = {}
-      custom_field_values[municipality_key] = fetch_municipality_code(cpr_number)
+      custom_field_values[municipality_key] = municipality_code if municipality_code
       custom_field_values[birthday_key] = birthdate if birthday_key && birthdate
       custom_field_values[birthyear_key] = Date.parse(birthdate).year if birthyear_key && birthdate
 
@@ -63,7 +66,10 @@ module CustomIdMethods::NemlogIn
     # back/engines/commercial/id_vienna_saml/app/lib/id_vienna_saml/citizen_saml_omniauth.rb
     def filter_auth_to_persist(auth)
       auth_to_persist = auth.deep_dup
-      auth_to_persist.tap { |h| h[:extra].delete(:response_object) }
+      auth_to_persist.tap do |h|
+        h[:extra].delete(:response_object)
+        h[:extra].delete(KKI_LOOKUP_KEY)
+      end
     end
 
     def omniauth_setup(configuration, env)
@@ -125,8 +131,16 @@ module CustomIdMethods::NemlogIn
 
     private
 
-    def fetch_municipality_code(cpr_number)
-      CustomIdMethods::NemlogIn::KkiLocationApi.new.municipality_code(cpr_number)
+    # Asks the KKI location API for the user's municipality code; nil if it gives none.
+    # Memoized on the auth hash because `profile_to_user_attrs` runs more than once
+    # per login.
+    def lookup_municipality_code(auth)
+      auth['extra'][KKI_LOOKUP_KEY] ||= begin
+        cpr_number = auth.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber']
+        { 'municipality_code' => CustomIdMethods::NemlogIn::KkiLocationApi.new.municipality_code(cpr_number) }
+      end
+
+      auth['extra'][KKI_LOOKUP_KEY]['municipality_code']
     end
 
     def redirect_uri(configuration)
