@@ -135,12 +135,17 @@ module CustomIdMethods::NemlogIn
     # Memoized on the auth hash because `profile_to_user_attrs` runs more than once
     # per login.
     def lookup_municipality_code(auth)
-      auth['extra'][KKI_LOOKUP_KEY] ||= begin
-        cpr_number = auth.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber']
-        { 'municipality_code' => CustomIdMethods::NemlogIn::KkiLocationApi.new.municipality_code(cpr_number) }
-      end
+      auth['extra'][KKI_LOOKUP_KEY] ||= {
+        'municipality_code' => CustomIdMethods::NemlogIn::KkiLocationApi.new.municipality_code(
+          cpr_number(auth)
+        )
+      }
 
       auth['extra'][KKI_LOOKUP_KEY]['municipality_code']
+    end
+
+    def cpr_number(auth)
+      auth.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber']
     end
 
     def redirect_uri(configuration)

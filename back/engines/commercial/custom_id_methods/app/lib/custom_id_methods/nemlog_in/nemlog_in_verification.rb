@@ -81,11 +81,23 @@ module CustomIdMethods::NemlogIn
       age = auth.extra.raw_info['https://data.gov.dk/model/core/eid/age'].to_i
       raise Verification::VerificationService::NotEntitledError, 'under_minimum_age' if minimum_age.present? && age < minimum_age
 
+      return true unless CustomIdMethods::NemlogIn::KkiLocationApi.new.configured?
+
+      # Without a CPR number the code can never be looked up, so trying again will not help.
+      # We use `no_match` a bit opportunistically, because its message fits, even if
+      # semantically it does not perfectly match this case. It's not confirmed this case
+      # can actually happen. The reports will tell us.
+      if cpr_number(auth).blank?
+        ErrorReporter.report_msg('NemLog-in response without a CPR number')
+        raise Verification::VerificationService::NotEntitledError, 'no_match'
+      end
+
       # Refused even when the user already has a municipality code. That is acceptable because
       # KKI failures should be rare, and KKI is only used on platforms where NemLog-in is not
-      # the main way to log in, so nobody gets locked out of regular login.
-      kki_configured = CustomIdMethods::NemlogIn::KkiLocationApi.new.configured?
-      raise Verification::VerificationService::NotEntitledError, 'service_error' if kki_configured && lookup_municipality_code(auth).blank?
+      # the main way to log in, so nobody gets locked out of email login.
+      if lookup_municipality_code(auth).blank?
+        raise Verification::VerificationService::NotEntitledError, 'service_error'
+      end
 
       true
     end
