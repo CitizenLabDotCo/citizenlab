@@ -182,6 +182,11 @@ export const missingDataFlow = (
           return;
         }
 
+        if (doesNotMeetGroupCriteria(requirements)) {
+          setCurrentStep('access-denied');
+          return;
+        }
+
         setCurrentStep('success');
       },
     },
@@ -202,6 +207,13 @@ export const missingDataFlow = (
         setCurrentStep('success');
       },
       SKIP: async () => {
+        const { requirements } = await getRequirements();
+
+        if (doesNotMeetGroupCriteria(requirements)) {
+          setCurrentStep('access-denied');
+          return;
+        }
+
         setCurrentStep('success');
       },
     },
