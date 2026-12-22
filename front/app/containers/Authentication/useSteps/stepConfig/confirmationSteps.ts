@@ -176,6 +176,11 @@ export const confirmationSteps = (
           return;
         }
 
+        if (doesNotMeetGroupCriteria(requirements)) {
+          setCurrentStep('access-denied');
+          return;
+        }
+
         setCurrentStep('success');
       },
       RESEND_CODE: async () => {
@@ -203,6 +208,11 @@ export const confirmationSteps = (
 
         if (missingDataStep) {
           setCurrentStep(missingDataStep);
+          return;
+        }
+
+        if (doesNotMeetGroupCriteria(requirements)) {
+          setCurrentStep('access-denied');
           return;
         }
 

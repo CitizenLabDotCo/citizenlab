@@ -39,8 +39,8 @@ type UserAttribute = 'first_name' | 'last_name' | 'password';
 export type EmailAction =
   | 'provide_email'
   | 'confirm_email'
-  // `email` was confirmed before but has aged past confirmed_email_expiry. Same
-  // step as confirm_email, but no code was auto-sent, so the frontend requests one.
+  // `email` was confirmed before but has aged past confirmed_email_expiry. The
+  // frontend handles it like confirm_email: same step, and it requests a code.
   | 'reconfirm_email'
   | 'provide_new_email'
   | 'confirm_new_email'
