@@ -50,15 +50,14 @@ const WidgetCode = ({ path, width, height, headerText }: Props) => {
     event.target.select();
   };
 
-  const copy = () => {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 3000);
-      })
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
       // The textarea selects its whole content on focus, so the code can still be copied by hand.
-      .catch(() => {});
+    }
   };
 
   return (
