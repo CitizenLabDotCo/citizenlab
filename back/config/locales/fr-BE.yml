@@ -181,36 +181,36 @@ fr-BE:
       last_name: Nom
       line_print_description: Veuillez dessiner un tracé sur la carte ci-dessous.
       linear_scale_print_description: Veuillez écrire un nombre entre %{min_label} et %{max_label} uniquement
-      logic_condition_absent: Vous <strong>n'avez pas</strong> répondu à la question %{question}.
-      logic_condition_answered_option: Vous avez répondu <strong>%{option}</strong> à la question %{question}.
-      logic_condition_answered_other_than_option: Vous avez répondu à la question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
-      logic_condition_contains_all: 'Vous avez coché toutes ces options à la question %{question} : <strong>%{options}</strong>.'
-      logic_condition_contains_any: "Vous avez coché au moins l'une de ces options pour la question %{question} : <strong>%{options}</strong>."
-      logic_condition_none_of: 'Vous avez répondu à la question %{question}, mais avec aucune de : <strong>%{options}</strong>.'
-      logic_condition_number_eq: Votre réponse à la question %{question} était exactement <strong>%{value}</strong>.
-      logic_condition_number_gt: Votre réponse à la question %{question} était supérieure à <strong>%{value}</strong>.
-      logic_condition_number_gte: Votre réponse à la question %{question} était de <strong>%{value}</strong> ou plus.
-      logic_condition_number_lt: Votre réponse à la question %{question} était inférieure à <strong>%{value}</strong>.
-      logic_condition_number_lte: Votre réponse à la question %{question} était de <strong>%{value}</strong> ou moins.
-      logic_condition_one_of: "Votre réponse à la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
-      logic_condition_present: Vous avez répondu à la question %{question}.
-      logic_condition_statement_absent: Vous <strong>n'avez pas</strong> répondu à « %{statement} » à la question %{question}.
-      logic_condition_statement_answered_option: Vous avez répondu <strong>%{option}</strong> pour « %{statement} » à la question %{question}.
-      logic_condition_statement_answered_other_than_option: Vous avez répondu « %{statement} » à la question %{question}, mais <strong>pas</strong> avec <strong>%{option}</strong>.
-      logic_condition_statement_none_of: 'Vous avez répondu « %{statement} » à la question %{question}, mais avec aucune de : <strong>%{options}</strong>.'
-      logic_condition_statement_one_of: "Votre réponse à « %{statement} » à la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
-      logic_condition_statement_present: Vous avez répondu « %{statement} » à la question %{question}.
-      logic_condition_ticked_none_of: "Vous avez répondu à la question %{question}, mais n'avez coché aucune des options suivantes : <strong>%{options}</strong>."
-      logic_condition_ticked_option: Vous avez coché <strong>%{option}</strong> à la question %{question}.
-      logic_condition_ticked_other_than_option: Vous avez répondu à la question %{question}, mais vous <strong>n'avez pas</strong> coché <strong>%{option}</strong>.
-      logic_condition_ticked_something_other_than: 'À la question %{question}, vous avez coché autre chose que : <strong>%{options}</strong>.'
+      logic_condition_absent: Vous <strong>n'avez pas</strong> répondu à la Question %{question}.
+      logic_condition_answered_option: Vous avez répondu <strong>%{option}</strong> à la Question %{question}.
+      logic_condition_answered_other_than_option: Vous avez répondu à la Question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_condition_contains_all: 'Vous avez coché toutes les options suivantes à la Question %{question} : <strong>%{options}</strong>.'
+      logic_condition_contains_any: "Vous avez coché au moins l'une des options suivantes à la Question %{question} : <strong>%{options}</strong>."
+      logic_condition_none_of: "Vous avez répondu à la Question %{question} et votre réponse n'est aucune des suivantes : <strong>%{options}</strong>."
+      logic_condition_number_eq: Vous avez répondu exactement <strong>%{value}</strong> à la Question %{question}.
+      logic_condition_number_gt: Vous avez répondu plus de <strong>%{value}</strong> à la Question %{question}.
+      logic_condition_number_gte: Vous avez répondu <strong>%{value}</strong> ou plus à la Question %{question}.
+      logic_condition_number_lt: Vous avez répondu moins de <strong>%{value}</strong> à la Question %{question}.
+      logic_condition_number_lte: Vous avez répondu <strong>%{value}</strong> ou moins à la Question %{question}.
+      logic_condition_one_of: "Votre réponse à la Question %{question} est l'une des suivantes : <strong>%{options}</strong>."
+      logic_condition_present: Vous avez répondu à la Question %{question}.
+      logic_condition_statement_absent: "Vous <strong>n'avez pas</strong> répondu à l'affirmation « %{statement} » de la Question %{question}."
+      logic_condition_statement_answered_option: Vous avez répondu <strong>%{option}</strong> à l'affirmation « %{statement} » de la Question %{question}.
+      logic_condition_statement_answered_other_than_option: Vous avez répondu à l'affirmation « %{statement} » de la Question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_condition_statement_none_of: "Vous avez répondu à l'affirmation « %{statement} » de la Question %{question} et votre réponse n'est aucune des suivantes : <strong>%{options}</strong>."
+      logic_condition_statement_one_of: "Votre réponse à l'affirmation « %{statement} » de la Question %{question} est l'une des suivantes : <strong>%{options}</strong>."
+      logic_condition_statement_present: Vous avez répondu à l'affirmation « %{statement} » de la Question %{question}.
+      logic_condition_ticked_none_of: "Vous avez répondu à la Question %{question}, mais vous n'avez coché aucune des options suivantes : <strong>%{options}</strong>."
+      logic_condition_ticked_option: Vous avez coché <strong>%{option}</strong> à la Question %{question}.
+      logic_condition_ticked_other_than_option: Vous avez répondu à la Question %{question}, mais vous <strong>n'avez pas</strong> coché <strong>%{option}</strong>.
+      logic_condition_ticked_something_other_than: 'À la Question %{question}, vous avez coché autre chose que : <strong>%{options}</strong>.'
       logic_go_to_section: Passez directement à la <strong>%{section}</strong>.
-      logic_if_all_apply_end: "Si <strong>toutes</strong> ces conditions s'appliquent à vous, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions :"
-      logic_if_all_apply_go_to: "Si <strong>toutes</strong> ces conditions s'appliquent à vous, passez ensuite à la section <strong>%{section}</strong> :"
+      logic_if_all_apply_end: "Si <strong>toutes</strong> les conditions suivantes sont remplies, vous avez terminé et n'avez pas à remplir le reste du formulaire :"
+      logic_if_all_apply_go_to: 'Si <strong>toutes</strong> les conditions suivantes sont remplies, passez directement à la <strong>%{section}</strong> :'
       logic_if_answered_end: Si vous avez répondu <strong>%{option}</strong> à la Question %{question}, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_if_answered_go_to: Si vous avez répondu <strong>%{option}</strong> à la Question %{question}, passez directement à la <strong>%{section}</strong>.
-      logic_if_any_apply_end: "Si <strong>au moins l'une</strong> de ces conditions s'applique à vous, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions :"
-      logic_if_any_apply_go_to: "Si <strong>au moins l'une</strong> de ces conditions s'applique à vous, passez ensuite à la <strong>%{section}</strong> :"
+      logic_if_any_apply_end: "Si <strong>au moins une</strong> des conditions suivantes est remplie, vous avez terminé et n'avez pas à remplir le reste du formulaire :"
+      logic_if_any_apply_go_to: 'Si <strong>au moins une</strong> des conditions suivantes est remplie, passez directement à la <strong>%{section}</strong> :'
       logic_if_not_answered_end: Si vous n'avez pas répondu à la Question %{question}, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_if_not_answered_go_to: Si vous n'avez pas répondu à la Question %{question}, passez directement à la <strong>%{section}</strong>.
       logic_if_number_eq_end: Si vous avez répondu exactement <strong>%{value}</strong> à la Question %{question}, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
@@ -237,11 +237,11 @@ fr-BE:
       logic_if_statement_one_of_go_to: "Si votre réponse à l'affirmation « %{statement} » de la Question %{question} est l'une des suivantes : <strong>%{values}</strong>, passez directement à la <strong>%{section}</strong>."
       logic_if_statement_present_end: Si vous avez répondu à l'affirmation « %{statement} » de la Question %{question}, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_if_statement_present_go_to: Si vous avez répondu à l'affirmation « %{statement} » de la Question %{question}, passez directement à la <strong>%{section}</strong>.
-      logic_if_this_applies_end: "Si cela s'applique à vous, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions :"
-      logic_if_this_applies_go_to: "Si cela s'applique à vous, passez ensuite à la section <strong>%{section}</strong> :"
+      logic_if_this_applies_end: "Si la condition suivante est remplie, vous avez terminé et n'avez pas à remplir le reste du formulaire :"
+      logic_if_this_applies_go_to: 'Si la condition suivante est remplie, passez directement à la <strong>%{section}</strong> :'
       logic_no_further_questions: D'après vos réponses précédentes, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_number_first_that_applies: Pour la Question %{question}, suivez uniquement la première instruction qui s'applique à votre réponse.
-      logic_rules_first_that_applies: Suivez uniquement la première de ces instructions qui s'applique à vous.
+      logic_rules_first_that_applies: Suivez uniquement la première instruction qui s'applique à vos réponses.
       logic_section: Section %{letter}
       logic_show_question_if_absent: Répondez à cette question uniquement si vous <strong>n'avez pas</strong> répondu à la Question %{question}.
       logic_show_question_if_all_apply: 'Répondez à cette question uniquement si <strong>toutes</strong> les conditions suivantes sont remplies :'
