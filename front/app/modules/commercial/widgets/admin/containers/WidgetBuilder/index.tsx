@@ -14,7 +14,7 @@ import Modal from 'components/UI/Modal';
 
 import { ScreenReaderOnly } from 'utils/a11y';
 import { trackEventByName } from 'utils/analytics';
-import { FormattedMessage } from 'utils/cl-intl';
+import { FormattedMessage, useIntl } from 'utils/cl-intl';
 
 import messages from '../../messages';
 
@@ -55,6 +55,7 @@ const WidgetBuilder = ({
   children,
 }: Props) => {
   const locale = useLocale();
+  const { formatMessage } = useIntl();
   const [codeModalOpened, setCodeModalOpened] = useState(false);
   const [widgetParams, setWidgetParams] = useState('');
 
@@ -107,6 +108,7 @@ const WidgetBuilder = ({
           path={`${widgetPath}?${widgetParams}`}
           width={methods.getValues('width') || 300}
           height={methods.getValues('height') || 400}
+          title={formatMessage(messages.previewTitle)}
         />
         <ButtonWithLink
           className="intercom-admin-widget-export-html-button"
@@ -131,6 +133,7 @@ const WidgetBuilder = ({
           path={`${widgetPath}?${widgetParams}`}
           width={methods.getValues('width') || 300}
           height={methods.getValues('height') || 400}
+          headerText={methods.getValues('headerText')}
         />
       </Modal>
     </Container>
