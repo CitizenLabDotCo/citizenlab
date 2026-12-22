@@ -268,31 +268,31 @@ fr-BE:
       logic_show_question_if_ticked_option: Répondez à cette question uniquement si vous avez coché <strong>%{option}</strong> à la Question %{question}.
       logic_show_question_if_ticked_other_than_option: Répondez à cette question uniquement si vous avez répondu à la Question %{question}, mais <strong>n'avez pas</strong> coché <strong>%{option}</strong>.
       logic_show_question_if_ticked_something_other_than: 'Répondez à cette question uniquement si, à la Question %{question}, vous avez coché autre chose que : <strong>%{options}</strong>.'
-      logic_show_section_if_absent: Ne remplissez cette section que si vous <strong>n'avez pas</strong> répondu à la Question %{question}.
-      logic_show_section_if_all_apply: "Ne remplissez cette section que si <strong>toutes</strong> ces conditions s'appliquent à vous :"
-      logic_show_section_if_answered_option: Ne remplissez cette section que si vous avez répondu <strong>%{option}</strong> à la Question %{question}.
-      logic_show_section_if_answered_other_than_option: Ne remplissez cette section que si vous avez répondu à la question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
-      logic_show_section_if_any_apply: "Remplissez cette section uniquement si <strong>au moins l'une</strong> de ces conditions s'applique à vous :"
-      logic_show_section_if_contains_all: 'Ne remplissez cette section que si vous avez coché toutes ces options pour la question %{question} : <strong>%{options}</strong>.'
-      logic_show_section_if_contains_any: "Ne remplissez cette section que si vous avez coché au moins l'une des options suivantes pour la question %{question} : <strong>%{options}</strong>."
-      logic_show_section_if_none_of: 'Ne remplissez cette section que si vous avez répondu à la question %{question}, mais par aucune des suivantes : <strong>%{options}</strong>.'
-      logic_show_section_if_number_eq: Ne remplissez cette section que si votre réponse à la question %{question} était exactement <strong>%{value}</strong>.
-      logic_show_section_if_number_gt: Ne remplissez cette section que si votre réponse à la Question %{question} était supérieure à <strong>%{value}</strong>.
-      logic_show_section_if_number_gte: Ne remplissez cette section que si votre réponse à la question %{question} était de <strong>%{value}</strong> ou plus.
-      logic_show_section_if_number_lt: Ne remplissez cette section que si votre réponse à la Question %{question} était inférieure à <strong>%{value}</strong>.
-      logic_show_section_if_number_lte: Ne remplissez cette section que si votre réponse à la Question %{question} était de <strong>%{value}</strong> ou moins.
-      logic_show_section_if_one_of: "Ne remplissez cette section que si votre réponse à la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
-      logic_show_section_if_present: Ne remplissez cette section que si vous avez répondu à la question %{question}.
-      logic_show_section_if_statement_absent: Remplissez cette section uniquement si vous <strong>n'avez pas</strong> répondu « %{statement} » à la question %{question}.
-      logic_show_section_if_statement_answered_option: Remplissez cette section uniquement si vous avez répondu <strong>%{option}</strong> à « %{statement} » dans la question %{question}.
-      logic_show_section_if_statement_answered_other_than_option: Remplissez cette section uniquement si vous avez répondu « %{statement} » à la question %{question}, mais <strong>pas</strong> avec <strong>%{option}</strong>.
-      logic_show_section_if_statement_none_of: 'Remplissez cette section uniquement si vous avez répondu « %{statement} » à la question %{question}, mais avec aucun des éléments suivants : <strong>%{options}</strong>.'
-      logic_show_section_if_statement_one_of: "Remplissez cette section uniquement si votre réponse à « %{statement} » dans la question %{question} était l'une des suivantes : <strong>%{options}</strong>."
-      logic_show_section_if_statement_present: Remplissez cette section uniquement si vous avez répondu « %{statement} » à la question %{question}.
-      logic_show_section_if_ticked_none_of: "Remplissez cette section uniquement si vous avez répondu à la Question %{question}, mais n'avez coché aucun des éléments suivants : <strong>%{options}</strong>."
-      logic_show_section_if_ticked_option: Ne remplissez cette section que si vous avez coché <strong>%{option}</strong> pour la question %{question}.
-      logic_show_section_if_ticked_other_than_option: Remplissez cette section uniquement si vous avez répondu à la Question %{question}, mais n'avez <strong>pas</strong> coché <strong>%{option}</strong>.
-      logic_show_section_if_ticked_something_other_than: 'Ne remplissez cette section que si, pour la question %{question}, vous avez coché autre chose que : <strong>%{options}</strong>.'
+      logic_show_section_if_absent: Remplissez cette section uniquement si vous <strong>n'avez pas</strong> répondu à la Question %{question}.
+      logic_show_section_if_all_apply: 'Remplissez cette section uniquement si <strong>toutes</strong> les conditions suivantes sont remplies :'
+      logic_show_section_if_answered_option: Remplissez cette section uniquement si vous avez répondu <strong>%{option}</strong> à la Question %{question}.
+      logic_show_section_if_answered_other_than_option: Remplissez cette section uniquement si vous avez répondu à la Question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_show_section_if_any_apply: 'Remplissez cette section uniquement si <strong>au moins une</strong> des conditions suivantes est remplie :'
+      logic_show_section_if_contains_all: 'Remplissez cette section uniquement si vous avez coché toutes les options suivantes à la Question %{question} : <strong>%{options}</strong>.'
+      logic_show_section_if_contains_any: "Remplissez cette section uniquement si vous avez coché au moins l'une des options suivantes à la Question %{question} : <strong>%{options}</strong>."
+      logic_show_section_if_none_of: "Remplissez cette section uniquement si vous avez répondu à la Question %{question} et que votre réponse n'est aucune des suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_number_eq: Remplissez cette section uniquement si vous avez répondu exactement <strong>%{value}</strong> à la Question %{question}.
+      logic_show_section_if_number_gt: Remplissez cette section uniquement si vous avez répondu plus de <strong>%{value}</strong> à la Question %{question}.
+      logic_show_section_if_number_gte: Remplissez cette section uniquement si vous avez répondu <strong>%{value}</strong> ou plus à la Question %{question}.
+      logic_show_section_if_number_lt: Remplissez cette section uniquement si vous avez répondu moins de <strong>%{value}</strong> à la Question %{question}.
+      logic_show_section_if_number_lte: Remplissez cette section uniquement si vous avez répondu <strong>%{value}</strong> ou moins à la Question %{question}.
+      logic_show_section_if_one_of: "Remplissez cette section uniquement si votre réponse à la Question %{question} est l'une des suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_present: Remplissez cette section uniquement si vous avez répondu à la Question %{question}.
+      logic_show_section_if_statement_absent: "Remplissez cette section uniquement si vous <strong>n'avez pas</strong> répondu à l'affirmation « %{statement} » de la Question %{question}."
+      logic_show_section_if_statement_answered_option: Remplissez cette section uniquement si vous avez répondu <strong>%{option}</strong> à l'affirmation « %{statement} » de la Question %{question}.
+      logic_show_section_if_statement_answered_other_than_option: Remplissez cette section uniquement si vous avez répondu à l'affirmation « %{statement} » de la Question %{question}, mais <strong>pas</strong> par <strong>%{option}</strong>.
+      logic_show_section_if_statement_none_of: "Remplissez cette section uniquement si vous avez répondu à l'affirmation « %{statement} » de la Question %{question} et que votre réponse n'est aucune des suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_statement_one_of: "Remplissez cette section uniquement si votre réponse à l'affirmation « %{statement} » de la Question %{question} est l'une des suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_statement_present: Remplissez cette section uniquement si vous avez répondu à l'affirmation « %{statement} » de la Question %{question}.
+      logic_show_section_if_ticked_none_of: "Remplissez cette section uniquement si vous avez répondu à la Question %{question}, mais n'avez coché aucune des options suivantes : <strong>%{options}</strong>."
+      logic_show_section_if_ticked_option: Remplissez cette section uniquement si vous avez coché <strong>%{option}</strong> à la Question %{question}.
+      logic_show_section_if_ticked_other_than_option: Remplissez cette section uniquement si vous avez répondu à la Question %{question}, mais <strong>n'avez pas</strong> coché <strong>%{option}</strong>.
+      logic_show_section_if_ticked_something_other_than: 'Remplissez cette section uniquement si, à la Question %{question}, vous avez coché autre chose que : <strong>%{options}</strong>.'
       matrix_print_description: Pour chaque ligne, cochez un cercle avec une croix pour indiquer votre préférence.
       multipoint_print_description: Veuillez dessiner une croix sur la carte ci-dessous pour chaque adresse que vous souhaitez ajouter.
       optional: optionnel
