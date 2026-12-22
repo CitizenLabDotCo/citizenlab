@@ -284,4 +284,77 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
       expect(User.first.unique_code).to eq('9208-2002-2-024271267078')
     end
   end
+
+  context 'when the KKI location API is configured' do
+    let(:cpr_number) { '1234567890' }
+    let(:kki_uri) { 'http://api.example.com/' }
+    let(:kki_request) { stub_request(:get, kki_uri + cpr_number) }
+
+    before do
+      saml_auth_response.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber'] = [cpr_number]
+
+      configuration = AppConfiguration.instance
+      configuration.settings['id_config']['id_methods'].first['kki_uri'] = kki_uri
+      configuration.save!
+
+      create(
+        :custom_field_answer,
+        answerable: user,
+        custom_field: CustomField.find_by(key: 'municipality_code'), value: '101'
+      )
+
+      allow(ErrorReporter).to receive(:report_msg)
+    end
+
+    context 'when verifying' do
+      before { cookies[AuthToken::Cookie::NAME] = token }
+
+      it 'replaces the stored municipality code when the lookup succeeds' do
+        kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
+
+        get '/auth/nemlog_in?verification=true&verification_pathname=/some-page'
+        follow_redirect!
+
+        expect(user.reload.answer_for_key('municipality_code').value).to eq('751')
+      end
+    end
+
+    context 'when signing in' do
+      before do
+        create(
+          :verification,
+          user: user,
+          method_name: 'nemlog_in',
+          hashed_uid: Verification::VerificationService.new.send(:hashed_uid, saml_auth_response[:uid], 'nemlog_in')
+        )
+      end
+
+      it 'keeps the stored municipality code when the lookup fails' do
+        kki_request.to_return(status: 503)
+
+        get '/auth/nemlog_in?sso_pathname=/en/some-page'
+        follow_redirect!
+
+        expect(user.reload.answer_for_key('municipality_code').value).to eq('101')
+      end
+
+      it 'looks the code up once' do
+        kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
+
+        get '/auth/nemlog_in?sso_pathname=/en/some-page'
+        follow_redirect!
+
+        expect(kki_request).to have_been_requested.once
+      end
+
+      it 'does not store the lookup with the identity' do
+        kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
+
+        get '/auth/nemlog_in?sso_pathname=/en/some-page'
+        follow_redirect!
+
+        expect(user.identities.sole.auth_hash['extra']).not_to have_key(described_class::KKI_LOOKUP_KEY)
+      end
+    end
+  end
 end
