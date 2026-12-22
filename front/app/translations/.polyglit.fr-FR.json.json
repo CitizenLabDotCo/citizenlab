@@ -3551,18 +3551,18 @@
   },
   "app.components.ProjectPageBuilder.Widgets.timelineHiddenNote": {
     "state": "verified",
-    "verified_at": "2026-07-17T08:20:45.182128Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:10.098241Z",
+    "verified_by": "Adrien"
   },
   "app.components.ProjectPageBuilder.Widgets.timelineHiddenTitle": {
     "state": "verified",
-    "verified_at": "2026-07-17T08:20:45.182128Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:10.098241Z",
+    "verified_by": "Adrien"
   },
   "app.components.ProjectPageBuilder.Widgets.timelineManagedNote": {
     "state": "verified",
-    "verified_at": "2026-07-17T08:20:45.182128Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:10.098241Z",
+    "verified_by": "Adrien"
   },
   "app.components.ProjectPageBuilder.Widgets.titleWidgetTitle": {
     "state": "verified",
@@ -15201,8 +15201,8 @@
   },
   "app.errors.not_supported_in_standalone_phase": {
     "state": "verified",
-    "verified_at": "2026-10-16T09:41:31.321990Z",
-    "verified_by": "Cindy EB"
+    "verified_at": "2026-12-22T08:43:10.098241Z",
+    "verified_by": "Adrien"
   },
   "app.errors.number_invalid": {
     "state": "verified",
