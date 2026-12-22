@@ -320,6 +320,16 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
         expect(user.reload.verified).to be false
       end
 
+      it 'refuses the verification when NemLog-in gives no CPR number' do
+        saml_auth_response.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber'] = []
+
+        get '/auth/nemlog_in?verification=true&verification_pathname=/some-page'
+        follow_redirect!
+
+        expect(response).to redirect_to('/some-page?verification_error=true&error_code=not_entitled_no_match')
+        expect(ErrorReporter).to have_received(:report_msg).with('NemLog-in response without a CPR number')
+      end
+
       it 'replaces the stored municipality code when the lookup succeeds' do
         kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
 
