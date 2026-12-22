@@ -209,8 +209,16 @@ tr-TR:
       logic_if_all_apply_go_to: 'Bunların <strong>tümü</strong> sizin için geçerliyse bir sonraki adımda <strong>%{section}</strong> bölümüne gidin:'
       logic_if_answered_end: '%{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
       logic_if_answered_go_to: '%{question}. Soru için <strong>%{option}</strong> yanıtını verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_answered_other_than_option_end: '%{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>seçmediyseniz</strong> başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_answered_other_than_option_go_to: '%{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>seçmediyseniz</strong> bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_any_apply_end: 'Aşağıdakilerden <strong>en az biri</strong> sizin için geçerliyse, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>:'
       logic_if_any_apply_go_to: 'Aşağıdakilerden <strong>en az biri</strong> sizin için geçerliyse, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin:'
+      logic_if_contains_all_end: '%{question}. soru için <strong>%{options}</strong> seçeneklerinin tümünü işaretlediyseniz başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_contains_all_go_to: '%{question}. soru için <strong>%{options}</strong> seçeneklerinin tümünü işaretlediyseniz bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_contains_any_end: '%{question}. soru için <strong>%{options}</strong> seçeneklerinden en az birini işaretlediyseniz başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_contains_any_go_to: '%{question}. soru için <strong>%{options}</strong> seçeneklerinden en az birini işaretlediyseniz bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_none_of_end: '%{question}. soruyu yanıtladıysanız ancak şunlardan hiçbirini seçmediyseniz: <strong>%{options}</strong>, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_none_of_go_to: '%{question}. soruyu yanıtladıysanız ancak şunlardan hiçbirini seçmediyseniz: <strong>%{options}</strong>, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_not_answered_end: '%{question} numaralı soruyu yanıtlamadıysanız, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
       logic_if_not_answered_go_to: '%{question} numaralı soruyu yanıtlamadıysanız, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_number_eq_end: '%{question}. soruya verdiğiniz yanıt tam olarak <strong>%{value}</strong> ise başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
@@ -225,6 +233,10 @@ tr-TR:
       logic_if_number_lte_go_to: '%{question}. soruya verdiğiniz yanıt <strong>%{value}</strong> veya daha azsa sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_number_present_end: '%{question}. soruyu yanıtladıysanız başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
       logic_if_number_present_go_to: '%{question}. soruyu yanıtladıysanız, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_one_of_end: '%{question}. soruya verdiğiniz yanıt şunlardan biriyse: <strong>%{options}</strong>, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_one_of_go_to: '%{question}. soruya verdiğiniz yanıt şunlardan biriyse: <strong>%{options}</strong>, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_present_end: '%{question}. soruyu yanıtladıysanız başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_present_go_to: '%{question}. soruyu yanıtladıysanız bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_statement_absent_end: '%{question}. Sorudaki “%{statement}” ifadesine cevap vermediyseniz, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>.'
       logic_if_statement_absent_go_to: '%{question}. Sorudaki “%{statement}” ifadesine cevap vermediyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_statement_answered_option_end: '%{question}. Soruda “%{statement}” için <strong>%{value}</strong> cevabını verdiyseniz, başka bir soru cevaplamanıza <strong>gerek yoktur</strong>.'
@@ -239,8 +251,19 @@ tr-TR:
       logic_if_statement_present_go_to: '%{question}. Sorudaki “%{statement}” ifadesine cevap verdiyseniz, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_if_this_applies_end: 'Bu sizin için geçerliyse, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>:'
       logic_if_this_applies_go_to: 'Bu sizin için geçerliyse bir sonraki adımda <strong>%{section}</strong> bölümüne gidin:'
+      logic_if_ticked_none_of_end: '%{question}. soruyu yanıtladıysanız ancak şunlardan hiçbirini işaretlemediyseniz: <strong>%{options}</strong>, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_ticked_none_of_go_to: '%{question}. soruyu yanıtladıysanız ancak şunlardan hiçbirini işaretlemediyseniz: <strong>%{options}</strong>, bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_ticked_option_end: '%{question}. soru için <strong>%{option}</strong> seçeneğini işaretlediyseniz başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_ticked_option_go_to: '%{question}. soru için <strong>%{option}</strong> seçeneğini işaretlediyseniz bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_ticked_other_than_option_end: '%{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_ticked_other_than_option_go_to: '%{question}. soruyu yanıtladıysanız ancak <strong>%{option}</strong> seçeneğini <strong>işaretlemediyseniz</strong> bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
+      logic_if_ticked_something_other_than_end: '%{question}. soru için <strong>%{options}</strong> dışında bir seçenek işaretlediyseniz başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.'
+      logic_if_ticked_something_other_than_go_to: '%{question}. soru için <strong>%{options}</strong> dışında bir seçenek işaretlediyseniz bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.'
       logic_no_further_questions: Yanıtlarınıza bağlı olarak, başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.
+      logic_no_further_questions2: Başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.
       logic_number_first_that_applies: '%{question}. soru için, bu talimatlardan yalnızca yanıtınızla eşleşen ilkini uygulayın.'
+      logic_otherwise_go_to_section: Aksi takdirde bir sonraki adımda <strong>%{section}</strong> bölümüne gidin.
+      logic_otherwise_no_further_questions: Aksi takdirde başka bir soru yanıtlamanıza <strong>gerek yoktur</strong>.
       logic_rules_first_that_applies: Bu talimatlardan yalnızca sizin için geçerli olan ilkini uygulayın.
       logic_section: Bölüm %{letter}
       logic_show_question_if_absent: Bu soruyu yalnızca Soru %{question}'u <strong>yanıtlamadıysanız</strong> yanıtlayın.

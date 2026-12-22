@@ -213,8 +213,16 @@ cy-GB:
       logic_if_all_apply_go_to: "Os yw <strong>pob un</strong> o'r rhain yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:"
       logic_if_answered_end: Os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_if_answered_go_to: Os gwnaethoch ateb <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_answered_other_than_option_end: Os ateboch chi Gwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_answered_other_than_option_go_to: Os ateboch chi Gwestiwn %{question}, ond <strong>nid</strong> gyda <strong>%{option}</strong>, ewch i <strong>%{section}</strong> nesaf.
       logic_if_any_apply_end: "Os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach:"
       logic_if_any_apply_go_to: "Os yw <strong>o leiaf un</strong> o'r rhain yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:"
+      logic_if_contains_all_end: Os ticioch chi bob un o <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_contains_all_go_to: Os ticioch chi bob un o <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_contains_any_end: Os ticioch chi o leiaf un o <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_contains_any_go_to: Os ticioch chi o leiaf un o <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_none_of_end: 'Os ateboch chi Gwestiwn %{question}, ond heb ateb gyda dim o: <strong>%{options}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.'
+      logic_if_none_of_go_to: 'Os ateboch chi Gwestiwn %{question}, ond heb ateb gyda dim o: <strong>%{options}</strong>, ewch i <strong>%{section}</strong> nesaf.'
       logic_if_not_answered_end: Os na wnaethoch chi ateb Cwestiwn %{question}, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
       logic_if_not_answered_go_to: Os na wnaethoch chi ateb Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_if_number_eq_end: Os oedd eich ateb i Gwestiwn %{question} yn union <strong>%{value}</strong>, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
@@ -229,6 +237,10 @@ cy-GB:
       logic_if_number_lte_go_to: Os oedd eich ateb i Gwestiwn %{question} yn <strong>%{value}</strong> neu lai, ewch i <strong>%{section}</strong> nesaf.
       logic_if_number_present_end: Os gwnaethoch ateb Cwestiwn %{question}, <strong>nid oes</strong> angen i chi ateb unrhyw gwestiynau pellach.
       logic_if_number_present_go_to: Os gwnaethoch ateb Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_one_of_end: 'Os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.'
+      logic_if_one_of_go_to: 'Os oedd eich ateb i Gwestiwn %{question} yn un o: <strong>%{options}</strong>, ewch i <strong>%{section}</strong> nesaf.'
+      logic_if_present_end: Os ateboch chi Gwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_present_go_to: Os ateboch chi Gwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_if_statement_absent_end: Os na wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_if_statement_absent_go_to: Os na wnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_if_statement_answered_option_end: Os ateboch <strong>%{value}</strong> ar gyfer “%{statement}” yng Nghwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
@@ -243,8 +255,19 @@ cy-GB:
       logic_if_statement_present_go_to: Os gwnaethoch chi ateb “%{statement}” yng Nghwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_if_this_applies_end: 'Os yw hyn yn berthnasol i chi, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach:'
       logic_if_this_applies_go_to: 'Os yw hyn yn berthnasol i chi, ewch i <strong>%{section}</strong> nesaf:'
+      logic_if_ticked_none_of_end: 'Os ateboch chi Gwestiwn %{question}, ond heb dicio dim o: <strong>%{options}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.'
+      logic_if_ticked_none_of_go_to: 'Os ateboch chi Gwestiwn %{question}, ond heb dicio dim o: <strong>%{options}</strong>, ewch i <strong>%{section}</strong> nesaf.'
+      logic_if_ticked_option_end: Os ticioch chi <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_ticked_option_go_to: Os ticioch chi <strong>%{option}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_ticked_other_than_option_end: Os ateboch chi Gwestiwn %{question}, ond <strong>heb dicio</strong> <strong>%{option}</strong>, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_ticked_other_than_option_go_to: Os ateboch chi Gwestiwn %{question}, ond <strong>heb dicio</strong> <strong>%{option}</strong>, ewch i <strong>%{section}</strong> nesaf.
+      logic_if_ticked_something_other_than_end: Os ticioch chi rywbeth heblaw <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_if_ticked_something_other_than_go_to: Os ticioch chi rywbeth heblaw <strong>%{options}</strong> ar gyfer Cwestiwn %{question}, ewch i <strong>%{section}</strong> nesaf.
       logic_no_further_questions: Yn seiliedig ar eich ymatebion, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
+      logic_no_further_questions2: <strong>Nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_number_first_that_applies: "Ar gyfer Cwestiwn %{question}, dilynwch y cyntaf o'r cyfarwyddiadau hyn sy'n cyfateb i'ch ateb yn unig."
+      logic_otherwise_go_to_section: Fel arall, ewch i <strong>%{section}</strong> nesaf.
+      logic_otherwise_no_further_questions: Fel arall, <strong>nid oes angen</strong> i chi ateb unrhyw gwestiynau pellach.
       logic_rules_first_that_applies: "Dilynwch y cyntaf yn unig o'r cyfarwyddiadau hyn sy'n berthnasol i chi."
       logic_section: Adran %{letter}
       logic_show_question_if_absent: Atebwch y cwestiwn hwn dim ond os <strong>na wnaethoch</strong> ateb Cwestiwn %{question}.

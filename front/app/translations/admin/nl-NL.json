@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projecten",
   "app.containers.Admin.projects.all.notes": "Opmerkingen",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Deze optie voegt de velden voornaam, achternaam en e-mail toe aan de geëxporteerde PDF. Bij het uploaden van het papieren formulier zullen we deze gegevens gebruiken om automatisch een account te genereren voor de offline respondent.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "De PDF kan niet worden gemaakt in het {language}, omdat {count, plural, one {deze vraag geen tekst heeft} other {deze vragen geen tekst hebben}} in het {language}, voor de vraag of een van de antwoordopties of stellingen: {questions}. Voeg de ontbrekende tekst in het {language} toe in de formulierbouwer en download de PDF vervolgens opnieuw.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Cluster door",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Fout bij het laden van stemresultaten",
   "app.containers.Admin.projects.insights.voting.idea": "Bijdrage",

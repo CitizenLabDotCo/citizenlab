@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "مشروع",
   "app.containers.Admin.projects.all.notes": "ملاحظات",
   "app.containers.Admin.projects.all.personalDataExplanation5": "سيضيف هذا الخيار حقول الاسم الشخصي، والاسم العائلي، والبريد الإلكتروني إلى ملف PDF المصدر. عند تحميل النموذج الورقي، سنستخدم تلك البيانات لإنشاء حساب تلقائياً للمشارك في الاستطلاع الورقي.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "لا يمكن إنشاء ملف PDF بـ {language}، لأن {count, plural, one {هذا السؤال لا يحتوي على نص} other {هذه الأسئلة لا تحتوي على نص}} بـ {language}، سواء للسؤال أو لأحد خيارات الإجابة أو العبارات الخاصة به: {questions}. أضف النص المفقود بـ {language} في أداة بناء النماذج، ثم قم بتنزيل ملف PDF مرة أخرى.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "تجميع حسب",
   "app.containers.Admin.projects.insights.voting.errorLoading": "خطأ في تحميل نتائج التصويت",
   "app.containers.Admin.projects.insights.voting.idea": "فكرة",

@@ -212,8 +212,16 @@ ga-IE:
       logic_if_all_apply_go_to: 'Má bhaineann <strong>gach ceann</strong> díobh seo leat, téigh go dtí <strong>%{section}</strong> ina dhiaidh seo:'
       logic_if_answered_end: Má thug tú <strong>%{option}</strong> mar fhreagra ar Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_answered_go_to: Má thug tú <strong>%{option}</strong> mar fhreagra ar Cheist %{question}, téigh go dtí <strong>%{section}</strong> anois.
+      logic_if_answered_other_than_option_end: Má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> é, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_answered_other_than_option_go_to: Má d'fhreagair tú Ceist %{question}, ach <strong>nach</strong> le <strong>%{option}</strong> é, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
       logic_if_any_apply_end: 'Má bhaineann <strong>ceann amháin ar a laghad</strong> acu seo leat, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt:'
       logic_if_any_apply_go_to: 'Má bhaineann <strong>ceann amháin ar a laghad</strong> acu seo leat, téigh chuig <strong>%{section}</strong> ina dhiaidh seo:'
+      logic_if_contains_all_end: Má thicéil tú gach ceann de <strong>%{options}</strong> do Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_contains_all_go_to: Má thicéil tú gach ceann de <strong>%{options}</strong> do Cheist %{question}, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
+      logic_if_contains_any_end: Má thicéil tú ceann amháin ar a laghad de <strong>%{options}</strong> do Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_contains_any_go_to: Má thicéil tú ceann amháin ar a laghad de <strong>%{options}</strong> do Cheist %{question}, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
+      logic_if_none_of_end: "Má d'fhreagair tú Ceist %{question}, ach nach le ceann de: <strong>%{options}</strong> é, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt."
+      logic_if_none_of_go_to: "Má d'fhreagair tú Ceist %{question}, ach nach le ceann de: <strong>%{options}</strong> é, téigh go dtí <strong>%{section}</strong> an chéad rud eile."
       logic_if_not_answered_end: Mura bhfreagair tú Ceist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_not_answered_go_to: Mura bhfreagair tú Ceist %{question}, téigh go dtí <strong>%{section}</strong> ina dhiaidh sin.
       logic_if_number_eq_end: Más é <strong>%{value}</strong> go díreach a bhí mar fhreagra agat ar Cheist %{question}, <strong>ní gá</strong> duit aon cheist eile a fhreagairt.
@@ -228,6 +236,10 @@ ga-IE:
       logic_if_number_lte_go_to: Más é <strong>%{value}</strong> nó níos lú a bhí mar fhreagra agat ar Cheist %{question}, téigh go dtí <strong>%{section}</strong> ina dhiaidh sin.
       logic_if_number_present_end: Má d'fhreagair tú Ceist %{question}, <strong>ní gá</strong> duit aon cheist eile a fhreagairt.
       logic_if_number_present_go_to: Má d'fhreagair tú Ceist %{question}, téigh go dtí <strong>%{section}</strong> ina dhiaidh sin.
+      logic_if_one_of_end: 'Más ceann de: <strong>%{options}</strong> an freagra a thug tú ar Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.'
+      logic_if_one_of_go_to: 'Más ceann de: <strong>%{options}</strong> an freagra a thug tú ar Cheist %{question}, téigh go dtí <strong>%{section}</strong> an chéad rud eile.'
+      logic_if_present_end: Má d'fhreagair tú Ceist %{question}, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_present_go_to: Má d'fhreagair tú Ceist %{question}, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
       logic_if_statement_absent_end: Mura ndearna tú “%{statement}” a fhreagairt i gCeist %{question}, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
       logic_if_statement_absent_go_to: Mura ndearna tú “%{statement}” a fhreagairt i gCeist %{question}, téigh go dtí <strong>%{section}</strong> anois.
       logic_if_statement_answered_option_end: Má thug tú an freagra <strong>%{value}</strong> ar “%{statement}” i gCeist %{question}, <strong>ní gá</strong> duit aon cheist eile a fhreagairt.
@@ -242,8 +254,19 @@ ga-IE:
       logic_if_statement_present_go_to: Má d'fhreagair tú “%{statement}” i gCeist %{question}, téigh go dtí <strong>%{section}</strong> anois.
       logic_if_this_applies_end: 'Má bhaineann sé seo leat, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt:'
       logic_if_this_applies_go_to: 'Má bhaineann sé seo leat, téigh go dtí <strong>%{section}</strong> ina dhiaidh seo:'
+      logic_if_ticked_none_of_end: "Má d'fhreagair tú Ceist %{question}, ach nár thicéil tú aon cheann de: <strong>%{options}</strong>, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt."
+      logic_if_ticked_none_of_go_to: "Má d'fhreagair tú Ceist %{question}, ach nár thicéil tú aon cheann de: <strong>%{options}</strong>, téigh go dtí <strong>%{section}</strong> an chéad rud eile."
+      logic_if_ticked_option_end: Má thicéil tú <strong>%{option}</strong> do Cheist %{question}, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_ticked_option_go_to: Má thicéil tú <strong>%{option}</strong> do Cheist %{question}, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
+      logic_if_ticked_other_than_option_end: Má d'fhreagair tú Ceist %{question}, ach <strong>nár</strong> thicéil tú <strong>%{option}</strong>, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_ticked_other_than_option_go_to: Má d'fhreagair tú Ceist %{question}, ach <strong>nár</strong> thicéil tú <strong>%{option}</strong>, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
+      logic_if_ticked_something_other_than_end: Más rud é, i gcás Cheist %{question}, gur thicéil tú rud éigin seachas <strong>%{options}</strong>, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
+      logic_if_ticked_something_other_than_go_to: Más rud é, i gcás Cheist %{question}, gur thicéil tú rud éigin seachas <strong>%{options}</strong>, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
       logic_no_further_questions: Bunaithe ar do chuid freagraí, <strong>ní gá</strong> duit aon cheisteanna eile a fhreagairt.
+      logic_no_further_questions2: <strong>Ní gá</strong> duit aon cheisteanna breise a fhreagairt.
       logic_number_first_that_applies: I gcás Cheist %{question}, ná lean ach an chéad cheann de na treoracha seo a thagann le do fhreagra.
+      logic_otherwise_go_to_section: Seachas sin, téigh go dtí <strong>%{section}</strong> an chéad rud eile.
+      logic_otherwise_no_further_questions: Seachas sin, <strong>ní gá</strong> duit aon cheisteanna breise a fhreagairt.
       logic_rules_first_that_applies: Ná lean ach an chéad cheann de na treoracha seo a bhaineann leat.
       logic_section: Rannán %{letter}
       logic_show_question_if_absent: Ná freagair an cheist seo ach amháin <strong>mura</strong> d'fhreagair tú Ceist %{question}.

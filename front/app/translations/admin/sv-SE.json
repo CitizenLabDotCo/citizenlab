@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Anteckningar",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Det här alternativet lägger till fälten för förnamn, efternamn och e-post i den exporterade PDF-filen. När vi laddar upp pappersformuläret använder vi dessa data för att automatiskt generera ett konto för den som svarar på offlineundersökningen.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF-filen kan inte skapas på {language} eftersom {count, plural, one {denna fråga saknar text} other {dessa frågor saknar text}} på {language}, för frågan eller ett av dess svarsalternativ eller påståenden: {questions}. Lägg till den saknade texten på {language} i formulärbyggaren och ladda sedan ner PDF-filen igen.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Kluster av",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Fel vid laddning av röstresultat",
   "app.containers.Admin.projects.insights.voting.idea": "Idé",

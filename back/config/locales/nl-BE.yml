@@ -209,8 +209,16 @@ nl-BE:
       logic_if_all_apply_go_to: 'Als <strong>al</strong> deze op jou van toepassing zijn, ga dan vervolgens naar <strong>%{section}</strong>:'
       logic_if_answered_end: Als u <strong>%{option}</strong> heeft geantwoord bij vraag %{question}, hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_answered_go_to: Als u <strong>%{option}</strong> heeft geantwoord bij vraag %{question}, ga dan naar <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Als je vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_answered_other_than_option_go_to: Als je vraag %{question} hebt beantwoord, maar <strong>niet</strong> met <strong>%{option}</strong>, ga dan nu naar <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Als <strong>ten minste één</strong> van deze punten op jou van toepassing is, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden:'
       logic_if_any_apply_go_to: 'Als <strong>ten minste één</strong> van deze punten op jou van toepassing is, ga dan nu naar <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Als je alle opties van <strong>%{options}</strong> hebt aangevinkt bij vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_contains_all_go_to: Als je alle opties van <strong>%{options}</strong> hebt aangevinkt bij vraag %{question}, ga dan nu naar <strong>%{section}</strong>.
+      logic_if_contains_any_end: Als je ten minste één van <strong>%{options}</strong> hebt aangevinkt bij vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_contains_any_go_to: Als je ten minste één van <strong>%{options}</strong> hebt aangevinkt bij vraag %{question}, ga dan nu naar <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Als je vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.'
+      logic_if_none_of_go_to: 'Als je vraag %{question} hebt beantwoord, maar met geen van de volgende: <strong>%{options}</strong>, ga dan nu naar <strong>%{section}</strong>.'
       logic_if_not_answered_end: Als u vraag %{question} niet heeft beantwoord, hoeft u <strong>geen</strong> verdere vragen te beantwoorden.
       logic_if_not_answered_go_to: Als u vraag %{question} niet heeft beantwoord, ga dan vervolgens naar <strong>%{section}</strong>.
       logic_if_number_eq_end: Als je antwoord op vraag %{question} precies <strong>%{value}</strong> was, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
@@ -225,6 +233,10 @@ nl-BE:
       logic_if_number_lte_go_to: Als je antwoord op vraag %{question} <strong>%{value}</strong> of minder was, ga dan naar <strong>%{section}</strong>.
       logic_if_number_present_end: Als je vraag %{question} hebt beantwoord, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_number_present_go_to: Als je Vraag %{question} hebt beantwoord, ga dan naar <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Als je antwoord op vraag %{question} een van de volgende was: <strong>%{options}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.'
+      logic_if_one_of_go_to: 'Als je antwoord op vraag %{question} een van de volgende was: <strong>%{options}</strong>, ga dan nu naar <strong>%{section}</strong>.'
+      logic_if_present_end: Als je vraag %{question} hebt beantwoord, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_present_go_to: Als je vraag %{question} hebt beantwoord, ga dan nu naar <strong>%{section}</strong>.
       logic_if_statement_absent_end: Als je “%{statement}” niet hebt geantwoord bij Vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_if_statement_absent_go_to: Als je “%{statement}” niet hebt geantwoord bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Als je <strong>%{value}</strong> hebt geantwoord op “%{statement}” bij Vraag %{question}, dan <strong>hoef je</strong> geen verdere vragen te beantwoorden.
@@ -239,8 +251,19 @@ nl-BE:
       logic_if_statement_present_go_to: Als je “%{statement}” hebt geantwoord bij Vraag %{question}, ga dan door naar <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Als dit op jou van toepassing is, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden:'
       logic_if_this_applies_go_to: 'Als dit op jou van toepassing is, ga dan vervolgens naar <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Als je vraag %{question} hebt beantwoord, maar geen van de volgende hebt aangevinkt: <strong>%{options}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.'
+      logic_if_ticked_none_of_go_to: 'Als je vraag %{question} hebt beantwoord, maar geen van de volgende hebt aangevinkt: <strong>%{options}</strong>, ga dan nu naar <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Als je <strong>%{option}</strong> hebt aangevinkt bij vraag %{question}, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_ticked_option_go_to: Als je <strong>%{option}</strong> hebt aangevinkt bij vraag %{question}, ga dan nu naar <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_ticked_other_than_option_go_to: Als je vraag %{question} hebt beantwoord, maar <strong>%{option}</strong> <strong>niet</strong> hebt aangevinkt, ga dan nu naar <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Als je bij vraag %{question} iets anders hebt aangevinkt dan <strong>%{options}</strong>, hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_if_ticked_something_other_than_go_to: Als je bij vraag %{question} iets anders hebt aangevinkt dan <strong>%{options}</strong>, ga dan nu naar <strong>%{section}</strong>.
       logic_no_further_questions: Op basis van uw antwoorden hoeft u <strong>geen</strong> verdere vragen meer te beantwoorden.
+      logic_no_further_questions2: Je hoeft <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_number_first_that_applies: Volg voor Vraag %{question} alleen de eerste van deze instructies die overeenkomt met je antwoord.
+      logic_otherwise_go_to_section: Anders ga je nu naar <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: Anders hoef je <strong>geen</strong> verdere vragen meer te beantwoorden.
       logic_rules_first_that_applies: Volg alleen de eerste van deze instructies die op jou van toepassing is.
       logic_section: Sectie %{letter}
       logic_show_question_if_absent: Beantwoord deze vraag alleen als je Vraag %{question} <strong>niet</strong> hebt beantwoord.

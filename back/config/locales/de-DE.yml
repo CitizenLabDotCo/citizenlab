@@ -209,8 +209,16 @@ de-DE:
       logic_if_all_apply_go_to: 'Wenn <strong>alle</strong> dieser Aussagen auf Sie zutreffen, fahren Sie als Nächstes mit <strong>%{section}</strong> fort:'
       logic_if_answered_end: Wenn Sie <strong>%{option}</strong> bei Frage %{question} geantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_if_answered_go_to: Wenn Sie <strong>%{option}</strong> bei Frage %{question} geantwortet haben, gehen Sie als Nächstes zu <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Wenn Sie Frage %{question} beantwortet haben, aber <strong>nicht</strong> mit <strong>%{option}</strong>, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_answered_other_than_option_go_to: Wenn Sie Frage %{question} beantwortet haben, aber <strong>nicht</strong> mit <strong>%{option}</strong>, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_any_apply_end: 'Wenn <strong>mindestens einer</strong> dieser Punkte auf Sie zutrifft, müssen Sie <strong>keine</strong> weiteren Fragen beantworten:'
       logic_if_any_apply_go_to: 'Wenn <strong>mindestens einer</strong> dieser Punkte auf Sie zutrifft, fahren Sie als Nächstes mit <strong>%{section}</strong> fort:'
+      logic_if_contains_all_end: Wenn Sie für Frage %{question} alle von <strong>%{options}</strong> angekreuzt haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_contains_all_go_to: Wenn Sie für Frage %{question} alle von <strong>%{options}</strong> angekreuzt haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_if_contains_any_end: Wenn Sie für Frage %{question} mindestens eine von <strong>%{options}</strong> angekreuzt haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_contains_any_go_to: Wenn Sie für Frage %{question} mindestens eine von <strong>%{options}</strong> angekreuzt haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_if_none_of_end: 'Wenn Sie Frage %{question} beantwortet haben, aber mit keiner der folgenden Optionen: <strong>%{options}</strong>, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.'
+      logic_if_none_of_go_to: 'Wenn Sie Frage %{question} beantwortet haben, aber mit keiner der folgenden Optionen: <strong>%{options}</strong>, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.'
       logic_if_not_answered_end: Wenn Sie Frage %{question} nicht beantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_if_not_answered_go_to: Wenn Sie Frage %{question} nicht beantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_number_eq_end: Wenn Ihre Antwort auf Frage %{question} genau <strong>%{value}</strong> war, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
@@ -225,6 +233,10 @@ de-DE:
       logic_if_number_lte_go_to: Wenn Ihre Antwort auf Frage %{question} <strong>%{value}</strong> oder weniger betrug, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_number_present_end: Wenn Sie Frage %{question} beantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_if_number_present_go_to: Wenn Sie Frage %{question} beantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_if_one_of_end: 'Wenn Ihre Antwort auf Frage %{question} eine der folgenden war: <strong>%{options}</strong>, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.'
+      logic_if_one_of_go_to: 'Wenn Ihre Antwort auf Frage %{question} eine der folgenden war: <strong>%{options}</strong>, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.'
+      logic_if_present_end: Wenn Sie Frage %{question} beantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_present_go_to: Wenn Sie Frage %{question} beantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_statement_absent_end: Wenn Sie in Frage %{question} nicht mit „%{statement}“ geantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_if_statement_absent_go_to: Wenn Sie in Frage %{question} nicht mit „%{statement}“ geantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_statement_answered_option_end: Wenn Sie bei Frage %{question} <strong>%{value}</strong> für „%{statement}“ geantwortet haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
@@ -239,8 +251,19 @@ de-DE:
       logic_if_statement_present_go_to: Wenn Sie in Frage %{question} mit „%{statement}“ geantwortet haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_if_this_applies_end: 'Wenn dies auf Sie zutrifft, müssen Sie <strong>keine</strong> weiteren Fragen beantworten:'
       logic_if_this_applies_go_to: 'Wenn dies auf Sie zutrifft, fahren Sie als Nächstes mit <strong>%{section}</strong> fort:'
+      logic_if_ticked_none_of_end: 'Wenn Sie Frage %{question} beantwortet, aber keine der folgenden Optionen angekreuzt haben: <strong>%{options}</strong>, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.'
+      logic_if_ticked_none_of_go_to: 'Wenn Sie Frage %{question} beantwortet, aber keine der folgenden Optionen angekreuzt haben: <strong>%{options}</strong>, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.'
+      logic_if_ticked_option_end: Wenn Sie <strong>%{option}</strong> für Frage %{question} angekreuzt haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_ticked_option_go_to: Wenn Sie <strong>%{option}</strong> für Frage %{question} angekreuzt haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_if_ticked_other_than_option_end: Wenn Sie Frage %{question} beantwortet, aber <strong>%{option}</strong> <strong>nicht</strong> angekreuzt haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_ticked_other_than_option_go_to: Wenn Sie Frage %{question} beantwortet, aber <strong>%{option}</strong> <strong>nicht</strong> angekreuzt haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_if_ticked_something_other_than_end: Wenn Sie bei Frage %{question} etwas anderes als <strong>%{options}</strong> angekreuzt haben, müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_if_ticked_something_other_than_go_to: Wenn Sie bei Frage %{question} etwas anderes als <strong>%{options}</strong> angekreuzt haben, fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
       logic_no_further_questions: Basierend auf Ihren Antworten müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
+      logic_no_further_questions2: Sie müssen <strong>keine</strong> weiteren Fragen beantworten.
       logic_number_first_that_applies: Befolgen Sie für Frage %{question} nur die erste dieser Anweisungen, die auf Ihre Antwort zutrifft.
+      logic_otherwise_go_to_section: Andernfalls fahren Sie als Nächstes mit <strong>%{section}</strong> fort.
+      logic_otherwise_no_further_questions: Andernfalls müssen Sie <strong>keine</strong> weiteren Fragen beantworten.
       logic_rules_first_that_applies: Befolgen Sie nur die erste dieser Anweisungen, die auf Sie zutrifft.
       logic_section: Abschnitt %{letter}
       logic_show_question_if_absent: Beantworten Sie diese Frage nur, wenn Sie Frage %{question} <strong>nicht</strong> beantwortet haben.

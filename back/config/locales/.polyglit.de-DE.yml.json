@@ -684,6 +684,16 @@
     "verified_at": "2026-04-22T11:27:40.493295Z",
     "verified_by": "Jelena"
   },
+  "form_builder.pdf_export.logic_if_answered_other_than_option_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_answered_other_than_option_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
   "form_builder.pdf_export.logic_if_any_apply_end": {
     "state": "verified",
     "verified_at": "2026-12-21T09:50:48.327004Z",
@@ -692,6 +702,36 @@
   "form_builder.pdf_export.logic_if_any_apply_go_to": {
     "state": "verified",
     "verified_at": "2026-12-21T09:50:48.327004Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_contains_all_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_contains_all_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_contains_any_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_contains_any_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_none_of_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_none_of_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
     "verified_by": "Jelena"
   },
   "form_builder.pdf_export.logic_if_not_answered_end": {
@@ -764,6 +804,26 @@
     "verified_at": "2026-12-21T09:50:48.327004Z",
     "verified_by": "Jelena"
   },
+  "form_builder.pdf_export.logic_if_one_of_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_one_of_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_present_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_present_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
   "form_builder.pdf_export.logic_if_statement_absent_end": {
     "state": "verified",
     "verified_at": "2026-12-21T09:50:48.327004Z",
@@ -824,14 +884,69 @@
     "verified_at": "2026-12-21T09:50:48.327004Z",
     "verified_by": "Jelena"
   },
+  "form_builder.pdf_export.logic_if_ticked_none_of_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_none_of_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_option_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_option_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_other_than_option_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_other_than_option_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_something_other_than_end": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_if_ticked_something_other_than_go_to": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
   "form_builder.pdf_export.logic_no_further_questions": {
     "state": "verified",
     "verified_at": "2026-04-22T11:27:40.493295Z",
     "verified_by": "Jelena"
   },
+  "form_builder.pdf_export.logic_no_further_questions2": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
   "form_builder.pdf_export.logic_number_first_that_applies": {
     "state": "verified",
     "verified_at": "2026-12-21T09:50:48.327004Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_otherwise_go_to_section": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
+    "verified_by": "Jelena"
+  },
+  "form_builder.pdf_export.logic_otherwise_no_further_questions": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.902928Z",
     "verified_by": "Jelena"
   },
   "form_builder.pdf_export.logic_rules_first_that_applies": {

@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Prosiect",
   "app.containers.Admin.projects.all.notes": "Nodiadau",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Bydd yr opsiwn hwn yn ychwanegu'r meysydd enw cyntaf, cyfenw, ac e-bost at y PDF a allforiwyd. Ar ôl uwchlwytho'r ffurflen bapur, byddwn yn defnyddio'r data hwnnw i gynhyrchu cyfrif yn awtomatig ar gyfer yr ymatebydd arolwg all-lein.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Ni ellir creu'r PDF yn {language}, oherwydd {count, plural, one {nid oes testun i'r cwestiwn hwn} other {nid oes testun i'r cwestiynau hyn}} yn {language}, ar gyfer y cwestiwn neu un o'i opsiynau ateb neu ddatganiadau: {questions}. Ychwanegwch y testun coll yn {language} yn yr adeiladwr ffurflenni, yna lawrlwythwch y PDF eto.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Clwstwr yn ôl",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Gwall wrth lwytho canlyniadau'r bleidlais",
   "app.containers.Admin.projects.insights.voting.idea": "Syniad",

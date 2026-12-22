@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekti",
   "app.containers.Admin.projects.all.notes": "Huomautuksia",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Tämä vaihtoehto lisää etunimen, sukunimen ja sähköpostiosoitteen kentät vietyyn PDF-tiedostoon. Kun paperilomake ladataan, käytämme näitä tietoja luodaksemme automaattisesti tilin offline-kyselyn vastaajalle.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "PDF-tiedostoa ei voida luoda kielellä {language}, koska {count, plural, one {tällä kysymyksellä ei ole tekstiä} other {näillä kysymyksillä ei ole tekstiä}} kielellä {language} itse kysymyksen tai jonkin sen vastausvaihtoehdon tai väittämän osalta: {questions}. Lisää puuttuva teksti kielellä {language} lomakerakennustyökalussa ja lataa PDF sitten uudelleen.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Klusteri",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Virhe äänestystulosten lataamisessa",
   "app.containers.Admin.projects.insights.voting.idea": "Idea",

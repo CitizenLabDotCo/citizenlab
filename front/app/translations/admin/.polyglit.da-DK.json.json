@@ -9884,6 +9884,11 @@
     "verified_at": "2026-03-18T12:49:36.692536Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.all.questionsMissingTitles": {
+    "state": "verified",
+    "verified_at": "2026-12-22T08:05:36.593347Z",
+    "verified_by": "kielgast@govocal.com"
+  },
   "app.containers.Admin.projects.insights.voting.clusterBy1": {
     "state": "verified",
     "verified_at": "2026-03-18T12:49:36.692536Z",

@@ -209,8 +209,16 @@ fr-BE:
       logic_if_all_apply_go_to: "Si <strong>toutes</strong> ces conditions s'appliquent à vous, passez ensuite à la section <strong>%{section}</strong> :"
       logic_if_answered_end: Si vous avez répondu <strong>%{option}</strong> à la Question %{question}, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
       logic_if_answered_go_to: Si vous avez répondu <strong>%{option}</strong> à la Question %{question}, passez directement à la <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: "Si vous avez répondu à la Question %{question}, mais <strong>pas</strong> avec <strong>%{option}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_answered_other_than_option_go_to: Si vous avez répondu à la Question %{question}, mais <strong>pas</strong> avec <strong>%{option}</strong>, passez ensuite à la <strong>%{section}</strong>.
       logic_if_any_apply_end: "Si <strong>au moins l'une</strong> de ces conditions s'applique à vous, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions :"
       logic_if_any_apply_go_to: "Si <strong>au moins l'une</strong> de ces conditions s'applique à vous, passez ensuite à la <strong>%{section}</strong> :"
+      logic_if_contains_all_end: "Si vous avez coché toutes les options <strong>%{options}</strong> pour la Question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_contains_all_go_to: Si vous avez coché toutes les options <strong>%{options}</strong> pour la Question %{question}, passez ensuite à la <strong>%{section}</strong>.
+      logic_if_contains_any_end: "Si vous avez coché au moins l'une des options <strong>%{options}</strong> pour la Question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_contains_any_go_to: Si vous avez coché au moins l'une des options <strong>%{options}</strong> pour la Question %{question}, passez ensuite à la <strong>%{section}</strong>.
+      logic_if_none_of_end: "Si vous avez répondu à la Question %{question}, mais avec aucune des options suivantes : <strong>%{options}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_none_of_go_to: 'Si vous avez répondu à la Question %{question}, mais avec aucune des options suivantes : <strong>%{options}</strong>, passez ensuite à la <strong>%{section}</strong>.'
       logic_if_not_answered_end: "Si vous n'avez pas répondu à la question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
       logic_if_not_answered_go_to: Si vous n'avez pas répondu à la question %{question}, passez ensuite à <strong>%{section}</strong>.
       logic_if_number_eq_end: "Si votre réponse à la Question %{question} était exactement <strong>%{value}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
@@ -225,6 +233,10 @@ fr-BE:
       logic_if_number_lte_go_to: Si votre réponse à la Question %{question} était de <strong>%{value}</strong> ou moins, passez ensuite à <strong>%{section}</strong>.
       logic_if_number_present_end: "Si vous avez répondu à la Question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
       logic_if_number_present_go_to: Si vous avez répondu à la question %{question}, passez ensuite à la <strong>%{section}</strong>.
+      logic_if_one_of_end: "Si votre réponse à la Question %{question} était l'une des options suivantes : <strong>%{options}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_one_of_go_to: "Si votre réponse à la Question %{question} était l'une des options suivantes : <strong>%{options}</strong>, passez ensuite à la <strong>%{section}</strong>."
+      logic_if_present_end: "Si vous avez répondu à la Question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_present_go_to: Si vous avez répondu à la Question %{question}, passez ensuite à la <strong>%{section}</strong>.
       logic_if_statement_absent_end: "Si vous n'avez pas répondu « %{statement} » à la question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
       logic_if_statement_absent_go_to: Si vous n'avez pas répondu « %{statement} » à la question %{question}, passez ensuite à la section <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: "Si vous avez répondu <strong>%{value}</strong> à l'affirmation « %{statement} » de la question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
@@ -239,8 +251,19 @@ fr-BE:
       logic_if_statement_present_go_to: Si vous avez répondu « %{statement} » à la question %{question}, passez ensuite à la section <strong>%{section}</strong>.
       logic_if_this_applies_end: "Si cela s'applique à vous, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions :"
       logic_if_this_applies_go_to: "Si cela s'applique à vous, passez ensuite à la section <strong>%{section}</strong> :"
+      logic_if_ticked_none_of_end: "Si vous avez répondu à la Question %{question}, mais n'avez coché aucune des options suivantes : <strong>%{options}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_ticked_none_of_go_to: "Si vous avez répondu à la Question %{question}, mais n'avez coché aucune des options suivantes : <strong>%{options}</strong>, passez ensuite à la <strong>%{section}</strong>."
+      logic_if_ticked_option_end: "Si vous avez coché <strong>%{option}</strong> pour la Question %{question}, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_ticked_option_go_to: Si vous avez coché <strong>%{option}</strong> pour la Question %{question}, passez ensuite à la <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: "Si vous avez répondu à la Question %{question}, mais <strong>n'avez pas</strong> coché <strong>%{option}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_ticked_other_than_option_go_to: Si vous avez répondu à la Question %{question}, mais <strong>n'avez pas</strong> coché <strong>%{option}</strong>, passez ensuite à la <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: "Si, pour la Question %{question}, vous avez coché autre chose que <strong>%{options}</strong>, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
+      logic_if_ticked_something_other_than_go_to: Si, pour la Question %{question}, vous avez coché autre chose que <strong>%{options}</strong>, passez ensuite à la <strong>%{section}</strong>.
       logic_no_further_questions: D'après vos réponses précédentes, vous avez terminé. Merci de ne pas remplir le reste du formulaire.
+      logic_no_further_questions2: "Vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
       logic_number_first_that_applies: Pour la question %{question}, suivez uniquement la première de ces instructions qui correspond à votre réponse.
+      logic_otherwise_go_to_section: Sinon, passez ensuite à la <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: "Sinon, vous <strong>n'avez pas</strong> besoin de répondre à d'autres questions."
       logic_rules_first_that_applies: Suivez uniquement la première de ces instructions qui s'applique à vous.
       logic_section: Section %{letter}
       logic_show_question_if_absent: Ne répondez à cette question que si vous n'avez <strong>pas</strong> répondu à la question %{question}.

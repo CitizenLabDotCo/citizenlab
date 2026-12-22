@@ -406,8 +406,10 @@ module BulkImportIdeas::Exporters
 
       {
         statements: field.matrix_statements.map { |statement| field_print_title(statement) },
+        # With logic, instructions name a column without a label by its number, so its header shows it.
         labels: (1..field.maximum).map do |i|
-          field["linear_scale_label_#{i}_multiloc"][@locale]
+          label = field["linear_scale_label_#{i}_multiloc"][@locale]
+          @include_logic ? label.presence || i.to_s : label
         end,
         label_width: 70 / field.maximum # 70% of the printed width for the labels, 30% for the statements
       }

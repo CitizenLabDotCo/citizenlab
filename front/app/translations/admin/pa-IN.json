@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "ਪ੍ਰੋਜੈਕਟ",
   "app.containers.Admin.projects.all.notes": "ਨੋਟਸ",
   "app.containers.Admin.projects.all.personalDataExplanation5": "ਇਹ ਵਿਕਲਪ ਨਿਰਯਾਤ ਕੀਤੇ PDF ਵਿੱਚ ਪਹਿਲਾ ਨਾਮ, ਆਖਰੀ ਨਾਮ ਅਤੇ ਈਮੇਲ ਖੇਤਰ ਜੋੜ ਦੇਵੇਗਾ। ਪੇਪਰ ਫਾਰਮ ਅਪਲੋਡ ਕਰਨ 'ਤੇ, ਅਸੀਂ ਉਸ ਡੇਟਾ ਦੀ ਵਰਤੋਂ ਔਫਲਾਈਨ ਸਰਵੇਖਣ ਉੱਤਰਦਾਤਾ ਲਈ ਇੱਕ ਖਾਤਾ ਸਵੈ-ਜਨਰੇਟ ਕਰਨ ਲਈ ਕਰਾਂਗੇ।",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "{language} ਵਿੱਚ PDF ਨਹੀਂ ਬਣਾਈ ਜਾ ਸਕਦੀ, ਕਿਉਂਕਿ {language} ਵਿੱਚ {count, plural, one {ਇਸ ਸਵਾਲ ਦਾ ਕੋਈ ਟੈਕਸਟ ਨਹੀਂ ਹੈ} other {ਇਹਨਾਂ ਸਵਾਲਾਂ ਦਾ ਕੋਈ ਟੈਕਸਟ ਨਹੀਂ ਹੈ}}, ਸਵਾਲ ਲਈ ਜਾਂ ਇਸਦੇ ਜਵਾਬ ਵਿਕਲਪਾਂ ਜਾਂ ਕਥਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਲਈ: {questions}। ਫਾਰਮ ਬਿਲਡਰ ਵਿੱਚ {language} ਵਿੱਚ ਗੁੰਮ ਹੋਇਆ ਟੈਕਸਟ ਸ਼ਾਮਲ ਕਰੋ, ਫਿਰ PDF ਦੁਬਾਰਾ ਡਾਊਨਲੋਡ ਕਰੋ।",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "ਕਲੱਸਟਰ ਦੁਆਰਾ",
   "app.containers.Admin.projects.insights.voting.errorLoading": "ਵੋਟ ਨਤੀਜੇ ਲੋਡ ਕਰਨ ਵਿੱਚ ਗੜਬੜ",
   "app.containers.Admin.projects.insights.voting.idea": "ਵਿਚਾਰ",

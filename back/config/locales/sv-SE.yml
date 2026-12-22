@@ -209,8 +209,16 @@ sv-SE:
       logic_if_all_apply_go_to: 'Om <strong>alla</strong> dessa gäller dig, gå vidare till <strong>%{section}</strong>:'
       logic_if_answered_end: Om du svarade <strong>%{option}</strong> på fråga %{question} behöver du <strong>inte</strong> besvara fler frågor.
       logic_if_answered_go_to: Om du svarade <strong>%{option}</strong> på fråga %{question}, gå vidare till <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong> behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_answered_other_than_option_go_to: Om du besvarade fråga %{question}, men <strong>inte</strong> med <strong>%{option}</strong>, gå vidare till <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Om <strong>minst en</strong> av dessa stämmer in på dig behöver du <strong>inte</strong> svara på fler frågor:'
       logic_if_any_apply_go_to: 'Om <strong>minst en</strong> av dessa stämmer in på dig, gå vidare till <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Om du kryssade i alla <strong>%{options}</strong> för fråga %{question} behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_contains_all_go_to: Om du kryssade i alla <strong>%{options}</strong> för fråga %{question}, gå vidare till <strong>%{section}</strong>.
+      logic_if_contains_any_end: Om du kryssade i minst ett av <strong>%{options}</strong> för fråga %{question} behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_contains_any_go_to: Om du kryssade i minst ett av <strong>%{options}</strong> för fråga %{question}, gå vidare till <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong> behöver du <strong>inte</strong> besvara några fler frågor.'
+      logic_if_none_of_go_to: 'Om du besvarade fråga %{question}, men inte med något av: <strong>%{options}</strong>, gå vidare till <strong>%{section}</strong>.'
       logic_if_not_answered_end: Om du inte svarade på fråga %{question} behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_not_answered_go_to: Om du inte svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_number_eq_end: Om ditt svar på fråga %{question} var exakt <strong>%{value}</strong> behöver du <strong>inte</strong> besvara fler frågor.
@@ -225,6 +233,10 @@ sv-SE:
       logic_if_number_lte_go_to: Om ditt svar på fråga %{question} var <strong>%{value}</strong> eller mindre, gå till <strong>%{section}</strong> härnäst.
       logic_if_number_present_end: Om du besvarade fråga %{question} behöver du <strong>inte</strong> besvara fler frågor.
       logic_if_number_present_go_to: Om du svarade på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
+      logic_if_one_of_end: 'Om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong> behöver du <strong>inte</strong> besvara några fler frågor.'
+      logic_if_one_of_go_to: 'Om ditt svar på fråga %{question} var ett av: <strong>%{options}</strong>, gå vidare till <strong>%{section}</strong>.'
+      logic_if_present_end: Om du besvarade fråga %{question} behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_present_go_to: Om du besvarade fråga %{question}, gå vidare till <strong>%{section}</strong>.
       logic_if_statement_absent_end: Om du inte svarade ”%{statement}” på fråga %{question}, behöver du <strong>inte</strong> svara på fler frågor.
       logic_if_statement_absent_go_to: Om du inte svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_statement_answered_option_end: Om du svarade <strong>%{value}</strong> på ”%{statement}” i fråga %{question} behöver du <strong>inte</strong> svara på fler frågor.
@@ -239,8 +251,19 @@ sv-SE:
       logic_if_statement_present_go_to: Om du svarade ”%{statement}” på fråga %{question}, gå till <strong>%{section}</strong> härnäst.
       logic_if_this_applies_end: 'Om detta stämmer in på dig behöver du <strong>inte</strong> svara på fler frågor:'
       logic_if_this_applies_go_to: 'Om detta gäller dig, gå vidare till <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Om du besvarade fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong> behöver du <strong>inte</strong> besvara några fler frågor.'
+      logic_if_ticked_none_of_go_to: 'Om du besvarade fråga %{question}, men inte kryssade i något av: <strong>%{options}</strong>, gå vidare till <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Om du kryssade i <strong>%{option}</strong> för fråga %{question} behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_ticked_option_go_to: Om du kryssade i <strong>%{option}</strong> för fråga %{question}, gå vidare till <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Om du besvarade fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong> behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_ticked_other_than_option_go_to: Om du besvarade fråga %{question}, men <strong>inte</strong> kryssade i <strong>%{option}</strong>, gå vidare till <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Om du för fråga %{question} kryssade i något annat än <strong>%{options}</strong> behöver du <strong>inte</strong> besvara några fler frågor.
+      logic_if_ticked_something_other_than_go_to: Om du för fråga %{question} kryssade i något annat än <strong>%{options}</strong>, gå vidare till <strong>%{section}</strong>.
       logic_no_further_questions: Baserat på dina svar behöver du <strong>inte</strong> besvara fler frågor.
+      logic_no_further_questions2: Du behöver <strong>inte</strong> besvara några fler frågor.
       logic_number_first_that_applies: För fråga %{question}, följ endast den första av dessa instruktioner som matchar ditt svar.
+      logic_otherwise_go_to_section: Annars, gå vidare till <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: Annars behöver du <strong>inte</strong> besvara några fler frågor.
       logic_rules_first_that_applies: Följ endast den första av dessa instruktioner som gäller dig.
       logic_section: Avsnitt %{letter}
       logic_show_question_if_absent: Besvara endast den här frågan om du <strong>inte</strong> besvarade fråga %{question}.

@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Progetto",
   "app.containers.Admin.projects.all.notes": "Note",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Questa opzione aggiungerà i campi nome, cognome ed e-mail al PDF esportato. Dopo aver caricato il modulo cartaceo, utilizzeremo questi dati per generare automaticamente un account del partecipante offline.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Il PDF non può essere creato in {language}, perché {count, plural, one {questa domanda non ha testo} other {queste domande non hanno testo}} in {language}, per la domanda o per una delle sue opzioni di risposta o affermazioni: {questions}. Aggiungi il testo mancante in {language} nel costruttore di moduli, quindi scarica nuovamente il PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Raggruppa per",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Errore nel caricamento dei risultati del voto",
   "app.containers.Admin.projects.insights.voting.idea": "Idea",

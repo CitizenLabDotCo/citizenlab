@@ -9779,6 +9779,11 @@
     "verified_at": "2026-03-30T12:57:38.437453Z",
     "verified_by": "Edwin Kato"
   },
+  "app.containers.Admin.projects.all.questionsMissingTitles": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:03.009636Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.insights.voting.clusterBy1": {
     "state": "verified",
     "verified_at": "2026-03-30T12:57:38.437453Z",

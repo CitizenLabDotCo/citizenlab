@@ -146,6 +146,21 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
       end
     end
 
+    context 'a matrix column without a label' do
+      before { matrix_field.update!(linear_scale_label_2_multiloc: {}) }
+
+      def headers(service)
+        Nokogiri::HTML(service.export).css("div##{matrix_field.id} th").map { |th| th.text.squish }
+      end
+
+      it 'shows its number when the form prints logic, which names it by that number' do
+        expect(headers(described_class.new(phase, 'en', false, include_logic: true)))
+          .to eq ['', 'Strongly disagree', '2', 'Neutral', 'Agree', 'Strongly agree']
+        expect(headers(described_class.new(phase, 'en', false)))
+          .to eq ['', 'Strongly disagree', '', 'Neutral', 'Agree', 'Strongly agree']
+      end
+    end
+
     context 'questions' do
       let!(:titles) { parsed_html.css('div#questions div.question h3').map(&:text) }
 

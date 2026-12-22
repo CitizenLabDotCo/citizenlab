@@ -9944,6 +9944,11 @@
     "verified_at": "2026-03-18T15:41:17.382742Z",
     "verified_by": "Admin"
   },
+  "app.containers.Admin.projects.all.questionsMissingTitles": {
+    "state": "verified",
+    "verified_at": "2026-12-21T16:59:02.768101Z",
+    "verified_by": "Jelena"
+  },
   "app.containers.Admin.projects.insights.voting.clusterBy1": {
     "state": "verified",
     "verified_at": "2026-03-18T15:41:17.382742Z",

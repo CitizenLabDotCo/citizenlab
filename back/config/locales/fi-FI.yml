@@ -209,8 +209,16 @@ fi-FI:
       logic_if_all_apply_go_to: 'Jos <strong>kaikki</strong> nämä koskevat sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
       logic_if_answered_end: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_answered_go_to: Jos vastasit <strong>%{option}</strong> kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_answered_other_than_option_go_to: Jos vastasit kysymykseen %{question}, mutta <strong>et</strong> vaihtoehdolla <strong>%{option}</strong>, siirry seuraavaksi <strong>%{section}</strong>.
       logic_if_any_apply_end: 'Jos <strong>vähintään yksi</strong> näistä koskee sinua, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin:'
       logic_if_any_apply_go_to: 'Jos <strong>vähintään yksi</strong> näistä koskee sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Jos rastitit kaikki kohdat <strong>%{options}</strong> kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_contains_all_go_to: Jos rastitit kaikki kohdat <strong>%{options}</strong> kysymyksessä %{question}, siirry seuraavaksi <strong>%{section}</strong>.
+      logic_if_contains_any_end: Jos rastitit vähintään yhden kohdista <strong>%{options}</strong> kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_contains_any_go_to: Jos rastitit vähintään yhden kohdista <strong>%{options}</strong> kysymyksessä %{question}, siirry seuraavaksi <strong>%{section}</strong>.
+      logic_if_none_of_end: 'Jos vastasit kysymykseen %{question}, mutta et millään seuraavista: <strong>%{options}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.'
+      logic_if_none_of_go_to: 'Jos vastasit kysymykseen %{question}, mutta et millään seuraavista: <strong>%{options}</strong>, siirry seuraavaksi <strong>%{section}</strong>.'
       logic_if_not_answered_end: Jos et vastannut kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_not_answered_go_to: Jos et vastannut kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_number_eq_end: Jos vastauksesi kysymykseen %{question} oli tasan <strong>%{value}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
@@ -225,6 +233,10 @@ fi-FI:
       logic_if_number_lte_go_to: Jos vastauksesi kysymykseen %{question} oli <strong>%{value}</strong> tai vähemmän, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_number_present_end: Jos vastasit kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_number_present_go_to: Jos vastasit kysymykseen %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
+      logic_if_one_of_end: 'Jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.'
+      logic_if_one_of_go_to: 'Jos vastauksesi kysymykseen %{question} oli jokin seuraavista: <strong>%{options}</strong>, siirry seuraavaksi <strong>%{section}</strong>.'
+      logic_if_present_end: Jos vastasit kysymykseen %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_present_go_to: Jos vastasit kysymykseen %{question}, siirry seuraavaksi <strong>%{section}</strong>.
       logic_if_statement_absent_end: Jos et vastannut ”%{statement}” kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_if_statement_absent_go_to: Jos et vastannut ”%{statement}” kysymyksessä %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Jos vastasit <strong>%{value}</strong> kohtaan ”%{statement}” kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
@@ -239,8 +251,19 @@ fi-FI:
       logic_if_statement_present_go_to: Jos vastasit ”%{statement}” kysymyksessä %{question}, siirry seuraavaksi osioon <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Jos tämä koskee sinua, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin:'
       logic_if_this_applies_go_to: 'Jos tämä koskee sinua, siirry seuraavaksi osioon <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: 'Jos vastasit kysymykseen %{question}, mutta et rastittanut mitään seuraavista: <strong>%{options}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.'
+      logic_if_ticked_none_of_go_to: 'Jos vastasit kysymykseen %{question}, mutta et rastittanut mitään seuraavista: <strong>%{options}</strong>, siirry seuraavaksi <strong>%{section}</strong>.'
+      logic_if_ticked_option_end: Jos rastitit kohdan <strong>%{option}</strong> kysymyksessä %{question}, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_ticked_option_go_to: Jos rastitit kohdan <strong>%{option}</strong> kysymyksessä %{question}, siirry seuraavaksi <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Jos vastasit kysymykseen %{question}, mutta <strong>et</strong> rastittanut vaihtoehtoa <strong>%{option}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_ticked_other_than_option_go_to: Jos vastasit kysymykseen %{question}, mutta <strong>et</strong> rastittanut vaihtoehtoa <strong>%{option}</strong>, siirry seuraavaksi <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Jos rastitit kysymyksessä %{question} jotain muuta kuin <strong>%{options}</strong>, sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_if_ticked_something_other_than_go_to: Jos rastitit kysymyksessä %{question} jotain muuta kuin <strong>%{options}</strong>, siirry seuraavaksi <strong>%{section}</strong>.
       logic_no_further_questions: Vastaustesi perusteella sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
+      logic_no_further_questions2: Sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_number_first_that_applies: Noudata kysymyksen %{question} kohdalla vain ensimmäistä näistä ohjeista, joka vastaa vastaustasi.
+      logic_otherwise_go_to_section: Muussa tapauksessa siirry seuraavaksi <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: Muussa tapauksessa sinun <strong>ei tarvitse</strong> vastata muihin kysymyksiin.
       logic_rules_first_that_applies: Noudata vain ensimmäistä sinua koskevaa ohjetta.
       logic_section: Osio %{letter}
       logic_show_question_if_absent: Vastaa tähän kysymykseen vain, jos <strong>et</strong> vastannut kysymykseen %{question}.

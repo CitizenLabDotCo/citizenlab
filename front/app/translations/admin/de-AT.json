@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projekt",
   "app.containers.Admin.projects.all.notes": "Anmerkungen",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Mit dieser Option werden die Felder Vorname, Nachname und E-Mail in die exportierte PDF-Datei eingefügt. Beim Hochladen des Papierformulars verwenden wir diese Daten, um automatisch ein Konto für den Offline-Umfrageteilnehmenden zu erstellen.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "Die PDF-Datei kann nicht auf {language} erstellt werden, da {count, plural, one {diese Frage keinen Text hat} other {diese Fragen keinen Text haben}} auf {language} für die Frage oder eine ihrer Antwortoptionen oder Aussagen: {questions}. Füge den fehlenden Text auf {language} im Formular-Builder hinzu und lade die PDF-Datei dann erneut herunter.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Clustern nach",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Fehler beim Laden der Abstimmungsergebnisse",
   "app.containers.Admin.projects.insights.voting.idea": "Beitrag",

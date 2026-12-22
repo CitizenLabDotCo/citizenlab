@@ -209,8 +209,16 @@ lb-LU:
       logic_if_all_apply_go_to: 'Wann <strong>all</strong> dës op Iech zoutreffen, gitt als Nächst bei <strong>%{section}</strong>:'
       logic_if_answered_end: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_answered_go_to: Wann Dir <strong>%{option}</strong> op d'Fro %{question} geäntwert hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_answered_other_than_option_end: Wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_answered_other_than_option_go_to: Wann Dir d'Fro %{question} beäntwert hutt, awer <strong>net</strong> mat <strong>%{option}</strong>, gitt als nächst bei <strong>%{section}</strong>.
       logic_if_any_apply_end: "Wann <strong>op d'mannst ee</strong> vun dëse Punkten op Iech zoutrëfft, braucht Dir <strong>keng</strong> weider Froen ze beäntweren:"
       logic_if_any_apply_go_to: "Wann <strong>op d'mannst ee</strong> vun dëse Punkten op Iech zoutrëfft, gitt als Nächst op <strong>%{section}</strong>:"
+      logic_if_contains_all_end: Wann Dir all dës <strong>%{options}</strong> bei der Fro %{question} ugekräizt hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_contains_all_go_to: Wann Dir all dës <strong>%{options}</strong> bei der Fro %{question} ugekräizt hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_contains_any_end: Wann Dir op d'mannst eng vun dësen <strong>%{options}</strong> bei der Fro %{question} ugekräizt hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_contains_any_go_to: Wann Dir op d'mannst eng vun dësen <strong>%{options}</strong> bei der Fro %{question} ugekräizt hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_none_of_end: "Wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun dësen: <strong>%{options}</strong>, braucht Dir <strong>keng</strong> weider Froen ze beäntweren."
+      logic_if_none_of_go_to: "Wann Dir d'Fro %{question} beäntwert hutt, awer mat kenger vun dësen: <strong>%{options}</strong>, gitt als nächst bei <strong>%{section}</strong>."
       logic_if_not_answered_end: Wann Dir d'Fro %{question} net beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_not_answered_go_to: Wann Dir d'Fro %{question} net beäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_number_eq_end: Wann Är Äntwert op d'Fro %{question} genee <strong>%{value}</strong> war, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
@@ -225,6 +233,10 @@ lb-LU:
       logic_if_number_lte_go_to: Wann Är Äntwert op d'Fro %{question} <strong>%{value}</strong> oder manner war, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_number_present_end: Wann Dir d'Fro %{question} beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_number_present_go_to: Wann Dir d'Fro %{question} beäntwert hutt, gitt als Nächst bei <strong>%{section}</strong>.
+      logic_if_one_of_end: "Wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>, braucht Dir <strong>keng</strong> weider Froen ze beäntweren."
+      logic_if_one_of_go_to: "Wann Är Äntwert op d'Fro %{question} eng vun dëse war: <strong>%{options}</strong>, gitt als nächst bei <strong>%{section}</strong>."
+      logic_if_present_end: Wann Dir d'Fro %{question} beäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_present_go_to: Wann Dir d'Fro %{question} beäntwert hutt, gitt als nächst bei <strong>%{section}</strong>.
       logic_if_statement_absent_end: Wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_if_statement_absent_go_to: Wann Dir „%{statement}“ bei der Fro %{question} <strong>net</strong> geäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_statement_answered_option_end: Wann Dir <strong>%{value}</strong> bei „%{statement}“ an der Fro %{question} geäntwert hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
@@ -239,8 +251,19 @@ lb-LU:
       logic_if_statement_present_go_to: Wann Dir „%{statement}“ bei der Fro %{question} geäntwert hutt, gitt als Nächst op <strong>%{section}</strong>.
       logic_if_this_applies_end: 'Wann dat op Iech zoutrëfft, braucht Dir <strong>keng</strong> weider Froen ze beäntweren:'
       logic_if_this_applies_go_to: 'Wann dëst op Iech zoutrëfft, gitt als Nächst bei <strong>%{section}</strong>:'
+      logic_if_ticked_none_of_end: "Wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>, braucht Dir <strong>keng</strong> weider Froen ze beäntweren."
+      logic_if_ticked_none_of_go_to: "Wann Dir d'Fro %{question} beäntwert hutt, awer keng vun dësen ugekräizt hutt: <strong>%{options}</strong>, gitt als nächst bei <strong>%{section}</strong>."
+      logic_if_ticked_option_end: Wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_ticked_option_go_to: Wann Dir <strong>%{option}</strong> bei der Fro %{question} ugekräizt hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_ticked_other_than_option_end: Wann Dir d'Fro %{question} beäntwert hutt, awer <strong>%{option}</strong> <strong>net</strong> ugekräizt hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_ticked_other_than_option_go_to: Wann Dir d'Fro %{question} beäntwert hutt, awer <strong>%{option}</strong> <strong>net</strong> ugekräizt hutt, gitt als nächst bei <strong>%{section}</strong>.
+      logic_if_ticked_something_other_than_end: Wann Dir bei der Fro %{question} eppes aneres wéi <strong>%{options}</strong> ugekräizt hutt, braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_if_ticked_something_other_than_go_to: Wann Dir bei der Fro %{question} eppes aneres wéi <strong>%{options}</strong> ugekräizt hutt, gitt als nächst bei <strong>%{section}</strong>.
       logic_no_further_questions: Baséierend op Ären Äntwerten braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
+      logic_no_further_questions2: Dir braucht <strong>keng</strong> weider Froen ze beäntweren.
       logic_number_first_that_applies: Fir d'Fro %{question}, befollegt nëmmen déi éischt vun dësen Instruktiounen, déi op Är Äntwert zoutrëfft.
+      logic_otherwise_go_to_section: Soss gitt als nächst bei <strong>%{section}</strong>.
+      logic_otherwise_no_further_questions: Soss braucht Dir <strong>keng</strong> weider Froen ze beäntweren.
       logic_rules_first_that_applies: Befollegt nëmmen déi éischt vun dësen Instruktiounen, déi op Iech zoutrëfft.
       logic_section: Sektioun %{letter}
       logic_show_question_if_absent: Äntwert nëmmen op dës Fro, wann Dir d'Fro %{question} <strong>net</strong> beäntwert hutt.

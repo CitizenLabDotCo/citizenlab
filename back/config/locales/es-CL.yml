@@ -209,8 +209,16 @@ es-CL:
       logic_if_all_apply_go_to: 'Si se te aplican <strong>todas</strong> estas opciones, ve a <strong>%{section}</strong> a continuación:'
       logic_if_answered_end: Si ha respondido <strong>%{option}</strong> a la pregunta %{question}, <strong>no</strong> es necesario que responda a más preguntas.
       logic_if_answered_go_to: Si ha respondido <strong>%{option}</strong> a la pregunta %{question}, pase a la <strong>%{section}</strong> a continuación.
+      logic_if_answered_other_than_option_end: Si has respondido a la pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_answered_other_than_option_go_to: Si has respondido a la pregunta %{question}, pero <strong>no</strong> con <strong>%{option}</strong>, ve a la sección <strong>%{section}</strong> a continuación.
       logic_if_any_apply_end: 'Si se te aplica <strong>al menos una</strong> de estas condiciones, <strong>no</strong> es necesario que respondas a más preguntas:'
       logic_if_any_apply_go_to: 'Si se te aplica <strong>al menos una</strong> de estas condiciones, ve a continuación a <strong>%{section}</strong>:'
+      logic_if_contains_all_end: Si has marcado todas las opciones <strong>%{options}</strong> en la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_contains_all_go_to: Si has marcado todas las opciones <strong>%{options}</strong> en la pregunta %{question}, ve a la sección <strong>%{section}</strong> a continuación.
+      logic_if_contains_any_end: 'Si has marcado al menos una de estas opciones: <strong>%{options}</strong> en la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.'
+      logic_if_contains_any_go_to: 'Si has marcado al menos una de estas opciones: <strong>%{options}</strong> en la pregunta %{question}, ve a la sección <strong>%{section}</strong> a continuación.'
+      logic_if_none_of_end: 'Si has respondido a la pregunta %{question}, pero con ninguna de estas opciones: <strong>%{options}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.'
+      logic_if_none_of_go_to: 'Si has respondido a la pregunta %{question}, pero con ninguna de estas opciones: <strong>%{options}</strong>, ve a la sección <strong>%{section}</strong> a continuación.'
       logic_if_not_answered_end: Si no has respondido a la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_if_not_answered_go_to: Si no has respondido a la pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
       logic_if_number_eq_end: Si tu respuesta a la Pregunta %{question} fue exactamente <strong>%{value}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.
@@ -225,6 +233,10 @@ es-CL:
       logic_if_number_lte_go_to: Si tu respuesta a la Pregunta %{question} fue <strong>%{value}</strong> o menos, ve a <strong>%{section}</strong> a continuación.
       logic_if_number_present_end: Si has respondido a la Pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_if_number_present_go_to: Si has respondido a la pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
+      logic_if_one_of_end: 'Si tu respuesta a la pregunta %{question} ha sido una de estas: <strong>%{options}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.'
+      logic_if_one_of_go_to: 'Si tu respuesta a la pregunta %{question} ha sido una de estas: <strong>%{options}</strong>, ve a la sección <strong>%{section}</strong> a continuación.'
+      logic_if_present_end: Si has respondido a la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_present_go_to: Si has respondido a la pregunta %{question}, ve a la sección <strong>%{section}</strong> a continuación.
       logic_if_statement_absent_end: Si no has respondido “%{statement}” en la Pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_if_statement_absent_go_to: Si no has respondido “%{statement}” en la Pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
       logic_if_statement_answered_option_end: Si has respondido <strong>%{value}</strong> a «%{statement}» en la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
@@ -239,8 +251,19 @@ es-CL:
       logic_if_statement_present_go_to: Si has respondido “%{statement}” en la Pregunta %{question}, ve a <strong>%{section}</strong> a continuación.
       logic_if_this_applies_end: 'Si esto se aplica a tu caso, <strong>no</strong> es necesario que respondas a más preguntas:'
       logic_if_this_applies_go_to: 'Si esto se te aplica, ve a <strong>%{section}</strong> a continuación:'
+      logic_if_ticked_none_of_end: 'Si has respondido a la pregunta %{question}, pero no has marcado ninguna de estas opciones: <strong>%{options}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.'
+      logic_if_ticked_none_of_go_to: 'Si has respondido a la pregunta %{question}, pero no has marcado ninguna de estas opciones: <strong>%{options}</strong>, ve a la sección <strong>%{section}</strong> a continuación.'
+      logic_if_ticked_option_end: Si has marcado <strong>%{option}</strong> en la pregunta %{question}, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_ticked_option_go_to: Si has marcado <strong>%{option}</strong> en la pregunta %{question}, ve a la sección <strong>%{section}</strong> a continuación.
+      logic_if_ticked_other_than_option_end: Si has respondido a la pregunta %{question}, pero <strong>no</strong> has marcado <strong>%{option}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_ticked_other_than_option_go_to: Si has respondido a la pregunta %{question}, pero <strong>no</strong> has marcado <strong>%{option}</strong>, ve a la sección <strong>%{section}</strong> a continuación.
+      logic_if_ticked_something_other_than_end: Si, en la pregunta %{question}, has marcado algo distinto de <strong>%{options}</strong>, <strong>no</strong> es necesario que respondas a más preguntas.
+      logic_if_ticked_something_other_than_go_to: Si, en la pregunta %{question}, has marcado algo distinto de <strong>%{options}</strong>, ve a la sección <strong>%{section}</strong> a continuación.
       logic_no_further_questions: En función de sus respuestas, <strong>no</strong> es necesario que responda a más preguntas.
+      logic_no_further_questions2: <strong>No</strong> es necesario que respondas a más preguntas.
       logic_number_first_that_applies: Para la pregunta %{question}, sigue solo la primera de estas instrucciones que coincida con tu respuesta.
+      logic_otherwise_go_to_section: De lo contrario, ve a la sección <strong>%{section}</strong> a continuación.
+      logic_otherwise_no_further_questions: De lo contrario, <strong>no</strong> es necesario que respondas a más preguntas.
       logic_rules_first_that_applies: Sigue solo la primera de estas instrucciones que se te aplique.
       logic_section: Sección %{letter}
       logic_show_question_if_absent: Solo responda a esta pregunta si <strong>no</strong> ha respondido a la Pregunta %{question}.

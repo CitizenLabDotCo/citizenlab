@@ -238,8 +238,16 @@ kl-GL:
       logic_if_all_apply_go_to: 'Uku <strong>tamarmik</strong> illit pillutit atuuppata, tullianik <strong>%{section}</strong>-mut nuuguk:'
       logic_if_answered_end: Apeqqummi %{question}-mi <strong>%{option}</strong> akigukku, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_if_answered_go_to: Apeqqummi %{question}-mi <strong>%{option}</strong> akigukku, tulliullugu <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_answered_other_than_option_end: Apeqqut %{question} akigukku, kisianni <strong>%{option}</strong> akissutigin<strong>nagu</strong>, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_answered_other_than_option_go_to: Apeqqut %{question} akigukku, kisianni <strong>%{option}</strong> akissutigin<strong>nagu</strong>, tullianik <strong>%{section}</strong>-mut pissat.
       logic_if_any_apply_end: 'Ukua <strong>ikinnerpaamik ataaseq</strong> ilinnut atuuppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>:'
       logic_if_any_apply_go_to: 'Ukua <strong>ikinnerpaamik ataaseq</strong> ilinnut atuuppat, tulliullugu <strong>%{section}</strong>-mut nuugit:'
+      logic_if_contains_all_end: Apeqqut %{question}-mi ukua tamaasa <strong>%{options}</strong> nalunaaqutserukkit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_contains_all_go_to: Apeqqut %{question}-mi ukua tamaasa <strong>%{options}</strong> nalunaaqutserukkit, tullianik <strong>%{section}</strong>-mut pissat.
+      logic_if_contains_any_end: Apeqqut %{question}-mi ukua <strong>%{options}</strong> ikinnerpaamik ataaseq nalunaaqutserukku, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_contains_any_go_to: Apeqqut %{question}-mi ukua <strong>%{options}</strong> ikinnerpaamik ataaseq nalunaaqutserukku, tullianik <strong>%{section}</strong>-mut pissat.
+      logic_if_none_of_end: 'Apeqqut %{question} akigukku, kisianni ukua arlaannaalluunniit akissutiginagu: <strong>%{options}</strong>, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.'
+      logic_if_none_of_go_to: 'Apeqqut %{question} akigukku, kisianni ukua arlaannaalluunniit akissutiginagu: <strong>%{options}</strong>, tullianik <strong>%{section}</strong>-mut pissat.'
       logic_if_not_answered_end: Apeqqut %{question} akisimanngikkukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
       logic_if_not_answered_go_to: Apeqqut %{question} akisimanngikkukku, tullianik <strong>%{section}</strong>-imut ingerlagit.
       logic_if_number_eq_end: Apeqqut %{question}-mut akissutit eqqorluarlugu <strong>%{value}</strong>-uppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
@@ -254,6 +262,10 @@ kl-GL:
       logic_if_number_lte_go_to: Apeqqut %{question}-mut akissutit <strong>%{value}</strong>-uppat imaluunniit minneruppat, tulliani <strong>%{section}</strong>-mut ingerlassavutit.
       logic_if_number_present_end: Apeqqut %{question} akigukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
       logic_if_number_present_go_to: Apeqqut %{question} akigukku, tullianik <strong>%{section}</strong>-mut ingerlagit.
+      logic_if_one_of_end: 'Apeqqut %{question}-mut akissutit ukunaniippat: <strong>%{options}</strong>, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.'
+      logic_if_one_of_go_to: 'Apeqqut %{question}-mut akissutit ukunaniippat: <strong>%{options}</strong>, tullianik <strong>%{section}</strong>-mut pissat.'
+      logic_if_present_end: Apeqqut %{question} akigukku, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_present_go_to: Apeqqut %{question} akigukku, tullianik <strong>%{section}</strong>-mut pissat.
       logic_if_statement_absent_end: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, apeqqutinik allanik <strong>akisariaqanngilatit</strong>.
       logic_if_statement_absent_go_to: Apeqqut %{question}-mi “%{statement}” akisimanngikkukku, tullianik <strong>%{section}</strong>-mut nuugit.
       logic_if_statement_answered_option_end: Apeqqummi %{question}-mi “%{statement}” <strong>%{value}</strong>-mik akigukku, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>.
@@ -268,8 +280,19 @@ kl-GL:
       logic_if_statement_present_go_to: Apeqqut %{question}-mi “%{statement}” akisimagukku, tullianik <strong>%{section}</strong>-mut nuugit.
       logic_if_this_applies_end: 'Una ilinnut atuuppat, apeqqutinik allanik akissuteqarnissat <strong>pisariaqanngilaq</strong>:'
       logic_if_this_applies_go_to: 'Una illit pillutit atuuppat, tullianik <strong>%{section}</strong>-mut nuuguk:'
+      logic_if_ticked_none_of_end: 'Apeqqut %{question} akigukku, kisianni ukua arlaannaalluunniit nalunaaqutsernagu: <strong>%{options}</strong>, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.'
+      logic_if_ticked_none_of_go_to: 'Apeqqut %{question} akigukku, kisianni ukua arlaannaalluunniit nalunaaqutsernagu: <strong>%{options}</strong>, tullianik <strong>%{section}</strong>-mut pissat.'
+      logic_if_ticked_option_end: Apeqqut %{question}-mi <strong>%{option}</strong> nalunaaqutserukku, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_ticked_option_go_to: Apeqqut %{question}-mi <strong>%{option}</strong> nalunaaqutserukku, tullianik <strong>%{section}</strong>-mut pissat.
+      logic_if_ticked_other_than_option_end: Apeqqut %{question} akigukku, kisianni <strong>%{option}</strong> nalunaaqutser<strong>nagu</strong>, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_ticked_other_than_option_go_to: Apeqqut %{question} akigukku, kisianni <strong>%{option}</strong> nalunaaqutser<strong>nagu</strong>, tullianik <strong>%{section}</strong>-mut pissat.
+      logic_if_ticked_something_other_than_end: Apeqqut %{question}-mi <strong>%{options}</strong> pinnagit allamik nalunaaqutsiiguit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_if_ticked_something_other_than_go_to: Apeqqut %{question}-mi <strong>%{options}</strong> pinnagit allamik nalunaaqutsiiguit, tullianik <strong>%{section}</strong>-mut pissat.
       logic_no_further_questions: Akissutitit tunngavigalugit, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
+      logic_no_further_questions2: Apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_number_first_that_applies: Apeqqut %{question}-mut tunngatillugu, ilitsersuutit akissunnut naapertuuttut siullersaat kisiat maliguk.
+      logic_otherwise_go_to_section: Taamaanngippat, tullianik <strong>%{section}</strong>-mut pissat.
+      logic_otherwise_no_further_questions: Taamaanngippat, apeqqutinik allanik akissuteqaqqinnissat <strong>pisariaqanngilaq</strong>.
       logic_rules_first_that_applies: Innersuussutit uku ilaat illit pillutit atuuttoq siulleq taamaallaat maliguk.
       logic_section: Immikkoortoq %{letter}
       logic_show_question_if_absent: Apeqqut %{question} <strong>akisimanngikkukku</strong> aatsaat apeqqut manna akissavat.

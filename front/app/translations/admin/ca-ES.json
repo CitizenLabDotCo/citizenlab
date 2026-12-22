@@ -1785,6 +1785,7 @@
   "app.containers.Admin.projects.all.new.timeline.project": "Projecte",
   "app.containers.Admin.projects.all.notes": "Notes",
   "app.containers.Admin.projects.all.personalDataExplanation5": "Aquesta opció afegirà els camps de nom, cognoms i correu electrònic al PDF exportat. En carregar el formulari en paper, utilitzarem aquestes dades per generar automàticament un compte per a la persona que ha respost l'enquesta fora de línia.",
+  "app.containers.Admin.projects.all.questionsMissingTitles": "No es pot generar el PDF en {language} perquè {count, plural, one {aquesta pregunta no té text} other {aquestes preguntes no tenen text}} en {language}, ja sigui per a la pregunta o per a una de les seves opcions de resposta o enunciats: {questions}. Afegiu el text que falta en {language} al constructor de formularis i torneu a baixar el PDF.",
   "app.containers.Admin.projects.insights.voting.clusterBy1": "Agrupa per",
   "app.containers.Admin.projects.insights.voting.errorLoading": "Error en carregar els resultats de la votació",
   "app.containers.Admin.projects.insights.voting.idea": "Idea",
