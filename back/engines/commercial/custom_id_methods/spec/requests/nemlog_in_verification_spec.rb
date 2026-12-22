@@ -289,6 +289,13 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
     let(:cpr_number) { '1234567890' }
     let(:kki_uri) { 'http://api.example.com/' }
     let(:kki_request) { stub_request(:get, kki_uri + cpr_number) }
+    let!(:stored_code) do
+      create(
+        :custom_field_answer,
+        answerable: user,
+        custom_field: CustomField.find_by(key: 'municipality_code'), value: '101'
+      )
+    end
 
     before do
       saml_auth_response.extra.raw_info['https://data.gov.dk/model/core/eid/cprNumber'] = [cpr_number]
@@ -297,17 +304,21 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
       configuration.settings['id_config']['id_methods'].first['kki_uri'] = kki_uri
       configuration.save!
 
-      create(
-        :custom_field_answer,
-        answerable: user,
-        custom_field: CustomField.find_by(key: 'municipality_code'), value: '101'
-      )
-
       allow(ErrorReporter).to receive(:report_msg)
     end
 
     context 'when verifying' do
       before { cookies[AuthToken::Cookie::NAME] = token }
+
+      it 'refuses the verification when the lookup fails' do
+        kki_request.to_return(status: 503)
+
+        get '/auth/nemlog_in?verification=true&verification_pathname=/some-page'
+        follow_redirect!
+
+        expect(response).to redirect_to('/some-page?verification_error=true&error_code=not_entitled_service_error')
+        expect(user.reload.verified).to be false
+      end
 
       it 'replaces the stored municipality code when the lookup succeeds' do
         kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
@@ -338,6 +349,16 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
         expect(user.reload.answer_for_key('municipality_code').value).to eq('101')
       end
 
+      it 'refuses the sign-in when the lookup fails' do
+        kki_request.to_return(status: 503)
+
+        get '/auth/nemlog_in?sso_pathname=/en/some-page'
+        follow_redirect!
+
+        expect(response).to redirect_to('/en/some-page?error_code=not_entitled_service_error&authentication_error=true')
+        expect(cookies[AuthToken::Cookie::NAME]).to be_nil
+      end
+
       it 'looks the code up once' do
         kki_request.to_return(body: '{"cprMunicipalityCode": "751"}', headers: { 'Content-Type' => 'application/json' })
 
@@ -354,6 +375,21 @@ describe CustomIdMethods::NemlogIn::NemlogInOmniauth do
         follow_redirect!
 
         expect(user.identities.sole.auth_hash['extra']).not_to have_key(described_class::KKI_LOOKUP_KEY)
+      end
+    end
+
+    context 'when signing up' do
+      let(:user) { nil }
+      let!(:stored_code) { nil }
+
+      it 'does not create a user when the lookup fails' do
+        kki_request.to_return(status: 503)
+
+        get '/auth/nemlog_in?sso_pathname=/en/some-page'
+        follow_redirect!
+
+        expect(response).to redirect_to('/en/some-page?error_code=not_entitled_service_error&authentication_error=true')
+        expect(User.count).to eq 0
       end
     end
   end
