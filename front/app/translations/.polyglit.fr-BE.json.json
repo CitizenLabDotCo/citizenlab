@@ -2464,6 +2464,21 @@
     "verified_at": "2026-03-18T11:50:36.653533Z",
     "verified_by": "Admin"
   },
+  "app.components.PhasePreview.beforeStarts": {
+    "state": "verified",
+    "verified_at": "2026-12-22T07:35:56.594444Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.PhasePreview.phaseEnded": {
+    "state": "verified",
+    "verified_at": "2026-12-22T07:35:56.594444Z",
+    "verified_by": "Adrien"
+  },
+  "app.components.PhasePreview.startsIn": {
+    "state": "verified",
+    "verified_at": "2026-12-22T07:35:56.594444Z",
+    "verified_by": "Adrien"
+  },
   "app.components.PostCardsComponents.feed": {
     "state": "verified",
     "verified_at": "2026-04-29T22:13:06.794813Z",
