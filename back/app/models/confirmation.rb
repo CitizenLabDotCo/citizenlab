@@ -49,15 +49,22 @@ class Confirmation < ApplicationRecord
     [(code_sent_at + RESEND_INTERVAL - Time.zone.now).ceil, 0].max
   end
 
-  # Whether a code has been sent and not yet consumed. Used by the idempotent
-  # "send a code only if it's the first time this cycle" path
-  # (request_reconfirm_code_email / request_reconfirm_code_phone with
-  # only_if_first_time): an outstanding code means one was already sent for the
-  # current cycle and re-sending would both spam the user and invalidate the code
-  # they hold. Mirrors the code_sent_at.nil? guard in
-  # SideFxUserService#should_send_confirmation_email?.
+  # Whether a code has been sent and not yet consumed.
   def code_outstanding?
     code.present?
+  end
+
+  # Whether the user still holds a code they can use. Used by the idempotent
+  # "send a code only if it's the first time this cycle" path
+  # (request_reconfirm_code_email / request_reconfirm_code_phone with
+  # only_if_first_time): re-sending would both spam the user and invalidate the
+  # code they hold. Mirrors the code_sent_at.nil? guard in
+  # SideFxUserService#should_send_confirmation_email?. The expiry job normally
+  # clears an expired code, but a code can outlive it (codes copied over by the
+  # confirmations table migration never had one), and an expired code must not
+  # stop a new one from being sent.
+  def code_usable?
+    code_outstanding? && expiration_at.present? && expiration_at >= Time.zone.now
   end
 
   # The name of the User has_one that points here, which is also this class's own

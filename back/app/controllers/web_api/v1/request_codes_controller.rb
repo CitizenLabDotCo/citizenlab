@@ -22,7 +22,7 @@ class WebApi::V1::RequestCodesController < ApplicationController
   def request_reconfirm_code_email
     authorize current_user, policy_class: RequestCodePolicy
 
-    unless only_if_first_time? && current_user.email_confirmation&.code_outstanding?
+    unless only_if_first_time? && current_user.email_confirmation&.code_usable?
       RequestEmailConfirmationCodeJob.perform_now current_user
     end
 
@@ -115,9 +115,9 @@ class WebApi::V1::RequestCodesController < ApplicationController
     confirmation = current_user.phone_confirmation
 
     # The idempotent auto-send keeps its own answer: it asked for a code only if
-    # there wasn't one already, which is exactly what happened, so it gets the
+    # there wasn't a usable one already, which is exactly what happened, so it gets the
     # remaining cooldown rather than a rejection.
-    if only_if_first_time? && confirmation&.code_outstanding?
+    if only_if_first_time? && confirmation&.code_usable?
       render_retry_after(confirmation)
       return
     end
