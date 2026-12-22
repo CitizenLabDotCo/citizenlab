@@ -52,8 +52,8 @@ describe CustomIdMethods::NemlogIn::KkiLocationApi do
   it 'logs error if the request times out' do
     stub_request(:get, full_uri).to_timeout
 
-    expect(ErrorReporter).to receive(:report_msg)
-      .with('Error in KKI Location API', extra: { error: 'Net::OpenTimeout', cpr_number: cpr_number })
+    expect(ErrorReporter).to receive(:report)
+      .with(instance_of(Net::OpenTimeout))
       .and_call_original
 
     result = described_class.new.municipality_code(cpr_number)
@@ -67,7 +67,7 @@ describe CustomIdMethods::NemlogIn::KkiLocationApi do
     )
 
     expect(ErrorReporter).to receive(:report_msg)
-      .with('No municipality code in KKI Location API response', extra: { status_code: 200, cpr_number: cpr_number })
+      .with('No municipality code in KKI Location API response', extra: { status_code: 200 })
       .and_call_original
 
     result = described_class.new.municipality_code(cpr_number)
@@ -81,7 +81,7 @@ describe CustomIdMethods::NemlogIn::KkiLocationApi do
     )
 
     expect(ErrorReporter).to receive(:report_msg)
-      .with('No municipality code in KKI Location API response', extra: { status_code: 200, cpr_number: cpr_number })
+      .with('No municipality code in KKI Location API response', extra: { status_code: 200 })
       .and_call_original
 
     result = described_class.new.municipality_code(cpr_number)

@@ -27,13 +27,14 @@ class CustomIdMethods::NemlogIn::KkiLocationApi
     code = body['cprMunicipalityCode'] if body.is_a?(Hash)
 
     if code.blank?
-      return report_failure('No municipality code in KKI Location API response', status_code: response.code, cpr_number:)
+      return report_failure('No municipality code in KKI Location API response', status_code: response.code)
     end
 
     code
   rescue StandardError => e
     # Network, TLS and parsing errors.
-    report_failure('Error in KKI Location API', error: e.class.name, cpr_number:)
+    ErrorReporter.report(e)
+    nil
   end
 
   private
