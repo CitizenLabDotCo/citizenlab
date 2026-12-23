@@ -120,6 +120,10 @@ module SafeUploadAllowlist
     'image/vnd.dwg',
     'image/vnd.dxf',
     'application/acad',
+    # CarrierWave also checks the type the extension names, which Marcel knows for these
+    # two shapefile parts but cannot sniff from their content.
+    'application/x-shapefile',
+    'application/x-dbf',
 
     # Catch-all for binary formats Marcel can't fingerprint (e.g. shapefile
     # sidecars: shp/dbf/shx/prj). Safety relies on the extension allowlist
