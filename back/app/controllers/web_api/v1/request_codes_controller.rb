@@ -23,7 +23,7 @@ class WebApi::V1::RequestCodesController < ApplicationController
     authorize current_user, policy_class: RequestCodePolicy
 
     unless only_if_first_time? && current_user.email_confirmation&.code_usable?
-      RequestEmailConfirmationCodeJob.perform_now current_user
+      RequestEmailConfirmationCodeJob.perform_now current_user, count_reset: !only_if_first_time?
     end
 
     head :ok
@@ -130,7 +130,7 @@ class WebApi::V1::RequestCodesController < ApplicationController
       consented: true,
       always_log: true
     )
-    RequestPhoneConfirmationCodeJob.issue_code_and_deliver_later(current_user)
+    RequestPhoneConfirmationCodeJob.issue_code_and_deliver_later(current_user, count_reset: !only_if_first_time?)
 
     render_retry_after(current_user.phone_confirmation)
   end
@@ -203,10 +203,13 @@ class WebApi::V1::RequestCodesController < ApplicationController
     render json: raw_json({ retry_after: confirmation&.seconds_until_resend_allowed.to_i })
   end
 
-  # Whether the caller asked for the idempotent "send only if no code is
+  # Whether the caller asked for the idempotent "send only if no usable code is
   # outstanding" behaviour. Used by the auto-send that fires when the flow lands
   # the user on a re-confirmation step: reopening the modal or recomputing
   # requirements then neither spams the user nor invalidates a code they hold.
+  # Such a send happens at most once per code lifetime and the user didn't ask
+  # for it, so it doesn't count towards the limit on requesting new codes:
+  # otherwise coming back to the step over a few days would lock the user out.
   def only_if_first_time?
     ActiveModel::Type::Boolean.new.cast(params.fetch(:request_code, {})[:only_if_first_time])
   end

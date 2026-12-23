@@ -273,10 +273,9 @@ class Permissions::UserRequirementsService
   # - :reconfirm_email    an account whose `email` was confirmed before but has
   #                       aged past confirmed_email_expiry — confirm it again. This
   #                       resolves to exactly the same step and endpoints as
-  #                       :confirm_email server-side; the distinct value only tells
-  #                       the frontend that no code was auto-sent (unlike first-time
-  #                       confirmation, which sends from SideFxUserService#after_create),
-  #                       so it must request one. See #reconfirmation_required?.
+  #                       :confirm_email, and the frontend requests a code for both
+  #                       (the one sent at sign-up may have expired). The distinct
+  #                       value only says why. See #reconfirmation_required?.
   # - :provide_new_email  an account with no email at all (e.g. an SSO sign-up
   #                       that returned no email) — provide one via `new_email`.
   # - :confirm_new_email  an account with a pending `new_email` (e.g. an SSO
@@ -322,8 +321,8 @@ class Permissions::UserRequirementsService
   # - :confirm_phone      an existing `phone` that was never confirmed.
   # - :reconfirm_phone    an existing `phone` that was confirmed before but has
   #                       aged past confirmed_phone_number_expiry. Mirrors
-  #                       :reconfirm_email: the distinct value signals the frontend
-  #                       to (re)send a code. See #reconfirmation_required?.
+  #                       :reconfirm_email: same step and code request as
+  #                       :confirm_phone. See #reconfirmation_required?.
   def phone_action_required(permission, user)
     return nil unless permission.require_confirmed_phone_number
     return :provide_new_phone if user.nil?

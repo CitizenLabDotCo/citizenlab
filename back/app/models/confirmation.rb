@@ -74,10 +74,13 @@ class Confirmation < ApplicationRecord
     self.class.name.underscore.to_sym
   end
 
-  def reset_code!
+  # count_reset: false is for a code the user didn't ask for, which must not use
+  # up the limit on requesting new ones (see
+  # WebApi::V1::RequestCodesController#only_if_first_time?).
+  def reset_code!(count_reset: true)
     update!(
       code: self.class.generate_code,
-      code_reset_count: code_reset_count + 1,
+      code_reset_count: count_reset ? code_reset_count + 1 : code_reset_count,
       code_retry_count: 0
     )
   end

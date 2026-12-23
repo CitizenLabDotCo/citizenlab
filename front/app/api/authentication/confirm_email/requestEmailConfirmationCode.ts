@@ -17,7 +17,8 @@ export const requestCodeEmail = async (email: string) => {
 
 // Sends a re-confirmation code to the signed-in user's own email.
 // `onlyIfFirstTime` makes the send idempotent: the backend only (re)sends when
-// no code is currently outstanding (the first send of the confirmation cycle).
+// the user holds no unexpired code, and such a send doesn't count towards the
+// limit on requesting new codes.
 export const requestReconfirmCodeEmail = async ({
   onlyIfFirstTime = false,
 }: { onlyIfFirstTime?: boolean } = {}) => {
