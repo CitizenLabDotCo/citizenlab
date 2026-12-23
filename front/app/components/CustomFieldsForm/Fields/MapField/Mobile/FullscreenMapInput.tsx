@@ -21,7 +21,6 @@ import { useTheme } from 'styled-components';
 
 import { IMapConfig } from 'api/map_config/types';
 
-import useLocale from 'hooks/useLocale';
 import useLocalize from 'hooks/useLocalize';
 
 import EsriMap from 'components/EsriMap';
@@ -46,10 +45,9 @@ import {
   exceedsPinLimit,
   getCoordinatesFromMultiPointData,
   handleMapClickMultipoint,
-  isMultiPointInput,
   setupPointDrag,
 } from '../multiPointUtils';
-import { clearPointData, handleMapClickPoint } from '../pointUtils';
+import { clearPointData } from '../pointUtils';
 import {
   getInitialMapCenter,
   MapInputType,
@@ -59,8 +57,7 @@ import {
 type Props = {
   setShowFullscreenMap: (show: boolean) => void;
   mapConfig?: IMapConfig;
-  data: GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon | undefined;
-  handleSinglePointChange: (point: GeoJSON.Point | undefined) => void;
+  data: GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.Polygon | undefined;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
   inputType: MapInputType;
   mapViewSurveyPage?: MapView | null;
@@ -73,14 +70,12 @@ const FullscreenMapInput = memo<Props>(
     setShowFullscreenMap,
     mapConfig,
     data,
-    handleSinglePointChange,
     handleMultiPointChange,
     inputType,
     questionPageMapView,
     maxPins,
   }: Props) => {
     const theme = useTheme();
-    const locale = useLocale();
     const localize = useLocalize();
     const { formatMessage } = useIntl();
 
@@ -128,24 +123,14 @@ const FullscreenMapInput = memo<Props>(
           showEsriFeaturePopup({ event, mapView });
           return;
         }
-        if (inputType === 'point') {
-          handleMapClickPoint(event, mapView, handleSinglePointChange);
-        } else if (isMultiPointInput(inputType)) {
-          handleMapClickMultipoint(
-            event,
-            mapView,
-            handleMultiPointChange,
-            maxPins
-          );
-        }
+        handleMapClickMultipoint(
+          event,
+          mapView,
+          handleMultiPointChange,
+          maxPins
+        );
       },
-      [
-        handleMultiPointChange,
-        handleSinglePointChange,
-        inputType,
-        interactionMode,
-        maxPins,
-      ]
+      [handleMultiPointChange, interactionMode, maxPins]
     );
 
     const onMapHover = useCallback((event: any, mapView: MapView) => {
@@ -190,14 +175,13 @@ const FullscreenMapInput = memo<Props>(
           data,
           mapView,
           inputType,
-          locale,
           theme,
           isMobileOrSmaller: true,
         });
       } else {
         clearPointData(mapView);
       }
-    }, [data, inputType, locale, mapView, theme]);
+    }, [data, inputType, mapView, theme]);
 
     const pinCount: number =
       getCoordinatesFromMultiPointData(data, inputType)?.length ?? 0;
@@ -224,7 +208,6 @@ const FullscreenMapInput = memo<Props>(
     const isConfirmEnabled = () => {
       if (!data || !('coordinates' in data)) return false;
       switch (inputType) {
-        case 'point':
         case 'line':
           return data.coordinates.length >= 2;
         case 'polygon':
@@ -241,7 +224,7 @@ const FullscreenMapInput = memo<Props>(
 
     // Attach behaviour for when a user edits a point by dragging it
     useEffect(() => {
-      if (!isMultiPointInput(inputType) || !handleMultiPointChange) {
+      if (!handleMultiPointChange) {
         return;
       }
 
@@ -278,7 +261,7 @@ const FullscreenMapInput = memo<Props>(
                 layers={mapLayers}
                 initialData={{
                   zoom: Number(mapConfig?.data.attributes.zoom_level),
-                  center: getInitialMapCenter(inputType, mapConfig, data),
+                  center: getInitialMapCenter(mapConfig),
                   showLegend: isWebMap || layerCount > 0,
                   showLayerVisibilityControl: isWebMap || layerCount > 0,
                   showLegendExpanded: false,
@@ -330,11 +313,7 @@ const FullscreenMapInput = memo<Props>(
                           ? formatMessage(messages.maximumPinsReachedTap, {
                               maxPins,
                             })
-                          : formatMessage(
-                              inputType === 'point'
-                                ? messages.tapOnFullscreenMapToAddPoint
-                                : messages.tapOnFullscreenMapToAdd
-                            )}
+                          : formatMessage(messages.tapOnFullscreenMapToAdd)}
                       </Box>
                     </Box>
                   </Label>
@@ -357,7 +336,7 @@ const FullscreenMapInput = memo<Props>(
                       {formatMessage(messages.back)}
                     </Button>
                   )}
-                  {data && isMultiPointInput(inputType) && (
+                  {data && (
                     <UndoButton
                       handleMultiPointChange={handleMultiPointChange}
                       mapView={mapView}
@@ -367,7 +346,6 @@ const FullscreenMapInput = memo<Props>(
                         Array.isArray(data.coordinates) &&
                         data.coordinates.length > 0
                       }
-                      inputType={inputType}
                       buttonStyle="secondary"
                     />
                   )}

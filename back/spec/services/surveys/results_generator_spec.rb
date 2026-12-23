@@ -725,10 +725,10 @@ RSpec.describe Surveys::ResultsGenerator do
       end
     end
 
-    describe 'point fields' do
-      let(:expected_result_point) do
+    describe 'multipoint fields limited to one pin' do
+      let(:expected_result_single_pin) do
         {
-          inputType: 'point',
+          inputType: 'multipoint',
           question: { 'en' => 'Where should the new nursery be located?' },
           required: false,
           grouped: false,
@@ -739,17 +739,17 @@ RSpec.describe Surveys::ResultsGenerator do
           questionCategory: nil,
           questionResponseCount: 2,
           totalResponseCount: 27,
-          customFieldId: point_field.id,
-          mapConfigId: map_config_for_point.id,
-          pointResponses: a_collection_containing_exactly(
-            { answer: { 'coordinates' => [42.42, 24.24], 'type' => 'Point' } },
-            { answer: { 'coordinates' => [11.22, 33.44], 'type' => 'Point' } }
+          customFieldId: single_pin_field.id,
+          mapConfigId: map_config_for_single_pin.id,
+          multipointResponses: a_collection_containing_exactly(
+            { answer: { 'coordinates' => [[42.42, 24.24]], 'type' => 'MultiPoint' } },
+            { answer: { 'coordinates' => [[11.22, 33.44]], 'type' => 'MultiPoint' } }
           )
         }
       end
 
-      it 'returns the results for a point field' do
-        expect(generated_results[:results][result_index(point_field)]).to match expected_result_point
+      it 'returns the results for a multipoint field limited to one pin' do
+        expect(generated_results[:results][result_index(single_pin_field)]).to match expected_result_single_pin
       end
     end
 

@@ -32,12 +32,6 @@ export const isLineOrPolygonInput = (inputType: MapInputType) => {
   return inputType === 'line' || inputType === 'polygon';
 };
 
-// isMultiPointInput
-// Description: Checks if the input collects several points rather than one
-export const isMultiPointInput = (inputType: MapInputType) => {
-  return isLineOrPolygonInput(inputType) || inputType === 'multipoint';
-};
-
 // exceedsPinLimit
 // Description: Whether a number of pins is past the question's limit. A
 // question with no limit takes any number of pins, and so does one with a

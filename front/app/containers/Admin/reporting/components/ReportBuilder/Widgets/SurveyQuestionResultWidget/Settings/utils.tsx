@@ -1,5 +1,4 @@
 export const FieldsHideGroupBy = [
-  'point',
   'line',
   'polygon',
   'multipoint',
@@ -10,7 +9,7 @@ export const FieldsHideGroupBy = [
 ];
 
 // Map questions whose results render as individual pins, so a heatmap applies
-export const MAP_QUESTION_TYPES_WITH_HEATMAP = ['point', 'multipoint'];
+export const MAP_QUESTION_TYPES_WITH_HEATMAP = ['multipoint'];
 
 // Fields that support configurable answer sorting
 export const FieldsWithSortOption = [

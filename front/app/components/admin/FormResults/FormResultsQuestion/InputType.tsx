@@ -23,7 +23,6 @@ const INPUT_TYPE_LABELS: Partial<
   multiline_text: messages.multiline_text,
   text: messages.text,
   multiselect_image: messages.multiselect_image,
-  point: messages.point,
   multipoint: messages.multipoint,
   line: messages.line,
   polygon: messages.polygon,

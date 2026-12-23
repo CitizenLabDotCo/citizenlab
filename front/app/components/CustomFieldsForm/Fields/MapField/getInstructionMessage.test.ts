@@ -70,7 +70,6 @@ describe('getInstructionMessage', () => {
 
   describe('for the other map inputs', () => {
     it.each([
-      ['point', messages.clickOnMapToAddOrType],
       ['line', messages.clickOnMapMultipleToAdd],
       ['polygon', messages.clickOnMapMultipleToAdd],
     ] as const)('leaves %s as it was', (inputType, expected) => {
@@ -82,11 +81,11 @@ describe('getInstructionMessage', () => {
     it('still offers the tap wording on touch', () => {
       expect(
         getInstructionMessage({
-          inputType: 'point',
+          inputType: 'line',
           limitReached: false,
           ...onPhone,
         })
-      ).toBe(messages.tapOnMapToAddOrType);
+      ).toBe(messages.tapOnMapMultipleToAdd);
     });
   });
 });

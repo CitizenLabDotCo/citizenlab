@@ -6,7 +6,6 @@ import {
   handleMapClickMultipoint,
   isLineOrPolygonInput,
   isAnswerFull,
-  isMultiPointInput,
   removePinAt,
 } from './multiPointUtils';
 import { fakeMapViewWith, userInputLayerWithPins } from './testUtils';
@@ -186,13 +185,6 @@ describe('convertCoordinatesToGeoJSON', () => {
 });
 
 describe('input type predicates', () => {
-  it('treats multipoint as a multi-point input', () => {
-    expect(isMultiPointInput('multipoint')).toBe(true);
-    expect(isMultiPointInput('line')).toBe(true);
-    expect(isMultiPointInput('polygon')).toBe(true);
-    expect(isMultiPointInput('point')).toBe(false);
-  });
-
   it('does not treat multipoint as a shape, so no line connects its pins', () => {
     expect(isLineOrPolygonInput('multipoint')).toBe(false);
     expect(isLineOrPolygonInput('line')).toBe(true);

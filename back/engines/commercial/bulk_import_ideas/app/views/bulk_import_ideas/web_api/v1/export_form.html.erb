@@ -127,7 +127,6 @@
       }
       div.mapping {
         img { width: 480px; }
-        div.line { width: 480px; }
       }
       div.page {
         margin-right: 30px;
@@ -310,10 +309,6 @@
 
           <% elsif field[:format] == :mapping %>
             <div class="mapping">
-              <% if field[:input_type] == 'point' %>
-                <div class="line"></div>
-                <div class="line"></div>
-              <% end %>
               <img alt="" src="<%= field[:map_url] %>">
             </div>
 

@@ -79,23 +79,16 @@ module Export
         '' # Not supported yet. Field type not used in native surveys, nor in idea forms.
       end
 
-      def visit_point(field)
-        value = value_for(field)
-        return '' if value.blank?
-
-        JSON.generate(value)
-      end
-
       def visit_line(field)
-        visit_point(field)
+        value_for_geojson(field)
       end
 
       def visit_polygon(field)
-        visit_point(field)
+        value_for_geojson(field)
       end
 
       def visit_multipoint(field)
-        visit_point(field)
+        value_for_geojson(field)
       end
 
       def visit_page(_field)
@@ -152,6 +145,13 @@ module Export
           model.answer_for_key(field.key)&.value
         end
         stored_value.nil? ? '' : stored_value
+      end
+
+      def value_for_geojson(field)
+        value = value_for(field)
+        return '' if value.blank?
+
+        JSON.generate(value)
       end
 
       def value_for_multiloc(maybe_multiloc)

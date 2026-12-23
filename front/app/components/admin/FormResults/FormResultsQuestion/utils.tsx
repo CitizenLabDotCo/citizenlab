@@ -11,7 +11,6 @@ export const determineAnswerType = (
     answers,
     average_rankings,
     textResponses,
-    pointResponses,
     lineResponses,
     polygonResponses,
     multipointResponses,
@@ -39,9 +38,6 @@ export const determineAnswerType = (
   }
   if (numberResponses && numberResponses.length > 0) {
     return 'number';
-  }
-  if (pointResponses && pointResponses.length > 0) {
-    return 'point';
   }
   if (lineResponses && lineResponses.length > 0) {
     return 'line';

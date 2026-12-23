@@ -137,8 +137,8 @@ export const sharedSteps = (
         const errorMap: Record<VerificationError, ErrorCode> = {
           not_entitled_under_minimum_age: 'verification_under_minimum_age',
           not_entitled_lives_outside: 'verification_lives_outside',
-          not_entitled_no_match: 'auth_no_match',
-          not_entitled_service_error: 'auth_service_error',
+          not_entitled_no_match: 'verification_no_match',
+          not_entitled_service_error: 'verification_service_error',
           taken: 'verification_taken',
           no_token_passed: 'verification_signed_out',
         };

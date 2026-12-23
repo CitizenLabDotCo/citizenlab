@@ -17,14 +17,14 @@ RSpec.describe CustomMaps::MapConfig do
     end
   end
 
-  describe "when mappable_type is 'CustomField' with input_type: 'point'" do
+  describe "when mappable_type is 'CustomField' with input_type: 'multipoint'" do
     it 'is valid' do
-      map_config = build(:map_config, mappable: create(:custom_field_point))
+      map_config = build(:map_config, mappable: create(:custom_field_multipoint))
       expect(map_config).to be_valid
     end
   end
 
-  describe "when mappable_type is 'CustomField' with input_type other than 'point'" do
+  describe "when mappable_type is 'CustomField' with an input_type that has no map" do
     it 'is invalid' do
       map_config = build(:map_config, mappable: create(:custom_field_text))
       expect(map_config).to be_invalid

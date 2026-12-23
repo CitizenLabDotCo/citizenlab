@@ -3974,7 +3974,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Otwarte na odpowiedzi",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Opcjonalnie",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Jeśli nie zostanie dodana żadna logika, ankieta będzie przebiegać zgodnie z normalnym tokiem. Jeśli zarówno strona, jak i pytania mają logikę, logika pytania będzie miała pierwszeństwo. Upewnij się, że jest to zgodne z zamierzonym przepływem ankiety. Aby uzyskać więcej informacji, odwiedź stronę {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Lokalizacja",
   "app.containers.AdminPage.ProjectEdit.survey.polygon": "Obszar",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Jesteś pewien, że chcesz wyjść?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Twoje bieżące zmiany nie zostaną zapisane.",

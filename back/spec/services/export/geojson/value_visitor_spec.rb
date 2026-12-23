@@ -304,23 +304,6 @@ describe Export::Geojson::ValueVisitor do
       end
     end
 
-    describe '#visit_point' do
-      let(:input_type) { 'point' }
-      let(:value) do
-        {
-          'type' => 'Point',
-          'coordinates' => [11.11, 22.22]
-        }
-      end
-
-      it 'returns the GeoJSON value' do
-        expect(visitor.visit_point(field)).to eq({
-          'type' => 'Point',
-          'coordinates' => [11.11, 22.22]
-        })
-      end
-    end
-
     describe '#visit_line' do
       let(:input_type) { 'line' }
       let(:value) do

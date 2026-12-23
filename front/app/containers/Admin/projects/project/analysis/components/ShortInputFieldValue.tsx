@@ -136,9 +136,6 @@ const ShortInputFieldValue = ({
       // We don't support shapefile upload fields in an analysis at the moment
       return null;
     }
-    case 'point': {
-      return null;
-    }
     case 'line': {
       return null;
     }

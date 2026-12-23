@@ -3974,7 +3974,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Obert a respostes",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Optional",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Si no s'afegeix cap lògica, l'enquesta seguirà el seu flux normal. Si tant la pàgina com les seves preguntes tenen lògica, la lògica de la pregunta tindrà prioritat. Assegura't que això s'ajusti al flux de l'enquesta previst. Per a més informació, visita {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Ubicació",
   "app.containers.AdminPage.ProjectEdit.survey.polygon": "Àrea",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "Are you sure you want to leave?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Els vostres canvis actuals no es desaran.",

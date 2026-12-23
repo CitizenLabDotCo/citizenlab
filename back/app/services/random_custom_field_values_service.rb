@@ -66,8 +66,6 @@ class RandomCustomFieldValuesService
       field.options.reject(&:other).shuffle.map(&:key)
     when 'matrix_linear_scale'
       generate_matrix_value(field)
-    when 'point'
-      generate_point_value
     when 'line'
       generate_line_value
     when 'polygon'
@@ -156,13 +154,6 @@ class RandomCustomFieldValuesService
     end
 
     options.last
-  end
-
-  def generate_point_value
-    # Random point, roughly in the Belgium area as default
-    lat = 50.5 + (rand * 1.0)
-    lng = 3.5 + (rand * 2.0)
-    { 'type' => 'Point', 'coordinates' => [lng.round(6), lat.round(6)] }
   end
 
   def generate_line_value
