@@ -4,7 +4,7 @@ import { isOnlyShownForVerification } from './utils';
 const baseAttributes = {
   authentication_method: true,
   verification_method: true,
-  employee_only: false,
+  prompt_verification: true,
 };
 
 describe('isOnlyShownForVerification', () => {

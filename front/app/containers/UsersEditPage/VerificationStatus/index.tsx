@@ -11,7 +11,7 @@ import styled from 'styled-components';
 
 import useIdMethods from 'api/id_methods/useIdMethods';
 import useVerificationMethod from 'api/id_methods/useVerificationMethod';
-import { canResidentsVerify } from 'api/id_methods/utils';
+import { isVerificationPrompted } from 'api/id_methods/utils';
 import useAuthUser from 'api/me/useAuthUser';
 
 import { triggerVerificationOnly } from 'containers/Authentication/events';
@@ -130,8 +130,7 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
 
   if (!firstVerificationMethod) return null;
 
-  // Don't ask residents to verify if they can't.
-  if (!authUserIsVerified && !canResidentsVerify(idMethods)) return null;
+  if (!authUserIsVerified && !isVerificationPrompted(idMethods)) return null;
 
   return (
     <Container
