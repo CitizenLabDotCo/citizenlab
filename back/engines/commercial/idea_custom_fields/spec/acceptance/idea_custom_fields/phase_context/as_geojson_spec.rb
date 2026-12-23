@@ -113,9 +113,9 @@ resource 'Idea Custom Fields' do
       )
     end
 
-    let(:custom_field_point) do
+    let(:custom_field_multipoint) do
       create(
-        :custom_field_point,
+        :custom_field_multipoint,
         resource: form,
         title_multiloc: { 'en' => 'Mark the location on the map', 'nl-NL' => 'Markeer de locatie op de kaart' }
       )
@@ -179,7 +179,7 @@ resource 'Idea Custom Fields' do
           build(:custom_field_answer, custom_field: custom_field_multiselect_image, value: [custom_field_option4.key, custom_field_option5.key]),
           build(:custom_field_answer, custom_field: custom_field_linear_scale, value: 3),
           build(:custom_field_answer, custom_field: custom_field_number, value: 42),
-          build(:custom_field_answer, custom_field: custom_field_point, value: { type: 'Point', coordinates: [1.1, 2.2] }),
+          build(:custom_field_answer, custom_field: custom_field_multipoint, value: { type: 'MultiPoint', coordinates: [[1.1, 2.2]] }),
           build(:custom_field_answer, custom_field: custom_field_line, value: { type: 'LineString', coordinates: [[1.1, 2.2], [3.3, 4.4]] }),
           build(:custom_field_answer, custom_field: custom_field_polygon, value: { type: 'Polygon', coordinates: [[[1, 2], [3, 4], [5, 6], [1, 2]]] })
         ]
@@ -194,13 +194,13 @@ resource 'Idea Custom Fields' do
         author_id: nil,
         creation_phase: phase,
         project: project,
-        custom_field_answers: [build(:custom_field_answer, custom_field: custom_field_point, value: { type: 'Point', coordinates: [3.3, 4.4] })]
+        custom_field_answers: [build(:custom_field_answer, custom_field: custom_field_multipoint, value: { type: 'MultiPoint', coordinates: [[3.3, 4.4]] })]
       )
     end
     let!(:idea_phase2) { create(:ideas_phase, idea: idea2, phase: phase) }
 
     let(:phase_id) { phase.id }
-    let(:custom_field_id) { custom_field_point.id } # The generated GeoJSON Features will be for responses to this q.
+    let(:custom_field_id) { custom_field_multipoint.id } # The generated GeoJSON Features will be for responses to this q.
 
     before do
       idea1.custom_field_answers.create!(
@@ -225,7 +225,7 @@ resource 'Idea Custom Fields' do
 
         expect(json_response[:features]).to contain_exactly({
           type: 'Feature',
-          geometry: { type: 'Point', coordinates: [1.1, 2.2] },
+          geometry: { type: 'MultiPoint', coordinates: [[1.1, 2.2]] },
           properties: {
             id: idea1.id,
             gepubliceerd_op: idea1.published_at.strftime('%m/%d/%Y %H:%M:%S').to_s,
@@ -237,7 +237,7 @@ resource 'Idea Custom Fields' do
             beoordeel_uw_tevredenheid: 3,
             welke_maat_schoenen_gebruik_je: 42,
             upload_de_foto: file.file.url,
-            markeer_de_locatie_op_de_kaart: { type: 'Point', coordinates: [1.1, 2.2] },
+            markeer_de_locatie_op_de_kaart: { type: 'MultiPoint', coordinates: [[1.1, 2.2]] },
             teken_de_route_op_de_kaart: { type: 'LineString', coordinates: [[1.1, 2.2], [3.3, 4.4]] },
             teken_het_gebied_op_de_kaart: {
               type: 'Polygon',
@@ -251,7 +251,7 @@ resource 'Idea Custom Fields' do
           }
         }, {
           type: 'Feature',
-          geometry: { type: 'Point', coordinates: [3.3, 4.4] },
+          geometry: { type: 'MultiPoint', coordinates: [[3.3, 4.4]] },
           properties: {
             id: idea2.id,
             gepubliceerd_op: idea2.published_at.strftime('%m/%d/%Y %H:%M:%S').to_s,
@@ -263,7 +263,7 @@ resource 'Idea Custom Fields' do
             beoordeel_uw_tevredenheid: nil,
             welke_maat_schoenen_gebruik_je: nil,
             upload_de_foto: nil,
-            markeer_de_locatie_op_de_kaart: { type: 'Point', coordinates: [3.3, 4.4] },
+            markeer_de_locatie_op_de_kaart: { type: 'MultiPoint', coordinates: [[3.3, 4.4]] },
             teken_de_route_op_de_kaart: nil,
             teken_het_gebied_op_de_kaart: nil
           }
@@ -293,10 +293,10 @@ resource 'Idea Custom Fields' do
     context 'when project moderator passes a phase_id from another project' do
       let(:own_project) { create(:single_phase_native_survey_project) }
       let(:own_form) { create(:custom_form, participation_context: own_project.phases.first) }
-      let(:own_custom_field_point) { create(:custom_field_point, resource: own_form) }
+      let(:own_custom_field_multipoint) { create(:custom_field_multipoint, resource: own_form) }
 
       # The moderator moderates own_project, not the project the phase_id points to.
-      let(:custom_field_id) { own_custom_field_point.id }
+      let(:custom_field_id) { own_custom_field_multipoint.id }
 
       before { header_token_for create(:project_moderator, projects: [own_project]) }
 

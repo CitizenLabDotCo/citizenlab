@@ -10,7 +10,6 @@ export const SURVEY_QUESTION_INPUT_TYPES = new Set([
   'matrix_linear_scale',
   'sentiment_linear_scale',
   'ranking',
-  'point',
   'line',
   'polygon',
   'multipoint',

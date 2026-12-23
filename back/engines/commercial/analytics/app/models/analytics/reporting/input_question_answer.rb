@@ -34,8 +34,8 @@ module Analytics
           row per selected or ranked option, matrix questions one row per
           answered statement. File and shapefile upload answers only record that
           a file is attached, and only while that file still exists, as on the
-          survey results page. Point, line, polygon and multipoint answers carry
-          their geometry in value_geojson. Inputs that skipped a question have
+          survey results page. Line, polygon and multipoint answers carry their
+          geometry in value_geojson. Inputs that skipped a question have
           no row for it.
         DOC
       end
@@ -49,8 +49,8 @@ module Analytics
             Answer format: 'select', 'select_image', 'multiselect',
             'multiselect_image', 'ranking', 'checkbox', 'text', 'multiline_text',
             'date', 'number', 'linear_scale', 'rating', 'sentiment_linear_scale',
-            'matrix_linear_scale', 'file_upload', 'shapefile_upload', 'point',
-            'line', 'polygon' or 'multipoint'.
+            'matrix_linear_scale', 'file_upload', 'shapefile_upload', 'line',
+            'polygon' or 'multipoint'.
           DOC
           'question_label' => 'Question text, resolved to the platform primary locale.',
           'value_text' => <<~DOC.squish,
@@ -100,19 +100,19 @@ module Analytics
             NULL for other question types.
           DOC
           'value_geojson' => <<~DOC.squish
-            For 'point', 'line', 'polygon' and 'multipoint' questions, the drawn
-            shape as a GeoJSON geometry object (type 'Point', 'LineString',
-            'Polygon' or 'MultiPoint'). Coordinates are [longitude, latitude]
-            pairs in WGS 84, longitude first: for a point, value_geojson ->
-            'coordinates' ->> 0 is the longitude and ->> 1 the latitude. A
-            'multipoint' answer holds all the pins one participant dropped, in
-            one row: its 'coordinates' is a list of such pairs, one per pin. To
+            For 'line', 'polygon' and 'multipoint' questions, the drawn shape as
+            a GeoJSON geometry object (type 'LineString', 'Polygon' or
+            'MultiPoint'). Coordinates are [longitude, latitude] pairs in WGS 84,
+            longitude first. A 'multipoint' answer holds all the pins one
+            participant dropped, in one row: its 'coordinates' is a list of such
+            pairs, one per pin, so value_geojson -> 'coordinates' -> 0 ->> 0 is
+            the longitude of the first pin and ->> 1 its latitude. To
             count pins, keep only rows with question_type = 'multipoint' and sum
             CASE WHEN starts_with((value_geojson -> 'coordinates')::text, '[')
             THEN jsonb_array_length(value_geojson -> 'coordinates') END. The
-            filter is needed: a point, line or polygon answer also has a list in
-            'coordinates', so the same expression would count its numbers,
-            vertices or rings. Keep the starts_with check: a malformed answer
+            filter is needed: a line or polygon answer also has a list in
+            'coordinates', so the same expression would count its vertices or
+            rings. Keep the starts_with check: a malformed answer
             can hold a 'coordinates' that is not a list, and jsonb_array_length
             fails on it.
             NULL for other question types, including 'shapefile_upload', whose

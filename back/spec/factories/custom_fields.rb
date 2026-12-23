@@ -29,20 +29,6 @@ FactoryBot.define do
       association :resource, factory: :custom_form
     end
 
-    factory :custom_field_point do
-      title_multiloc do
-        {
-          'en' => 'Where do you live?'
-        }
-      end
-      description_multiloc do
-        {
-          'en' => 'Please indicate where you live.'
-        }
-      end
-      input_type { 'point' }
-    end
-
     factory :custom_field_line do
       title_multiloc do
         {

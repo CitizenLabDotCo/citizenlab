@@ -28,8 +28,6 @@ const InstructionAnimation = ({
 
   const getAnimation = () => {
     switch (inputType) {
-      case 'point':
-        return require('./animations/pin-drop.json');
       case 'line':
         return require('./animations/line-draw.json');
       case 'polygon':
@@ -41,8 +39,6 @@ const InstructionAnimation = ({
 
   const showInstructions = () => {
     switch (inputType) {
-      case 'point':
-        return !data?.coordinates;
       case 'line':
         return !data || data.coordinates?.length < 2;
       case 'polygon':

@@ -23,7 +23,7 @@ describe CustomFieldValuesValidationService do
     let_it_be(:checkbox_field) { create(:custom_field_checkbox, key: 'checkbox_field') }
     let_it_be(:date_field) { create(:custom_field_date, key: 'date_field') }
     let_it_be(:number_field) { create(:custom_field_number, key: 'number_field') }
-    let_it_be(:point_field) { create(:custom_field_point, key: 'point_field') }
+    let_it_be(:multipoint_field) { create(:custom_field_multipoint, key: 'multipoint_field') }
     let_it_be(:sentiment_field) { create(:custom_field_sentiment_linear_scale, key: 'sentiment_field', ask_follow_up: true) }
     let_it_be(:birthyear_field) { create(:custom_field, key: 'birthyear', code: 'birthyear', input_type: 'number') }
     let_it_be(:domicile_field) { create(:custom_field_domicile) }
@@ -72,8 +72,8 @@ describe CustomFieldValuesValidationService do
     end
 
     it 'accepts any value for input types without a specific schema' do
-      values = { 'point_field' => { 'type' => 'Point', 'coordinates' => [4.35, 50.85] } }
-      expect(service.json_schema_validation_errors([point_field], values)).to be_empty
+      values = { 'multipoint_field' => { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85]] } }
+      expect(service.json_schema_validation_errors([multipoint_field], values)).to be_empty
     end
 
     it 'accepts text under the companion key of a field with an other option' do

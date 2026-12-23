@@ -185,7 +185,7 @@ RSpec.describe Surveys::ResultsWithLogicGenerator do
 
         expect(hidden_ids(results)).to eq(
           [
-            mid_page_field2.id, file_upload_field.id, shapefile_upload_field.id, point_field.id, line_field.id,
+            mid_page_field2.id, file_upload_field.id, shapefile_upload_field.id, single_pin_field.id, line_field.id,
             polygon_field.id, number_field.id, ranking_field.id, matrix_linear_scale_field.id, rating_field.id,
             sentiment_linear_scale_field.id, multipoint_field.id
           ]

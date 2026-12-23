@@ -99,10 +99,6 @@ export default defineMessages({
     id: 'app.components.formBuilder.shapefileUpload',
     defaultMessage: 'Esri shapefile upload',
   },
-  dropPin: {
-    id: 'app.components.formBuilder.dropPin',
-    defaultMessage: 'Drop pin',
-  },
   drawRoute: {
     id: 'app.components.formBuilder.drawRoute',
     defaultMessage: 'Draw route',

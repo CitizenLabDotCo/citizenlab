@@ -388,21 +388,6 @@ export const getFillSymbol = ({
   });
 };
 
-// newPointGraphic
-// Description: Creates a new point (pin symbol) graphic
-export const newPinPointGraphic = (point: GeoJSON.Point, color: string) => {
-  return new Graphic({
-    geometry: new Point({
-      longitude: point.coordinates[0],
-      latitude: point.coordinates[1],
-    }),
-    symbol: getMapPinSymbol({
-      color,
-      sizeInPx: 44,
-    }),
-  });
-};
-
 // A number shares its pin's geometry, so anything counting the points a user
 // put on the map has to tell the two apart.
 export const PIN_LABEL_ATTRIBUTE = 'isPinLabel';
@@ -441,20 +426,6 @@ export const newNumberedPinGraphics = (
       },
     }),
   };
-};
-
-// addPointGraphicToMap
-// Description: Adds a point graphic to the map
-export const addPointGraphicToMap = (
-  point: GeoJSON.Point,
-  mapView: MapView | null | undefined,
-  graphic: Graphic
-) => {
-  if (mapView) {
-    mapView.graphics.removeAll();
-    mapView.graphics.add(graphic);
-    goToMapLocation(point, mapView);
-  }
 };
 
 // resetCursor
