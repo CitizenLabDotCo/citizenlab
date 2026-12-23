@@ -114,15 +114,21 @@ describe Onboarding::OnboardingService do
           end
         end
 
-        context 'when all verification methods have "hide_from_profile = true"' do
+        context 'when all verification methods are employee-only' do
           it 'does not return :verification' do
             settings = AppConfiguration.instance.settings
-            settings['id_config']['id_methods'] = [
-              { name: 'fake_sso', hide_from_profile: true }
-            ]
+            settings['id_config']['id_methods'] = [{ name: 'etat_lu' }]
             AppConfiguration.instance.update!(settings:)
-            Onboarding::CampaignDismissal.create(user: user_not_verified, campaign_name: 'verification')
             expect(service.current_campaign(user_not_verified)).not_to eq :verification
+          end
+        end
+
+        context 'when only some verification methods are employee-only' do
+          it 'returns :verification' do
+            settings = AppConfiguration.instance.settings
+            settings['id_config']['id_methods'] = [{ name: 'etat_lu' }, { name: 'fake_sso' }]
+            AppConfiguration.instance.update!(settings:)
+            expect(service.current_campaign(user_not_verified)).to eq :verification
           end
         end
       end

@@ -18,18 +18,29 @@ jest.mock('utils/router', () => ({
 const baseAttributes = {
   authentication_method: true,
   verification_method: false,
+  employee_only: false,
 };
 
 const okta = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
   id: 'okta',
   type: 'id_method',
-  attributes: { ...baseAttributes, name: 'okta', visibility },
+  attributes: {
+    ...baseAttributes,
+    name: 'okta',
+    employee_only: true,
+    visibility,
+  },
 });
 
 const azure = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
   id: 'azure',
   type: 'id_method',
-  attributes: { ...baseAttributes, name: 'azureactivedirectory', visibility },
+  attributes: {
+    ...baseAttributes,
+    name: 'azureactivedirectory',
+    employee_only: true,
+    visibility,
+  },
 });
 
 const google: IdMethodData = {

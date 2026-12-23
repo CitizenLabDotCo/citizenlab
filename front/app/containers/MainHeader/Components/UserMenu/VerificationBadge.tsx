@@ -31,6 +31,12 @@ const VerificationBadge = ({ isVerified }: Props) => {
   const { data: firstVerificationMethod } = useVerificationMethod();
   if (!firstVerificationMethod) return null;
 
+  // Residents can't use an employee-only method, so don't point out that they
+  // are not verified.
+  if (!isVerified && firstVerificationMethod.data.attributes.employee_only) {
+    return null;
+  }
+
   return (
     <Badge color={isVerified ? colors.success : colors.textSecondary}>
       {isVerified ? (

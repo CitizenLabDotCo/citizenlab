@@ -20,7 +20,6 @@ import ButtonWithLink from 'components/UI/ButtonWithLink';
 import { FormSection } from 'components/UI/FormComponents';
 
 import { FormattedMessage } from 'utils/cl-intl';
-import { isNilOrError } from 'utils/helperUtils';
 
 const Container = styled(FormSection)`
   display: flex;
@@ -113,7 +112,7 @@ const ReverifyButton = styled.button`
 const VerificationStatus = memo(({ className }: { className?: string }) => {
   const { data: authUser } = useAuthUser();
   const { data: firstVerificationMethod } = useVerificationMethod();
-  if (isNilOrError(authUser)) return null;
+  if (!authUser) return null;
 
   const authUserIsVerified = authUser.data.attributes.verified;
 
@@ -127,6 +126,14 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
   );
 
   if (!firstVerificationMethod) return null;
+
+  // Residents can't use an employee-only method, so don't ask them to verify.
+  if (
+    !authUserIsVerified &&
+    firstVerificationMethod.data.attributes.employee_only
+  ) {
+    return null;
+  }
 
   return (
     <Container
@@ -160,9 +167,7 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
         <>
           <AvatarAndShield aria-hidden>
             <StyledAvatar
-              // TODO: Fix this the next time the file is edited.
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-              userId={authUser?.data.id}
+              userId={authUser.data.id}
               size={52}
               bgColor="transparent"
               padding={0}
