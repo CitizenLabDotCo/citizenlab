@@ -51,11 +51,15 @@ module MultiTenancy
         attribute(:autoshare_results_enabled, if: :voting?)
         attribute(:survey_embed_url, if: :survey?)
         attribute(:survey_service, if: :survey?)
-        attribute(:survey_popup_frequency, if: :survey?)
         attribute(:document_annotation_embed_url, if: :document_annotation?)
         attribute(:native_survey_title_multiloc, if: proc { |phase| phase.pmethod.supports_survey_form? })
         attribute(:native_survey_button_multiloc, if: proc { |phase| phase.pmethod.supports_survey_form? })
         attribute(:allow_multiple_responses, if: proc { |phase| phase.pmethod.supports_survey_form? })
+        attribute(:survey_popup_frequency, if: proc { |phase| phase.pmethod.supports_survey_popup? })
+        attribute(:survey_popup_homepage_enabled, if: proc { |phase| phase.pmethod.supports_survey_popup? })
+        attribute(:survey_popup_custom_page_enabled, if: proc { |phase| phase.pmethod.supports_survey_popup? })
+        attribute(:survey_popup_after_event_enabled, if: proc { |phase| phase.pmethod.supports_survey_popup? })
+        attribute(:survey_popup_after_vote_enabled, if: proc { |phase| phase.pmethod.supports_survey_popup? })
       end
     end
   end

@@ -1989,7 +1989,11 @@ CREATE TABLE public.phases (
     draft_description_multiloc jsonb DEFAULT '{}'::jsonb NOT NULL,
     placement_type character varying DEFAULT 'on_timeline'::character varying NOT NULL,
     allow_multiple_responses boolean DEFAULT false NOT NULL,
-    reviewed_setup_cards jsonb DEFAULT '[]'::jsonb NOT NULL
+    reviewed_setup_cards jsonb DEFAULT '[]'::jsonb NOT NULL,
+    survey_popup_homepage_enabled boolean DEFAULT true NOT NULL,
+    survey_popup_custom_page_enabled boolean DEFAULT true NOT NULL,
+    survey_popup_after_event_enabled boolean DEFAULT true NOT NULL,
+    survey_popup_after_vote_enabled boolean DEFAULT true NOT NULL
 );
 
 
@@ -11287,6 +11291,8 @@ ALTER TABLE ONLY public.project_reviews
 SET search_path TO public,shared_extensions;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261223120224'),
+('20261223120217'),
 ('20261218091754'),
 ('20261216140000'),
 ('20261216130000'),

@@ -82,6 +82,10 @@ module ParticipationMethod
       false
     end
 
+    def supports_survey_popup?
+      true
+    end
+
     def supports_custom_field_categories?
       true
     end

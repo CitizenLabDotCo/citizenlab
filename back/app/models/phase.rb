@@ -80,6 +80,7 @@ class Phase < ApplicationRecord
   FALLBACK_INPUT_TERM   = 'idea'
   VOTE_TERMS            = %w[vote point token credit percent]
   MIN_DURATION          = 1.day
+  SURVEY_POPUP_FREQUENCIES = [100, 75, 50, 25, 10].freeze
 
   attribute :reacting_dislike_enabled, :boolean, default: -> { disliking_enabled_default }
 
@@ -135,7 +136,10 @@ class Phase < ApplicationRecord
   # therefore updated manually by calling update_manual_votes_count! through the idea sidefx service.
   validates :manual_votes_count, numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
 
-  validates :survey_popup_frequency, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }, allow_nil: true
+  validates :survey_popup_frequency, inclusion: { in: SURVEY_POPUP_FREQUENCIES }, allow_nil: true
+  validates :survey_popup_homepage_enabled, :survey_popup_custom_page_enabled,
+    :survey_popup_after_event_enabled, :survey_popup_after_vote_enabled,
+    inclusion: { in: [true, false] }
 
   validates :participation_method, inclusion: { in: PARTICIPATION_METHODS }
   validates :placement_type, inclusion: { in: PLACEMENT_TYPES }
