@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 
 import Button from 'design-system/Button';
+import Icon from 'design-system/Icon';
 import { ListBoxOption } from 'design-system/ListBox';
 import Select from 'design-system/Select';
+import Switch from 'design-system/Switch';
 import Text from 'design-system/Text';
 
-import { IPhaseData } from 'api/phases/types';
+import { IPhaseData, SurveyPopupSwitch } from 'api/phases/types';
 import useUpdatePhase from 'api/phases/useUpdatePhase';
 
 import { triggerCommunityMonitorModal } from 'containers/App/ModalQueue/modals/CommunityMonitor/events';
@@ -14,9 +16,14 @@ import { useIntl } from 'utils/cl-intl';
 
 import messages from './messages';
 import styles from './PopupCard.module.css';
+import { POPUP_SWITCHES } from './popupSwitches';
 import 'design-system/tokens.css';
 
 const FREQUENCIES = [100, 75, 50, 25, 10];
+
+type PopupSettings = Partial<Record<SurveyPopupSwitch, boolean>> & {
+  survey_popup_frequency?: number;
+};
 
 interface Props {
   phase: IPhaseData;
@@ -26,24 +33,24 @@ const PopupCard = ({ phase }: Props) => {
   const { formatMessage, formatNumber } = useIntl();
   const { mutate: updatePhase } = useUpdatePhase();
 
-  // The phase is fetched again in the background after a save, so the pick is
-  // shown from here until then.
-  const [pickedFrequency, setPickedFrequency] = useState<number>();
-  const [saveFailed, setSaveFailed] = useState(false);
+  // The phase is fetched again in the background after a save, so what the admin just
+  // picked is shown from here until then.
+  const [changes, setChanges] = useState<PopupSettings>({});
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'failed'>();
 
-  // A frequency that was never set counts as 100.
-  const frequency =
-    pickedFrequency ?? phase.attributes.survey_popup_frequency ?? 100;
+  const settings = { ...phase.attributes, ...changes };
 
-  const saveFrequency = (value: number) => {
-    setPickedFrequency(value);
-    setSaveFailed(false);
+  const save = (change: PopupSettings) => {
+    setChanges((current) => ({ ...current, ...change }));
+    setSaveStatus(undefined);
     updatePhase(
-      { phaseId: phase.id, survey_popup_frequency: value },
+      { phaseId: phase.id, ...change },
       {
+        onSuccess: () => setSaveStatus('saved'),
         onError: () => {
-          setPickedFrequency(undefined);
-          setSaveFailed(true);
+          // Back to what the phase holds.
+          setChanges({});
+          setSaveStatus('failed');
         },
       }
     );
@@ -62,26 +69,27 @@ const PopupCard = ({ phase }: Props) => {
           {formatMessage(messages.previewPopup)}
         </Button>
       </div>
-      <ul className={styles.conditions}>
-        <Text as="li" variant="small" tone="secondary">
-          {formatMessage(messages.uponLoadingPage)}
-        </Text>
-        <Text as="li" variant="small" tone="secondary">
-          {formatMessage(messages.afterResidentAction)}
-        </Text>
-      </ul>
+      <div className={styles.switches}>
+        {POPUP_SWITCHES.map(({ name, label }) => (
+          <Switch
+            key={name}
+            size={26}
+            isSelected={settings[name] !== false}
+            onChange={(isSelected) => save({ [name]: isSelected })}
+          >
+            {formatMessage(label)}
+          </Switch>
+        ))}
+      </div>
       <div className={styles.frequency}>
         <Select
           label={formatMessage(messages.popupFrequency)}
           description={formatMessage(messages.defaultFrequency)}
-          value={frequency}
+          // A frequency that was never set counts as 100.
+          value={settings.survey_popup_frequency ?? 100}
           onChange={(key) => {
-            if (typeof key === 'number') saveFrequency(key);
+            if (typeof key === 'number') save({ survey_popup_frequency: key });
           }}
-          isInvalid={saveFailed}
-          errorMessage={
-            saveFailed ? formatMessage(messages.frequencySaveFailed) : undefined
-          }
         >
           {FREQUENCIES.map((value) => (
             <ListBoxOption key={value} id={value}>
@@ -89,6 +97,25 @@ const PopupCard = ({ phase }: Props) => {
             </ListBoxOption>
           ))}
         </Select>
+      </div>
+      {/* Always on the page, so a screen reader announces the text when it changes. */}
+      <div role="status" className={styles.status}>
+        {saveStatus === 'saved' && (
+          <>
+            <Icon name="check-14" className={styles.savedIcon} />
+            <Text as="span" variant="small" tone="success">
+              {formatMessage(messages.saved)}
+            </Text>
+          </>
+        )}
+        {saveStatus === 'failed' && (
+          <>
+            <Icon name="triangle-alert-16" className={styles.failedIcon} />
+            <Text as="span" variant="small" tone="danger">
+              {formatMessage(messages.saveFailed)}
+            </Text>
+          </>
+        )}
       </div>
     </div>
   );

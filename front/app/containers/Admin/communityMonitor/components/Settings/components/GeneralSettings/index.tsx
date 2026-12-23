@@ -13,6 +13,7 @@ import settingsMessages from '../../messages';
 import styles from './GeneralSettings.module.css';
 import messages from './messages';
 import PopupCard from './PopupCard';
+import { POPUP_SWITCHES } from './popupSwitches';
 import SurveyCard from './SurveyCard';
 import 'design-system/tokens.css';
 
@@ -44,7 +45,18 @@ const GeneralSettings = () => {
       >
         <SurveyCard project={project.data} phase={phase.data} />
       </Disclosure>
-      <Disclosure title={formatMessage(messages.popup)}>
+      <Disclosure
+        title={formatMessage(messages.popup)}
+        summary={
+          <Badge>
+            {formatMessage(messages.conditionsOn, {
+              count: POPUP_SWITCHES.filter(
+                ({ name }) => phase.data.attributes[name] !== false
+              ).length,
+            })}
+          </Badge>
+        }
+      >
         <PopupCard phase={phase.data} />
       </Disclosure>
     </div>

@@ -9,6 +9,11 @@ export default defineMessages({
     id: 'app.containers.Admin.communityMonitor.settings.preview2',
     defaultMessage: 'Preview popup',
   },
+  conditionsOn: {
+    id: 'app.containers.Admin.communityMonitor.settings.conditionsOn',
+    defaultMessage:
+      '{count, plural, one {# condition on} other {# conditions on}}',
+  },
   defaultFrequency: {
     id: 'app.containers.Admin.communityMonitor.settings.defaultFrequency2',
     defaultMessage: 'The default frequency value is 100%.',
@@ -17,21 +22,32 @@ export default defineMessages({
     id: 'app.containers.Admin.communityMonitor.settings.whatConditionsPopup2',
     defaultMessage: 'Under what conditions can the popup appear for users?',
   },
-  uponLoadingPage: {
-    id: 'app.containers.Admin.communityMonitor.settings.uponLoadingPage',
-    defaultMessage: 'Upon loading the Homepage or a Custom Page.',
+  uponLoadingHomepage: {
+    id: 'app.containers.Admin.communityMonitor.settings.uponLoadingHomepage',
+    defaultMessage: 'Upon loading the Homepage',
   },
-  afterResidentAction: {
-    id: 'app.containers.Admin.communityMonitor.settings.afterResidentAction2',
-    defaultMessage:
-      ' After a user registers an event attendance, submits a vote, or returns to a project page after submitting a survey.',
+  uponLoadingCustomPage: {
+    id: 'app.containers.Admin.communityMonitor.settings.uponLoadingCustomPage',
+    defaultMessage: 'Upon loading a Custom Page',
+  },
+  afterEventAttendance: {
+    id: 'app.containers.Admin.communityMonitor.settings.afterEventAttendance',
+    defaultMessage: 'After a user registers an event attendance',
+  },
+  afterVote: {
+    id: 'app.containers.Admin.communityMonitor.settings.afterVote',
+    defaultMessage: 'After a user submits a vote',
   },
   popupFrequency: {
     id: 'app.containers.Admin.communityMonitor.settings.frequencyInputLabel3',
     defaultMessage: 'Popup frequency',
   },
-  frequencySaveFailed: {
-    id: 'app.containers.Admin.communityMonitor.settings.frequencySaveFailed',
-    defaultMessage: 'The frequency could not be saved. Please try again.',
+  saved: {
+    id: 'app.containers.Admin.communityMonitor.settings.saved',
+    defaultMessage: 'Saved',
+  },
+  saveFailed: {
+    id: 'app.containers.Admin.communityMonitor.settings.saveFailed',
+    defaultMessage: 'The change could not be saved. Please try again.',
   },
 });

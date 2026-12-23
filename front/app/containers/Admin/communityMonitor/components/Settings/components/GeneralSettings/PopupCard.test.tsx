@@ -57,8 +57,39 @@ describe('PopupCard', () => {
     expect(frequencyField()).toHaveTextContent('50%');
   });
 
+  it('saves a moment that is switched off', async () => {
+    render(<PopupCard phase={phaseWith(100)} />);
+    const afterVote = screen.getByRole('switch', {
+      name: 'After a user submits a vote',
+    });
+    expect(afterVote).toBeChecked();
+
+    await userEvent.click(afterVote);
+
+    expect(mockUpdatePhase).toHaveBeenCalledWith(
+      {
+        phaseId: mockPhaseInformationData.id,
+        survey_popup_after_vote_enabled: false,
+      },
+      expect.anything()
+    );
+    expect(afterVote).not.toBeChecked();
+  });
+
+  it('says so when a change is saved', async () => {
+    mockUpdatePhase.mockImplementationOnce((_variables, options) =>
+      options.onSuccess()
+    );
+    render(<PopupCard phase={phaseWith(100)} />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    await pickFrequency('50%');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
+  });
+
   it('goes back to the stored value and says so when the save fails', async () => {
-    mockUpdatePhase.mockImplementation((_variables, options) =>
+    mockUpdatePhase.mockImplementationOnce((_variables, options) =>
       options.onError()
     );
     render(<PopupCard phase={phaseWith(100)} />);
@@ -66,9 +97,9 @@ describe('PopupCard', () => {
     await pickFrequency('50%');
 
     expect(frequencyField()).toHaveTextContent('100%');
-    expect(
-      screen.getByText('The frequency could not be saved. Please try again.')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'The change could not be saved. Please try again.'
+    );
   });
 
   it('opens the popup as a preview', async () => {

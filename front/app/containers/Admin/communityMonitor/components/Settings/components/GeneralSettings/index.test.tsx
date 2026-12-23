@@ -55,4 +55,23 @@ describe('GeneralSettings', () => {
       screen.getByRole('button', { name: 'Survey Closed for responses' })
     ).toBeInTheDocument();
   });
+
+  it('counts in the popup card header the moments that are switched on', () => {
+    const phase = phaseWith(true);
+    mockPhase = {
+      ...phase,
+      attributes: {
+        ...phase.attributes,
+        survey_popup_homepage_enabled: true,
+        survey_popup_custom_page_enabled: false,
+        survey_popup_after_event_enabled: true,
+        survey_popup_after_vote_enabled: true,
+      },
+    };
+    render(<GeneralSettings />);
+
+    expect(
+      screen.getByRole('button', { name: 'Popup 3 conditions on' })
+    ).toBeInTheDocument();
+  });
 });
