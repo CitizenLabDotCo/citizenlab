@@ -26,13 +26,10 @@ const CommunityMonitorManagement = lazy(
   () => import('./components/Settings/components/CommunityMonitorManagement')
 );
 const SurveySettings = lazy(
-  () => import('./components/Settings/components/SurveySettings')
+  () => import('./components/Settings/components/GeneralSettings/SurveyCard')
 );
 const PopupSettings = lazy(
-  () =>
-    import(
-      './components/Settings/components/SurveySettings/components/PopupSettings'
-    )
+  () => import('./components/Settings/components/GeneralSettings/PopupCard')
 );
 
 const CommunityMonitor = lazy(() => import('./index'));
