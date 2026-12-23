@@ -4,13 +4,22 @@ import { render, screen } from 'utils/testUtils/rtl';
 
 import VerificationStatus from '.';
 
-let mockEmployeeOnly = false;
 let mockVerified = false;
 
+const employeeMethod = {
+  attributes: { verification_method: true, employee_only: true },
+};
+const publicMethod = {
+  attributes: { verification_method: true, employee_only: false },
+};
+let mockIdMethods = [publicMethod];
+
 jest.mock('api/id_methods/useVerificationMethod', () =>
-  jest.fn(() => ({
-    data: { data: { attributes: { employee_only: mockEmployeeOnly } } },
-  }))
+  jest.fn(() => ({ data: { data: mockIdMethods[0] } }))
+);
+
+jest.mock('api/id_methods/useIdMethods', () =>
+  jest.fn(() => ({ data: { data: mockIdMethods } }))
 );
 
 jest.mock('api/me/useAuthUser', () =>
@@ -23,7 +32,7 @@ jest.mock('components/Avatar', () => () => <div />);
 
 describe('VerificationStatus', () => {
   beforeEach(() => {
-    mockEmployeeOnly = false;
+    mockIdMethods = [publicMethod];
     mockVerified = false;
   });
 
@@ -34,9 +43,17 @@ describe('VerificationStatus', () => {
     ).toBeInTheDocument();
   });
 
+  it('asks users who are not verified to verify when only some methods are employee-only', () => {
+    mockIdMethods = [employeeMethod, publicMethod];
+    render(<VerificationStatus />);
+    expect(
+      screen.getByRole('button', { name: 'Verify now' })
+    ).toBeInTheDocument();
+  });
+
   describe('when the verification method is employee-only', () => {
     beforeEach(() => {
-      mockEmployeeOnly = true;
+      mockIdMethods = [employeeMethod];
     });
 
     it('does not ask users who are not verified to verify', () => {

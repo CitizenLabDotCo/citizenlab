@@ -9,7 +9,9 @@ import {
 import { darken } from 'polished';
 import styled from 'styled-components';
 
+import useIdMethods from 'api/id_methods/useIdMethods';
 import useVerificationMethod from 'api/id_methods/useVerificationMethod';
+import { canResidentsVerify } from 'api/id_methods/utils';
 import useAuthUser from 'api/me/useAuthUser';
 
 import { triggerVerificationOnly } from 'containers/Authentication/events';
@@ -112,6 +114,7 @@ const ReverifyButton = styled.button`
 const VerificationStatus = memo(({ className }: { className?: string }) => {
   const { data: authUser } = useAuthUser();
   const { data: firstVerificationMethod } = useVerificationMethod();
+  const { data: idMethods } = useIdMethods();
   if (!authUser) return null;
 
   const authUserIsVerified = authUser.data.attributes.verified;
@@ -127,13 +130,8 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
 
   if (!firstVerificationMethod) return null;
 
-  // Residents can't use an employee-only method, so don't ask them to verify.
-  if (
-    !authUserIsVerified &&
-    firstVerificationMethod.data.attributes.employee_only
-  ) {
-    return null;
-  }
+  // Don't ask residents to verify if they can't.
+  if (!authUserIsVerified && !canResidentsVerify(idMethods)) return null;
 
   return (
     <Container
