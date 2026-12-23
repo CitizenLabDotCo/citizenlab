@@ -25,11 +25,8 @@ const AccessRights = lazy(
 const CommunityMonitorManagement = lazy(
   () => import('./components/Settings/components/CommunityMonitorManagement')
 );
-const SurveySettings = lazy(
-  () => import('./components/Settings/components/GeneralSettings/SurveyCard')
-);
-const PopupSettings = lazy(
-  () => import('./components/Settings/components/GeneralSettings/PopupCard')
+const GeneralSettings = lazy(
+  () => import('./components/Settings/components/GeneralSettings')
 );
 
 const CommunityMonitor = lazy(() => import('./index'));
@@ -95,26 +92,16 @@ const settingsIndexRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: '/',
   component: () => (
-    <Navigate to="/admin/community-monitor/settings/survey" replace />
+    <Navigate to="/admin/community-monitor/settings/general" replace />
   ),
 });
 
-const settingsSurveyRoute = createRoute({
+const settingsGeneralRoute = createRoute({
   getParentRoute: () => settingsRoute,
-  path: 'survey',
+  path: 'general',
   component: () => (
     <PageLoading>
-      <SurveySettings />
-    </PageLoading>
-  ),
-});
-
-const settingsPopupRoute = createRoute({
-  getParentRoute: () => settingsRoute,
-  path: 'popup',
-  component: () => (
-    <PageLoading>
-      <PopupSettings />
+      <GeneralSettings />
     </PageLoading>
   ),
 });
@@ -166,8 +153,7 @@ const createAdminCommunityMonitorRoutes = () => {
     reportsRoute,
     settingsRoute.addChildren([
       settingsIndexRoute,
-      settingsSurveyRoute,
-      settingsPopupRoute,
+      settingsGeneralRoute,
       settingsAccessRightsRoute,
       settingsModeratorsRoute,
     ]),

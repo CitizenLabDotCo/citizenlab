@@ -7,12 +7,7 @@ export const getSettingsTabs = (formatMessage: FormatMessage): ITab[] => {
     {
       name: 'survey',
       label: formatMessage(messages.surveySettings),
-      url: `/admin/community-monitor/settings/survey`,
-    },
-    {
-      name: 'popup',
-      label: formatMessage(messages.popupSettings),
-      url: `/admin/community-monitor/settings/popup`,
+      url: `/admin/community-monitor/settings/general`,
     },
     {
       name: 'access_rights',

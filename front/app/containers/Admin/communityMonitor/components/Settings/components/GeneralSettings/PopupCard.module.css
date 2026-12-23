@@ -1,0 +1,25 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-24);
+}
+
+.conditions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-4);
+  margin: 0;
+  padding-inline-start: var(--gv-space-20);
+}
+
+/* A short value needs no full-width field. 280 has no token. */
+.frequency {
+  max-width: 280px;
+}
