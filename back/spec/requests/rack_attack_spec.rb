@@ -35,6 +35,13 @@ describe 'Rack::Attack' do
     travel_to(Time.zone.at(Time.now.to_i - (Time.now.to_i % 120)), &)
   end
 
+  # The counter that a throttle uses for a request, or nil when it ignores the request.
+  def discriminator(name, path, token: nil, ip: '1.2.3.4', **options)
+    env = Rack::MockRequest.env_for(path, 'REMOTE_ADDR' => ip, **options)
+    env['HTTP_AUTHORIZATION'] = "Bearer #{token}" if token
+    Rack::Attack.throttles.fetch(name).block.call(Rack::Attack::Request.new(env))
+  end
+
   it 'limits login requests from same IP to 2 in 20 seconds' do
     # Use a different email for each request, to avoid testing limit by email
     freeze_time do
@@ -578,15 +585,107 @@ describe 'Rack::Attack' do
     end
   end
 
+  describe 'path formats' do
+    ip_throttles = {
+      'logins/ip' => '/web_api/v1/user_token',
+      'logins/ip/day' => '/web_api/v1/user_token',
+      'logins_phone/ip' => '/web_api/v1/user_token_phone',
+      'logins_phone/ip/day' => '/web_api/v1/user_token_phone',
+      'signup/ip' => '/web_api/v1/users',
+      'signup_phone/ip' => '/web_api/v1/users/create_phone',
+      'password_reset/ip' => '/web_api/v1/users/reset_password',
+      'password_reset_email/ip' => '/web_api/v1/users/reset_password_email',
+      'accept_invite/ip' => '/web_api/v1/invites/by_token/abc/accept',
+      'user_check/ip' => '/web_api/v1/users/check_email',
+      'user_check_phone/ip' => '/web_api/v1/users/check_phone',
+      'authoring/ip' => '/web_api/v1/ideas/1/authoring_assistance_responses',
+      'ai_assistant_turns/ip' => '/web_api/v1/ai_assistant_conversations/1/messages',
+      'similar_ideas/ip' => '/web_api/v1/phases/1/inputs/similar',
+      'report_chat/ip' => '/web_api/v1/reports/1/chat',
+      'oauth_registrations/ip' => '/oauth/registrations',
+      'oauth_registrations/ip/day' => '/oauth/registrations',
+      'spam_reports/ip' => '/web_api/v1/ideas/1/spam_reports',
+      'spam_reports/ip/day' => '/web_api/v1/comments/1/spam_reports',
+      **Rack::Attack::CONFIRMATION_CODE_ENDPOINTS.keys.index_by { |path| "#{path.split('/').last}/ip" }
+    }
+
+    ip_throttles.each do |name, path|
+      it "counts #{path} for #{name} with and without a format suffix" do
+        action = ->(variant) { Rails.application.routes.recognize_path(variant, method: :post).except(:format) }
+        [path, "#{path}.json", "#{path}.any-format"].each do |variant|
+          expect(action.call(variant)).to eq(action.call(path))
+          expect(discriminator(name, variant, method: 'POST')).to eq('1.2.3.4')
+        end
+      end
+    end
+
+    it 'counts login requests in all path formats together' do
+      paths = %w[/web_api/v1/user_token /web_api/v1/user_token.json /web_api/v1/user_token.xml/ //web_api/v1//user_token]
+      send_request = lambda do |i|
+        post(
+          "http://www.example.com#{paths[i % paths.size]}",
+          params: { auth: { email: "a#{i}@b.com", password: 'test123456' } }.to_json,
+          headers: json_headers
+        )
+      end
+
+      freeze_at_window_start do
+        10.times(&send_request)
+        expect(status).to eq(404) # Not found
+
+        send_request.call(10)
+        expect(status).to eq(429) # Too many requests
+      end
+    end
+
+    it 'does not count other paths that start the same' do
+      expect(discriminator('logins/ip', '/web_api/v1/user_tokens', method: 'POST')).to be_nil
+      expect(discriminator('logins/ip', '/web_api/v1/user_token/other', method: 'POST')).to be_nil
+    end
+  end
+
+  describe 'identifiers' do
+    let(:json) { { method: 'POST', 'CONTENT_TYPE' => 'application/json' } }
+
+    def login_key(path = '/web_api/v1/user_token', **)
+      discriminator('logins/email', path, **)
+    end
+
+    it 'reads the email address from all the places the controller reads it' do
+      expect(login_key(**json, input: '{ "auth": { "email": "A@b.com " } }')).to eq('a@b.com')
+      expect(login_key(method: 'POST', params: { auth: { email: 'a@b.com' } })).to eq('a@b.com')
+      # The query string takes precedence over the body, like in Rails.
+      expect(login_key('/web_api/v1/user_token?auth[email]=a@b.com', **json, input: '{ "auth": { "email": "c@d.com" } }')).to eq('a@b.com')
+    end
+
+    it 'reads the email address without its root key' do
+      {
+        'password_reset_email/email' => '/web_api/v1/users/reset_password_email',
+        'user_check/email' => '/web_api/v1/users/check_email',
+        'request_code_email/email/5s' => '/web_api/v1/user/request_code_email',
+        'confirm_code_email/email/5s' => '/web_api/v1/user/confirm_code_email'
+      }.each do |name, path|
+        expect(discriminator(name, path, **json, input: '{ "email": "a@b.com" }')).to eq('a@b.com')
+      end
+    end
+
+    it 'gives one key for all spellings of a phone number' do
+      ['+32470123456', '+32 470 12 34 56', '+32 (0)470/12.34.56'].each do |phone|
+        input = { auth: { phone: phone } }.to_json
+        expect(discriminator('logins/phone', '/web_api/v1/user_token_phone', **json, input: input)).to eq('+32470123456')
+      end
+    end
+
+    it 'ignores bodies without a usable identifier' do
+      ['', '{', '[1]', '"text"', '{ "auth": "text" }', '{ "auth": { "email": null } }'].each do |input|
+        expect(login_key(**json, input: input)).to be_nil
+      end
+    end
+  end
+
   # Thousands of requests are too slow to send for real, so these check which
   # counter each request lands in.
   describe 'public API' do
-    def discriminator(name, path, token: nil, ip: '1.2.3.4')
-      env = Rack::MockRequest.env_for(path, 'REMOTE_ADDR' => ip)
-      env['HTTP_AUTHORIZATION'] = "Bearer #{token}" if token
-      Rack::Attack.throttles.fetch(name).block.call(Rack::Attack::Request.new(env))
-    end
-
     let(:api_client) { create(:api_client) }
     let(:api_token) { AuthToken::AuthToken.new(payload: api_client.to_token_payload).token }
 
