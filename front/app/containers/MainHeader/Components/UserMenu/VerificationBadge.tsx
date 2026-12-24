@@ -3,7 +3,9 @@ import React from 'react';
 import { colors } from '@citizenlab/cl2-component-library';
 import styled from 'styled-components';
 
+import useIdMethods from 'api/id_methods/useIdMethods';
 import useVerificationMethod from 'api/id_methods/useVerificationMethod';
+import { canResidentsVerify } from 'api/id_methods/utils';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
@@ -29,7 +31,11 @@ interface Props {
 
 const VerificationBadge = ({ isVerified }: Props) => {
   const { data: firstVerificationMethod } = useVerificationMethod();
+  const { data: idMethods } = useIdMethods();
   if (!firstVerificationMethod) return null;
+
+  // Don't point out to residents that they are not verified if they can't be.
+  if (!isVerified && !canResidentsVerify(idMethods)) return null;
 
   return (
     <Badge color={isVerified ? colors.success : colors.textSecondary}>

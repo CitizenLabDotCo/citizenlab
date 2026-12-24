@@ -13,6 +13,11 @@ class WebApi::V1::IdMethodSerializer < WebApi::V1::BaseSerializer
     record.authentication?
   end
 
+  # Whether only employees can use the method, not residents.
+  attribute :employee_only do |record|
+    record.employee_only?
+  end
+
   # Each attribute is declared once, but only sent for methods where that
   # parameter is public, since methods can share parameter names.
   IdMethodService.new.all_methods.flat_map(&:public_config_parameters).uniq.each do |config_param|
