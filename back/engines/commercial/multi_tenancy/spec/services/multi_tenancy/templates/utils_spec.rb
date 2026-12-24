@@ -161,4 +161,49 @@ describe MultiTenancy::Templates::Utils do
       end
     end
   end
+
+  describe '.parse_yml' do
+    it 'loads plain data, timestamps, dates and aliases' do
+      template = described_class.parse_yml(<<~YAML)
+        models:
+          project:
+            - &1
+              title_multiloc:
+                en: Project
+              created_at: 2026-01-02 03:04:05.000000000 Z
+          phase:
+            - project_ref: *1
+              start_at: 2026-01-02
+      YAML
+
+      project = template.dig('models', 'project', 0)
+      phase = template.dig('models', 'phase', 0)
+      expect(project['title_multiloc']).to eq('en' => 'Project')
+      expect(project['created_at']).to eq(Time.utc(2026, 1, 2, 3, 4, 5))
+      expect(phase['start_at']).to eq(Date.new(2026, 1, 2))
+      expect(phase['project_ref']).to be(project)
+    end
+
+    where(:case_name, :yaml) do
+      [
+        ['an object', "--- !ruby/object:OpenStruct\ntable: {}\n"],
+        ['a model object', "--- !ruby/object:User {}\n"],
+        ['an object nested in the models', "models:\n  project:\n    - slug: !ruby/object:Set\n        hash: {}\n"],
+        ['a class', "--- !ruby/class 'User'\n"],
+        ['a class used as a key', "models:\n  !ruby/class 'User': {}\n"],
+        ['a module', "--- !ruby/module 'Kernel'\n"],
+        ['a struct', "--- !ruby/struct:Struct::Tms\nutime: 1\n"],
+        ['a regexp', "--- !ruby/regexp /a/\n"],
+        ['a range', "--- !ruby/range 1..2\n"],
+        ['a symbol', "--- :symbol\n"],
+        ['a tagged symbol', "--- !ruby/symbol symbol\n"]
+      ]
+    end
+
+    with_them do
+      it 'refuses to load it' do
+        expect { described_class.parse_yml(yaml) }.to raise_error(Psych::DisallowedClass)
+      end
+    end
+  end
 end
