@@ -1,0 +1,40 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-16);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-space-24);
+}
+
+.switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gv-space-12);
+}
+
+/* A short value needs no full-width field. 280 has no token. */
+.frequency {
+  max-width: 280px;
+}
+
+/* Keeps one line free, so the card does not jump when the text appears. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-4);
+  min-height: var(--gv-size-16);
+}
+
+.savedIcon {
+  color: var(--gv-icon-success);
+}
+
+/* There is no danger icon token; the danger text token is the same red. */
+.failedIcon {
+  color: var(--gv-text-danger);
+}

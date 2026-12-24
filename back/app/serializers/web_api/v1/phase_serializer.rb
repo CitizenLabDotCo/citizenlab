@@ -11,8 +11,7 @@ class WebApi::V1::PhaseSerializer < WebApi::V1::BaseSerializer
     :reacting_dislike_enabled, :reacting_dislike_method, :reacting_dislike_limited_max,
     :presentation_mode, :available_views, :ideas_order, :input_term, :vote_term,
     :prescreening_mode, :effective_prescreening_mode, :manual_voters_amount, :manual_votes_count,
-    :similarity_enabled, :similarity_threshold_title, :similarity_threshold_body,
-    :survey_popup_frequency
+    :similarity_enabled, :similarity_threshold_title, :similarity_threshold_body
 
   %i[
     voting_method voting_max_total voting_min_total
@@ -23,6 +22,13 @@ class WebApi::V1::PhaseSerializer < WebApi::V1::BaseSerializer
     attribute attribute_name, if: proc { |phase|
       phase.pmethod.supports_serializing?(attribute_name)
     }
+  end
+
+  %i[
+    survey_popup_frequency survey_popup_homepage_enabled survey_popup_custom_page_enabled
+    survey_popup_after_event_enabled survey_popup_after_vote_enabled
+  ].each do |attribute_name|
+    attribute attribute_name, if: proc { |phase| phase.pmethod.supports_survey_popup? }
   end
 
   attribute :votes_count, if: proc { |phase, params|

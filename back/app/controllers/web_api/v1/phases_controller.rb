@@ -443,6 +443,10 @@ class WebApi::V1::PhasesController < ApplicationController
       :manual_voters_amount,
       :similarity_enabled,
       :survey_popup_frequency,
+      :survey_popup_homepage_enabled,
+      :survey_popup_custom_page_enabled,
+      :survey_popup_after_event_enabled,
+      :survey_popup_after_vote_enabled,
       :similarity_threshold_title,
       :similarity_threshold_body,
       {
