@@ -300,17 +300,9 @@ module MultiTenancy
         end
 
         def parse_yml(content)
-          # [TODO] Ideally, we should use `YAML.load` instead of `YAML.unsafe_load`.
-          # Currently, the tenant templates contain references to ActiveRecord model
-          # classes. If we were to use `YAML.load`, we would need to provide a whitelist
-          # of classes that are allowed to be deserialized. The list can be obtained by
-          # calling `ApplicationRecord.descendants`, but the application has to be eager
-          # loaded for this to return the complete list. The eager loading is causing
-          # issues in some CI workflows where the DB is not completely set up. Therefore,
-          # we resort to `YAML.unsafe_load` for now.
-          # One possible solution would be to rework the template format to encode AR
-          # model class names as strings instead of actual class references.
-          YAML.unsafe_load(content)
+          # Templates can come from outside the platform, so only plain data may load.
+          # Aliases encode the `*_ref` links between records.
+          YAML.safe_load(content, permitted_classes: [Time, Date], aliases: true)
         end
         alias parse_yaml parse_yml
 
