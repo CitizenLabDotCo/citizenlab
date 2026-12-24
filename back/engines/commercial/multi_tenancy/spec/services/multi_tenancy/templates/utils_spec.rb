@@ -106,6 +106,25 @@ describe MultiTenancy::Templates::Utils do
     end
   end
 
+  describe '#fetch_external_template_models' do
+    it 'loads a template that uses model classes as keys' do
+      s3_client.stub_responses(:get_object, lambda { |context|
+        expect(context.params).to eq(bucket: template_bucket, checksum_mode: 'ENABLED', key: 'foo/bar/models.yml')
+        { body: "models:\n  !ruby/class 'User':\n    user-1:\n      :locale: en\n" }
+      })
+
+      template = service.fetch_external_template_models('bar', prefix: 'foo')
+      expect(template).to eq('models' => { User => { 'user-1' => { locale: 'en' } } })
+    end
+
+    it 'refuses a template that holds an object' do
+      s3_client.stub_responses(:get_object, { body: "models:\n  !ruby/class 'User':\n    user-1: !ruby/object:User {}\n" })
+
+      expect { service.fetch_external_template_models('bar', prefix: 'foo') }
+        .to raise_error(Psych::DisallowedClass)
+    end
+  end
+
   # A deployment whose S3 credentials belong to another provider cannot reach the
   # bucket (it lives on GoVocal's AWS). Leaving TEMPLATE_BUCKET unset should
   # short-circuit every S3 call: the stubs raise so an unguarded one fails the test.
@@ -203,6 +222,74 @@ describe MultiTenancy::Templates::Utils do
     with_them do
       it 'refuses to load it' do
         expect { described_class.parse_yml(yaml) }.to raise_error(Psych::DisallowedClass)
+      end
+    end
+  end
+
+  describe '.parse_external_template_yml' do
+    it 'loads model classes as keys, symbols, binary strings, timestamps and aliases' do
+      template = described_class.parse_external_template_yml(<<~YAML)
+        models:
+          !ruby/class 'Project':
+            project-1: &1
+              :slug: project
+              :created_at: 2026-01-02 03:04:05.000000000 Z
+          !ruby/class 'ProjectFolders::Folder':
+            folder-1:
+              :slug: !binary |-
+                //4=
+          !ruby/class 'Phase':
+            phase-1:
+              :project_ref: *1
+              :start_at: 2026-01-02
+      YAML
+
+      models = template['models']
+      expect(models.keys).to eq([Project, ProjectFolders::Folder, Phase])
+      expect(models[Project]['project-1']).to eq(slug: 'project', created_at: Time.utc(2026, 1, 2, 3, 4, 5))
+      expect(models[ProjectFolders::Folder]['folder-1'][:slug]).to eq("\xFF\xFE".b)
+      expect(models[Phase]['phase-1'][:start_at]).to eq(Date.new(2026, 1, 2))
+      expect(models[Phase]['phase-1'][:project_ref]).to be(models[Project]['project-1'])
+    end
+
+    it 'loads what the tenant serializer writes' do
+      create(:idea)
+      template = MultiTenancy::Templates::TenantSerializer.new(Tenant.current).run
+
+      expect(described_class.parse_external_template_yml(template.to_yaml)).to eq(template)
+    end
+
+    where(:case_name, :yaml) do
+      model_object = <<~YAML
+        --- !ruby/object:User
+        active_record_yaml_version: 2
+        new_record: true
+        raw_attributes: {}
+        concise_attributes: []
+      YAML
+
+      [
+        ['a model object', model_object],
+        ['a model built from a mapping', "--- !map:User {}\n"],
+        ['a model built from a hash', "--- !ruby/hash:User {}\n"],
+        ['a model built from a sequence', "--- !seq:User []\n"],
+        ['a model built from an array', "--- !ruby/array:User []\n"],
+        ['a model built from a string', "--- !str:User foo\n"],
+        ['an object under a model key', "models:\n  !ruby/class 'User':\n    user-1: !ruby/object:OpenStruct\n      table: {}\n"],
+        ['a class that is not a model', "models:\n  !ruby/class 'OpenStruct': {}\n"],
+        ['an unknown class', "models:\n  !ruby/class 'NoSuchModel': {}\n"],
+        ['a class tag on a mapping', "--- !ruby/class\na: 1\n"],
+        ['a module', "models:\n  !ruby/module 'Kernel': {}\n"],
+        ['a struct', "--- !ruby/struct:Struct::Tms\nutime: 1\n"],
+        ['a regexp', "--- !ruby/regexp /a/\n"],
+        ['a tag in its long form', "--- !<tag:ruby.yaml.org,2002:object:User> {}\n"],
+        ['a set', "--- !set\na:\n"]
+      ]
+    end
+
+    with_them do
+      it 'refuses to load it' do
+        expect { described_class.parse_external_template_yml(yaml) }.to raise_error(Psych::DisallowedClass)
       end
     end
   end

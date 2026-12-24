@@ -8,7 +8,7 @@ module MultiTenancy
 
       attr_reader :internal_template_dir
 
-      delegate :parse_yml, :parse_yml_file, to: :class
+      delegate :parse_yml, :parse_yml_file, :parse_external_template_yml, to: :class
 
       # The templates bucket lives on GoVocal's AWS (eu-central-1). AWS deployments in
       # other regions still point to it, hence the hardcoded region. Other providers are
@@ -100,7 +100,7 @@ module MultiTenancy
         template_prefix = template_prefix(template_name, prefix: prefix)
         key = "#{template_prefix}/models.yml"
         content = @s3_client.get_object(bucket: template_bucket, key: key).body.read
-        parse_yml(content)
+        parse_external_template_yml(content)
       rescue Aws::S3::Errors::NoSuchKey
         raise UnknownTemplateError, "Unknown template: '#{template_name}'."
       end
@@ -311,6 +311,23 @@ module MultiTenancy
           parse_yml(content)
         end
         alias parse_yaml_file parse_yml_file
+
+        # External templates use model classes as keys, so references to model classes
+        # load on top of plain data. Every other tag is refused before loading, because
+        # permitting a class also permits tags that build its instances.
+        def parse_external_template_yml(content)
+          model_classes = Psych.parse_stream(content).filter_map do |node|
+            tag = node.tag if node.respond_to?(:tag)
+            next if tag.nil? || tag == '!binary'
+
+            model_class = node.value.safe_constantize if tag == '!ruby/class' && node.is_a?(Psych::Nodes::Scalar)
+            raise Psych::DisallowedClass.new('load', tag) unless model_class.is_a?(Class) && model_class < ApplicationRecord
+
+            model_class
+          end
+
+          YAML.safe_load(content, permitted_classes: [Time, Date, Symbol, *model_classes.uniq], aliases: true)
+        end
 
         private
 
