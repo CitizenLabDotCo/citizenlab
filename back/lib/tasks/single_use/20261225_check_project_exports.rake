@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Exports every project and checks that an import would take the template. It imports
-# nothing and writes nothing.
+# nothing, and writes nothing but its report file.
 #
 # The export builds its records from ProjectCopyService::Schema and the import refuses
 # what is not in it, so this shows whether the two agree on the projects of a cluster.
@@ -16,7 +16,7 @@
 #     rake 'single_use:check_project_exports[,without_inputs]'        # all tenants, no exports with inputs
 #     rake 'single_use:check_project_exports[foo.com,without_inputs]' # one tenant, no exports with inputs
 namespace :single_use do
-  desc 'Export every project and check that an import would take the template. Writes nothing.'
+  desc 'Export every project and check that an import would take the template. Writes only its report.'
   task :check_project_exports, %i[host inputs] => [:environment] do |_t, args|
     modes = [{}]
     unless args[:inputs] == 'without_inputs'
@@ -37,7 +37,7 @@ namespace :single_use do
         modes.each do |mode|
           checked[:exports] += 1
           service = ProjectCopyService.new
-          service.send(:refuse_unsupported_template!, service.export(project, **mode))
+          service.refuse_unsupported_template!(service.export(project, **mode))
         rescue StandardError => e
           puts "❌ #{tenant.host}, project #{project.id}, #{mode}: #{e.class}"
           script.reporter.add_error(

@@ -869,7 +869,7 @@ describe ProjectCopyService do
     end
 
     it 'does not change the template it accepts' do
-      expect { service.send(:refuse_unsupported_template!, template) }.not_to(change { Marshal.dump(template) })
+      expect { service.refuse_unsupported_template!(template) }.not_to(change { Marshal.dump(template) })
     end
   end
 end

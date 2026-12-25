@@ -109,17 +109,21 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template
   end
 
-  private
-
-  # A template can come from another platform, so an import only takes what an export
-  # writes: the models and attributes of ProjectCopyService::Schema. The template is
-  # only read here, because the references between its records are the records themselves.
+  # A template can come from another platform, so an import only takes what an export of
+  # this release writes: the models and attributes of ProjectCopyService::Schema, in
+  # records that belong to the copied project. Names that an earlier release wrote are
+  # refused too.
+  #
+  # The template is not changed. A reference to a record is that record itself, so a
+  # copy of a record would no longer be the one that others refer to.
   def refuse_unsupported_template!(template)
     unsupported = unsupported_template_parts(template)
     return if unsupported.empty?
 
     raise UnsupportedTemplateError, "#{unsupported.size} unsupported, starting with #{unsupported.first(5).join(', ')}"
   end
+
+  private
 
   def unsupported_template_parts(template)
     return ['template'] unless template.is_a?(Hash)
