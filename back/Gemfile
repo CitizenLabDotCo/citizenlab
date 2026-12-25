@@ -163,6 +163,9 @@ gem 'dalli', '~> 3.2.13'
 # keyword-only, which is incompatible with Rails 7.2's MemCacheStore.build_mem_cache
 # (it calls ConnectionPool.new(pool_options) with a positional hash).
 gem 'connection_pool', '~> 2.5'
+# Listed so the patched gem is loaded instead of the older psych bundled with Ruby,
+# and so bundle-audit keeps checking it. Only rdoc 6 depends on it; rdoc 8 does not.
+gem 'psych', '>= 5.5.4'
 # Also a dependency of the email_campaigns engine, but listed here so Bundler requires it at boot:
 # its Railtie defines `ActionMailer::Base.mailgun_settings=`, which `config/application.rb` relies on.
 gem 'mailgun-ruby', '~> 1.4.6'
