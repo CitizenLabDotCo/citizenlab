@@ -26,11 +26,15 @@ resource 'Job', :active_job_que_adapter, :admin_api do
       end
 
       example 'Find a failed job by id', document: false do
-        QueJob.by_job_id!(id).update!(error_count: 1, last_error_message: 'ArgumentError: internal detail')
+        QueJob.by_job_id!(id).update!(
+          error_count: 2,
+          expired_at: Time.zone.now,
+          last_error_message: 'ArgumentError: internal detail'
+        )
 
         do_request
         expect(status).to eq 200
-        expect(json_response_body).to include(status: 'errored', last_error_class: 'ArgumentError')
+        expect(json_response_body).to include(status: 'expired', last_error_class: 'ArgumentError')
         expect(response_body).not_to include('internal detail')
       end
     end
