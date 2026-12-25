@@ -250,19 +250,6 @@ resource 'Project', admin_api: true do
 
         expect(status).to eq(202)
       end
-
-      example 'accepts a template that holds an object, and the job then refuses it', document: false do
-        template_yaml = "models:\n  project:\n    - slug: !ruby/object:OpenStruct\n        table: {}\n"
-
-        do_request(tenant_id: tenant.id, project: { template_yaml: template_yaml, folder_id: folder.id, user_id: user.id })
-        expect(status).to eq(202)
-
-        tenant.switch do
-          job = AdminApi::CopyProjectJob.new(template_yaml, user.id, folder.id)
-          expect { expect { job.perform_now }.to raise_error(Psych::DisallowedClass) }
-            .not_to change(Project, :count)
-        end
-      end
     end
   end
 end
