@@ -82,3 +82,18 @@ ignore:
   # tokens come from identity providers (Azure AD, Google), which sign them and
   # emit a numeric `nbf`. Revisit with the jwt 3 bump (TAN-9428).
   - GHSA-gp6v-qjfx-hrxc # non-numeric `nbf` bypasses the Not Before check
+
+  # rdoc 6.14.2: fixed in 8.2.0. The flaw is in the `ri --server` documentation
+  # server and only on Windows. rdoc is here only as a dependency of irb (the
+  # Rails console); we never run that server, and we run on Linux. Moving to
+  # rdoc 8 would also pull in rbs and prism for no gain.
+  - GHSA-r7hm-9qmr-qfh4 # path traversal in `ri --server` on Windows
+
+  # css_parser 3.3.0: no fixed version yet (3.6.0, the latest, is affected too).
+  # An unclosed parenthesis in a CSS declaration makes parsing slow (about 17
+  # seconds for 640 KB). css_parser is only used by premailer, to inline the CSS
+  # of our emails. The styles citizens write are sanitized: each CSS property
+  # must match a strict pattern, which rejects such input. The rest of an email
+  # comes from our templates and from admins and moderators (see TAN-9429).
+  # Revisit as soon as a fixed release is out.
+  - CVE-2026-152881 # quadratic parsing time in RuleSet#parse_declarations!
