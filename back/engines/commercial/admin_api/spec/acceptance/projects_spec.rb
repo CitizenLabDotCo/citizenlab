@@ -208,7 +208,7 @@ resource 'Project', admin_api: true do
       example_request 'it exports a project' do
         expect(status).to eq 200
         json_response = json_parse(response_body)
-        template = YAML.unsafe_load(json_response[:template_yaml])
+        template = MultiTenancy::Templates::Utils.parse_yml(json_response[:template_yaml])
 
         expect(template['models']['project'].first.dig('title_multiloc', 'en')).to eq project.title_multiloc['en']
         expect(template['models']['phase'].size).to eq project.phases.count
@@ -249,6 +249,19 @@ resource 'Project', admin_api: true do
         end.to enqueue_job(AdminApi::CopyProjectJob).with(template_yaml, user.id, folder.id)
 
         expect(status).to eq(202)
+      end
+
+      example 'accepts a template that holds an object, and the job then refuses it', document: false do
+        template_yaml = "models:\n  project:\n    - slug: !ruby/object:OpenStruct\n        table: {}\n"
+
+        do_request(tenant_id: tenant.id, project: { template_yaml: template_yaml, folder_id: folder.id, user_id: user.id })
+        expect(status).to eq(202)
+
+        tenant.switch do
+          job = AdminApi::CopyProjectJob.new(template_yaml, user.id, folder.id)
+          expect { expect { job.perform_now }.to raise_error(Psych::DisallowedClass) }
+            .not_to change(Project, :count)
+        end
       end
     end
   end
