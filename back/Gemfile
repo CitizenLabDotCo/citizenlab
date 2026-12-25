@@ -91,6 +91,8 @@ gem 'phonelib', '~> 0.10'
 
 # On upgrades, check that BaseImageUploader#download! still mirrors CarrierWave::Uploader::Download#download!
 gem 'carrierwave', '~> 3.1.5'
+# Downloads from URLs that users enter. Refuses private and link-local addresses.
+gem 'ssrf_filter', '~> 1.5'
 # CarrierWave refuses to download remote files with an older net-http.
 gem 'net-http', '>= 0.10.0'
 gem 'carrierwave-base64', '~> 2.11'

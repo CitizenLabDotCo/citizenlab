@@ -356,6 +356,13 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
       allow(AppConfiguration.instance).to receive(:style).and_return('customFontName' => 'Fonty McFontface')
       expect(font_family).to eq "'Fonty McFontface', 'Public Sans', 'Helvetica Neue', Arial, Helvetica, sans-serif"
     end
+
+    it 'removes characters that can end the CSS string or the style element' do
+      allow(AppConfiguration.instance).to receive(:style).and_return(
+        'customFontName' => "x'; } </style><script>alert(1)</script>"
+      )
+      expect(font_family).to eq "'x  /stylescriptalert(1)/script', 'Public Sans', 'Helvetica Neue', Arial, Helvetica, sans-serif"
+    end
   end
 
   describe 'font_config' do
@@ -378,6 +385,17 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
   describe 'font_styles' do
     let(:font_styles) { service.send(:font_styles) }
 
+    before do
+      allow(Resolv).to receive(:getaddresses).and_call_original
+      allow(Resolv).to receive(:getaddresses).with('example.com').and_return(['93.184.215.14'])
+    end
+
+    def stub_custom_font(url)
+      allow(AppConfiguration.instance).to receive(:style).and_return(
+        'customFontName' => 'Fonty McFontface', 'customFontURL' => url
+      )
+    end
+
     it 'returns nothing by default' do
       expect(font_styles).to be_nil
     end
@@ -398,8 +416,7 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
         'customFontURL' => 'https://example.com/fonts.css'
       )
 
-      # Mock the returns of Net::HTTP.get
-      allow(Net::HTTP).to receive(:get).with(URI.parse('https://example.com/fonts.css')).and_return("
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: "
         @font-face {
             font-family: 'FontyMcFontFace';
             src:url('/fonts/WOFF/FontyMcFontFace.woff') format('woff');
@@ -409,8 +426,8 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
           src:url('/fonts/WOFF/FontyMcFontFaceItalic.woff') format('woff');
         }
       ")
-      allow(Net::HTTP).to receive(:get).with(URI.parse('https://example.com/fonts/WOFF/FontyMcFontFace.woff')).and_return('NORMAL')
-      allow(Net::HTTP).to receive(:get).with(URI.parse('https://example.com/fonts/WOFF/FontyMcFontFaceItalic.woff')).and_return('ITALIC')
+      stub_request(:get, 'https://example.com/fonts/WOFF/FontyMcFontFace.woff').to_return(body: 'NORMAL')
+      stub_request(:get, 'https://example.com/fonts/WOFF/FontyMcFontFaceItalic.woff').to_return(body: 'ITALIC')
 
       expect(font_styles).to eq("
         @font-face {
@@ -422,6 +439,99 @@ describe BulkImportIdeas::Exporters::IdeaHtmlFormExporter do
           src:url('data:font/woff;base64,SVRBTElD') format('woff');
         }
       ")
+    end
+
+    %w[
+      http://169.254.169.254/latest/meta-data/
+      http://127.0.0.1:4000/
+      http://10.0.0.1/
+      http://172.16.0.1:8080/
+      http://[::ffff:169.254.169.254]/
+    ].each do |url|
+      it "does not request the internal address #{url}" do
+        stub_custom_font(url)
+        request = stub_request(:get, url).to_return(body: 'SECRET')
+
+        expect(font_styles).to be_nil
+        expect(request).not_to have_been_requested
+      end
+    end
+
+    it 'does not request a hostname that resolves to an internal address' do
+      allow(Resolv).to receive(:getaddresses).with('rebind.example.com').and_return(['169.254.169.254'])
+      stub_custom_font('https://rebind.example.com/fonts.css')
+      request = stub_request(:get, 'https://rebind.example.com/fonts.css').to_return(body: 'SECRET')
+
+      expect(font_styles).to be_nil
+      expect(request).not_to have_been_requested
+    end
+
+    it 'does not follow a redirect to an internal address' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css')
+        .to_return(status: 302, headers: { 'Location' => 'http://169.254.169.254/latest/meta-data/' })
+      request = stub_request(:get, 'http://169.254.169.254/latest/meta-data/').to_return(body: 'SECRET')
+
+      expect(font_styles).to be_nil
+      expect(request).not_to have_been_requested
+    end
+
+    it 'does not embed a font file from an internal address' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css')
+        .to_return(body: "@font-face { src: url('http://169.254.169.254/x.woff'); }")
+      request = stub_request(:get, 'http://169.254.169.254/x.woff').to_return(body: 'SECRET')
+
+      expect(font_styles).to eq "@font-face { src: url(''); }"
+      expect(request).not_to have_been_requested
+    end
+
+    it 'embeds a font file when there are spaces around its URL' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: "@font-face { src: url( '/x.woff' ); }")
+      stub_request(:get, 'https://example.com/x.woff').to_return(body: 'NORMAL')
+
+      expect(font_styles).to eq "@font-face { src: url('data:font/woff;base64,Tk9STUFM'); }"
+    end
+
+    it 'keeps a font that is already embedded' do
+      css = "@font-face { src: url('data:font/woff;base64,Tk9STUFM'); }"
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: css)
+
+      expect(font_styles).to eq css
+    end
+
+    it 'returns valid UTF-8 for a CSS file with other bytes' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: "/* \u00E9 \xE9 */".b)
+
+      expect(font_styles).to eq "/* \u00E9 \uFFFD */"
+    end
+
+    it 'skips invalid URLs' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: "@font-face { src: url('/not valid.woff'); }")
+      expect(font_styles).to eq "@font-face { src: url(''); }"
+
+      stub_custom_font('https://not valid.example.com/fonts.css')
+      expect(described_class.new(phase, 'en', false).send(:font_styles)).to be_nil
+    end
+
+    it 'does not let the CSS end the style element' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(body: 'a{}</style><script>alert(1)</script>')
+
+      expect(font_styles).to eq 'a{}<\/style><script>alert(1)<\/script>'
+    end
+
+    it 'returns nothing if the CSS file is not available' do
+      stub_custom_font('https://example.com/fonts.css')
+      stub_request(:get, 'https://example.com/fonts.css').to_return(status: 404, body: 'Not found')
+      expect(font_styles).to be_nil
+
+      stub_request(:get, 'https://example.com/fonts.css').to_timeout
+      expect(service.send(:font_styles)).to be_nil
     end
   end
 

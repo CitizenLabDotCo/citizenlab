@@ -1435,6 +1435,7 @@ DEPENDENCIES
   spring
   spring-commands-rspec
   spring-watcher-listen (~> 2.1)
+  ssrf_filter (~> 1.5)
   stackprof (~> 0.2.27)
   strong_migrations (~> 2.5)
   surveys!
