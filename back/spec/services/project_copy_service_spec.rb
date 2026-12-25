@@ -82,6 +82,16 @@ describe ProjectCopyService do
       expect(user['registration_completed_at']).to eq(user['created_at'])
     end
 
+    it 'exports plain data only for a blocked user' do
+      author = create(:user, block_start_at: 1.day.ago, block_end_at: 89.days.from_now, block_reason: 'spam')
+      idea = create(:idea, author: author)
+      template = service.export(idea.project, include_ideas: true, anonymize_users: false)
+
+      user = MultiTenancy::Templates::Utils.parse_yml(template.to_yaml).dig('models', 'user', 0)
+      expect(user['block_start_at']).to eq(author.block_start_at.iso8601)
+      expect(user['block_end_at']).to eq(author.block_end_at.iso8601)
+    end
+
     it 'reports the copy and keeps the source file IDs when the file counts differ' do
       source_file_id = nil
       template = create(:tenant).switch do
