@@ -553,13 +553,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_poll_options(shift_timestamps: 0)
     Polls::Option.left_outer_joins(:question).where(polls_questions: { phase: Phase.where(project: @project) }).map do |o|
-      yml_option = {
-        'question_ref' => lookup_ref(o.question_id, :poll_question),
-        'title_multiloc' => o.title_multiloc,
-        'ordering' => o.ordering,
-        'created_at' => shift_timestamp(o.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(o.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_option = yml_record('polls/option', o, shift_timestamps)
       store_ref yml_option, o.id, :poll_option
       yml_option
     end
@@ -1052,6 +1046,19 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         'created_at' => shift_timestamp(attachment.created_at, shift_timestamps)&.iso8601,
         'updated_at' => shift_timestamp(attachment.updated_at, shift_timestamps)&.iso8601
       }
+    end
+  end
+
+  def yml_record(model_name, record, shift_timestamps)
+    Schema::ATTRIBUTES.fetch(model_name).to_h do |name, kind|
+      value =
+        case kind
+        in :column then record.public_send(name)
+        in :timestamp then shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
+        in { ref: } then lookup_ref(record.public_send("#{name.delete_suffix('_ref')}_id"), ref)
+        end
+
+      [name, value]
     end
   end
 

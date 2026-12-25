@@ -365,6 +365,8 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
 
   # Parse the service source file once. Returns a hash:
   #   { <model_key> => [<set of literal hash keys assigned anywhere in the yml_<x> method>] }
+  # A model that is listed in ProjectCopyService::Schema also gets the attributes
+  # listed there: its yml_<x> method takes them from the schema and has no literal keys.
   # where <model_key> is the string passed to `@template['models'][<key>]`
   # (e.g. 'polls/question'). The yml method to scan is discovered from the
   # right-hand side of that assignment.
@@ -416,7 +418,9 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     end
     resolved.each_value(&:uniq!)
 
-    export_to_method.transform_values { |method| resolved[method] || [] }
+    export_to_method.to_h do |key, method|
+      [key, (resolved[method] || []) | ProjectCopyService::Schema::ATTRIBUTES.fetch(key, {}).keys]
+    end
   end
 
   # Translate the set of literal hash keys assigned by a yml_<x> method into
