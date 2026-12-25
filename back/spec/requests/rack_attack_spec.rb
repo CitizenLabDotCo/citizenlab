@@ -669,6 +669,11 @@ describe 'Rack::Attack' do
       end
     end
 
+    it 'gives the same key for a list with one email address' do
+      input = { user: { email: ['a@b.com'] } }.to_json
+      expect(discriminator('password_reset_email/email', '/web_api/v1/users/reset_password_email', **json, input: input)).to eq('a@b.com')
+    end
+
     it 'gives one key for all spellings of a phone number' do
       ['+32470123456', '+32 470 12 34 56', '+32 (0)470/12.34.56'].each do |phone|
         input = { auth: { phone: phone } }.to_json
@@ -680,6 +685,10 @@ describe 'Rack::Attack' do
       ['', '{', '[1]', '"text"', '{ "auth": "text" }', '{ "auth": { "email": null } }'].each do |input|
         expect(login_key(**json, input: input)).to be_nil
       end
+    end
+
+    it 'ignores requests with an invalid content type' do
+      expect(login_key(method: 'POST', 'CONTENT_TYPE' => 'invalid', input: '{ "auth": { "email": "a@b.com" } }')).to be_nil
     end
   end
 

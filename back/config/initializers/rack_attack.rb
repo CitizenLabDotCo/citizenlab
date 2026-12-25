@@ -46,17 +46,19 @@ class Rack::Attack
     # The email address or phone number the request is about, as the controller
     # reads it: from the query string or the body, for all content types, and also
     # without the root key, which Rails adds to JSON params (see ParamsWrapper).
-    # Normalized, so that one address or number always gives the same key.
+    # Normalized, so that one address or number always gives the same key, also in a
+    # list, because a query with a list of one value finds the same record.
     def identifier(root, key)
       params = ActionDispatch::Request.new(env).parameters
       nested = params[root]
       value = (nested[key] if nested.is_a?(Hash)) || params[key]
-      value = value.to_s.downcase.gsub(/\s+/, '').presence
+      value = Array.wrap(value).join.downcase.gsub(/\s+/, '').presence
       return value unless key.end_with?('phone')
 
       Phonelib.parse(value).e164.presence || value
-    rescue ActionDispatch::Http::Parameters::ParseError, ActionController::BadRequest
-      nil # Rails answers these requests with a 400.
+    rescue ActionDispatch::Http::Parameters::ParseError, ActionController::BadRequest,
+      ActionDispatch::Http::MimeNegotiation::InvalidType
+      nil # Rails answers these requests with a 400 or a 406.
     end
   end
 end
