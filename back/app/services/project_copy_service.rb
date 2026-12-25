@@ -683,8 +683,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       'bio_multiloc' => user.bio_multiloc,
       'registration_completed_at' => shift_timestamp(user.registration_completed_at, shift_timestamps)&.iso8601,
       'verified' => user.verified,
-      'block_start_at' => user.block_start_at,
-      'block_end_at' => user.block_end_at,
+      'block_start_at' => user.block_start_at&.iso8601,
+      'block_end_at' => user.block_end_at&.iso8601,
       'block_reason' => user.block_reason,
       'unique_code' => user.unique_code
     }.tap do |yml_user|
