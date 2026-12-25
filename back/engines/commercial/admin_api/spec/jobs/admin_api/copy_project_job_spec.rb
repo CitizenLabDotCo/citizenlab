@@ -41,6 +41,13 @@ RSpec.describe AdminApi::CopyProjectJob do
       expect(model_counts).to eq(expected_model_counts)
     end
 
+    example 'refuses a template that holds an object' do
+      template_yaml = "models:\n  project:\n    - slug: !ruby/object:OpenStruct\n        table: {}\n"
+
+      expect { expect { job.perform(template_yaml, user.id, folder.id) }.to raise_error(Psych::DisallowedClass) }
+        .not_to change(Project, :count)
+    end
+
     example 'assigns the project_moderator role on the new project to a user who moderates another project' do
       other_project = create(:project)
       moderator = create(:project_moderator, projects: [other_project])
