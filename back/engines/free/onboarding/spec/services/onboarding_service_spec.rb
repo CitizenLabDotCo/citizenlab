@@ -123,6 +123,40 @@ describe Onboarding::OnboardingService do
           end
         end
 
+        [
+          { name: 'acm' },
+          { name: 'id_austria' },
+          { name: 'keycloak', provider: 'idporten' },
+          { name: 'twoday' }
+        ].each do |method_config|
+          context "when the only verification method is #{method_config[:name]}" do
+            def configure_method(method_config)
+              settings = AppConfiguration.instance.settings
+              settings['id_config']['id_methods'] = [method_config]
+              AppConfiguration.instance.update!(settings:)
+            end
+
+            it 'does not return :verification if the method is hidden from the profile' do
+              configure_method(method_config.merge(hide_from_profile: true))
+              expect(service.current_campaign(user_not_verified)).not_to eq :verification
+            end
+
+            it 'returns :verification if the method is not hidden from the profile' do
+              configure_method(method_config.merge(hide_from_profile: false))
+              expect(service.current_campaign(user_not_verified)).to eq :verification
+            end
+          end
+        end
+
+        context 'when only some verification methods are hidden from the profile' do
+          it 'returns :verification' do
+            settings = AppConfiguration.instance.settings
+            settings['id_config']['id_methods'] = [{ name: 'id_austria', hide_from_profile: true }, { name: 'fake_sso' }]
+            AppConfiguration.instance.update!(settings:)
+            expect(service.current_campaign(user_not_verified)).to eq :verification
+          end
+        end
+
         context 'when only some verification methods are employee-only' do
           it 'returns :verification' do
             settings = AppConfiguration.instance.settings

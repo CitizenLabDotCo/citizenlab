@@ -39,7 +39,7 @@ module CustomIdMethods::Acm
         hide_from_profile: {
           private: true,
           type: 'boolean',
-          description: 'Should verification be hidden in the user profile and under the username?'
+          description: 'Stop prompting users who are not verified to verify on the homepage, in the user menu and in their profile.'
         },
         rrn_result_custom_field_key: {
           private: true,

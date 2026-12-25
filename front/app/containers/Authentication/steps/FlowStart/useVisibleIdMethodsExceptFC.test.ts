@@ -18,7 +18,7 @@ jest.mock('utils/router', () => ({
 const baseAttributes = {
   authentication_method: true,
   verification_method: false,
-  employee_only: false,
+  prompt_verification: false,
 };
 
 const okta = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
@@ -27,7 +27,6 @@ const okta = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
   attributes: {
     ...baseAttributes,
     name: 'okta',
-    employee_only: true,
     visibility,
   },
 });
@@ -38,7 +37,6 @@ const azure = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
   attributes: {
     ...baseAttributes,
     name: 'azureactivedirectory',
-    employee_only: true,
     visibility,
   },
 });
