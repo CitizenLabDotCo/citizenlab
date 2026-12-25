@@ -808,61 +808,37 @@ describe ProjectCopyService do
       expect { service.import(template) }.to change(Project, :count).by(1)
     end
 
-    {
-      'a model that is not exported' => lambda { |template|
-        template['models']['static_page'] = [{ 'title_multiloc' => { 'en' => 'Page' }, 'code' => 'custom' }]
-      },
-      'another spelling of an exported model' => lambda { |template|
-        template['models']['Phase'] = template['models'].delete('phase')
-      },
-      'a model name that is not a string' => lambda { |template|
-        template['models'][:phase] = template['models'].delete('phase')
-      },
-      'an attribute that is not exported' => lambda { |template|
-        template['models']['phase'].first['ideas_count'] = 5
-      },
-      'an attribute name that is not a string' => lambda { |template|
-        template['models']['phase'].first[:title_multiloc] = { 'en' => 'Phase' }
-      },
-      'an attribute of a nested record that is not exported' => lambda { |template|
-        template['models']['project'].first['admin_publication_attributes']['ordering'] = 3
-      },
-      'an attribute of a nested list that is not exported' => lambda { |template|
-        template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }]
-      },
-      'a nested record that is not a hash' => lambda { |template|
-        template['models']['project'].first['text_images_attributes'] = ['text image']
-      },
-      'a record that is not a hash' => lambda { |template|
-        template['models']['phase'] << 'phase'
-      },
-      'records that are not a list' => lambda { |template|
-        template['models']['phase'] = template['models']['phase'].first
-      },
-      'no project' => lambda { |template|
-        template['models']['project'] = []
-      },
-      'two projects' => lambda { |template|
-        template['models']['project'] << template['models']['project'].first.dup
-      },
-      'another top-level key' => lambda { |template|
-        template['settings'] = {}
-      },
-      'file ids that are not strings' => lambda { |template|
-        template['source_file_ids'] = [{ 'id' => 1 }]
-      },
-      'models that are not a hash' => lambda { |template|
-        template['models'] = template['models'].to_a
-      }
-    }.each do |description, change|
-      it "refuses #{description}, and creates nothing" do
-        change.call(template)
+    describe 'refused templates' do
+      using RSpec::Parameterized::TableSyntax
 
-        expect { service.import(template) }
-          .to raise_error(described_class::UnsupportedTemplateError)
-          .and not_change(Project, :count)
-          .and not_change(Phase, :count)
-          .and not_change(StaticPage, :count)
+      where(:description, :edit) do
+        'a model that is not exported' | ->(template) { template['models']['static_page'] = [{ 'title_multiloc' => { 'en' => 'Page' }, 'code' => 'custom' }] }
+        'another spelling of an exported model' | ->(template) { template['models']['Phase'] = template['models'].delete('phase') }
+        'a model name that is not a string' | ->(template) { template['models'][:phase] = template['models'].delete('phase') }
+        'an attribute that is not exported' | ->(template) { template['models']['phase'].first['ideas_count'] = 5 }
+        'an attribute name that is not a string' | ->(template) { template['models']['phase'].first[:title_multiloc] = { 'en' => 'Phase' } }
+        'an attribute of a nested record that is not exported' | ->(template) { template['models']['project'].first['admin_publication_attributes']['ordering'] = 3 }
+        'an attribute of a nested list that is not exported' | ->(template) { template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }] }
+        'a nested record that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
+        'a record that is not a hash' | ->(template) { template['models']['phase'] << 'phase' }
+        'records that are not a list' | ->(template) { template['models']['phase'] = template['models']['phase'].first }
+        'no project' | ->(template) { template['models']['project'] = [] }
+        'two projects' | ->(template) { template['models']['project'] << template['models']['project'].first.dup }
+        'another top-level key' | ->(template) { template['settings'] = {} }
+        'file ids that are not strings' | ->(template) { template['source_file_ids'] = [{ 'id' => 1 }] }
+        'models that are not a hash' | ->(template) { template['models'] = template['models'].to_a }
+      end
+
+      with_them do
+        it 'refuses the template, and creates nothing' do
+          edit.call(template)
+
+          expect { service.import(template) }
+            .to raise_error(described_class::UnsupportedTemplateError)
+            .and not_change(Project, :count)
+            .and not_change(Phase, :count)
+            .and not_change(StaticPage, :count)
+        end
       end
     end
 
