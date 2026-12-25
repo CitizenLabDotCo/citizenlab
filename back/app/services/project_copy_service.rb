@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
+class ProjectCopyService < TemplateService
   def import(template, folder: nil, local_copy: false)
     fix_project_slugs_in_template!(template)
     drop_unmatchable_registration_fields!(template)
@@ -121,15 +121,9 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     layout_images_mapping = {}
 
     layouts = ContentBuilder::Layout.where(content_buildable_id: @project.id).map do |layout|
-      yml_layout = {
-        'content_buildable_ref' => lookup_ref(layout.content_buildable_id, :project),
-        'content_buildable_type' => layout.content_buildable_type,
-        'code' => layout.code,
-        'enabled' => layout.enabled,
-        'craftjs_json' => map_codes(layout.craftjs_json, layout_images_mapping),
-        'created_at' => shift_timestamp(layout.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(layout.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_layout = yml_record('content_builder/layout', layout, shift_timestamps, custom: {
+        'craftjs_json' => map_codes(layout.craftjs_json, layout_images_mapping)
+      })
       store_ref yml_layout, layout.id, :content_builder_layout
       yml_layout
     end
@@ -141,12 +135,9 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     source_image_codes = layout_images_mapping.keys.map(&:to_s)
 
     ContentBuilder::LayoutImage.where(code: source_image_codes).map do |image|
-      yml_layout_image = {
-        'code' => layout_images_mapping[image.code],
-        'remote_image_url' => image.image_url,
-        'created_at' => shift_timestamp(image.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(image.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_layout_image = yml_record('content_builder/layout_image', image, shift_timestamps, custom: {
+        'code' => layout_images_mapping[image.code]
+      })
       store_ref yml_layout_image, image.id, :content_builder_layout_image
       yml_layout_image
     end
@@ -188,57 +179,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     fields = CustomField.where(resource: custom_form_ids).to_a
     fields += exported_registration_fields if @include_ideas
     fields.map do |field|
-      yml_custom_field = {
-        'resource_ref' => field.resource_id && lookup_ref(field.resource_id, :custom_form),
-        'resource_type' => field.resource_type,
-        'key' => field.key,
-        'input_type' => field.input_type,
-        'title_multiloc' => field.title_multiloc,
-        'description_multiloc' => field.description_multiloc,
-        'ordering' => field.ordering,
-        'created_at' => shift_timestamp(field.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(field.updated_at, shift_timestamps)&.iso8601,
-        'enabled' => field.enabled,
-        'required' => field.required,
-        'code' => field.code,
-        'hidden' => field.hidden,
-        'maximum' => field.maximum,
-        'min_characters' => field.min_characters,
-        'max_characters' => field.max_characters,
-        'ask_follow_up' => field.ask_follow_up,
-        'question_category' => field.question_category,
-        'include_in_printed_form' => field.include_in_printed_form,
-        'answers_visible_to' => field.answers_visible_to,
-        'show_as_filter' => field.show_as_filter,
-        'linear_scale_label_1_multiloc' => field.linear_scale_label_1_multiloc,
-        'linear_scale_label_2_multiloc' => field.linear_scale_label_2_multiloc,
-        'linear_scale_label_3_multiloc' => field.linear_scale_label_3_multiloc,
-        'linear_scale_label_4_multiloc' => field.linear_scale_label_4_multiloc,
-        'linear_scale_label_5_multiloc' => field.linear_scale_label_5_multiloc,
-        'linear_scale_label_6_multiloc' => field.linear_scale_label_6_multiloc,
-        'linear_scale_label_7_multiloc' => field.linear_scale_label_7_multiloc,
-        'linear_scale_label_8_multiloc' => field.linear_scale_label_8_multiloc,
-        'linear_scale_label_9_multiloc' => field.linear_scale_label_9_multiloc,
-        'linear_scale_label_10_multiloc' => field.linear_scale_label_10_multiloc,
-        'linear_scale_label_11_multiloc' => field.linear_scale_label_11_multiloc,
-        'select_count_enabled' => field.select_count_enabled,
-        'maximum_select_count' => field.maximum_select_count,
-        'minimum_select_count' => field.minimum_select_count,
-        'random_option_ordering' => field.random_option_ordering,
-        'dropdown_layout' => field.dropdown_layout,
-        'page_layout' => field.page_layout,
-        'page_button_link' => field.page_button_link,
-        'page_button_label_multiloc' => field.page_button_label_multiloc,
-        'text_images_attributes' => field.text_images.map do |text_image|
-          {
-            'imageable_field' => text_image.imageable_field,
-            'remote_image_url' => text_image.image_url,
-            'text_reference' => text_image.text_reference,
-            'created_at' => text_image.created_at.to_s,
-            'updated_at' => text_image.updated_at.to_s
-          }
-        end
-      }
+      yml_custom_field = yml_record('custom_field', field, shift_timestamps)
       store_ref yml_custom_field, field.id, :custom_field
       yml_custom_field
     end
@@ -331,35 +272,13 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   end
 
   def yml_projects(shift_timestamps: 0, new_slug: nil, new_title_multiloc: nil, new_publication_status: nil, space_id: nil)
-    yml_project = {
+    yml_project = yml_record('project', @project, shift_timestamps, custom: {
       'title_multiloc' => new_title_multiloc || @project.title_multiloc,
-      'created_at' => shift_timestamp(@project.created_at, shift_timestamps)&.iso8601,
-      'updated_at' => shift_timestamp(@project.updated_at, shift_timestamps)&.iso8601,
-      'remote_header_bg_url' => @project.header_bg_url,
-      'visible_to' => @project.visible_to,
-      'description_preview_multiloc' => @project.description_preview_multiloc,
       'admin_publication_attributes' => { 'publication_status' => new_publication_status || @project.admin_publication.publication_status },
-      'text_images_attributes' => @project.text_images.map do |text_image|
-        {
-          'imageable_field' => text_image.imageable_field,
-          'remote_image_url' => text_image.image_url,
-          'text_reference' => text_image.text_reference,
-          'created_at' => text_image.created_at.to_s,
-          'updated_at' => text_image.updated_at.to_s
-        }
-      end,
-      'include_all_areas' => @project.include_all_areas,
-      'hidden' => @project.hidden,
-      'live_auto_input_topics_enabled' => @project.live_auto_input_topics_enabled,
-      'header_bg_alt_text_multiloc' => @project.header_bg_alt_text_multiloc,
-      'internal_role' => @project.internal_role,
-      'listed' => @project.listed,
-      'track_participation_location' => @project.track_participation_location,
-      'track_participation_device' => @project.track_participation_device,
       # Set as given: nil puts the copy at the root, outside any space.
-      'space_id' => space_id
-    }
-    yml_project['slug'] = new_slug if new_slug.present?
+      'space_id' => space_id,
+      **(new_slug.present? ? { 'slug' => new_slug } : {})
+    })
     store_ref yml_project, @project.id, :project
     [yml_project]
   end
@@ -371,13 +290,9 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       # avoid creating an empty project_image record if the image is missing (e.g. deleted from S3)
       next if image_url.blank?
 
-      {
-        'project_ref' => lookup_ref(p.project_id, :project),
-        'remote_image_url' => image_url,
-        'alt_text_multiloc' => p.alt_text_multiloc,
-        'created_at' => shift_timestamp(p.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(p.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('project_image', p, shift_timestamps, custom: {
+        'remote_image_url' => image_url
+      })
     end
   end
 
@@ -389,81 +304,14 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     end
 
     @project.phases.map do |phase|
-      yml_phase = {
-        'project_ref' => lookup_ref(phase.project_id, :project),
-        'title_multiloc' => phase.title_multiloc,
-        'description_multiloc' => phase.description_multiloc,
+      groups = [phase.participation_method.to_sym]
+      groups << :survey_form if phase.pmethod.supports_survey_form?
+      yml_phase = yml_record('phase', phase, shift_timestamps, groups: groups, custom: {
         'start_at' => shift_timestamp(phase.start_at, shift_timestamps, leave_blank: false)&.iso8601,
         'end_at' => shift_timestamp(phase.end_at, shift_timestamps, leave_blank: false)&.iso8601,
-        'created_at' => shift_timestamp(phase.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(phase.updated_at, shift_timestamps)&.iso8601,
-        'text_images_attributes' => phase.text_images.map do |ti|
-                                      {
-                                        'imageable_field' => ti.imageable_field,
-                                        'remote_image_url' => ti.image_url,
-                                        'text_reference' => ti.text_reference,
-                                        'created_at' => ti.created_at.to_s,
-                                        'updated_at' => ti.updated_at.to_s
-                                      }
-                                    end,
-        'presentation_mode' => phase.presentation_mode,
-        'available_views' => phase.available_views,
-        'participation_method' => phase.participation_method,
-        'submission_enabled' => phase.submission_enabled,
-        'commenting_enabled' => phase.commenting_enabled,
-        'reacting_enabled' => phase.reacting_enabled,
-        'reacting_like_method' => phase.reacting_like_method,
-        'reacting_like_limited_max' => phase.reacting_like_limited_max,
-        'reacting_dislike_enabled' => phase.reacting_dislike_enabled,
-        'reacting_dislike_method' => phase.reacting_dislike_method,
-        'reacting_dislike_limited_max' => phase.reacting_dislike_limited_max,
-        'poll_anonymous' => phase.poll_anonymous,
-        'ideas_order' => phase.ideas_order,
-        'input_term' => phase.input_term,
         'baskets_count' => @local_copy || !@include_ideas ? 0 : phase.baskets_count,
-        'votes_count' => @local_copy || !@include_ideas ? 0 : phase.votes_count,
-        'prescreening_mode' => phase.prescreening_mode,
-        'expire_days_limit' => phase.expire_days_limit,
-        'reacting_threshold' => phase.reacting_threshold,
-        'allow_anonymous_participation' => phase.allow_anonymous_participation,
-        'draft_description_multiloc' => phase.draft_description_multiloc,
-        'manual_voters_amount' => phase.manual_voters_amount,
-        'manual_voters_last_updated_at' => shift_timestamp(phase.manual_voters_last_updated_at, shift_timestamps)&.iso8601,
-        'manual_voters_last_updated_by_ref' => lookup_ref(phase.manual_voters_last_updated_by_id, :user),
-        'similarity_enabled' => phase.similarity_enabled,
-        'similarity_threshold_body' => phase.similarity_threshold_body,
-        'similarity_threshold_title' => phase.similarity_threshold_title,
-        'voting_filtering_enabled' => phase.voting_filtering_enabled,
-        'voting_term_plural_multiloc' => phase.voting_term_plural_multiloc,
-        'voting_term_singular_multiloc' => phase.voting_term_singular_multiloc,
-        'placement_type' => phase.placement_type
-      }
-      if yml_phase['participation_method'] == 'voting'
-        yml_phase['voting_method'] = phase.voting_method
-        yml_phase['voting_max_total'] = phase.voting_max_total
-        yml_phase['voting_min_total'] = phase.voting_min_total
-        yml_phase['voting_max_votes_per_idea'] = phase.voting_max_votes_per_idea
-        yml_phase['voting_min_selected_options'] = phase.voting_min_selected_options
-        yml_phase['vote_term'] = phase.vote_term
-        yml_phase['autoshare_results_enabled'] = phase.autoshare_results_enabled
-      end
-
-      if yml_phase['participation_method'] == 'survey'
-        yml_phase['survey_embed_url'] = phase.survey_embed_url
-        yml_phase['survey_service'] = phase.survey_service
-        yml_phase['survey_popup_frequency'] = phase.survey_popup_frequency
-      end
-
-      if yml_phase['participation_method'] == 'document_annotation'
-        yml_phase['document_annotation_embed_url'] = phase.document_annotation_embed_url
-      end
-
-      if phase.pmethod.supports_survey_form?
-        yml_phase['native_survey_title_multiloc'] = phase.native_survey_title_multiloc
-        yml_phase['native_survey_button_multiloc'] = phase.native_survey_button_multiloc
-        yml_phase['allow_multiple_responses'] = phase.allow_multiple_responses
-      end
-
+        'votes_count' => @local_copy || !@include_ideas ? 0 : phase.votes_count
+      })
       store_ref yml_phase, phase.id, :phase
       yml_phase
     end
@@ -495,16 +343,9 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_maps_map_configs(shift_timestamps: 0)
     @project_map_configs.map do |map_config|
-      yml_map_config = {
-        'mappable_ref' => lookup_ref(map_config.mappable_id, %i[project custom_field]),
-        'center_geojson' => map_config.center_geojson,
-        'zoom_level' => map_config.zoom_level&.to_f,
-        'tile_provider' => map_config.tile_provider,
-        'esri_web_map_id' => map_config.esri_web_map_id,
-        'esri_base_map_id' => map_config.esri_base_map_id,
-        'created_at' => shift_timestamp(map_config.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(map_config.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_map_config = yml_record('custom_maps/map_config', map_config, shift_timestamps, custom: {
+        'zoom_level' => map_config.zoom_level&.to_f
+      })
       store_ref yml_map_config, map_config.id, :maps_map_config
       yml_map_config
     end
@@ -558,27 +399,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   end
 
   def yml_user_from(user, shift_timestamps)
-    {
-      'email' => user.email,
-      'password_digest' => user.password_digest,
-      'created_at' => shift_timestamp(user.created_at, shift_timestamps)&.iso8601,
-      'updated_at' => shift_timestamp(user.updated_at, shift_timestamps)&.iso8601,
-      'remote_avatar_url' => user.avatar_url,
-      'first_name' => user.first_name,
-      'last_name' => user.last_name,
-      'locale' => user.locale,
-      'bio_multiloc' => user.bio_multiloc,
-      'registration_completed_at' => shift_timestamp(user.registration_completed_at, shift_timestamps)&.iso8601,
-      'verified' => user.verified,
-      'block_start_at' => user.block_start_at,
-      'block_end_at' => user.block_end_at,
-      'block_reason' => user.block_reason,
-      'unique_code' => user.unique_code
-    }.tap do |yml_user|
-      unless yml_user['password_digest']
-        yml_user['password'] = SecureRandom.urlsafe_base64 32
-      end
-    end
+    custom = user.password_digest ? {} : { 'password' => SecureRandom.urlsafe_base64(32) }
+    yml_record('user', user, shift_timestamps, custom: custom)
   end
 
   def yml_baskets(shift_timestamps: 0)
@@ -592,32 +414,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_events(shift_timestamps: 0)
     @project.events.map do |event|
-      yml_event = {
-        'project_ref' => lookup_ref(event.project_id, :project),
-        'title_multiloc' => event.title_multiloc,
-        'description_multiloc' => event.description_multiloc,
-        'location_multiloc' => event.location_multiloc,
-        'location_point_geojson' => event.location_point_geojson,
-        'online_link' => event.online_link,
-        'start_at' => shift_timestamp(event.start_at, shift_timestamps)&.iso8601,
-        'end_at' => shift_timestamp(event.end_at, shift_timestamps)&.iso8601,
-        'address_1' => event.address_1,
-        'address_2_multiloc' => event.address_2_multiloc,
-        'using_url' => event.using_url,
-        'attend_button_multiloc' => event.attend_button_multiloc,
-        'maximum_attendees' => event.maximum_attendees,
-        'created_at' => shift_timestamp(event.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(event.updated_at, shift_timestamps)&.iso8601,
-        'text_images_attributes' => event.text_images.map do |text_image|
-          {
-            'imageable_field' => text_image.imageable_field,
-            'remote_image_url' => text_image.image_url,
-            'text_reference' => text_image.text_reference,
-            'created_at' => text_image.created_at.to_s,
-            'updated_at' => text_image.updated_at.to_s
-          }
-        end
-      }
+      yml_event = yml_record('event', event, shift_timestamps)
       store_ref yml_event, event.id, :event
       yml_event
     end
@@ -640,38 +437,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_ideas(exported_ideas, shift_timestamps: 0)
     exported_ideas.map do |idea|
-      yml_idea = {
-        'title_multiloc' => idea.title_multiloc,
-        'body_multiloc' => idea.body_multiloc,
-        'publication_status' => idea.publication_status,
-        'submitted_at' => shift_timestamp(idea.submitted_at, shift_timestamps)&.iso8601,
-        'published_at' => shift_timestamp(idea.published_at, shift_timestamps)&.iso8601,
-        'project_ref' => lookup_ref(idea.project_id, :project),
-        'author_ref' => lookup_ref(idea.author_id, :user),
-        'author_hash' => idea.author_hash,
-        'anonymous' => idea.anonymous,
-        'created_at' => shift_timestamp(idea.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(idea.updated_at, shift_timestamps)&.iso8601,
-        'location_point_geojson' => idea.location_point_geojson,
-        'location_description' => idea.location_description,
-        'budget' => idea.budget,
-        'proposed_budget' => idea.proposed_budget,
-        'baskets_count' => idea.baskets_count,
-        'votes_count' => idea.votes_count,
-        'manual_votes_amount' => idea.manual_votes_amount,
-        'manual_votes_last_updated_at' => shift_timestamp(idea.manual_votes_last_updated_at, shift_timestamps)&.iso8601,
-        'manual_votes_last_updated_by_ref' => lookup_ref(idea.manual_votes_last_updated_by_id, :user),
-        'text_images_attributes' => idea.text_images.map do |text_image|
-          {
-            'imageable_field' => text_image.imageable_field,
-            'remote_image_url' => text_image.image_url,
-            'text_reference' => text_image.text_reference,
-            'created_at' => text_image.created_at.to_s,
-            'updated_at' => text_image.updated_at.to_s
-          }
-        end,
-        'creation_phase_ref' => lookup_ref(idea.creation_phase_id, :phase)
-      }
+      yml_idea = yml_record('idea', idea, shift_timestamps)
 
       store_ref yml_idea, idea.id, :idea
       yml_idea
@@ -819,15 +585,33 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     end
   end
 
-  def yml_record(model_name, record, shift_timestamps)
-    Schema::ATTRIBUTES.fetch(model_name).each_with_object({}) do |(name, kind), yml_record|
+  # Builds the template attributes of a record as ProjectCopyService::Schema lists them.
+  # `custom` holds the values that the schema leaves to the caller, and `groups` the
+  # groups of attributes that apply to this record.
+  def yml_record(model_name, record, shift_timestamps, custom: {}, groups: [])
+    yml_attributes(Schema::ATTRIBUTES.fetch(model_name), record, shift_timestamps, custom: custom, groups: groups)
+  end
+
+  def yml_attributes(attributes, record, shift_timestamps, custom: {}, groups: [])
+    unlisted = custom.keys - attributes.select { |_name, kind| Schema.supplied?(kind) }.keys
+    raise ArgumentError, "Not listed as supplied by the export: #{unlisted.join(', ')}" if unlisted.any?
+
+    attributes.each_with_object({}) do |(name, kind), yml|
       case kind
-      in :column then yml_record[name] = record.public_send(name)
-      in :timestamp then yml_record[name] = shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
-      in :upload then yml_record[name] = record.public_send(name.delete_prefix('remote_'))
+      in :column then yml[name] = record.public_send(name)
+      in :timestamp then yml[name] = shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
+      in :unshifted_timestamp then yml[name] = record.public_send(name).to_s
+      in :upload then yml[name] = record.public_send(name.delete_prefix('remote_'))
+      in :custom then yml[name] = custom.fetch(name)
+      in :optional then yml[name] = custom[name] if custom.key?(name)
+      in { group: } then yml[name] = record.public_send(name) if groups.include?(group)
       in { ref: }
         id = record.public_send(:"#{name.delete_suffix('_ref')}_id")
-        yml_record[name] = lookup_ref(id, ref) unless id.nil? && kind[:optional]
+        yml[name] = lookup_ref(id, ref) unless id.nil? && kind[:optional]
+      in { nested: }
+        yml[name] = custom.fetch(name) do
+          record.public_send(name.delete_suffix('_attributes')).map { |child| yml_attributes(nested, child, shift_timestamps) }
+        end
       end
     end
   end
