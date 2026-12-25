@@ -1249,6 +1249,8 @@ workflows:
     when: << pipeline.parameters.trigger >>
     jobs:
       - trigger-workflows:
+          # Holds CIRCLE_USER_TOKEN, so that no other job gets it.
+          context: ci-trigger
           filters:
             branches:
               ignore:
