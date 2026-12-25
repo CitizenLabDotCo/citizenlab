@@ -2,7 +2,7 @@
 
 module AdminApi
   class JobSerializer < ActiveModel::Serializer
-    attributes :status, :last_error_message
+    attributes :status, :last_error_class
 
     attribute(:id) { object.args['job_id'] }
     attribute(:class) { object.args['job_class'] }
