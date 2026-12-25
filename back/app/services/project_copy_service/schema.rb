@@ -16,8 +16,10 @@ class ProjectCopyService
   #   The export decides which groups a record is in.
   # - `:custom`: the export supplies the value.
   # - `:optional`: the export supplies the value, or leaves the attribute out.
-  # - `{ nested: attributes }`: the records of the association the attribute is named
-  #   after, each with these attributes, unless the export supplies the value.
+  # - `{ records: attributes }`: a list of the records of the association the attribute is
+  #   named after, each with these attributes.
+  # - `{ record: attributes }`: one nested record with these attributes. The export
+  #   supplies it.
   module Schema # rubocop:disable Metrics/ModuleLength
     # Records that a template only holds inside another record. They are kept out of
     # ATTRIBUTES, because every model in ATTRIBUTES can be imported as a record of its own.
@@ -43,8 +45,8 @@ class ProjectCopyService
         'remote_header_bg_url' => :upload,
         'visible_to' => :column,
         'description_preview_multiloc' => :column,
-        'admin_publication_attributes' => { nested: ADMIN_PUBLICATION },
-        'text_images_attributes' => { nested: TEXT_IMAGE },
+        'admin_publication_attributes' => { record: ADMIN_PUBLICATION },
+        'text_images_attributes' => { records: TEXT_IMAGE },
         'include_all_areas' => :column,
         'hidden' => :column,
         'live_auto_input_topics_enabled' => :column,
@@ -71,7 +73,7 @@ class ProjectCopyService
         'end_at' => :custom,
         'created_at' => :timestamp,
         'updated_at' => :timestamp,
-        'text_images_attributes' => { nested: TEXT_IMAGE },
+        'text_images_attributes' => { records: TEXT_IMAGE },
         'presentation_mode' => :column,
         'available_views' => :column,
         'participation_method' => :column,
@@ -167,7 +169,7 @@ class ProjectCopyService
         'page_layout' => :column,
         'page_button_link' => :column,
         'page_button_label_multiloc' => :column,
-        'text_images_attributes' => { nested: TEXT_IMAGE }
+        'text_images_attributes' => { records: TEXT_IMAGE }
       },
       'custom_field_option' => {
         'custom_field_ref' => { ref: :custom_field, required: true },
@@ -343,7 +345,7 @@ class ProjectCopyService
         'maximum_attendees' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp,
-        'text_images_attributes' => { nested: TEXT_IMAGE }
+        'text_images_attributes' => { records: TEXT_IMAGE }
       },
       'event_image' => {
         'event_ref' => { ref: :event, required: true },
@@ -392,7 +394,7 @@ class ProjectCopyService
         'manual_votes_amount' => :column,
         'manual_votes_last_updated_at' => :timestamp,
         'manual_votes_last_updated_by_ref' => { ref: :user },
-        'text_images_attributes' => { nested: TEXT_IMAGE },
+        'text_images_attributes' => { records: TEXT_IMAGE },
         'creation_phase_ref' => { ref: :phase }
       },
       'basket' => {
@@ -511,7 +513,7 @@ class ProjectCopyService
 
     # Whether the export supplies the value of an attribute of this kind.
     def self.supplied?(kind)
-      kind.in?(%i[custom optional]) || (kind.is_a?(Hash) && kind.key?(:nested))
+      kind.in?(%i[custom optional]) || (kind.is_a?(Hash) && kind.key?(:record))
     end
   end
 end

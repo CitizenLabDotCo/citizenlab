@@ -825,6 +825,8 @@ describe ProjectCopyService do
         'an attribute name that is not a string' | ->(template) { template['models']['phase'].first[:title_multiloc] = { 'en' => 'Phase' } }
         'an attribute of a nested record that is not exported' | ->(template) { template['models']['project'].first['admin_publication_attributes']['ordering'] = 3 }
         'an attribute of a nested list that is not exported' | ->(template) { template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }] }
+        'a nested list that is a single record' | ->(template) { template['models']['project'].first['text_images_attributes'] = { 'imageable_field' => 'description_multiloc' } }
+        'a nested record that is a list' | ->(template) { template['models']['project'].first['admin_publication_attributes'] = [{ 'publication_status' => 'published' }] }
         'a nested record that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
         'a record that is not a hash' | ->(template) { template['models']['phase'] << 'phase' }
         'records that are not a list' | ->(template) { template['models']['phase'] = template['models']['phase'].first }

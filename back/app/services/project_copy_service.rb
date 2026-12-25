@@ -171,9 +171,15 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     missing + record.flat_map do |name, value|
       kind = attributes[name]
       next ["#{path}.#{name.to_s.truncate(40)}"] if kind.nil?
-      next [] unless kind.is_a?(Hash) && kind.key?(:nested)
 
-      Array.wrap(value).flat_map { |child| unsupported_attributes(child, kind[:nested], "#{path}.#{name}") }
+      case kind
+      in { record: nested } then unsupported_attributes(value, nested, "#{path}.#{name}")
+      in { records: nested }
+        next ["#{path}.#{name}"] unless value.is_a?(Array)
+
+        value.flat_map { |child| unsupported_attributes(child, nested, "#{path}.#{name}") }
+      else []
+      end
     end
   end
 
@@ -671,16 +677,15 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       in :timestamp then yml[name] = shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
       in :unshifted_timestamp then yml[name] = record.public_send(name).to_s
       in :upload then yml[name] = record.public_send(name.delete_prefix('remote_'))
-      in :custom then yml[name] = custom.fetch(name)
+      in :custom | { record: _ } then yml[name] = custom.fetch(name)
       in :optional then yml[name] = custom[name] if custom.key?(name)
       in { group: } then yml[name] = record.public_send(name) if groups.include?(group)
       in { ref: }
         id = record.public_send(:"#{name.delete_suffix('_ref')}_id")
         yml[name] = lookup_ref(id, ref) unless id.nil? && kind[:optional]
-      in { nested: }
-        yml[name] = custom.fetch(name) do
-          record.public_send(name.delete_suffix('_attributes')).map { |child| yml_attributes(nested, child, shift_timestamps) }
-        end
+      in { records: nested }
+        children = record.public_send(name.delete_suffix('_attributes'))
+        yml[name] = children.map { |child| yml_attributes(nested, child, shift_timestamps) }
       end
     end
   end
