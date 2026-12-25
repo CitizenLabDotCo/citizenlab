@@ -102,3 +102,9 @@ ignore:
   # group and only reads result files that our own test run wrote, so there is no
   # outside input. Revisit with the simplecov 1 bump.
   - GHSA-v34c-wjr3-v6v9 # resultset filenames with `..` segments are read into the report
+
+  # pdf-reader 2.17.0: no fixed version yet. Text extraction can take very long on
+  # a crafted PDF. We only read PDFs that we generated ourselves (the import form
+  # template and the survey export), never an uploaded file.
+  # Revisit as soon as a fixed release is out.
+  - CVE-2026-159134 # exponential text extraction with nested form XObjects
