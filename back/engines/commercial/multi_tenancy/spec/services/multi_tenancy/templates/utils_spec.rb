@@ -238,6 +238,7 @@ describe MultiTenancy::Templates::Utils do
             folder-1:
               :slug: !binary |-
                 //4=
+              :title: !!str '<<'
           !ruby/class 'Phase':
             phase-1:
               :project_ref: *1
@@ -248,6 +249,7 @@ describe MultiTenancy::Templates::Utils do
       expect(models.keys).to eq([Project, ProjectFolders::Folder, Phase])
       expect(models[Project]['project-1']).to eq(slug: 'project', created_at: Time.utc(2026, 1, 2, 3, 4, 5))
       expect(models[ProjectFolders::Folder]['folder-1'][:slug]).to eq("\xFF\xFE".b)
+      expect(models[ProjectFolders::Folder]['folder-1'][:title]).to eq('<<')
       expect(models[Phase]['phase-1'][:start_at]).to eq(Date.new(2026, 1, 2))
       expect(models[Phase]['phase-1'][:project_ref]).to be(models[Project]['project-1'])
     end
@@ -255,6 +257,12 @@ describe MultiTenancy::Templates::Utils do
     it 'loads what the tenant serializer writes' do
       create(:idea)
       template = MultiTenancy::Templates::TenantSerializer.new(Tenant.current).run
+
+      expect(described_class.parse_external_template_yml(template.to_yaml)).to eq(template)
+    end
+
+    it 'loads a string that Psych writes with a tag' do
+      template = { 'models' => { User => { 'user-1' => { bio_multiloc: { 'en' => '<<' } } } } }
 
       expect(described_class.parse_external_template_yml(template.to_yaml)).to eq(template)
     end
@@ -275,6 +283,7 @@ describe MultiTenancy::Templates::Utils do
         ['a model built from a sequence', "--- !seq:User []\n"],
         ['a model built from an array', "--- !ruby/array:User []\n"],
         ['a model built from a string', "--- !str:User foo\n"],
+        ['a string tag on a mapping', "--- !!str\na: 1\n"],
         ['an object under a model key', "models:\n  !ruby/class 'User':\n    user-1: !ruby/object:OpenStruct\n      table: {}\n"],
         ['a class that is not a model', "models:\n  !ruby/class 'OpenStruct': {}\n"],
         ['an unknown class', "models:\n  !ruby/class 'NoSuchModel': {}\n"],

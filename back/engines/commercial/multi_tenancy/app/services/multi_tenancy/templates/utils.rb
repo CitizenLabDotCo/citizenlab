@@ -313,12 +313,15 @@ module MultiTenancy
         alias parse_yaml_file parse_yml_file
 
         # External templates use model classes as keys, so references to model classes
-        # load on top of plain data. Every other tag is refused before loading, because
-        # permitting a class also permits tags that build its instances.
+        # load on top of plain data. Every other tag, apart from the two that Psych writes
+        # for plain strings, is refused before loading, because permitting a class also
+        # permits tags that build its instances.
         def parse_external_template_yml(content)
           model_classes = Psych.parse_stream(content).filter_map do |node|
             tag = node.tag if node.respond_to?(:tag)
             next if tag.nil? || tag == '!binary'
+            # Psych tags the string `<<`, so that it is not read as a merge key.
+            next if tag == 'tag:yaml.org,2002:str' && node.is_a?(Psych::Nodes::Scalar)
 
             model_class = node.value.safe_constantize if tag == '!ruby/class' && node.is_a?(Psych::Nodes::Scalar)
             raise Psych::DisallowedClass.new('load', tag) unless model_class.is_a?(Class) && model_class < ApplicationRecord
