@@ -584,13 +584,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   def yml_baskets(shift_timestamps: 0)
     phase_ids = @project.phases.ids
     Basket.where(phase_id: phase_ids).map do |b|
-      yml_basket = {
-        'submitted_at' => shift_timestamp(b.submitted_at, shift_timestamps)&.iso8601,
-        'user_ref' => lookup_ref(b.user_id, :user),
-        'phase_ref' => lookup_ref(b.phase_id, %i[phase]),
-        'created_at' => shift_timestamp(b.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(b.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_basket = yml_record('basket', b, shift_timestamps)
       store_ref yml_basket, b.id, :basket
       yml_basket
     end
@@ -695,18 +689,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     yml_answers = answers.filter_map do |answer|
       next if answer.custom_field&.supports_file_upload?
 
-      custom_field_ref = lookup_ref(answer.custom_field_id, :custom_field)
-      answerable_ref = lookup_ref(answer.answerable_id, %i[idea user])
-      next if !custom_field_ref || !answerable_ref
-
-      {
-        'answerable_ref' => answerable_ref,
-        'custom_field_ref' => custom_field_ref,
-        'key' => answer.key,
-        'value' => answer.value,
-        'created_at' => shift_timestamp(answer.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(answer.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_answer = yml_record('custom_field_answer', answer, shift_timestamps)
+      yml_answer if yml_answer['custom_field_ref'] && yml_answer['answerable_ref']
     end
     yml_answers + yml_anonymized_user_answers
   end
@@ -735,54 +719,26 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   def yml_baskets_ideas(exported_ideas)
     BasketsIdea.where(idea: exported_ideas).map do |b|
       if lookup_ref(b.idea_id, :idea)
-        {
-          'basket_ref' => lookup_ref(b.basket_id, :basket),
-          'idea_ref' => lookup_ref(b.idea_id, :idea),
-          'votes' => b.votes
-        }
+        yml_record('baskets_idea', b, 0)
       end.compact
     end
   end
 
   def yml_idea_images(exported_ideas, shift_timestamps: 0)
     IdeaImage.where(idea: exported_ideas).map do |i|
-      {
-        'idea_ref' => lookup_ref(i.idea_id, :idea),
-        'remote_image_url' => i.image_url,
-        'ordering' => i.ordering,
-        'created_at' => shift_timestamp(i.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(i.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('idea_image', i, shift_timestamps)
     end
   end
 
   def yml_ideas_phases(exported_ideas, shift_timestamps: 0)
     IdeasPhase.where(idea: exported_ideas).map do |i|
-      {
-        'idea_ref' => lookup_ref(i.idea_id, :idea),
-        'phase_ref' => lookup_ref(i.phase_id, :phase),
-        'baskets_count' => i.baskets_count,
-        'votes_count' => i.votes_count,
-        'created_at' => shift_timestamp(i.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(i.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('ideas_phase', i, shift_timestamps)
     end
   end
 
   def yml_comments(exported_ideas, shift_timestamps: 0)
     Comment.where(idea: exported_ideas).order(parent_id: :desc).map do |c|
-      yml_comment = {
-        'author_ref' => lookup_ref(c.author_id, :user),
-        'author_hash' => c.author_hash,
-        'anonymous' => c.anonymous,
-        'idea_ref' => lookup_ref(c.idea_id, :idea),
-        'body_multiloc' => c.body_multiloc,
-        'created_at' => shift_timestamp(c.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(c.updated_at, shift_timestamps)&.iso8601,
-        'publication_status' => c.publication_status,
-        'body_updated_at' => shift_timestamp(c.body_updated_at, shift_timestamps)&.iso8601
-      }
-      yml_comment['parent_ref'] = lookup_ref(c.parent_id, :comment) if c.parent_id
+      yml_comment = yml_record('comment', c, shift_timestamps)
       store_ref yml_comment, c.id, :comment
       yml_comment
     end
@@ -790,14 +746,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_official_feedback(exported_ideas, shift_timestamps: 0)
     OfficialFeedback.where(idea: exported_ideas).map do |o|
-      yml_official_feedback = {
-        'idea_ref' => lookup_ref(o.idea_id, :idea),
-        'user_ref' => lookup_ref(o.user_id, :user),
-        'body_multiloc' => o.body_multiloc,
-        'author_multiloc' => o.author_multiloc,
-        'created_at' => shift_timestamp(o.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(o.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_official_feedback = yml_record('official_feedback', o, shift_timestamps)
       store_ref yml_official_feedback, o.id, :official_feedback
       yml_official_feedback
     end
@@ -805,13 +754,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_cosponsorships(exported_ideas, shift_timestamps: 0)
     Cosponsorship.where(idea: exported_ideas).map do |c|
-      {
-        'idea_ref' => lookup_ref(c.idea_id, :idea),
-        'user_ref' => lookup_ref(c.user_id, :user),
-        'status' => c.status,
-        'created_at' => shift_timestamp(c.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(c.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('cosponsorship', c, shift_timestamps)
     end
   end
 
@@ -819,13 +762,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     idea_ids = exported_ideas.pluck(:id)
     comment_ids = Comment.where(idea_id: idea_ids)
     Reaction.where.not(user_id: nil).where(reactable_id: idea_ids + comment_ids).map do |v|
-      yml_reaction = {
-        'reactable_ref' => lookup_ref(v.reactable_id, %i[idea comment]),
-        'user_ref' => lookup_ref(v.user_id, :user),
-        'mode' => v.mode,
-        'created_at' => shift_timestamp(v.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(v.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_reaction = yml_record('reaction', v, shift_timestamps)
       store_ref yml_reaction, v.id, :reaction
       yml_reaction
     end
@@ -836,34 +773,19 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       .or(Follower.where(followable: exported_ideas, user_id: @user_ids))
 
     followers.map do |follower|
-      {
-        'followable_ref' => lookup_ref(follower.followable_id, %i[project idea]),
-        'user_ref' => lookup_ref(follower.user_id, :user),
-        'created_at' => shift_timestamp(follower.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(follower.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('follower', follower, shift_timestamps)
     end
   end
 
   def yml_volunteers(shift_timestamps: 0)
     Volunteering::Volunteer.where(cause: Volunteering::Cause.where(phase: Phase.where(project: @project))).map do |volunteer|
-      {
-        'cause_ref' => lookup_ref(volunteer.cause_id, :volunteering_cause),
-        'user_ref' => lookup_ref(volunteer.user_id, :user),
-        'created_at' => shift_timestamp(volunteer.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(volunteer.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('volunteering/volunteer', volunteer, shift_timestamps)
     end
   end
 
   def yml_attendances(shift_timestamps: 0)
     @project.events.flat_map(&:attendances).map do |attendance|
-      {
-        'event_ref' => lookup_ref(attendance.event_id, :event),
-        'attendee_ref' => lookup_ref(attendance.attendee_id, :user),
-        'created_at' => shift_timestamp(attendance.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(attendance.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('events/attendance', attendance, shift_timestamps)
     end
   end
 
@@ -876,18 +798,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     @template['source_file_ids'] = files.map(&:id)
 
     files.map do |file|
-      yml_file = {
-        'uploader_ref' => lookup_ref(file.uploader_id, :user),
-        'name' => file.name,
-        'size' => file.size,
-        'mime_type' => file.mime_type,
-        'category' => file.category,
-        'ai_processing_allowed' => file.ai_processing_allowed,
-        'description_multiloc' => file.description_multiloc,
-        'remote_content_url' => file.content_url,
-        'created_at' => shift_timestamp(file.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(file.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_file = yml_record('files/file', file, shift_timestamps)
       store_ref yml_file, file.id, :file
       yml_file
     end
@@ -895,12 +806,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_files_projects(shift_timestamps: 0)
     @project.files_projects.map do |fp|
-      {
-        'file_ref' => lookup_ref(fp.file_id, :file),
-        'project_ref' => lookup_ref(fp.project_id, :project),
-        'created_at' => shift_timestamp(fp.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(fp.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('files/files_project', fp, shift_timestamps)
     end
   end
 
@@ -908,30 +814,21 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     Files::FileAttachment.where(file: @project.files).filter_map do |attachment|
       # Skip attachments whose attachable isn't in the exported set (e.g. an Analysis, or
       # an event/idea excluded from this copy) — its ref wouldn't resolve.
-      attachable_ref = lookup_ref(attachment.attachable_id, %i[project phase event idea content_builder_layout])
-      next unless attachable_ref
-
-      {
-        'file_ref' => lookup_ref(attachment.file_id, :file),
-        'attachable_ref' => attachable_ref,
-        'position' => attachment.position,
-        'created_at' => shift_timestamp(attachment.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(attachment.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_attachment = yml_record('files/file_attachment', attachment, shift_timestamps)
+      yml_attachment if yml_attachment['attachable_ref']
     end
   end
 
   def yml_record(model_name, record, shift_timestamps)
-    Schema::ATTRIBUTES.fetch(model_name).to_h do |name, kind|
-      value =
-        case kind
-        in :column then record.public_send(name)
-        in :timestamp then shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
-        in :upload then record.public_send(name.delete_prefix('remote_'))
-        in { ref: } then lookup_ref(record.public_send(:"#{name.delete_suffix('_ref')}_id"), ref)
-        end
-
-      [name, value]
+    Schema::ATTRIBUTES.fetch(model_name).each_with_object({}) do |(name, kind), yml_record|
+      case kind
+      in :column then yml_record[name] = record.public_send(name)
+      in :timestamp then yml_record[name] = shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
+      in :upload then yml_record[name] = record.public_send(name.delete_prefix('remote_'))
+      in { ref: }
+        id = record.public_send(:"#{name.delete_suffix('_ref')}_id")
+        yml_record[name] = lookup_ref(id, ref) unless id.nil? && kind[:optional]
+      end
     end
   end
 
