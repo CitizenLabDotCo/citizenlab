@@ -435,6 +435,15 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     end
   end
 
+  # The export writes each model with a line `@template['models'][<key>] = ...`. The
+  # schema is also what an import accepts, so it must list those models and no others.
+  it 'lists in the schema exactly the models that the export writes' do
+    source = Rails.root.join('app/services/project_copy_service.rb').read
+    written_models = source.scan(%r{@template\['models'\]\['([\w/]+)'\]}).flatten
+
+    expect(written_models).to match_array(ProjectCopyService::Schema::ATTRIBUTES.keys)
+  end
+
   it 'exports every project-scoped model (or explicitly ignores it)' do
     exported_model_names = exported_attributes.keys.to_set(&:classify)
 
