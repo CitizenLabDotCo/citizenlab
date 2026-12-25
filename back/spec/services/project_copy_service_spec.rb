@@ -73,6 +73,15 @@ describe ProjectCopyService do
       expect(project.content_builder_layouts.sole.referenced_file_ids).to eq [project.files.sole.id]
     end
 
+    it 'exports plain data only when users are anonymized' do
+      idea = create(:idea)
+      template = service.export(idea.project, include_ideas: true, anonymize_users: true)
+
+      user = MultiTenancy::Templates::Utils.parse_yml(template.to_yaml).dig('models', 'user', 0)
+      expect(user['created_at']).to eq(idea.author.registration_completed_at.iso8601)
+      expect(user['registration_completed_at']).to eq(user['created_at'])
+    end
+
     it 'reports the copy and keeps the source file IDs when the file counts differ' do
       source_file_id = nil
       template = create(:tenant).switch do
