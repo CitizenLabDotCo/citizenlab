@@ -188,6 +188,20 @@ commands:
           name: Copy the AI assistant's skills into the back image
           command: ~/citizenlab/bin/setup-llm-skills
 
+  # Gives the job the SSH key of its environment. The key comes from the context
+  # release-staging or release-production, which work only on the branch that
+  # deploys to that environment.
+  load-deploy-key:
+    steps:
+      - run:
+          name: Load the deploy key
+          command: |
+            : "${DEPLOY_SSH_KEY_B64:?The job needs the context release-staging or release-production}"
+            mkdir -p ~/.ssh
+            (umask 077 && echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/deploy_key)
+            printf 'Host *\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+            chmod 600 ~/.ssh/config
+
 jobs:
   trigger-workflows:
     docker:
@@ -446,6 +460,7 @@ jobs:
         type: string
         default: .env-production
     steps:
+      - load-deploy-key
       - run:
           # Only tasks that must be run before the new code can serve.
           # Anything else runs after cutover in back-run-post-deploy-tasks.
@@ -528,6 +543,7 @@ jobs:
         type: string
         default: .env-web
     steps:
+      - load-deploy-key
       - run: ssh << parameters.ssh_user >>@<< parameters.ssh_host >> -o StrictHostKeyChecking=no "docker run --env-file cl2-deployment/<< parameters.env_file >> citizenlabdotco/back-ee:$CIRCLE_BRANCH bin/rake templates:generate"
 
   back-deploy-developer-documentation:
@@ -560,6 +576,7 @@ jobs:
         type: string
         default: .env-web
     steps:
+      - load-deploy-key
       - run:
           name: Run post-deployment tasks
           command: |
@@ -590,6 +607,7 @@ jobs:
         type: string
         default: .env-production
     steps:
+      - load-deploy-key
       - run:
           name: Check for inconsistent data
           command: ssh << parameters.ssh_user >>@<< parameters.ssh_host >> -o StrictHostKeyChecking=no "docker run --env-file cl2-deployment/<< parameters.env_file >> citizenlabdotco/back-ee:$CIRCLE_BRANCH bin/rake checks:invalid_data"
@@ -1260,7 +1278,7 @@ workflows:
               only:
                 - production
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - changelogger
 
   # BACK-END
@@ -1279,7 +1297,7 @@ workflows:
                 - crowdin_master
                 - /l10n_.*/
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
       - back-build-docker-image-arm64:
           filters:
@@ -1288,17 +1306,17 @@ workflows:
                 - crowdin_master
                 - /l10n_.*/
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
       - back-lint:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
           requires:
             - back-build-docker-image-amd64
       - back-bundle-audit:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
           requires:
             - back-build-docker-image-amd64
@@ -1309,7 +1327,7 @@ workflows:
                 - /l10n_.*/
       - back-license-check:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
           requires:
             - back-build-docker-image-amd64
@@ -1320,13 +1338,13 @@ workflows:
                 - /l10n_.*/
       - back-test:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
           requires:
             - back-build-docker-image-amd64
       - back-docs-not-blocking:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
           requires:
             - back-build-docker-image-amd64
@@ -1352,13 +1370,14 @@ workflows:
         - << pipeline.parameters.back >>
     jobs:
       - back-push-deployment-docker-image:
-          context: docker-hub-access
+          context: docker-hub-citizenlab
           filters:
             branches:
               only:
                 - master
       - back-deploy-to-swarm:
           name: Deploy to staging
+          context: release-staging
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1372,6 +1391,7 @@ workflows:
           cluster_name: "stg"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (staging)
+          context: release-staging
           requires:
             - Deploy to staging
           filters:
@@ -1389,17 +1409,17 @@ workflows:
             branches:
               only: production
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
       - back-build-docker-image-arm64:
           filters:
             branches:
               only: production
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
       - back-push-deployment-docker-image:
-          context: docker-hub-access
+          context: docker-hub-citizenlab
           filters:
             branches:
               only:
@@ -1415,6 +1435,7 @@ workflows:
               only: production
       - back-deploy-to-swarm:
           name: Deploy to Europe (Frankfurt)
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1428,6 +1449,7 @@ workflows:
           cluster_name: "eu"
       - back-deploy-to-swarm:
           name: Deploy to Europe (Paris)
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1441,6 +1463,7 @@ workflows:
           cluster_name: "paris"
       - back-deploy-to-swarm:
           name: Deploy to Europe (Stockholm)
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1454,6 +1477,7 @@ workflows:
           cluster_name: "stockholm"
       - back-deploy-to-swarm:
           name: Deploy to Canada
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1467,6 +1491,7 @@ workflows:
           cluster_name: "can"
       - back-deploy-to-swarm:
           name: Deploy to South-America
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1480,6 +1505,7 @@ workflows:
           cluster_name: "sam"
       - back-deploy-to-swarm:
           name: Deploy to US-West
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1493,6 +1519,7 @@ workflows:
           cluster_name: "usw"
       - back-deploy-to-swarm:
           name: Deploy to UK
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1506,6 +1533,7 @@ workflows:
           cluster_name: "uk"
       - back-deploy-to-swarm:
           name: Deploy to Australia
+          context: release-production
           requires:
             - back-push-deployment-docker-image
           filters:
@@ -1531,6 +1559,7 @@ workflows:
       # Each requires only its own region's deploy, so regions stay independent.
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (Frankfurt)
+          context: release-production
           requires:
             - Deploy to Europe (Frankfurt)
           filters:
@@ -1541,6 +1570,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (Paris)
+          context: release-production
           requires:
             - Deploy to Europe (Paris)
           filters:
@@ -1551,6 +1581,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (Stockholm)
+          context: release-production
           requires:
             - Deploy to Europe (Stockholm)
           filters:
@@ -1561,6 +1592,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (Canada)
+          context: release-production
           requires:
             - Deploy to Canada
           filters:
@@ -1571,6 +1603,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (South-America)
+          context: release-production
           requires:
             - Deploy to South-America
           filters:
@@ -1581,6 +1614,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (US-West)
+          context: release-production
           requires:
             - Deploy to US-West
           filters:
@@ -1591,6 +1625,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (UK)
+          context: release-production
           requires:
             - Deploy to UK
           filters:
@@ -1601,6 +1636,7 @@ workflows:
           env_file: ".env-web"
       - back-run-post-deploy-tasks:
           name: Post-deploy tasks (Australia)
+          context: release-production
           requires:
             - Deploy to Australia
           filters:
@@ -1627,9 +1663,9 @@ workflows:
       - custom-block-renderer-test
       - custom-block-renderer-build-docker-image-amd64:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
       - custom-block-renderer-push-deployment-docker-image:
-          context: docker-hub-access
+          context: docker-hub-citizenlab
           requires:
             - custom-block-renderer-test
             - custom-block-renderer-build-docker-image-amd64
@@ -1743,7 +1779,7 @@ workflows:
     jobs:
       - back-build-docker-image-amd64:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
           docker_layer_caching: false
 
   epic-front-artifact:
@@ -1765,7 +1801,7 @@ workflows:
     jobs:
       - custom-block-renderer-build-docker-image-amd64:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
 
   front-deploy-staging:
     when:
@@ -1804,17 +1840,17 @@ workflows:
       - e2e-setup-db:
           docker_layer_caching: false
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - lastpass
       - e2e-setup-front:
           docker_layer_caching: true
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - lastpass
       - e2e-tests:
           parallelism: << pipeline.parameters.e2e_parallelism >>
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
           requires:
             - e2e-setup-db
             - e2e-setup-front
@@ -1831,12 +1867,12 @@ workflows:
       - e2e-setup-db:
           docker_layer_caching: false
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - lastpass
       - e2e-setup-front:
           docker_layer_caching: false
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - lastpass
       - e2e-tests:
           parallelism: 6
@@ -1844,7 +1880,7 @@ workflows:
             - e2e-setup-db
             - e2e-setup-front
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - slack-dev-notifications-e2e
           post-steps:
             - slack/notify:
@@ -1860,14 +1896,15 @@ workflows:
     jobs:
       - back-build-docker-image-amd64:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
       - back-generate-tenant-templates:
           name: "Europe (Frankfurt)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1876,7 +1913,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Europe (Paris)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1885,7 +1923,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Europe (Stockholm)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1894,7 +1933,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "South America"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1903,7 +1943,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Canada"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1912,7 +1953,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "US West"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1921,7 +1963,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "UK"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1930,7 +1973,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Australia"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1938,7 +1982,7 @@ workflows:
           env_file: ".env-web"
       - back-test-tenant-templates:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1954,7 +1998,7 @@ workflows:
             - "Australia"
       - back-release-tenant-templates:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           requires:
@@ -1981,14 +2025,15 @@ workflows:
     jobs:
       - back-build-docker-image-amd64:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
       - back-generate-tenant-templates:
           name: "Europe (Frankfurt)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -1997,7 +2042,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Europe (Paris)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2006,7 +2052,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Europe (Stockholm)"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2015,7 +2062,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "South America"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2024,7 +2072,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Canada"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2033,7 +2082,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "US West"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2042,7 +2092,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "UK"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2051,7 +2102,8 @@ workflows:
       - back-generate-tenant-templates:
           name: "Australia"
           context:
-            - docker-hub-access
+            - release-production
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2059,7 +2111,7 @@ workflows:
           env_file: ".env-web"
       - back-test-tenant-templates:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           <<: *slack-fail-post-step-templates
@@ -2075,7 +2127,7 @@ workflows:
             - "Australia"
       - back-release-tenant-templates:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - citizenlab-ee-environment
             - slack-dev-notifications-tenant-templates
           requires:
@@ -2102,6 +2154,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "Europe (Paris)"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_PARIS
           env_file: ".env-web"
@@ -2109,6 +2162,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "Europe (Stockholm)"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_STOCKHOLM
           env_file: ".env-web"
@@ -2116,6 +2170,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "South America"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_SAM
           env_file: ".env-web"
@@ -2123,6 +2178,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "Canada"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_CAN
           env_file: ".env-web"
@@ -2130,6 +2186,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "US West"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_USW
           env_file: ".env-web"
@@ -2148,6 +2205,7 @@ workflows:
           <<: *slack-fail-post-step-inconsistent-data
           name: "Australia"
           context:
+            - release-production
             - slack-dev-notifications-inconsistent-data
           ssh_host: $CITIZENLAB_CLUSTER_IP_ADDRESS_AUS
           env_file: ".env-web"
@@ -2167,7 +2225,7 @@ workflows:
     jobs:
       - front-chromatic:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - chromatic
 
   weekly-chromatic:
@@ -2181,5 +2239,5 @@ workflows:
     jobs:
       - front-chromatic:
           context:
-            - docker-hub-access
+            - docker-hub-citizenlab
             - chromatic
