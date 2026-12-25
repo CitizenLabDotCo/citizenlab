@@ -5,6 +5,7 @@ module MultiTenancy
     class Utils
       RELEASE_SPEC_FILE = 'release.json'
       MANIFEST_FILE = 'manifest.json'
+      PLAIN_STRING_TAGS = ['!binary', 'tag:yaml.org,2002:str'].freeze
 
       attr_reader :internal_template_dir
 
@@ -299,8 +300,12 @@ module MultiTenancy
           users.pluck('locale').uniq.sort
         end
 
+        # Templates can come from outside the platform, so only plain data may load. Every
+        # tag is refused before loading, because a tag can also reach a permitted class.
         def parse_yml(content)
-          # Templates can come from outside the platform, so only plain data may load.
+          tagged_node = tagged_nodes(content).first
+          raise Psych::DisallowedClass.new('load', tagged_node.tag) if tagged_node
+
           # Aliases encode the `*_ref` links between records.
           YAML.safe_load(content, permitted_classes: [Time, Date], aliases: true)
         end
@@ -313,18 +318,12 @@ module MultiTenancy
         alias parse_yaml_file parse_yml_file
 
         # External templates use model classes as keys, so references to model classes
-        # load on top of plain data. Every other tag, apart from the two that Psych writes
-        # for plain strings, is refused before loading, because permitting a class also
-        # permits tags that build its instances.
+        # load on top of plain data. Every other tag is refused before loading, because
+        # permitting a class also permits tags that build its instances.
         def parse_external_template_yml(content)
-          model_classes = Psych.parse_stream(content).filter_map do |node|
-            tag = node.tag if node.respond_to?(:tag)
-            next if tag.nil? || tag == '!binary'
-            # Psych tags the string `<<`, so that it is not read as a merge key.
-            next if tag == 'tag:yaml.org,2002:str' && node.is_a?(Psych::Nodes::Scalar)
-
-            model_class = node.value.safe_constantize if tag == '!ruby/class' && node.is_a?(Psych::Nodes::Scalar)
-            raise Psych::DisallowedClass.new('load', tag) unless model_class.is_a?(Class) && model_class < ApplicationRecord
+          model_classes = tagged_nodes(content).map do |node|
+            model_class = node.value.safe_constantize if node.tag == '!ruby/class' && node.is_a?(Psych::Nodes::Scalar)
+            raise Psych::DisallowedClass.new('load', node.tag) unless model_class.is_a?(Class) && model_class < ApplicationRecord
 
             model_class
           end
@@ -333,6 +332,17 @@ module MultiTenancy
         end
 
         private
+
+        # Psych writes binary strings with `!binary`, and tags the string `<<` so that
+        # it is not read as a merge key. Those two tags on a scalar are plain strings.
+        def tagged_nodes(content)
+          Psych.parse_stream(content).select do |node|
+            tag = node.tag if node.respond_to?(:tag)
+            next false if tag.nil?
+
+            !(node.is_a?(Psych::Nodes::Scalar) && PLAIN_STRING_TAGS.include?(tag))
+          end
+        end
 
         def template_locales(serialized_models)
           locales = Set.new

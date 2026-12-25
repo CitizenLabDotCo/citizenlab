@@ -182,13 +182,16 @@ describe MultiTenancy::Templates::Utils do
   end
 
   describe '.parse_yml' do
-    it 'loads plain data, timestamps, dates and aliases' do
+    it 'loads plain data, timestamps, dates, aliases and tagged plain strings' do
       template = described_class.parse_yml(<<~YAML)
         models:
           project:
             - &1
               title_multiloc:
                 en: Project
+              slug: !binary |-
+                //4=
+              internal_role: !!str '<<'
               created_at: 2026-01-02 03:04:05.000000000 Z
           phase:
             - project_ref: *1
@@ -198,6 +201,8 @@ describe MultiTenancy::Templates::Utils do
       project = template.dig('models', 'project', 0)
       phase = template.dig('models', 'phase', 0)
       expect(project['title_multiloc']).to eq('en' => 'Project')
+      expect(project['slug']).to eq("\xFF\xFE".b)
+      expect(project['internal_role']).to eq('<<')
       expect(project['created_at']).to eq(Time.utc(2026, 1, 2, 3, 4, 5))
       expect(phase['start_at']).to eq(Date.new(2026, 1, 2))
       expect(phase['project_ref']).to be(project)
@@ -215,7 +220,14 @@ describe MultiTenancy::Templates::Utils do
         ['a regexp', "--- !ruby/regexp /a/\n"],
         ['a range', "--- !ruby/range 1..2\n"],
         ['a symbol', "--- :symbol\n"],
-        ['a tagged symbol', "--- !ruby/symbol symbol\n"]
+        ['a tagged symbol', "--- !ruby/symbol symbol\n"],
+        ['a time object', "--- !ruby/object:Time {}\n"],
+        ['a date object', "--- !ruby/object:Date {}\n"],
+        ['a permitted class', "--- !ruby/class 'Time'\n"],
+        ['a string tag on a mapping', "--- !!str\na: 1\n"],
+        ['a binary tag on a mapping', "--- !binary\na: 1\n"],
+        ['a tag in its long form', "--- !<tag:ruby.yaml.org,2002:object:Time> {}\n"],
+        ['a set', "--- !set\na:\n"]
       ]
     end
 
@@ -223,6 +235,16 @@ describe MultiTenancy::Templates::Utils do
       it 'refuses to load it' do
         expect { described_class.parse_yml(yaml) }.to raise_error(Psych::DisallowedClass)
       end
+    end
+
+    it 'refuses a template that sets an attribute of a permitted class' do
+      zone_default = Time.zone_default
+      yaml = "--- !str\nstr: !ruby/class 'Time'\nzone_default: injected\n"
+
+      expect { described_class.parse_yml(yaml) }.to raise_error(Psych::DisallowedClass)
+      expect(Time.zone_default).to eq(zone_default)
+    ensure
+      Time.zone_default = zone_default
     end
   end
 
