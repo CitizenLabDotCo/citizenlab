@@ -154,14 +154,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_custom_forms(shift_timestamps: 0)
     ([@project.custom_form] + @project.phases.map(&:custom_form)).compact.map do |cf|
-      yml_custom_form = {
-        'participation_context_ref' => lookup_ref(cf.participation_context_id, %i[project phase]),
-        'print_start_multiloc' => cf.print_start_multiloc,
-        'print_end_multiloc' => cf.print_end_multiloc,
-        'print_personal_data_fields' => cf.print_personal_data_fields,
-        'created_at' => shift_timestamp(cf.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(cf.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_custom_form = yml_record('custom_form', cf, shift_timestamps)
       store_ref yml_custom_form, cf.id, :custom_form
       yml_custom_form
     end
@@ -254,15 +247,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   def yml_custom_field_options(shift_timestamps: 0)
     custom_form_ids = ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
     CustomFieldOption.where(custom_field: CustomField.where(resource: custom_form_ids)).map do |c|
-      yml_custom_field_option = {
-        'custom_field_ref' => lookup_ref(c.custom_field_id, :custom_field),
-        'key' => c.key,
-        'title_multiloc' => c.title_multiloc,
-        'ordering' => c.ordering,
-        'other' => c.other,
-        'created_at' => shift_timestamp(c.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(c.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_custom_field_option = yml_record('custom_field_option', c, shift_timestamps)
       store_ref yml_custom_field_option, c.id, :custom_field_option
       yml_custom_field_option
     end
@@ -272,27 +257,14 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     custom_form_ids = ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
     CustomFieldOption.where(custom_field: CustomField.where(resource: custom_form_ids))
       .flat_map(&:image).compact.map do |image|
-      {
-        'custom_field_option_ref' => lookup_ref(image.custom_field_option_id, :custom_field_option),
-        'remote_image_url' => image.image_url,
-        'ordering' => image.ordering,
-        'created_at' => shift_timestamp(image.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(image.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('custom_field_option_image', image, shift_timestamps)
     end
   end
 
   def yml_custom_field_statements(shift_timestamps: 0)
     custom_form_ids = ([@project.custom_form_id] + @project.phases.map(&:custom_form_id)).compact
     CustomFieldMatrixStatement.where(custom_field: CustomField.where(resource: custom_form_ids)).map do |statement|
-      yml_statement = {
-        'custom_field_ref' => lookup_ref(statement.custom_field_id, :custom_field),
-        'title_multiloc' => statement.title_multiloc,
-        'key' => statement.key,
-        'ordering' => statement.ordering,
-        'created_at' => shift_timestamp(statement.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(statement.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_statement = yml_record('custom_field_matrix_statement', statement, shift_timestamps)
       store_ref yml_statement, statement.id, :custom_field_matrix_statement
       yml_statement
     end
@@ -314,16 +286,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_form_logic_jumps(shift_timestamps: 0)
     FormLogicJump.where(form_id: copied_custom_form_ids).map do |jump|
-      yml_jump = {
-        'form_ref' => lookup_ref(jump.form_id, :custom_form),
-        'page_ref' => lookup_ref(jump.page_id, :custom_field),
-        'position' => jump.position,
-        'match' => jump.match,
-        'target_page_ref' => lookup_ref(jump.target_page_id, :custom_field),
-        'target_end' => jump.target_end,
-        'created_at' => shift_timestamp(jump.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(jump.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_jump = yml_record('form_logic_jump', jump, shift_timestamps)
       store_ref yml_jump, jump.id, :form_logic_jump
       yml_jump
     end
@@ -331,27 +294,13 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_form_logic_next_pages(shift_timestamps: 0)
     FormLogicNextPage.where(form_id: copied_custom_form_ids).map do |next_page|
-      {
-        'form_ref' => lookup_ref(next_page.form_id, :custom_form),
-        'page_ref' => lookup_ref(next_page.page_id, :custom_field),
-        'target_page_ref' => lookup_ref(next_page.target_page_id, :custom_field),
-        'target_end' => next_page.target_end,
-        'created_at' => shift_timestamp(next_page.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(next_page.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('form_logic_next_page', next_page, shift_timestamps)
     end
   end
 
   def yml_form_logic_field_rules(shift_timestamps: 0)
     FormLogicFieldRule.where(form_id: copied_custom_form_ids).map do |rule|
-      yml_rule = {
-        'form_ref' => lookup_ref(rule.form_id, :custom_form),
-        'field_ref' => lookup_ref(rule.field_id, :custom_field),
-        'action' => rule.action,
-        'match' => rule.match,
-        'created_at' => shift_timestamp(rule.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(rule.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_rule = yml_record('form_logic_field_rule', rule, shift_timestamps)
       store_ref yml_rule, rule.id, :form_logic_field_rule
       yml_rule
     end
@@ -359,17 +308,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_form_logic_conditions(shift_timestamps: 0)
     copied_logic_conditions.map do |condition|
-      yml_condition = {
-        'jump_ref' => lookup_ref(condition.jump_id, :form_logic_jump),
-        'field_rule_ref' => lookup_ref(condition.field_rule_id, :form_logic_field_rule),
-        'position' => condition.position,
-        'operator' => condition.operator,
-        'source_field_ref' => lookup_ref(condition.source_field_id, :custom_field),
-        'source_statement_ref' => lookup_ref(condition.source_statement_id, :custom_field_matrix_statement),
-        'value' => condition.value,
-        'created_at' => shift_timestamp(condition.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(condition.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_condition = yml_record('form_logic_condition', condition, shift_timestamps)
       store_ref yml_condition, condition.id, :form_logic_condition
       yml_condition
     end
@@ -377,12 +316,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_form_logic_condition_options(shift_timestamps: 0)
     FormLogicConditionOption.where(condition: copied_logic_conditions).map do |link|
-      {
-        'condition_ref' => lookup_ref(link.condition_id, :form_logic_condition),
-        'option_ref' => lookup_ref(link.option_id, :custom_field_option),
-        'created_at' => shift_timestamp(link.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(link.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('form_logic_condition_option', link, shift_timestamps)
     end
   end
 
@@ -537,15 +471,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_poll_questions(shift_timestamps: 0)
     Polls::Question.where(phase: Phase.where(project: @project)).map do |q|
-      yml_question = {
-        'phase_ref' => lookup_ref(q.phase_id, %i[phase]),
-        'title_multiloc' => q.title_multiloc,
-        'ordering' => q.ordering,
-        'created_at' => shift_timestamp(q.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(q.updated_at, shift_timestamps)&.iso8601,
-        'question_type' => q.question_type,
-        'max_options' => q.max_options
-      }
+      yml_question = yml_record('polls/question', q, shift_timestamps)
       store_ref yml_question, q.id, :poll_question
       yml_question
     end
@@ -561,15 +487,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_volunteering_causes(shift_timestamps: 0)
     Volunteering::Cause.where(phase: Phase.where(project: @project)).map do |c|
-      yml_cause = {
-        'phase_ref' => lookup_ref(c.phase_id, %i[phase]),
-        'title_multiloc' => c.title_multiloc,
-        'description_multiloc' => c.description_multiloc,
-        'remote_image_url' => c.image_url,
-        'ordering' => c.ordering,
-        'created_at' => shift_timestamp(c.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(c.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_cause = yml_record('volunteering/cause', c, shift_timestamps)
       store_ref yml_cause, c.id, :volunteering_cause
       yml_cause
     end
@@ -596,33 +514,13 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     layers = @project_map_configs.map(&:layers).flatten
 
     layers.map do |layer|
-      yml_layer = {
-        'map_config_ref' => lookup_ref(layer.map_config_id, :maps_map_config),
-        'type' => layer.type,
-        'layer_url' => layer.layer_url,
-        'title_multiloc' => layer.title_multiloc,
-        'geojson' => layer.geojson,
-        'default_enabled' => layer.default_enabled,
-        'marker_svg_url' => layer.marker_svg_url,
-        'ordering' => layer.ordering,
-        'created_at' => shift_timestamp(layer.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(layer.updated_at, shift_timestamps)&.iso8601
-      }
-      yml_layer
+      yml_record('custom_maps/layer', layer, shift_timestamps)
     end
   end
 
   def yml_input_topics(shift_timestamps: 0)
     @project.input_topics.order(:lft).map do |topic|
-      yml_topic = {
-        'project_ref' => lookup_ref(topic.project_id, :project),
-        'parent_ref' => lookup_ref(topic.parent_id, :input_topic),
-        'title_multiloc' => topic.title_multiloc,
-        'description_multiloc' => topic.description_multiloc,
-        'icon' => topic.icon,
-        'created_at' => shift_timestamp(topic.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(topic.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_topic = yml_record('input_topic', topic, shift_timestamps)
       store_ref yml_topic, topic.id, :input_topic
       yml_topic
     end
@@ -733,40 +631,14 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   def yml_event_images(shift_timestamps: 0)
     @project.events.flat_map(&:event_images).map do |image|
-      {
-        'event_ref' => lookup_ref(image.event_id, :event),
-        'remote_image_url' => image.image_url,
-        'alt_text_multiloc' => image.alt_text_multiloc,
-        'ordering' => image.ordering,
-        'created_at' => shift_timestamp(image.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(image.updated_at, shift_timestamps)&.iso8601
-      }
+      yml_record('event_image', image, shift_timestamps)
     end
   end
 
   def yml_permissions(shift_timestamps: 0)
     permission_scope_ids = [@project.id] + @project.phases.ids
     Permission.where(permission_scope_id: permission_scope_ids).map do |p|
-      yml_permission = {
-        'action' => p.action,
-        'permitted_by' => p.permitted_by,
-        'permission_scope_ref' => lookup_ref(p.permission_scope_id, :phase),
-        'custom_fields_behavior' => p.custom_fields_behavior,
-        'access_denied_explanation_multiloc' => p.access_denied_explanation_multiloc,
-        'everyone_tracking_enabled' => p.everyone_tracking_enabled,
-        'verification_expiry' => p.verification_expiry,
-        'require_confirmed_email' => p.require_confirmed_email,
-        'confirmed_email_expiry' => p.confirmed_email_expiry,
-        'require_name' => p.require_name,
-        'require_password' => p.require_password,
-        'require_verification' => p.require_verification,
-        'created_at' => shift_timestamp(p.created_at, shift_timestamps)&.iso8601,
-        'updated_at' => shift_timestamp(p.updated_at, shift_timestamps)&.iso8601,
-        'user_fields_in_form' => p.user_fields_in_form,
-        'user_data_collection' => p.user_data_collection,
-        'require_confirmed_phone_number' => p.require_confirmed_phone_number,
-        'confirmed_phone_number_expiry' => p.confirmed_phone_number_expiry
-      }
+      yml_permission = yml_record('permission', p, shift_timestamps)
       store_ref yml_permission, p.id, :permission
       yml_permission
     end
@@ -1055,7 +927,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
         case kind
         in :column then record.public_send(name)
         in :timestamp then shift_timestamp(record.public_send(name), shift_timestamps)&.iso8601
-        in { ref: } then lookup_ref(record.public_send("#{name.delete_suffix('_ref')}_id"), ref)
+        in :upload then record.public_send(name.delete_prefix('remote_'))
+        in { ref: } then lookup_ref(record.public_send(:"#{name.delete_suffix('_ref')}_id"), ref)
         end
 
       [name, value]
