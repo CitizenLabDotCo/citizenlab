@@ -18,6 +18,8 @@ class ProjectCopyService
   # - `{ nested: attributes }`: the records of the association the attribute is named
   #   after, each with these attributes, unless the export supplies the value.
   module Schema # rubocop:disable Metrics/ModuleLength
+    # Records that a template only holds inside another record. They are kept out of
+    # ATTRIBUTES, because every model in ATTRIBUTES can be imported as a record of its own.
     TEXT_IMAGE = {
       'imageable_field' => :column,
       'remote_image_url' => :upload,
