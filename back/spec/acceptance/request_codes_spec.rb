@@ -124,7 +124,7 @@ resource 'Request codes' do
 
   post 'web_api/v1/user/request_reconfirm_code_email' do
     with_options scope: :request_code do
-      parameter :only_if_first_time, 'Only send a code if none is currently outstanding.', required: false
+      parameter :only_if_first_time, 'Only send a code if no unexpired code is outstanding.', required: false
     end
 
     example 'It does not work for an unauthenticated user' do
@@ -189,6 +189,37 @@ resource 'Request codes' do
       # Only the setup code was issued; the only_if_first_time request was a no-op.
       expect(delivery_service).to have_received(:send_now_to_user)
         .with(an_instance_of(EmailCampaigns::Campaigns::EmailConfirmation), user, hash_including(:code)).once
+    end
+
+    # A code left over from long ago (e.g. from sign-up) can't be used any more,
+    # so it must not stop the auto-send.
+    example 'with only_if_first_time, sends a new code when the outstanding one has expired' do
+      user = create(:unconfirmed_user)
+      user.find_or_create_confirmation(:email_confirmation).update!(code: '123456', code_sent_at: 1.month.ago)
+      header_token_for(user)
+
+      do_request(request_code: { only_if_first_time: true })
+      expect(response_status).to eq 200
+      expect(delivery_service).to have_received(:send_now_to_user)
+        .with(an_instance_of(EmailCampaigns::Campaigns::EmailConfirmation), user, hash_including(:code)).once
+      expect(user.email_confirmation.reload.code_sent_at).to be > 1.minute.ago
+    end
+
+    # Coming back to the step over a few days must not lock the user out: only the
+    # codes the user asks for count towards the limit.
+    example 'with only_if_first_time, the send does not count towards the limit' do
+      user = create(:unconfirmed_user)
+      confirmation = user.find_or_create_confirmation(:email_confirmation)
+      confirmation.update!(code: '123456', code_sent_at: 1.month.ago, code_reset_count: 3)
+      header_token_for(user)
+
+      do_request(request_code: { only_if_first_time: true })
+      expect(response_status).to eq 200
+      expect(confirmation.reload.code_reset_count).to eq 3
+
+      do_request(request_code: {})
+      expect(response_status).to eq 200
+      expect(confirmation.reload.code_reset_count).to eq 4
     end
   end
 
@@ -532,7 +563,7 @@ resource 'Request codes' do
 
   post 'web_api/v1/user/request_reconfirm_code_phone' do
     with_options scope: :request_code do
-      parameter :only_if_first_time, 'Only send a code if none is currently outstanding.', required: false
+      parameter :only_if_first_time, 'Only send a code if no unexpired code is outstanding.', required: false
     end
 
     include_context 'with sms feature enabled'
@@ -659,6 +690,32 @@ resource 'Request codes' do
         .not_to enqueue_job(RequestPhoneConfirmationCodeJob)
       expect(response_status).to eq 200
       expect(response_data.dig(:attributes, :retry_after)).to be_between(1, 60)
+    end
+
+    example 'with only_if_first_time, sends a new code when the outstanding one has expired' do
+      user = create(:user, :with_confirmed_phone)
+      user.find_or_create_confirmation(:phone_confirmation).update!(code: '123456', code_sent_at: 1.month.ago)
+      header_token_for(user)
+
+      expect { do_request(request_code: { only_if_first_time: true }) }
+        .to enqueue_job(RequestPhoneConfirmationCodeJob).with(user).once
+      expect(response_status).to eq 200
+    end
+
+    example 'with only_if_first_time, the send does not count towards the limit' do
+      user = create(:user, :with_confirmed_phone)
+      confirmation = user.find_or_create_confirmation(:phone_confirmation)
+      confirmation.update!(code: '123456', code_sent_at: 1.month.ago, code_reset_count: 3)
+      header_token_for(user)
+
+      do_request(request_code: { only_if_first_time: true })
+      expect(response_status).to eq 200
+      expect(confirmation.reload.code_reset_count).to eq 3
+
+      confirmation.update!(code_sent_at: 2.minutes.ago) # past the resend interval
+      do_request(request_code: {})
+      expect(response_status).to eq 200
+      expect(confirmation.reload.code_reset_count).to eq 4
     end
   end
 

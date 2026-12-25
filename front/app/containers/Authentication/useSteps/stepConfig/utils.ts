@@ -5,6 +5,7 @@ import { redirectToSSOProvider } from 'api/authentication/singleSignOn';
 import { checkEmail, checkPhone } from 'api/users/checkUser';
 
 import { customerAnalyticsEvents, trackEventByName } from 'utils/analytics';
+import { reportError } from 'utils/loggingUtils';
 
 import {
   GetRequirements,
@@ -40,28 +41,37 @@ export const checkMissingData = async (
   // endpoint pair the user needs (provide vs confirm, own email vs new_email).
   const emailStep = emailActionStep(requirements);
   if (emailStep) {
-    // Re-confirmation (confirmed_email_expiry elapsed) lands the user on the
-    // confirmation step without a code having been auto-sent, so request one.
-    // The call is idempotent (onlyIfFirstTime) and authenticated (backend uses
-    // current_user), so reopening the flow won't duplicate. Awaited on purpose:
-    // the code only exists once this resolves, so returning earlier would show
-    // the code input for a code that hasn't been generated yet, and a code
-    // submitted in that window is rejected as invalid. Failures are swallowed -
-    // the user falls back to the resend button.
+    // A signed-in user lands on the confirmation step without a fresh code: a
+    // re-confirmation never sent one, and the code sent at sign-up may have
+    // expired long ago. So request one. The call is idempotent
+    // (onlyIfFirstTime) and authenticated (backend uses current_user), so
+    // reopening the flow won't duplicate. Awaited on purpose: the code only
+    // exists once this resolves, so returning earlier would show the code input
+    // for a code that hasn't been generated yet, and a code submitted in that
+    // window is rejected as invalid. A failed send must not block the step:
+    // the user can still ask for a new code there.
+    const { email_action_required } = requirements.authentication;
     if (
-      requirements.authentication.email_action_required === 'reconfirm_email'
+      email_action_required === 'confirm_email' ||
+      email_action_required === 'reconfirm_email'
     ) {
-      await requestReconfirmCodeEmail({ onlyIfFirstTime: true });
+      await requestReconfirmCodeEmail({ onlyIfFirstTime: true }).catch(
+        reportError
+      );
     }
     return emailStep;
   }
 
   const phoneStep = phoneActionStep(requirements);
   if (phoneStep) {
+    const { phone_action_required } = requirements.authentication;
     if (
-      requirements.authentication.phone_action_required === 'reconfirm_phone'
+      phone_action_required === 'confirm_phone' ||
+      phone_action_required === 'reconfirm_phone'
     ) {
-      await requestReconfirmCodePhone({ onlyIfFirstTime: true });
+      await requestReconfirmCodePhone({ onlyIfFirstTime: true }).catch(
+        reportError
+      );
     }
     return phoneStep;
   }
@@ -112,21 +122,23 @@ export const doesNotMeetGroupCriteria = (
 
 // Maps email_action_required to the step that resolves it. The provide actions
 // return null here because the email input lives on the built-in step (see
-// requiredBuiltInFields); confirm_email uses the unauthenticated in-place
-// confirmation, confirm_new_email the authenticated new_email confirmation, and
-// confirm_merge_account the code sent to the pending merge_target_email.
+// requiredBuiltInFields). The confirm actions only occur for an existing
+// account, so the user is signed in here: confirm_email and reconfirm_email
+// both confirm the user's own email through the authenticated endpoints (the
+// unauthenticated ones refuse a signed-in caller). confirm_new_email uses the
+// new_email confirmation, and confirm_merge_account the code sent to the
+// pending merge_target_email.
 const emailActionStep = (
   requirements: AuthenticationRequirements['requirements']
 ): Step | null => {
   switch (requirements.authentication.email_action_required) {
     case 'confirm_email':
-      return 'pre-auth:unauthenticated-confirmation';
+    case 'reconfirm_email':
+      return 'confirmation:reconfirm-email';
     case 'confirm_new_email':
       return 'confirmation:new_email';
     case 'confirm_merge_account':
       return 'confirmation:merge-account';
-    case 'reconfirm_email':
-      return 'confirmation:reconfirm-email';
     default:
       return null;
   }
@@ -134,16 +146,17 @@ const emailActionStep = (
 
 // Maps phone_action_required to its step. Both provide actions collect the
 // number on the phone step; confirm_new_phone jumps straight to confirmation.
+// Like confirm_email, confirm_phone means a signed-in user, so it shares the
+// authenticated reconfirm step.
 const phoneActionStep = (
   requirements: AuthenticationRequirements['requirements']
 ): Step | null => {
   switch (requirements.authentication.phone_action_required) {
     case 'provide_new_phone':
       return 'missing-data:new_phone';
-    case 'confirm_phone':
-      return 'pre-auth:unauthenticated-phone-confirmation';
     case 'confirm_new_phone':
       return 'confirmation:new_phone';
+    case 'confirm_phone':
     case 'reconfirm_phone':
       return 'confirmation:reconfirm-phone';
     default:
