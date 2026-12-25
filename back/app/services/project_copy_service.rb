@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
-class ProjectCopyService < TemplateService
+class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
+  class UnsupportedTemplateError < StandardError; end
+
   def import(template, folder: nil, local_copy: false)
+    refuse_unsupported_template!(template)
     fix_project_slugs_in_template!(template)
     drop_unmatchable_registration_fields!(template)
     # No translation required if it's a local copy
@@ -107,6 +110,48 @@ class ProjectCopyService < TemplateService
   end
 
   private
+
+  # A template can come from another platform, so an import only takes what an export
+  # writes: the models and attributes of ProjectCopyService::Schema. The template is
+  # only read here, because the references between its records are the records themselves.
+  def refuse_unsupported_template!(template)
+    unsupported = unsupported_template_parts(template)
+    return if unsupported.empty?
+
+    raise UnsupportedTemplateError, "#{unsupported.size} unsupported, starting with #{unsupported.first(5).join(', ')}"
+  end
+
+  def unsupported_template_parts(template)
+    return ['template'] unless template.is_a?(Hash)
+
+    parts = (template.keys - %w[models source_file_ids]).map { |key| key.to_s.truncate(40) }
+    source_file_ids = template['source_file_ids']
+    parts << 'source_file_ids' unless source_file_ids.nil? || (source_file_ids.is_a?(Array) && source_file_ids.all?(String))
+    models = template['models']
+    return parts << 'models' unless models.is_a?(Hash)
+
+    parts << 'project' unless models['project'].is_a?(Array) && models['project'].one?
+    parts.concat(models.flat_map { |model_name, records| unsupported_model_parts(model_name, records) }).uniq
+  end
+
+  def unsupported_model_parts(model_name, records)
+    attributes = Schema::ATTRIBUTES[model_name]
+    return ["models.#{model_name.to_s.truncate(40)}"] unless attributes && records.is_a?(Array)
+
+    records.flat_map { |record| unsupported_attributes(record, attributes, "models.#{model_name}") }
+  end
+
+  def unsupported_attributes(record, attributes, path)
+    return [path] unless record.is_a?(Hash)
+
+    record.flat_map do |name, value|
+      kind = attributes[name]
+      next ["#{path}.#{name.to_s.truncate(40)}"] if kind.nil?
+      next [] unless kind.is_a?(Hash) && kind.key?(:nested)
+
+      Array.wrap(value).flat_map { |child| unsupported_attributes(child, kind[:nested], "#{path}.#{name}") }
+    end
+  end
 
   def tenant_deserializer
     # `save_temp_remote_urls: false` because if we store images on another domain (URLs point to another domain),

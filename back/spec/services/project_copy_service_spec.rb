@@ -800,4 +800,88 @@ describe ProjectCopyService do
     settings['core']['locales'] = locales
     AppConfiguration.instance.update!(settings: settings)
   end
+
+  describe 'import of a template that an export does not write' do
+    let!(:template) { described_class.new.export(create(:project_with_active_ideation_phase)) }
+
+    it 'imports the template as exported' do
+      expect { service.import(template) }.to change(Project, :count).by(1)
+    end
+
+    {
+      'a model that is not exported' => lambda { |template|
+        template['models']['static_page'] = [{ 'title_multiloc' => { 'en' => 'Page' }, 'code' => 'custom' }]
+      },
+      'another spelling of an exported model' => lambda { |template|
+        template['models']['Phase'] = template['models'].delete('phase')
+      },
+      'a model name that is not a string' => lambda { |template|
+        template['models'][:phase] = template['models'].delete('phase')
+      },
+      'an attribute that is not exported' => lambda { |template|
+        template['models']['phase'].first['ideas_count'] = 5
+      },
+      'an attribute name that is not a string' => lambda { |template|
+        template['models']['phase'].first[:title_multiloc] = { 'en' => 'Phase' }
+      },
+      'an attribute of a nested record that is not exported' => lambda { |template|
+        template['models']['project'].first['admin_publication_attributes']['ordering'] = 3
+      },
+      'an attribute of a nested list that is not exported' => lambda { |template|
+        template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }]
+      },
+      'a nested record that is not a hash' => lambda { |template|
+        template['models']['project'].first['text_images_attributes'] = ['text image']
+      },
+      'a record that is not a hash' => lambda { |template|
+        template['models']['phase'] << 'phase'
+      },
+      'records that are not a list' => lambda { |template|
+        template['models']['phase'] = template['models']['phase'].first
+      },
+      'no project' => lambda { |template|
+        template['models']['project'] = []
+      },
+      'two projects' => lambda { |template|
+        template['models']['project'] << template['models']['project'].first.dup
+      },
+      'another top-level key' => lambda { |template|
+        template['settings'] = {}
+      },
+      'file ids that are not strings' => lambda { |template|
+        template['source_file_ids'] = [{ 'id' => 1 }]
+      },
+      'models that are not a hash' => lambda { |template|
+        template['models'] = template['models'].to_a
+      }
+    }.each do |description, change|
+      it "refuses #{description}, and creates nothing" do
+        change.call(template)
+
+        expect { service.import(template) }
+          .to raise_error(described_class::UnsupportedTemplateError)
+          .and not_change(Project, :count)
+          .and not_change(Phase, :count)
+          .and not_change(StaticPage, :count)
+      end
+    end
+
+    it 'refuses a template that is not a hash' do
+      expect { service.import([template]) }.to raise_error(described_class::UnsupportedTemplateError)
+    end
+
+    it 'names the first unsupported parts' do
+      template['models']['static_page'] = []
+      template['models']['phase'].first['ideas_count'] = 5
+
+      expect { service.import(template) }.to raise_error(
+        described_class::UnsupportedTemplateError,
+        '2 unsupported, starting with models.phase.ideas_count, models.static_page'
+      )
+    end
+
+    it 'does not change the template it accepts' do
+      expect { service.send(:refuse_unsupported_template!, template) }.not_to(change { Marshal.dump(template) })
+    end
+  end
 end
