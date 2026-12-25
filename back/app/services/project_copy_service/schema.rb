@@ -32,6 +32,8 @@ class ProjectCopyService
       'publication_status' => :custom
     }.freeze
 
+    # The models a template holds records of, by their name in the template, each with
+    # the attributes of its records.
     ATTRIBUTES = {
       'project' => {
         'title_multiloc' => :custom,
