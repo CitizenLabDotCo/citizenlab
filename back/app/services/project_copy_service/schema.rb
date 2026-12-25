@@ -10,7 +10,8 @@ class ProjectCopyService
   #   `remote_<uploader>_url`.
   # - `{ ref: name }`: the exported record that the `<attribute>_id` column points to.
   #   `name` is the name the export stores those records under. With `optional: true`
-  #   the attribute is left out of a record whose column is empty.
+  #   the attribute is left out of a record whose column is empty. With `required: true`
+  #   the record belongs to the one it points to, and an import refuses it without one.
   # - `{ group: name }`: a column that only records of that group have in the template.
   #   The export decides which groups a record is in.
   # - `:custom`: the export supplies the value.
@@ -56,14 +57,14 @@ class ProjectCopyService
         'slug' => :optional
       },
       'project_image' => {
-        'project_ref' => { ref: :project },
+        'project_ref' => { ref: :project, required: true },
         'remote_image_url' => :custom,
         'alt_text_multiloc' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'phase' => {
-        'project_ref' => { ref: :project },
+        'project_ref' => { ref: :project, required: true },
         'title_multiloc' => :column,
         'description_multiloc' => :column,
         'start_at' => :custom,
@@ -118,7 +119,7 @@ class ProjectCopyService
         'allow_multiple_responses' => { group: :survey_form }
       },
       'custom_form' => {
-        'participation_context_ref' => { ref: %i[project phase] },
+        'participation_context_ref' => { ref: %i[project phase], required: true },
         'print_start_multiloc' => :column,
         'print_end_multiloc' => :column,
         'print_personal_data_fields' => :column,
@@ -169,7 +170,7 @@ class ProjectCopyService
         'text_images_attributes' => { nested: TEXT_IMAGE }
       },
       'custom_field_option' => {
-        'custom_field_ref' => { ref: :custom_field },
+        'custom_field_ref' => { ref: :custom_field, required: true },
         'key' => :column,
         'title_multiloc' => :column,
         'ordering' => :column,
@@ -178,14 +179,14 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'custom_field_option_image' => {
-        'custom_field_option_ref' => { ref: :custom_field_option },
+        'custom_field_option_ref' => { ref: :custom_field_option, required: true },
         'remote_image_url' => :upload,
         'ordering' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'custom_field_matrix_statement' => {
-        'custom_field_ref' => { ref: :custom_field },
+        'custom_field_ref' => { ref: :custom_field, required: true },
         'title_multiloc' => :column,
         'key' => :column,
         'ordering' => :column,
@@ -193,7 +194,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'form_logic_jump' => {
-        'form_ref' => { ref: :custom_form },
+        'form_ref' => { ref: :custom_form, required: true },
         'page_ref' => { ref: :custom_field },
         'position' => :column,
         'match' => :column,
@@ -203,7 +204,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'form_logic_next_page' => {
-        'form_ref' => { ref: :custom_form },
+        'form_ref' => { ref: :custom_form, required: true },
         'page_ref' => { ref: :custom_field },
         'target_page_ref' => { ref: :custom_field },
         'target_end' => :column,
@@ -211,7 +212,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'form_logic_field_rule' => {
-        'form_ref' => { ref: :custom_form },
+        'form_ref' => { ref: :custom_form, required: true },
         'field_ref' => { ref: :custom_field },
         'action' => :column,
         'match' => :column,
@@ -230,7 +231,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'form_logic_condition_option' => {
-        'condition_ref' => { ref: :form_logic_condition },
+        'condition_ref' => { ref: :form_logic_condition, required: true },
         'option_ref' => { ref: :custom_field_option },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
@@ -238,7 +239,7 @@ class ProjectCopyService
       'permission' => {
         'action' => :column,
         'permitted_by' => :column,
-        'permission_scope_ref' => { ref: :phase },
+        'permission_scope_ref' => { ref: :phase, required: true },
         'custom_fields_behavior' => :column,
         'access_denied_explanation_multiloc' => :column,
         'everyone_tracking_enabled' => :column,
@@ -256,7 +257,7 @@ class ProjectCopyService
         'confirmed_phone_number_expiry' => :column
       },
       'polls/question' => {
-        'phase_ref' => { ref: :phase },
+        'phase_ref' => { ref: :phase, required: true },
         'title_multiloc' => :column,
         'ordering' => :column,
         'created_at' => :timestamp,
@@ -265,14 +266,14 @@ class ProjectCopyService
         'max_options' => :column
       },
       'polls/option' => {
-        'question_ref' => { ref: :poll_question },
+        'question_ref' => { ref: :poll_question, required: true },
         'title_multiloc' => :column,
         'ordering' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'volunteering/cause' => {
-        'phase_ref' => { ref: :phase },
+        'phase_ref' => { ref: :phase, required: true },
         'title_multiloc' => :column,
         'description_multiloc' => :column,
         'remote_image_url' => :upload,
@@ -281,7 +282,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'custom_maps/map_config' => {
-        'mappable_ref' => { ref: %i[project custom_field] },
+        'mappable_ref' => { ref: %i[project custom_field], required: true },
         'center_geojson' => :column,
         'zoom_level' => :custom,
         'tile_provider' => :column,
@@ -291,7 +292,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'custom_maps/layer' => {
-        'map_config_ref' => { ref: :maps_map_config },
+        'map_config_ref' => { ref: :maps_map_config, required: true },
         'type' => :column,
         'layer_url' => :column,
         'title_multiloc' => :column,
@@ -303,7 +304,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'input_topic' => {
-        'project_ref' => { ref: :project },
+        'project_ref' => { ref: :project, required: true },
         'parent_ref' => { ref: :input_topic },
         'title_multiloc' => :column,
         'description_multiloc' => :column,
@@ -312,7 +313,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'content_builder/layout' => {
-        'content_buildable_ref' => { ref: :project },
+        'content_buildable_ref' => { ref: :project, required: true },
         'content_buildable_type' => :column,
         'code' => :column,
         'enabled' => :column,
@@ -327,7 +328,7 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'event' => {
-        'project_ref' => { ref: :project },
+        'project_ref' => { ref: :project, required: true },
         'title_multiloc' => :column,
         'description_multiloc' => :column,
         'location_multiloc' => :column,
@@ -345,7 +346,7 @@ class ProjectCopyService
         'text_images_attributes' => { nested: TEXT_IMAGE }
       },
       'event_image' => {
-        'event_ref' => { ref: :event },
+        'event_ref' => { ref: :event, required: true },
         'remote_image_url' => :upload,
         'alt_text_multiloc' => :column,
         'ordering' => :column,
@@ -376,7 +377,7 @@ class ProjectCopyService
         'publication_status' => :column,
         'submitted_at' => :timestamp,
         'published_at' => :timestamp,
-        'project_ref' => { ref: :project },
+        'project_ref' => { ref: :project, required: true },
         'author_ref' => { ref: :user },
         'author_hash' => :column,
         'anonymous' => :column,
@@ -397,25 +398,25 @@ class ProjectCopyService
       'basket' => {
         'submitted_at' => :timestamp,
         'user_ref' => { ref: :user },
-        'phase_ref' => { ref: :phase },
+        'phase_ref' => { ref: :phase, required: true },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'baskets_idea' => {
-        'basket_ref' => { ref: :basket },
-        'idea_ref' => { ref: :idea },
+        'basket_ref' => { ref: :basket, required: true },
+        'idea_ref' => { ref: :idea, required: true },
         'votes' => :column
       },
       'idea_image' => {
-        'idea_ref' => { ref: :idea },
+        'idea_ref' => { ref: :idea, required: true },
         'remote_image_url' => :upload,
         'ordering' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'ideas_phase' => {
-        'idea_ref' => { ref: :idea },
-        'phase_ref' => { ref: :phase },
+        'idea_ref' => { ref: :idea, required: true },
+        'phase_ref' => { ref: :phase, required: true },
         'baskets_count' => :column,
         'votes_count' => :column,
         'created_at' => :timestamp,
@@ -425,7 +426,7 @@ class ProjectCopyService
         'author_ref' => { ref: :user },
         'author_hash' => :column,
         'anonymous' => :column,
-        'idea_ref' => { ref: :idea },
+        'idea_ref' => { ref: :idea, required: true },
         'body_multiloc' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp,
@@ -434,7 +435,7 @@ class ProjectCopyService
         'parent_ref' => { ref: :comment, optional: true }
       },
       'official_feedback' => {
-        'idea_ref' => { ref: :idea },
+        'idea_ref' => { ref: :idea, required: true },
         'user_ref' => { ref: :user },
         'body_multiloc' => :column,
         'author_multiloc' => :column,
@@ -442,41 +443,41 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'cosponsorship' => {
-        'idea_ref' => { ref: :idea },
+        'idea_ref' => { ref: :idea, required: true },
         'user_ref' => { ref: :user },
         'status' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'reaction' => {
-        'reactable_ref' => { ref: %i[idea comment] },
+        'reactable_ref' => { ref: %i[idea comment], required: true },
         'user_ref' => { ref: :user },
         'mode' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'follower' => {
-        'followable_ref' => { ref: %i[project idea] },
+        'followable_ref' => { ref: %i[project idea], required: true },
         'user_ref' => { ref: :user },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'custom_field_answer' => {
-        'answerable_ref' => { ref: %i[idea user] },
-        'custom_field_ref' => { ref: :custom_field },
+        'answerable_ref' => { ref: %i[idea user], required: true },
+        'custom_field_ref' => { ref: :custom_field, required: true },
         'key' => :column,
         'value' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'volunteering/volunteer' => {
-        'cause_ref' => { ref: :volunteering_cause },
+        'cause_ref' => { ref: :volunteering_cause, required: true },
         'user_ref' => { ref: :user },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'events/attendance' => {
-        'event_ref' => { ref: :event },
+        'event_ref' => { ref: :event, required: true },
         'attendee_ref' => { ref: :user },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
@@ -494,14 +495,14 @@ class ProjectCopyService
         'updated_at' => :timestamp
       },
       'files/files_project' => {
-        'file_ref' => { ref: :file },
-        'project_ref' => { ref: :project },
+        'file_ref' => { ref: :file, required: true },
+        'project_ref' => { ref: :project, required: true },
         'created_at' => :timestamp,
         'updated_at' => :timestamp
       },
       'files/file_attachment' => {
-        'file_ref' => { ref: :file },
-        'attachable_ref' => { ref: %i[project phase event idea content_builder_layout] },
+        'file_ref' => { ref: :file, required: true },
+        'attachable_ref' => { ref: %i[project phase event idea content_builder_layout], required: true },
         'position' => :column,
         'created_at' => :timestamp,
         'updated_at' => :timestamp

@@ -811,6 +811,12 @@ describe ProjectCopyService do
     describe 'refused templates' do
       using RSpec::Parameterized::TableSyntax
 
+      add_option_to_registration_field = lambda do |template|
+        field = { 'resource_type' => 'User', 'code' => 'gender', 'key' => 'gender' }
+        template['models']['custom_field'] << field
+        template['models']['custom_field_option'] << { 'custom_field_ref' => field, 'key' => 'option' }
+      end
+
       where(:description, :edit) do
         'a model that is not exported' | ->(template) { template['models']['static_page'] = [{ 'title_multiloc' => { 'en' => 'Page' }, 'code' => 'custom' }] }
         'another spelling of an exported model' | ->(template) { template['models']['Phase'] = template['models'].delete('phase') }
@@ -822,6 +828,10 @@ describe ProjectCopyService do
         'a nested record that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
         'a record that is not a hash' | ->(template) { template['models']['phase'] << 'phase' }
         'records that are not a list' | ->(template) { template['models']['phase'] = template['models']['phase'].first }
+        'a record without the record it belongs to' | ->(template) { template['models']['phase'].first.delete('project_ref') }
+        'a record that belongs to something that is not a record' | ->(template) { template['models']['phase'].first['project_ref'] = 'project' }
+        'a file that is not a file of the project' | ->(template) { template['models']['files/file'] << { 'name' => 'file.pdf' } }
+        'an option of a registration field' | add_option_to_registration_field
         'no project' | ->(template) { template['models']['project'] = [] }
         'two projects' | ->(template) { template['models']['project'] << template['models']['project'].first.dup }
         'another top-level key' | ->(template) { template['settings'] = {} }

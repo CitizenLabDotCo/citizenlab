@@ -131,7 +131,29 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     return parts << 'models' unless models.is_a?(Hash)
 
     parts << 'project' unless models['project'].is_a?(Array) && models['project'].one?
-    parts.concat(models.flat_map { |model_name, records| unsupported_model_parts(model_name, records) }).uniq
+    parts.concat(models.flat_map { |model_name, records| unsupported_model_parts(model_name, records) })
+    return parts.uniq if parts.any?
+
+    records_outside_the_project(models)
+  end
+
+  # Records that the listed attributes allow, but that would end up outside the copied
+  # project. Only called for models that hold lists of records with listed attributes.
+  def records_outside_the_project(models)
+    project_files = Set.new.compare_by_identity.merge(models.fetch('files/files_project', []).pluck('file_ref'))
+    parts = models.fetch('files/file', []).reject { |file| project_files.include?(file) }.map { 'models.files/file' }
+
+    # A registration field stands for the field of the platform it is imported on. Only
+    # answers may point to it, or the import would change that platform's own field.
+    registration_fields = Set.new.compare_by_identity.merge(
+      models.fetch('custom_field', []).reject { |field| field['resource_type'] == 'CustomForm' }
+    )
+    models.except('custom_field_answer').each do |model_name, records|
+      records.each do |record|
+        parts << "models.#{model_name}" if record.each_value.any? { |value| registration_fields.include?(value) }
+      end
+    end
+    parts.uniq
   end
 
   def unsupported_model_parts(model_name, records)
@@ -144,7 +166,9 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   def unsupported_attributes(record, attributes, path)
     return [path] unless record.is_a?(Hash)
 
-    record.flat_map do |name, value|
+    required = attributes.select { |_name, kind| kind.is_a?(Hash) && kind[:required] }.keys
+    missing = required.reject { |name| record[name].is_a?(Hash) }.map { |name| "#{path}.#{name}" }
+    missing + record.flat_map do |name, value|
       kind = attributes[name]
       next ["#{path}.#{name.to_s.truncate(40)}"] if kind.nil?
       next [] unless kind.is_a?(Hash) && kind.key?(:nested)
