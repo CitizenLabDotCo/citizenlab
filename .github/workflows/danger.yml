@@ -1,0 +1,31 @@
+name: Danger
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+# The job uses the token that GitHub makes for each run, with only these rights.
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: danger-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  danger-check:
+    # The token of a run for a fork or for Dependabot cannot write comments.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: citizenlabdotco/cl2-devops-danger-check@sha256:75054d12a824656c32f726f78052c41f4d3ebc34983e00a20ce999ff4eacb322
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: danger ci
+        env:
+          DANGER_GITHUB_API_TOKEN: ${{ github.token }}
