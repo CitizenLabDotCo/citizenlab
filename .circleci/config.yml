@@ -202,6 +202,39 @@ commands:
             printf 'Host *\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
             chmod 600 ~/.ssh/config
 
+  # Publishes the front-end build to an AWS bucket, with short-lived credentials
+  # of a role that can only write to that bucket. AWS accepts the token only from
+  # the branch that deploys to that environment. FRONT_DEPLOY_ROLE_ARN comes from
+  # the context release-staging or release-production.
+  deploy-front-to-aws:
+    parameters:
+      bucket:
+        type: string
+    steps:
+      - run:
+          name: Deploy the front-end (AWS)
+          command: |
+            : "${FRONT_DEPLOY_ROLE_ARN:?The job needs the context release-staging or release-production}"
+            credentials=$(aws sts assume-role-with-web-identity \
+              --region eu-central-1 \
+              --role-arn "$FRONT_DEPLOY_ROLE_ARN" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "$CIRCLE_OIDC_TOKEN_V3" \
+              --duration-seconds 3600 \
+              --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+              --output text)
+            read -r key secret token \<<< "$credentials"
+
+            # Only for this command: the session token would break the requests to
+            # another provider. AWS_REGION wins over AWS_DEFAULT_REGION, and the
+            # project sets it.
+            AWS_ACCESS_KEY_ID="$key" \
+            AWS_SECRET_ACCESS_KEY="$secret" \
+            AWS_SESSION_TOKEN="$token" \
+            AWS_REGION=eu-central-1 \
+            AWS_DEFAULT_REGION=eu-central-1 \
+              ../.circleci/deploy-front.sh << parameters.bucket >>
+
 jobs:
   trigger-workflows:
     docker:
@@ -1012,15 +1045,14 @@ jobs:
             TWEMOJI_HASH=$(find app/public/twemoji -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)
             echo "export TWEMOJI_BASE_URL=/twemoji/$TWEMOJI_HASH/" >> "$BASH_ENV"
       - run:
-          command: SEGMENT_API_KEY=$SEGMENT_API_KEY_STAGING SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN SENTRY_DSN=$SENTRY_DSN SENTRY_ENV=$SENTRY_ENV_STAGING POSTHOG_API_KEY=$POSTHOG_API_KEY_STAGING npm run build
+          command: SEGMENT_API_KEY=$SEGMENT_API_KEY_STAGING SENTRY_AUTH_TOKEN=$FRONT_SENTRY_AUTH_TOKEN SENTRY_DSN=$SENTRY_DSN SENTRY_ENV=$SENTRY_ENV_STAGING POSTHOG_API_KEY=$POSTHOG_API_KEY_STAGING npm run build
           no_output_timeout: "30m"
       - run:
           command: |
             rm -f build/*.map
             rm -f build/assets/*.map
-      - run:
-          name: Deploy to S3 if tests pass and branch is Master
-          command: ../.circleci/deploy-front.sh cl2-front-staging
+      - deploy-front-to-aws:
+          bucket: cl2-front-staging
 
   front-deploy-production:
     docker:
@@ -1043,20 +1075,20 @@ jobs:
             TWEMOJI_HASH=$(find app/public/twemoji -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)
             echo "export TWEMOJI_BASE_URL=/twemoji/$TWEMOJI_HASH/" >> "$BASH_ENV"
       - run:
-          command: SEGMENT_API_KEY=$SEGMENT_API_KEY_PRODUCTION SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN SENTRY_DSN=$SENTRY_DSN SENTRY_ENV=$SENTRY_ENV_PRODUCTION POSTHOG_API_KEY=$POSTHOG_API_KEY_PRODUCTION npm run build
+          command: SEGMENT_API_KEY=$SEGMENT_API_KEY_PRODUCTION SENTRY_AUTH_TOKEN=$FRONT_SENTRY_AUTH_TOKEN SENTRY_DSN=$SENTRY_DSN SENTRY_ENV=$SENTRY_ENV_PRODUCTION POSTHOG_API_KEY=$POSTHOG_API_KEY_PRODUCTION npm run build
           no_output_timeout: "30m"
       - run:
           command: |
             rm -f build/*.map
             rm -f build/assets/*.map
-      - run:
-          name: Deploy production version (AWS)
-          command: ../.circleci/deploy-front.sh cl2-front-production-benelux
+      - deploy-front-to-aws:
+          bucket: cl2-front-production-benelux
       - run:
           name: Deploy production version (Scaleway)
           command: |
             AWS_ACCESS_KEY_ID="$SCW_FRONT_BUCKET_ACCESS_KEY_ID" \
             AWS_SECRET_ACCESS_KEY="$SCW_FRONT_BUCKET_SECRET_ACCESS_KEY" \
+            AWS_REGION=fr-par \
             AWS_DEFAULT_REGION=fr-par \
               ../.circleci/deploy-front.sh govocal-front-production --endpoint-url https://s3.fr-par.scw.cloud
 
@@ -1817,6 +1849,7 @@ workflows:
               only: master
           context:
             - citizenlab-ee-environment
+            - release-staging
       - front-test-lighthouse:
           requires:
             - front-deploy-staging
@@ -1834,6 +1867,7 @@ workflows:
                 - production
           context:
             - citizenlab-ee-environment
+            - release-production
 
   # OTHER
   manually-e2e-tests:
