@@ -245,6 +245,15 @@ jobs:
           name: Trigger workflows
           command: chmod +x .circleci/monorepo.sh && .circleci/monorepo.sh
 
+  danger-check:
+    resource_class: small
+    docker:
+      - image: citizenlabdotco/cl2-devops-danger-check
+    working_directory: ~/citizenlab
+    steps:
+      - shallow-clone
+      - run: danger ci
+
   claude-tests-and-privacy-check:
     resource_class: small
     docker:
@@ -1283,6 +1292,14 @@ workflows:
   global-checks:
     when: << pipeline.parameters.trigger >>
     jobs:
+      - danger-check:
+          filters:
+            branches:
+              ignore:
+                - crowdin_master
+                - /l10n_.*/
+                - master
+                - production
       - claude-tests-and-privacy-check:
           filters:
             branches:
