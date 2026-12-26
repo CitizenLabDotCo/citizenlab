@@ -21,9 +21,10 @@ class WebApi::V1::IdeaSerializer < WebApi::V1::BaseSerializer
     :proposed_budget,
     :manual_votes_amount,
     :anonymous,
-    :author_hash,
     :expires_at,
     :weglot_data
+
+  attribute :author_hash, &:public_author_hash
 
   attribute :author_name do |object, params|
     name_service = UserDisplayNameService.new(AppConfiguration.instance, current_user(params))

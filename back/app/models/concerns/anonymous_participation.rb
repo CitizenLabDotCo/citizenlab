@@ -29,6 +29,16 @@ module AnonymousParticipation
       saved_change_to_anonymous?(to: true)
     end
 
+    # The value of the author hash for API responses. As the author hash, it is the same for
+    # all contributions of one (anonymous) author in a project, but it cannot be compared with
+    # the stored value.
+    def public_author_hash
+      return if author_hash.blank?
+
+      key = Rails.application.key_generator.generate_key('public_author_hash')
+      OpenSSL::HMAC.hexdigest('SHA256', key, author_hash)
+    end
+
     private
 
     # Ensure author is always nil if anonymous is set and anonymous is false if author is present

@@ -289,7 +289,7 @@ resource 'Comments' do
         publication_status: 'published',
         is_admin_comment: false,
         anonymous: false,
-        author_hash: comment.author_hash
+        author_hash: comment.public_author_hash
       )
       expect(json_response.dig(:data, :relationships)).to include(
         idea: {
