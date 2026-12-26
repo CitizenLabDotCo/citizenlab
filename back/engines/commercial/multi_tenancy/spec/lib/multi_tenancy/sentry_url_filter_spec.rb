@@ -15,6 +15,10 @@ describe MultiTenancy::SentryUrlFilter do
       expect(described_class.filter(url)).to eq url
     end
 
+    it 'keeps an IP address' do
+      expect(described_class.filter('http://192.168.100.25:9000/pdf')).to eq 'http://192.168.100.25:9000/pdf'
+    end
+
     it 'keeps values that are not a URL' do
       expect(described_class.filter('1234567890')).to eq '1234567890'
       expect(described_class.filter(200)).to eq 200

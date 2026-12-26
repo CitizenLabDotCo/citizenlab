@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
+require 'long_number_filter'
+
 module MultiTenancy
   # Sentry stores the URL of every outgoing HTTP request, in breadcrumbs and in traces.
   # Some APIs take an identifier in the path of the URL. Hides such numbers.
   module SentryUrlFilter
-    FILTERED = '[Filtered]'
-    # A path segment or parameter of 8 or more digits, also with separators.
-    LONG_NUMBER = /(?<![\w-])\d[\d.-]{6,}\d(?![\w-])/
-
     class << self
       def filter_breadcrumb(breadcrumb)
         breadcrumb.data = filter_values(breadcrumb.data) if breadcrumb.data.is_a?(Hash)
@@ -23,7 +21,7 @@ module MultiTenancy
       end
 
       def filter(value)
-        value.is_a?(String) && value.include?('://') ? value.gsub(LONG_NUMBER, FILTERED) : value
+        value.is_a?(String) && value.include?('://') ? LongNumberFilter.filter(value) : value
       end
 
       private

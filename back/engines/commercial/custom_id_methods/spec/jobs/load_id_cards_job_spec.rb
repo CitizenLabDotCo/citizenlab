@@ -5,6 +5,10 @@ require 'rails_helper'
 RSpec.describe CustomIdMethods::IdCardLookup::LoadIdCardsJob do
   subject(:job) { described_class.new }
 
+  it 'does not log its arguments' do
+    expect(described_class.log_arguments?).to be false
+  end
+
   describe '#perform' do
     let(:card_ids) do
       %w[

@@ -4,7 +4,8 @@
 # context. Sentry is not unique to this engine, but just not configured in
 # detail on the open-source version
 
-# Loaded here, because Sentry already uses it while the app starts.
+# Loaded here, because Sentry already uses them while the app starts.
+require 'multi_tenancy/sentry_event_filter'
 require 'multi_tenancy/sentry_url_filter'
 
 Sentry.init do |config|
@@ -16,8 +17,9 @@ Sentry.init do |config|
   # start with 10%
   config.traces_sample_rate = 0.1
 
-  # The URLs of outgoing requests can contain identifiers.
+  # URLs of outgoing requests, error messages and job arguments can contain identifiers.
   config.before_breadcrumb = ->(breadcrumb, _hint) { MultiTenancy::SentryUrlFilter.filter_breadcrumb(breadcrumb) }
+  config.before_send = ->(event, _hint) { MultiTenancy::SentryEventFilter.filter_event(event) }
   config.before_send_transaction = ->(event, _hint) { MultiTenancy::SentryUrlFilter.filter_transaction(event) }
 
   # We want to log every error in background jobs because the jobs are not transparent for
