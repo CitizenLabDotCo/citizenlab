@@ -42,7 +42,7 @@ describe CustomIdMethods::NemlogIn::KkiLocationApi do
     stub_request(:get, full_uri).to_return(status: 500)
 
     expect(ErrorReporter).to receive(:report_msg)
-      .with('Error in KKI Location API', extra: { status_code: 500, cpr_number: cpr_number })
+      .with('Error in KKI Location API', extra: { status_code: 500 })
       .and_call_original
 
     result = described_class.new.municipality_code(cpr_number)
