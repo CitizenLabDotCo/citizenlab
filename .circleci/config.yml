@@ -431,9 +431,26 @@ jobs:
       - run: bundle exec rake public_api:docs:generate
       - run: bundle exec rake admin_api:docs:generate
       - run: apt-get update && apt-get -y install awscli
-      - run: aws s3 sync doc/api s3://developers.citizenlab.co/api-docs/ee/frontweb_api/$CIRCLE_BRANCH --delete --acl public-read
-      - run: aws s3 sync doc/public_api s3://developers.citizenlab.co/api-docs/ee/public_api/$CIRCLE_BRANCH --delete --acl public-read
-      - run: aws s3 sync doc/admin_api s3://developers.citizenlab.co/api-docs/ee/admin_api/$CIRCLE_BRANCH --delete --acl public-read
+      - run:
+          name: Publish the API docs
+          # With a role that can only write to these folders. AWS accepts the
+          # token only from master.
+          command: |
+            : "${API_DOCS_DEPLOY_ROLE_ARN:?The project has no role for the API docs}"
+            token_file=$(mktemp)
+            printf '%s' "$CIRCLE_OIDC_TOKEN_V3" > "$token_file"
+
+            # The AWS CLI assumes the role itself, but only without other keys.
+            unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+            export AWS_WEB_IDENTITY_TOKEN_FILE="$token_file"
+            export AWS_ROLE_ARN="$API_DOCS_DEPLOY_ROLE_ARN"
+            export AWS_ROLE_SESSION_NAME="circleci-${CIRCLE_BUILD_NUM}"
+            export AWS_REGION=eu-central-1 AWS_DEFAULT_REGION=eu-central-1
+
+            docs=s3://developers.citizenlab.co/api-docs/ee
+            aws s3 sync doc/api "$docs/frontweb_api/$CIRCLE_BRANCH" --delete --acl public-read
+            aws s3 sync doc/public_api "$docs/public_api/$CIRCLE_BRANCH" --delete --acl public-read
+            aws s3 sync doc/admin_api "$docs/admin_api/$CIRCLE_BRANCH" --delete --acl public-read
 
   back-trigger-deploy:
     resource_class: small
