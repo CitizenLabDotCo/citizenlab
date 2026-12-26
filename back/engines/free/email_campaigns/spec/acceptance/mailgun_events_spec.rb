@@ -42,6 +42,28 @@ resource 'Mailgun Events' do
       expect(delivery.reload.delivery_status).to eq 'opened'
     end
 
+    context 'when the webhook signing key differs from the API key' do
+      let(:signing_key) { 'signing-key-test' }
+
+      before { stub_const('ENV', ENV.to_h.merge('MAILGUN_WEBHOOK_SIGNING_KEY' => signing_key)) }
+
+      example '[error] Reject an event signed with the API key', document: false do
+        do_request(mailgun_event)
+        expect(response_status).to eq 406
+        expect(delivery.reload.delivery_status).not_to eq 'opened'
+      end
+
+      context 'and the event is signed with the signing key' do
+        let(:signature) { OpenSSL::HMAC.hexdigest('SHA256', signing_key, timestamp + token) }
+
+        example 'Receive an event signed with the webhook signing key', document: false do
+          do_request(mailgun_event)
+          expect(response_status).to eq 200
+          expect(delivery.reload.delivery_status).to eq 'opened'
+        end
+      end
+    end
+
     example 'Switches tenant correctly' do
       mailgun_event # create all data needed for this test
       tenant = Tenant.current
