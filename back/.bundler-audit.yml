@@ -108,3 +108,10 @@ ignore:
   # template and the survey export), never an uploaded file.
   # Revisit as soon as a fixed release is out.
   - CVE-2026-159134 # exponential text extraction with nested form XObjects
+
+  # savon 2.17.5: fixed in 2.18.1, but 2.18 also changes the namespace prefixes in
+  # requests, so the upgrade needs a test against the real identity services.
+  # We do not use Savon::Model. The only WSDL that we load is the one of the Chilean
+  # civil registry, over https (COW), and the MAGDA client sets its own SOAPAction.
+  - GHSA-57m8-w3r7-5p3w # CRLF injection through a SOAPAction from an untrusted WSDL
+  - GHSA-hjvq-xxqv-7jxh # recursion in Savon::Model with an untrusted WSDL
