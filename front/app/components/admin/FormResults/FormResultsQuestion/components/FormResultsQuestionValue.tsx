@@ -10,7 +10,6 @@ import SurveyBarsVertical from 'components/admin/Graphs/SurveyBars/SurveyBarsVer
 
 import LineLocationQuestion from '../MappingQuestions/LineLocationQuestion';
 import MultipointLocationQuestion from '../MappingQuestions/MultipointLocationQuestion';
-import PointLocationQuestion from '../MappingQuestions/PointLocationQuestion';
 import PolygonLocationQuestion from '../MappingQuestions/PolygonLocationQuestion';
 import StaticMapScreenshot from '../MappingQuestions/StaticMapScreenshot';
 import MatrixQuestion from '../MatrixQuestion';
@@ -36,7 +35,6 @@ const FormResultQuestionValue = ({
 
   const {
     textResponses,
-    pointResponses,
     lineResponses,
     polygonResponses,
     multipointResponses,
@@ -92,18 +90,6 @@ const FormResultQuestionValue = ({
           numberResponses={numberResponses}
           result={result}
           logicConfig={logicConfig}
-        />
-      ) : null;
-    }
-    case 'point': {
-      if (isPdfExport) {
-        return <StaticMapScreenshot customFieldId={customFieldId} />;
-      }
-      return pointResponses ? (
-        <PointLocationQuestion
-          pointResponses={pointResponses}
-          mapConfigId={mapConfigId}
-          customFieldId={customFieldId}
         />
       ) : null;
     }

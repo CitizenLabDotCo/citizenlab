@@ -268,7 +268,6 @@ RSpec.describe Analytics::Reporting::InputQuestionAnswer do
     describe 'mapping answers' do
       where(:factory, :geometry) do
         [
-          [:custom_field_point, { 'type' => 'Point', 'coordinates' => [4.35, 50.85] }],
           [:custom_field_line, { 'type' => 'LineString', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] }],
           [:custom_field_polygon, { 'type' => 'Polygon', 'coordinates' => [[[4.35, 50.85], [4.36, 50.85], [4.36, 50.86], [4.35, 50.85]]] }],
           [:custom_field_multipoint, { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] }]
@@ -291,10 +290,6 @@ RSpec.describe Analytics::Reporting::InputQuestionAnswer do
     describe 'mapping answer counts' do
       where(:factory, :answers) do
         [
-          [:custom_field_point, [
-            { 'type' => 'Point', 'coordinates' => [4.35, 50.85] },
-            { 'type' => 'Point', 'coordinates' => [4.36, 50.86] }
-          ]],
           [:custom_field_multipoint, [
             { 'type' => 'MultiPoint', 'coordinates' => [[4.35, 50.85], [4.36, 50.86]] },
             { 'type' => 'MultiPoint', 'coordinates' => [[4.37, 50.87]] }

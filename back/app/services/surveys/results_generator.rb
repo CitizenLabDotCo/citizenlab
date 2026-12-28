@@ -126,10 +126,6 @@ module Surveys
       visit_file_upload(field)
     end
 
-    def visit_point(field)
-      responses_to_geographic_input_type(field)
-    end
-
     def visit_line(field)
       responses_to_geographic_input_type(field)
     end

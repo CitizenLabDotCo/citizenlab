@@ -204,8 +204,8 @@ describe IdeaCustomFieldsService do
         page3 = create(:custom_field_page, resource: custom_form)
         multi_select_field = create(:custom_field_multiselect, resource: custom_form)
         _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
-        map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
-        map_field_no_config = create(:custom_field_point, resource: custom_form)
+        map_field = create(:custom_field_multipoint, resource: custom_form, map_config: create(:map_config))
+        map_field_no_config = create(:custom_field_multipoint, resource: custom_form)
         store_field_logic(page1, { 'jumps' => [
           jump(select_field, :one_of, [select_option.id], goto: page3),
           jump(select_field, :absent, goto: page3)
@@ -324,8 +324,8 @@ describe IdeaCustomFieldsService do
       page3 = create(:custom_field_page, resource: custom_form)
       multi_select_field = create(:custom_field_multiselect, resource: custom_form)
       _multi_select_option = create(:custom_field_option, custom_field: multi_select_field)
-      map_field = create(:custom_field_point, resource: custom_form, map_config: create(:map_config))
-      map_field_no_config = create(:custom_field_point, resource: custom_form)
+      map_field = create(:custom_field_multipoint, resource: custom_form, map_config: create(:map_config))
+      map_field_no_config = create(:custom_field_multipoint, resource: custom_form)
       store_field_logic(page1, { 'jumps' => [jump(select_field, :one_of, [select_option.id], goto: page3)] })
       store_field_logic(page2, { 'next' => page3.id })
       statement_condition = { 'field' => matrix_field.id, 'statement' => matrix_field.matrix_statements[1].id, 'op' => 'present' }
@@ -375,25 +375,6 @@ describe IdeaCustomFieldsService do
       # map field 2 - has no map config
       expect(fields[8].id).not_to eq map_field_no_config.id
       expect(fields[8].map_config).to be_nil
-    end
-
-    it 'turns a point field into a multipoint field limited to one location' do
-      create(:custom_field_page, resource: custom_form)
-      point_field = create(:custom_field_point, resource: custom_form, required: true, map_config: create(:map_config))
-
-      fields = service.duplicate_all_fields
-
-      expect(fields[1]).to have_attributes(
-        input_type: 'multipoint',
-        select_count_enabled: true,
-        maximum_select_count: 1,
-        minimum_select_count: nil,
-        title_multiloc: point_field.title_multiloc,
-        required: true
-      )
-      expect(fields[1].supports_select_count?).to be true
-      expect(fields[1].map_config.id).not_to eq point_field.map_config.id
-      expect(point_field.reload.input_type).to eq 'point'
     end
 
     it 'keeps the values of copied scale jumps and the jumps on any other answer' do

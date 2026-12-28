@@ -46,11 +46,12 @@ class ErrorReporter
     # 4. Pass `fingerprint` to control how Sentry groups events into issues.
 
     def report_msg(msg, extra: {}, fingerprint: nil)
+      extra = LongNumberFilter.filter(extra)
       Sentry::Rails.capture_message(msg, **sentry_options(extra, fingerprint)) # it sends the backtrace to Sentry.
 
       # It's considered as an exceptional situation, so printing the entire backtrace to make it visible.
       Rails.logger.error(
-        "Reported message: #{msg}\n" + caller.join("\n"),
+        "Reported message: #{LongNumberFilter.filter(msg)}\n" + caller.join("\n"),
         extra
       )
     end
@@ -60,9 +61,10 @@ class ErrorReporter
     # Use `ErrorReporter.report_msg('message')` instead.
     # Look for `Sentry.set_tags` in the code to see the reported tags.
     def report(error, extra: {}, fingerprint: nil)
+      extra = LongNumberFilter.filter(extra)
       Sentry::Rails.capture_exception(error, **sentry_options(extra, fingerprint))
       Rails.logger.error(
-        "Reported error: #{error.message} (#{error.class})\n" +
+        "Reported error: #{LongNumberFilter.filter(error.message)} (#{error.class})\n" +
         (error.backtrace&.join("\n") || ''),
         extra
       )

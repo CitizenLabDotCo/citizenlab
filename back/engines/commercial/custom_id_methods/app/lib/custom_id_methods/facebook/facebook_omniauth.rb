@@ -60,7 +60,7 @@ module CustomIdMethods::Facebook
       if gender
         user_attrs[:custom_field_values] = { 'gender' => gender }
       else
-        Rails.logger.info "Gender was not provided by facebook, auth instance was #{auth}"
+        Rails.logger.info 'Gender was not provided by facebook'
       end
 
       user_attrs

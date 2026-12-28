@@ -99,6 +99,29 @@ RSpec.describe QueJob, :active_job_que_adapter do
     end
   end
 
+  describe '#last_error_class' do
+    let(:que_job) { described_class.new(last_error_message: last_error_message) }
+
+    where(:last_error_message, :expected_class) do
+      [
+        [nil, nil],
+        ['NoMethodError: undefined method', 'NoMethodError'],
+        ['BulkImportIdeas::Error: bulk_import_no_values', 'BulkImportIdeas::Error'],
+        ['ArgumentError: first: second', 'ArgumentError'],
+        ['ArgumentError', nil],
+        ['a message without a class', nil],
+        ['not a class: message', nil],
+        ["Message\nArgumentError: on a later line", nil]
+      ]
+    end
+
+    with_them do
+      it 'returns the class of the error only' do
+        expect(que_job.last_error_class).to eq(expected_class)
+      end
+    end
+  end
+
   describe '#errors_to_report' do
     let!(:que_job) do
       id = TestJob.perform_later.job_id

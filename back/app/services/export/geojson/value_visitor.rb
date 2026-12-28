@@ -58,10 +58,6 @@ module Export
         visit_file_upload(field)
       end
 
-      def visit_point(field)
-        value_for(field)
-      end
-
       def visit_line(field)
         value_for(field)
       end

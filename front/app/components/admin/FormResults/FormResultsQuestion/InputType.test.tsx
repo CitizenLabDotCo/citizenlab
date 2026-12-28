@@ -8,7 +8,6 @@ import InputType from './InputType';
 
 describe('InputType', () => {
   it.each<[ICustomFieldInputType, string]>([
-    ['point', 'Location'],
     ['multipoint', 'Location'],
     ['line', 'Route'],
     ['polygon', 'Area'],

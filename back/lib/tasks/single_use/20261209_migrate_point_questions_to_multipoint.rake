@@ -46,8 +46,8 @@ end
 
 def rake_20261209_migrate_form(tenant, form, script)
   fields = CustomField.where(resource: form, input_type: %w[point multipoint]).order(:ordering).to_a
-  points = fields.select(&:point?)
-  points.each { |field| field.assign_attributes(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES) }
+  points = fields.select { |field| field.input_type == 'point' }
+  points.each { |field| field.assign_attributes(rake_20261209_multipoint_attributes) }
 
   # Checked in the dry run too, so that a form the run would refuse shows up before it.
   invalid = points.reject(&:valid?)
@@ -94,10 +94,20 @@ def rake_20261209_migrate_field(tenant, field, converted, script, errors)
 
   if script.execute?
     # update_columns: saving would also run the description sanitizer and rewrite the manager's text.
-    field.update_columns(CustomField::POINT_AS_MULTIPOINT_ATTRIBUTES.merge('updated_at' => Time.current)) if converted
+    field.update_columns(rake_20261209_multipoint_attributes.merge('updated_at' => Time.current)) if converted
     rake_20261209_rewrite_answers(answers)
   end
   [converted ? 'point' : 'multipoint', context]
+end
+
+# The multipoint question that behaves like a point question: one location, a new click moves it.
+def rake_20261209_multipoint_attributes
+  {
+    'input_type' => 'multipoint',
+    'select_count_enabled' => true,
+    'maximum_select_count' => 1,
+    'minimum_select_count' => nil
+  }
 end
 
 def rake_20261209_rewrite_answers(answers)

@@ -17,11 +17,9 @@ module IdMethods
       raise NotImplementedError
     end
 
-    # True if this method is only available to employees.
-    # If true, method will be hidden in the access rights interface for
-    # platforms that have a SSO-only setup with more than 1 authentication method.
-    # In theory we could show both but requires a redesign of the whole interface,
-    # so for now we just hide the employee-only methods.
+    # True if only employees of the organization can use this method, not residents.
+    # Users are then not prompted to verify with it on the homepage, in the user menu
+    # or in their profile. It can still be required in the access rights.
     def employee_only?
       false
     end

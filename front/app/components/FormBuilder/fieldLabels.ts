@@ -94,9 +94,6 @@ const getInputTypeStringKey = (
     case 'shapefile_upload':
       translatedStringKey = messages.shapefileUpload;
       break;
-    case 'point':
-      translatedStringKey = messages.dropPin;
-      break;
     case 'line':
       translatedStringKey = messages.drawRoute;
       break;

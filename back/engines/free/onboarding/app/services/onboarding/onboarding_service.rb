@@ -40,8 +40,11 @@ module Onboarding
     end
 
     def needs_verification?(user)
-      verification_enabled = !!Verification::VerificationService.new.first_method_enabled
-      verification_enabled && !user.verified
+      return false if user.verified
+
+      Verification::VerificationService.new
+        .active_methods(AppConfiguration.instance)
+        .any? { |method| !method.employee_only? }
     end
   end
 end

@@ -182,10 +182,12 @@ RSpec.shared_context 'survey_setup' do
     )
   end
 
-  let_it_be(:point_field) do
+  let_it_be(:single_pin_field) do
     create(
-      :custom_field_point,
+      :custom_field_multipoint,
       resource: form,
+      select_count_enabled: true,
+      maximum_select_count: 1,
       title_multiloc: {
         'en' => 'Where should the new nursery be located?'
       },
@@ -193,7 +195,7 @@ RSpec.shared_context 'survey_setup' do
     )
   end
 
-  let_it_be(:map_config_for_point) { create(:map_config, mappable: point_field) }
+  let_it_be(:map_config_for_single_pin) { create(:map_config, mappable: single_pin_field) }
 
   let_it_be(:line_field) do
     create(
@@ -336,7 +338,7 @@ RSpec.shared_context 'survey_setup' do
         build(:custom_field_answer, custom_field: ranking_field, value: %w[by_bike by_train by_foot]),
         build(:custom_field_answer, custom_field: file_upload_field, value: { 'id' => idea_file1.id, 'name' => idea_file1.name }),
         build(:custom_field_answer, custom_field: shapefile_upload_field, value: { 'id' => idea_file2.id, 'name' => idea_file2.name }),
-        build(:custom_field_answer, custom_field: point_field, value: { type: 'Point', coordinates: [42.42, 24.24] }),
+        build(:custom_field_answer, custom_field: single_pin_field, value: { type: 'MultiPoint', coordinates: [[42.42, 24.24]] }),
         build(:custom_field_answer, custom_field: line_field, value: { type: 'LineString', coordinates: [[1.1, 2.2], [3.3, 4.4]] }),
         build(:custom_field_answer, custom_field: polygon_field, value: { type: 'Polygon', coordinates: [[[1.1, 2.2], [3.3, 4.4], [5.5, 6.6], [1.1, 2.2]]] }),
         build(:custom_field_answer, custom_field: linear_scale_field, value: 3),
@@ -362,7 +364,7 @@ RSpec.shared_context 'survey_setup' do
         build(:custom_field_answer, custom_field: multiselect_field, value: %w[cow pig cat]),
         build(:custom_field_answer, custom_field: select_field, value: 'la'),
         build(:custom_field_answer, custom_field: ranking_field, value: %w[by_train by_bike by_foot]),
-        build(:custom_field_answer, custom_field: point_field, value: { type: 'Point', coordinates: [11.22, 33.44] }),
+        build(:custom_field_answer, custom_field: single_pin_field, value: { type: 'MultiPoint', coordinates: [[11.22, 33.44]] }),
         build(:custom_field_answer, custom_field: line_field, value: { type: 'LineString', coordinates: [[1.2, 2.3], [3.4, 4.5]] }),
         build(:custom_field_answer, custom_field: polygon_field, value: { type: 'Polygon', coordinates: [[[1.2, 2.3], [3.4, 4.5], [5.6, 6.7], [1.2, 2.3]]] }),
         build(:custom_field_answer, custom_field: linear_scale_field, value: 4),

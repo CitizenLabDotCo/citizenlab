@@ -24,8 +24,6 @@ const MapOverlay = ({
 
   const getOverlayText = () => {
     switch (inputType) {
-      case 'point':
-        return formatMessage(messages.tapToAddAPoint);
       case 'line':
         return formatMessage(messages.tapToAddALine);
       case 'polygon':

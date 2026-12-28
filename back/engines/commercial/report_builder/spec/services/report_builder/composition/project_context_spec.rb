@@ -78,6 +78,17 @@ describe ReportBuilder::Composition::ProjectContext do
       expect(context).to be_survey_questions
     end
 
+    it 'offers the map questions the survey widget can chart' do
+      survey_phase = create(:native_survey_phase, project: project)
+      form = create(:custom_form, participation_context: survey_phase)
+      question = create(:custom_field_multipoint, resource: form)
+
+      context = described_class.new(project, locale: 'en')
+
+      expect(context.allowed_ids['questionId']).to eq [question.id]
+      expect(context.to_prompt_text).to include "(multipoint) — questionId: #{question.id}"
+    end
+
     it 'says there is nothing to chart when the project has no survey questions' do
       context = described_class.new(project, locale: 'en')
 

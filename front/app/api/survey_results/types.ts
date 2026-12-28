@@ -124,7 +124,6 @@ export type ResultUngrouped = BaseResult & {
 
   // Defined map questions
   mapConfigId?: string;
-  pointResponses?: { answer: GeoJSON.Point }[];
   lineResponses?: { answer: GeoJSON.LineString }[];
   polygonResponses?: { answer: GeoJSON.Polygon }[];
   multipointResponses?: { answer: GeoJSON.MultiPoint }[];

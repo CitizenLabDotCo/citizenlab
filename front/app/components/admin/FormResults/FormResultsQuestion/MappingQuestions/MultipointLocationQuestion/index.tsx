@@ -15,7 +15,7 @@ import { useParams } from 'utils/router';
 
 import messages from '../../../messages';
 import ExportGeoJSONButton from '../components/ExportGeoJSONButton';
-import HeatmapTooltipContent from '../PointLocationQuestion/HeatmapTooltipContent';
+import HeatmapTooltipContent from '../components/HeatmapTooltipContent';
 
 type Props = {
   multipointResponses: { answer: GeoJSON.MultiPoint }[];

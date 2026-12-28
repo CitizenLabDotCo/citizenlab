@@ -466,13 +466,6 @@ const generateYupSchema = ({
         break;
       }
 
-      case 'point': {
-        schema[key] = required
-          ? string().required(fieldRequired)
-          : string().nullable();
-        break;
-      }
-
       case 'line': {
         const line = string().test({
           message: formatMessage(messages.atLeastTwoPointsRequired),

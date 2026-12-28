@@ -13,10 +13,6 @@ const INSTRUCTION_MESSAGES: {
     click: MessageDescriptor;
   };
 } = {
-  point: {
-    tap: messages.tapOnMapToAddOrType,
-    click: messages.clickOnMapToAddOrType,
-  },
   line: {
     tap: messages.tapOnMapMultipleToAdd,
     click: messages.clickOnMapMultipleToAdd,

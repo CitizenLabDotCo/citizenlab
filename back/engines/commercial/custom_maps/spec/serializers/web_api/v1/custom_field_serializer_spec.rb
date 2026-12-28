@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 describe WebApi::V1::CustomFieldSerializer do
-  let(:field) { create(:custom_field_point, :for_custom_form, key: 'extra') }
+  let(:field) { create(:custom_field_multipoint, :for_custom_form, key: 'extra') }
   let!(:map_config) { create(:map_config, mappable: field) }
 
   it 'serializes the relationship with a map_config related to the field' do

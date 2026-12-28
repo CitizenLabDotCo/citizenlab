@@ -3400,8 +3400,8 @@ resource 'Idea Custom Fields' do
         let!(:map_config1) { create(:map_config, mappable: nil) }
         let!(:map_config2) { create(:map_config, mappable: nil) }
 
-        example "Relating map_config(s) with 'point' and 'multipoint' custom field(s)" do
-          field_to_update = create(:custom_field_point, resource: custom_form, title_multiloc: { 'en' => 'Point field' })
+        example "Relating map_config(s) with new and existing 'multipoint' custom field(s)" do
+          field_to_update = create(:custom_field_multipoint, resource: custom_form, title_multiloc: { 'en' => 'Multipoint field' })
           request = {
             custom_fields: [
               {
@@ -3418,8 +3418,8 @@ resource 'Idea Custom Fields' do
               },
               {
                 id: field_to_update.id,
-                title_multiloc: { 'en' => 'Updated point custom field' },
-                description_multiloc: { 'en' => 'Updated custom point field description' },
+                title_multiloc: { 'en' => 'Updated multipoint custom field' },
+                description_multiloc: { 'en' => 'Updated custom multipoint field description' },
                 required: true,
                 enabled: true,
                 map_config_id: map_config2.id
@@ -3437,8 +3437,8 @@ resource 'Idea Custom Fields' do
 
           updated_custom_field = CustomField.find(field_to_update.id)
           expect(updated_custom_field.map_config).to eq(map_config2)
-          expect(updated_custom_field.title_multiloc).to eq({ 'en' => 'Updated point custom field' })
-          expect(updated_custom_field.input_type).to eq('point')
+          expect(updated_custom_field.title_multiloc).to eq({ 'en' => 'Updated multipoint custom field' })
+          expect(updated_custom_field.input_type).to eq('multipoint')
         end
 
         example "Relating map_config(s) with 'page' custom field(s)" do
@@ -3482,8 +3482,8 @@ resource 'Idea Custom Fields' do
         end
 
         example '[errors] Responds with multiple numbered errors when such errors present', document: false do
-          custom_field_point_with_map_config = create(:custom_field_point, resource: custom_form)
-          create(:map_config, mappable_id: custom_field_point_with_map_config.id, mappable_type: 'CustomField')
+          custom_field_multipoint_with_map_config = create(:custom_field_multipoint, resource: custom_form)
+          create(:map_config, mappable_id: custom_field_multipoint_with_map_config.id, mappable_type: 'CustomField')
 
           # request = {
           #   custom_fields: [
@@ -3516,10 +3516,10 @@ resource 'Idea Custom Fields' do
                 map_config_id: SecureRandom.uuid
               },
               {
-                id: custom_field_point_with_map_config.id,
-                title_multiloc: { 'en' => 'Updating point custom field which is already mappable of other map_config' },
-                description_multiloc: { 'en' => 'Updated point custom field description' },
-                input_type: 'point',
+                id: custom_field_multipoint_with_map_config.id,
+                title_multiloc: { 'en' => 'Updating multipoint custom field which is already mappable of other map_config' },
+                description_multiloc: { 'en' => 'Updated multipoint custom field description' },
+                input_type: 'multipoint',
                 required: false,
                 enabled: false,
                 map_config_id: map_config2.id
@@ -3545,11 +3545,11 @@ resource 'Idea Custom Fields' do
         example 'Absence of map_config_id does not remove existing relation', document: false do
           custom_field1 = create(:custom_field_page, resource: custom_form)
           map_config1 = create(:map_config, mappable_id: custom_field1.id, mappable_type: 'CustomField')
-          custom_field2 = create(:custom_field_point, resource: custom_form)
+          custom_field2 = create(:custom_field_multipoint, resource: custom_form)
           map_config2 = create(:map_config, mappable_id: custom_field2.id, mappable_type: 'CustomField')
-          custom_field3 = create(:custom_field_point, resource: custom_form)
+          custom_field3 = create(:custom_field_multipoint, resource: custom_form)
           map_config3 = create(:map_config, mappable_id: custom_field3.id, mappable_type: 'CustomField')
-          custom_field4 = create(:custom_field_point, resource: custom_form)
+          custom_field4 = create(:custom_field_multipoint, resource: custom_form)
           map_config4 = create(:map_config, mappable_id: custom_field4.id, mappable_type: 'CustomField')
 
           request = {
@@ -3562,16 +3562,16 @@ resource 'Idea Custom Fields' do
               },
               {
                 id: custom_field2.id,
-                input_type: 'point'
+                input_type: 'multipoint'
               },
               {
                 id: custom_field3.id,
-                input_type: 'point',
+                input_type: 'multipoint',
                 map_config_id: nil
               },
               {
                 id: custom_field4.id,
-                input_type: 'point',
+                input_type: 'multipoint',
                 map_config_id: ''
               },
               final_page

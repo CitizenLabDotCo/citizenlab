@@ -21,7 +21,7 @@ class CustomIdMethods::NemlogIn::KkiLocationApi
       basic_auth: { username: api_config[:kki_username], password: api_config[:kki_password] },
       timeout: TIMEOUT
     )
-    return report_failure('Error in KKI Location API', status_code: response.code, cpr_number:) unless response.success?
+    return report_failure('Error in KKI Location API', status_code: response.code) unless response.success?
 
     body = response.parsed_response
     code = body['cprMunicipalityCode'] if body.is_a?(Hash)

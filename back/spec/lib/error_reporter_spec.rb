@@ -49,6 +49,12 @@ RSpec.describe ErrorReporter do
       described_class.report_msg('test msg', extra: extra_fields)
     end
 
+    it 'hides long numbers in the message in the log and in the extra fields' do
+      expect(Sentry::Rails).to receive(:capture_message).with(anything, extra: { body: 'nr [Filtered]' })
+      expect(Rails.logger).to receive(:error).with(start_with("Reported message: nr [Filtered]\n"), { body: 'nr [Filtered]' })
+      described_class.report_msg('nr 0101901234', extra: { body: 'nr 0101901234' })
+    end
+
     it 'passes the fingerprint to Sentry' do
       expect(Sentry::Rails).to receive(:capture_message).with('test msg', extra: {}, fingerprint: %w[a b]).and_call_original
       described_class.report_msg('test msg', fingerprint: %w[a b])
@@ -65,6 +71,11 @@ RSpec.describe ErrorReporter do
       error = StandardError.new('test')
       expect_report(error)
       described_class.report(error)
+    end
+
+    it 'hides long numbers in the message in the log' do
+      expect(Rails.logger).to receive(:error).with(start_with('Reported error: nr [Filtered] (StandardError)'), {})
+      described_class.report(StandardError.new('nr 0101901234'))
     end
 
     it 'reports runtime errors' do
