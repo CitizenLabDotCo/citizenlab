@@ -18,6 +18,16 @@ Rails.application.config.filter_parameters += [
   /^layout_image$/,
   /^logo$/
 ]
+
+# Filter the input and the responses of the verification methods (exact matches, `run` is a part of many words).
+Rails.application.config.filter_parameters += [
+  /^card_id$/,
+  /^id_serial$/,
+  /^rrn$/,
+  /^run$/,
+  /^SAMLResponse$/
+]
+
 # Custom filter that does 2 things:
 #   1. Removes base64 image encoding from multiloc values, as our WYSIWYG editors enable the addition
 #      of (multiple) images in the string value(s) of mutlilocs, which the FE encodes as base64.

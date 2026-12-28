@@ -656,7 +656,12 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       yml_user = if anonymize_users
         answers = service.anonymized_answers(user: user)
         @anonymized_answers_by_user[user.id] = answers
-        service.anonymized_attributes AppConfiguration.instance.settings('core', 'locales'), answers: answers, user: user
+        attributes = service.anonymized_attributes AppConfiguration.instance.settings('core', 'locales'), answers: answers, user: user
+        # Templates hold plain data only, so timestamps are written as strings.
+        attributes.merge(
+          'registration_completed_at' => attributes['registration_completed_at']&.iso8601,
+          'created_at' => attributes['created_at']&.iso8601
+        )
       else
         yml_user_from user, shift_timestamps
       end
@@ -678,8 +683,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
       'bio_multiloc' => user.bio_multiloc,
       'registration_completed_at' => shift_timestamp(user.registration_completed_at, shift_timestamps)&.iso8601,
       'verified' => user.verified,
-      'block_start_at' => user.block_start_at,
-      'block_end_at' => user.block_end_at,
+      'block_start_at' => user.block_start_at&.iso8601,
+      'block_end_at' => user.block_end_at&.iso8601,
       'block_reason' => user.block_reason,
       'unique_code' => user.unique_code
     }.tap do |yml_user|

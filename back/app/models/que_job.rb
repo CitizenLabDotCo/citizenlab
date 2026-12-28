@@ -29,6 +29,9 @@
 require 'que/active_record/model'
 
 class QueJob < Que::ActiveRecord::Model
+  # Que stores the last error as "<error class>: <message>".
+  ERROR_CLASS_PREFIX = /\A[A-Z]\w*(?:::[A-Z]\w*)*(?=: )/
+
   class << self
     def by_job_id!(job_id)
       by_args({ job_id: }).sole
@@ -71,6 +74,11 @@ class QueJob < Que::ActiveRecord::Model
   def last_error
     # Que stores "<error class>: <message>", and a message can itself contain ': '.
     parse_error(last_error_message.split(': ', 2).last) if last_error_message
+  end
+
+  # The class of the last error, without its message: the message can hold internal data.
+  def last_error_class
+    last_error_message&.slice(ERROR_CLASS_PREFIX)
   end
 
   # Only one error can be the last one, so a job can record more in its data
