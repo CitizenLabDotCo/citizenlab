@@ -158,7 +158,11 @@ class UserService
         user_params.delete(:email)
         # Same reason as build_in_sso, except that here the failure would lock an
         # existing user out of signing in rather than refusing to create one.
-        user_params[:new_email] = sso_email unless owned_by_other?(sso_email, user)
+        return if owned_by_other?(sso_email, user)
+
+        # A code only proves access to the address it was sent to.
+        user.new_email_confirmation&.expire_code! unless sso_email.casecmp?(user.new_email.to_s)
+        user_params[:new_email] = sso_email
       end
     end
 

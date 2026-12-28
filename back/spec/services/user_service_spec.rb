@@ -355,6 +355,25 @@ describe UserService do
           expect(user.confirmation_required).to be true
         end
 
+        context 'when a code was already sent to the pending new_email' do
+          before do
+            user.update!(new_email: 'pending@example.com')
+            user.find_or_create_confirmation(:new_email_confirmation).update!(code: '123456', code_sent_at: Time.zone.now)
+          end
+
+          it 'expires the code when the SSO email is another address' do
+            perform_update(user, returns_email: true, email_confirmed: false, allow_update_email: true)
+            user.reload
+            expect(user.new_email).to eq(sso_email)
+            expect(user.new_email_confirmation.code).to be_nil
+          end
+
+          it 'keeps the code when the SSO email is the same address in another letter-case' do
+            perform_update(user, returns_email: true, email_confirmed: false, allow_update_email: true, sso_email: 'Pending@example.com')
+            expect(user.reload.new_email_confirmation.code).to eq('123456')
+          end
+        end
+
         it 'does nothing when the SSO email is not confirmed and email updates are not allowed' do
           perform_update(user, returns_email: true, email_confirmed: false, allow_update_email: false)
           user.reload
