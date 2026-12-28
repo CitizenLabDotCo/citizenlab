@@ -52,7 +52,7 @@ describe BulkImportIdeas::Exporters::IdeaXlsxFormExporter do
       create(:custom_field_matrix_linear_scale, resource: custom_form, key: 'matrix_field', title_multiloc: { 'en' => 'Matrix field' })
 
       # These will not be exported as we don't support their import via XLSX. Included here to document this fact.
-      create(:custom_field_point, resource: custom_form, key: 'point_field', title_multiloc: { 'en' => 'Point field' })
+      create(:custom_field_multipoint, resource: custom_form, key: 'multipoint_field', title_multiloc: { 'en' => 'Multipoint field' })
       create(:custom_field_line, resource: custom_form, key: 'line_field', title_multiloc: { 'en' => 'Line field' })
       create(:custom_field_polygon, resource: custom_form, key: 'polygon_field', title_multiloc: { 'en' => 'Polygon field' })
       create(:custom_field_form_end_page, resource: custom_form)

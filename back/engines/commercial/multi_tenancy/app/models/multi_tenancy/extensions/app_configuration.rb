@@ -77,7 +77,7 @@ module MultiTenancy
         def from_tenants(tenants)
           colnames = column_names.join(', ')
           sql_query = tenants.map(&:schema_name)
-            .map { |schema| "SELECT #{colnames} FROM \"#{schema}\".app_configurations" }
+            .map { |schema| "SELECT #{colnames} FROM #{connection.quote_column_name(schema)}.app_configurations" }
             .join(' UNION ')
 
           app_configuration = ActiveRecord::Base.connection.execute(sql_query)

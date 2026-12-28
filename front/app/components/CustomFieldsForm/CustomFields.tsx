@@ -221,7 +221,6 @@ const renderField = ({
           scrollErrorIntoView={scrollErrorIntoView}
         />
       );
-    case 'point':
     case 'line':
     case 'polygon':
     case 'multipoint':
@@ -229,7 +228,7 @@ const renderField = ({
         <MapField
           question={
             question as IFlatCustomField & {
-              input_type: 'point' | 'polygon' | 'line' | 'multipoint';
+              input_type: 'polygon' | 'line' | 'multipoint';
             }
           }
           projectId={projectId}

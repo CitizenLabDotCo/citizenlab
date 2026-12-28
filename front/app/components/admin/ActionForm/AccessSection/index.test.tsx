@@ -61,6 +61,7 @@ const buildOnlyForVerificationMethod = (): IdMethodData => ({
     name: 'nemlog_in',
     authentication_method: true,
     verification_method: true,
+    employee_only: false,
     only_show_for_verification: true,
   },
 });

@@ -10,7 +10,7 @@ resource 'Map Configs' do
     It can be associated with a project or a custom field.
   DESC
 
-  let!(:custom_field_point) { create(:custom_field_point) }
+  let!(:custom_field_multipoint) { create(:custom_field_multipoint) }
   let(:json_response)       { JSON.parse(response_body, symbolize_names: false) }
   let(:attributes)          { json_response.dig('data', 'attributes').with_indifferent_access }
 
@@ -122,7 +122,7 @@ resource 'Map Configs' do
       end
 
       context 'when mappable params are specified' do
-        let(:mappable_id)     { custom_field_point.id }
+        let(:mappable_id)     { custom_field_multipoint.id }
         let(:mappable_type)   { 'CustomField' }
 
         example_request 'Create a map config' do
@@ -141,9 +141,9 @@ resource 'Map Configs' do
         end
 
         context 'when mappable is already associated with other map_config' do
-          let!(:existing_map_config) { create(:map_config, mappable: custom_field_point) }
+          let!(:existing_map_config) { create(:map_config, mappable: custom_field_multipoint) }
 
-          let(:mappable_id)     { custom_field_point.id }
+          let(:mappable_id)     { custom_field_multipoint.id }
           let(:mappable_type)   { 'CustomField' }
 
           example_request '[error] Create a map config' do
@@ -191,7 +191,7 @@ resource 'Map Configs' do
       end
 
       context 'when mappable params are specified' do
-        let(:mappable_id)     { custom_field_point.id }
+        let(:mappable_id)     { custom_field_multipoint.id }
         let(:mappable_type)   { 'CustomField' }
 
         example_request 'Update a map config' do
@@ -210,9 +210,9 @@ resource 'Map Configs' do
         end
 
         context 'when mappable is already associated with other map_config' do
-          let!(:existing_map_config) { create(:map_config, mappable: custom_field_point) }
+          let!(:existing_map_config) { create(:map_config, mappable: custom_field_multipoint) }
 
-          let(:mappable_id)     { custom_field_point.id }
+          let(:mappable_id)     { custom_field_multipoint.id }
           let(:mappable_type)   { 'CustomField' }
 
           example_request '[error] Update a map config' do
@@ -236,7 +236,7 @@ resource 'Map Configs' do
       end
 
       context 'when the map config is associated with a mappable' do
-        let!(:map_config) { create(:map_config, mappable: custom_field_point) }
+        let!(:map_config) { create(:map_config, mappable: custom_field_multipoint) }
         let(:id) { map_config.id }
 
         example_request 'Deletes a map config successfully' do
@@ -248,7 +248,7 @@ resource 'Map Configs' do
 
   shared_examples 'authorized POST duplicate_map_config_and_layers' do
     post 'web_api/v1/map_configs/:id/duplicate_map_config_and_layers' do
-      let(:custom_field_point) { create(:custom_field_point) }
+      let(:custom_field_multipoint) { create(:custom_field_multipoint) }
 
       context 'when the map config has GeoJSON layers' do
         let!(:map_config) do
@@ -259,7 +259,7 @@ resource 'Map Configs' do
             :with_esri_web_map_id,
             :with_esri_base_map_id,
             :with_geojson_layers,
-            mappable: custom_field_point
+            mappable: custom_field_multipoint
           )
         end
         let(:id) { map_config.id }
@@ -292,7 +292,7 @@ resource 'Map Configs' do
             :with_esri_web_map_id,
             :with_esri_base_map_id,
             :with_esri_feature_layers,
-            mappable: custom_field_point
+            mappable: custom_field_multipoint
           )
         end
         let(:id) { map_config.id }

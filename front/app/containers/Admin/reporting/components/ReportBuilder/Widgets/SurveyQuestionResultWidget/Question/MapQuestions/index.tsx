@@ -8,7 +8,6 @@ import StaticMapScreenshot from 'components/admin/FormResults/FormResultsQuestio
 
 import LineLocationQuestion from './LineLocationQuestion';
 import MultipointLocationQuestion from './MultipointLocationQuestion';
-import PointLocationQuestion from './PointLocationQuestion';
 import PolygonLocationQuestion from './PolygonLocationQuestion';
 
 interface Props {
@@ -35,15 +34,6 @@ const MapQuestion = ({
 
   return (
     <div>
-      {!attributes.grouped && attributes.pointResponses && (
-        <PointLocationQuestion
-          pointResponses={attributes.pointResponses}
-          customFieldId={customFieldId}
-          projectId={projectId}
-          mapConfigId={attributes.mapConfigId}
-          heatmap={heatmap}
-        />
-      )}
       {!attributes.grouped && attributes.lineResponses && (
         <LineLocationQuestion
           lineResponses={attributes.lineResponses}

@@ -40,7 +40,7 @@ class AppConfiguration < ApplicationRecord
   validates :host, presence: true
   # Only on change, for the same reason as the twin check on `Tenant`: an
   # already-invalid host must not block saves that have nothing to do with it.
-  validate :validate_host_format, if: :host_changed?
+  validates :host, host_format: true, if: :host_changed?
   validate :validate_locales, on: :update
   validate :validate_singleton, on: :create
 
@@ -327,18 +327,6 @@ class AppConfiguration < ApplicationRecord
     return if missing_locales.blank?
 
     errors.add(:settings, "is missing locales that are still used by some users: #{missing_locales}")
-  end
-
-  def validate_host_format
-    return if host == 'localhost'
-
-    return unless host.exclude?('.') || host.include?(' ') || host.include?('_') || (host =~ /[A-Z]/)
-
-    errors.add(
-      :host,
-      :invalid_format,
-      message: 'The chosen host does not have a valid format'
-    )
   end
 
   def validate_singleton

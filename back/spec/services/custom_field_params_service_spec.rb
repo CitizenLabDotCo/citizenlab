@@ -56,14 +56,14 @@ describe CustomFieldParamsService do
       fields = [
         build(:custom_field_multiselect, key: 'multiselect_field'),
         build(:custom_field_text, key: 'text_field'),
-        build(:custom_field_point, key: 'point_field'),
+        build(:custom_field_multipoint, key: 'multipoint_field'),
         build(:custom_field_file_upload, key: 'file_upload_field'),
         build(:custom_field_html_multiloc, key: 'html_multiloc_field'),
         build(:custom_field_linear_scale, key: 'linear_scale_field')
       ]
       expect(service.custom_field_values_params(fields)).to eq [
         :text_field,
-        :point_field,
+        :multipoint_field,
         :linear_scale_field,
         {
           multiselect_field: [],

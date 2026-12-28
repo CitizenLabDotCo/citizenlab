@@ -14,6 +14,10 @@ module CustomIdMethods::EtatLu
       'etat_lu'
     end
 
+    def employee_only?
+      true
+    end
+
     def config_parameters_schema
       {
         ui_method_name: {
@@ -36,11 +40,6 @@ module CustomIdMethods::EtatLu
           private: true,
           type: 'boolean',
           description: 'Whether this verification method should be enabled for verified actions.'
-        },
-        hide_from_profile: {
-          private: true,
-          type: 'boolean',
-          description: 'Should verification be hidden in the user profile and under the username?'
         }
       }
     end

@@ -69,6 +69,7 @@ const nemlogIn = (onlyShowForVerification?: boolean): IdMethodData => ({
     name: 'nemlog_in',
     authentication_method: true,
     verification_method: true,
+    employee_only: false,
     only_show_for_verification: onlyShowForVerification,
   },
 });
@@ -80,6 +81,7 @@ const google: IdMethodData = {
     name: 'google',
     authentication_method: true,
     verification_method: false,
+    employee_only: false,
   },
 };
 

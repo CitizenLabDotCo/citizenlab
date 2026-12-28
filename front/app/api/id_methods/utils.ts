@@ -86,3 +86,11 @@ const canBeOnlyShownForVerification = (
 export const isOnlyShownForVerification = (method: IdMethodData) =>
   canBeOnlyShownForVerification(method) &&
   method.attributes.only_show_for_verification === true;
+
+// Same rule as the verification banner on the homepage (`needs_verification?` in
+// the back end's OnboardingService).
+export const canResidentsVerify = (idMethods?: IdMethods) =>
+  idMethods?.data.some(
+    ({ attributes }) =>
+      attributes.verification_method && !attributes.employee_only
+  ) ?? false;

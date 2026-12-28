@@ -11,12 +11,7 @@ import {
 
 import { useIntl } from 'utils/cl-intl';
 
-import { isMultiPointInput } from '../multiPointUtils';
-import {
-  getUserInputGraphicsLayer,
-  getUserInputPoints,
-  MapInputType,
-} from '../utils';
+import { getUserInputGraphicsLayer, getUserInputPoints } from '../utils';
 
 import messages from './messages';
 
@@ -24,7 +19,6 @@ type UndoButtonProps = {
   mapView?: MapView | null;
   handleMultiPointChange?: (points: number[][] | undefined) => void;
   undoEnabled: boolean;
-  inputType: MapInputType;
   undoButtonRef?: RefObject<HTMLDivElement>;
   buttonStyle?: ButtonStyles;
 };
@@ -33,7 +27,6 @@ const UndoButton = ({
   handleMultiPointChange,
   mapView,
   undoEnabled,
-  inputType,
   buttonStyle,
   width,
   height,
@@ -71,35 +64,33 @@ const UndoButton = ({
 
   return (
     <Box ref={undoButtonRef}>
-      {isMultiPointInput(inputType) && (
-        <Tooltip
-          maxWidth="250px"
-          placement={buttonStyle ? 'top' : 'right'}
-          content={formatMessage(messages.undo)}
-          hideOnClick={true}
-        >
-          <div>
-            <Button
-              icon="undo"
-              onClick={() => {
-                undoLatest();
-              }}
-              buttonStyle={buttonStyle || 'white'}
-              opacityDisabled="0.6"
-              disabled={disabled}
-              text={buttonStyle ? formatMessage(messages.undo) : undefined}
-              aria-label={formatMessage(messages.undoLastPoint)}
-              width={width}
-              height={height}
-              iconColor={iconColor}
-              bgHoverColor={bgHoverColor}
-              borderRadius={borderRadius}
-              padding={padding}
-              iconSize={iconSize}
-            />
-          </div>
-        </Tooltip>
-      )}
+      <Tooltip
+        maxWidth="250px"
+        placement={buttonStyle ? 'top' : 'right'}
+        content={formatMessage(messages.undo)}
+        hideOnClick={true}
+      >
+        <div>
+          <Button
+            icon="undo"
+            onClick={() => {
+              undoLatest();
+            }}
+            buttonStyle={buttonStyle || 'white'}
+            opacityDisabled="0.6"
+            disabled={disabled}
+            text={buttonStyle ? formatMessage(messages.undo) : undefined}
+            aria-label={formatMessage(messages.undoLastPoint)}
+            width={width}
+            height={height}
+            iconColor={iconColor}
+            bgHoverColor={bgHoverColor}
+            borderRadius={borderRadius}
+            padding={padding}
+            iconSize={iconSize}
+          />
+        </div>
+      </Tooltip>
     </Box>
   );
 };

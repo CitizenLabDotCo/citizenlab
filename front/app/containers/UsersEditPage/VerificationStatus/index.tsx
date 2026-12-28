@@ -9,7 +9,9 @@ import {
 import { darken } from 'polished';
 import styled from 'styled-components';
 
+import useIdMethods from 'api/id_methods/useIdMethods';
 import useVerificationMethod from 'api/id_methods/useVerificationMethod';
+import { canResidentsVerify } from 'api/id_methods/utils';
 import useAuthUser from 'api/me/useAuthUser';
 
 import { triggerVerificationOnly } from 'containers/Authentication/events';
@@ -20,7 +22,6 @@ import ButtonWithLink from 'components/UI/ButtonWithLink';
 import { FormSection } from 'components/UI/FormComponents';
 
 import { FormattedMessage } from 'utils/cl-intl';
-import { isNilOrError } from 'utils/helperUtils';
 
 const Container = styled(FormSection)`
   display: flex;
@@ -113,7 +114,8 @@ const ReverifyButton = styled.button`
 const VerificationStatus = memo(({ className }: { className?: string }) => {
   const { data: authUser } = useAuthUser();
   const { data: firstVerificationMethod } = useVerificationMethod();
-  if (isNilOrError(authUser)) return null;
+  const { data: idMethods } = useIdMethods();
+  if (!authUser) return null;
 
   const authUserIsVerified = authUser.data.attributes.verified;
 
@@ -127,6 +129,9 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
   );
 
   if (!firstVerificationMethod) return null;
+
+  // Don't ask residents to verify if they can't.
+  if (!authUserIsVerified && !canResidentsVerify(idMethods)) return null;
 
   return (
     <Container
@@ -160,9 +165,7 @@ const VerificationStatus = memo(({ className }: { className?: string }) => {
         <>
           <AvatarAndShield aria-hidden>
             <StyledAvatar
-              // TODO: Fix this the next time the file is edited.
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-              userId={authUser?.data.id}
+              userId={authUser.data.id}
               size={52}
               bgColor="transparent"
               padding={0}

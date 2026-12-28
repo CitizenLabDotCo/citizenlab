@@ -65,10 +65,6 @@ class FieldVisitorService
     default(field)
   end
 
-  def visit_point(field)
-    default(field)
-  end
-
   def visit_line(field)
     default(field)
   end

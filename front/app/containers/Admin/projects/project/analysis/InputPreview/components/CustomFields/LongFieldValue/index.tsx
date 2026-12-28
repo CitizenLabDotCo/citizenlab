@@ -16,7 +16,6 @@ import MultilineTextLongField from './CustomFieldLongFieldValues/MultilineTextLo
 import MultipointLongField from './CustomFieldLongFieldValues/MultipointLongField';
 import MultiselectImageLongField from './CustomFieldLongFieldValues/MultiselectImageLongField';
 import MultiselectLongField from './CustomFieldLongFieldValues/MultiselectLongField';
-import PointfileLongField from './CustomFieldLongFieldValues/PointLongField';
 import PolygonLongField from './CustomFieldLongFieldValues/PolygonLongField';
 import RankingLongField from './CustomFieldLongFieldValues/RankingLongField';
 import SelectLongField from './CustomFieldLongFieldValues/SelectLongField';
@@ -150,11 +149,6 @@ const FieldValue = ({ projectId, phaseId, customFieldId, input }: Props) => {
               rawValue={rawValue}
               customField={customField}
             />
-          );
-        }
-        case 'point': {
-          return (
-            <PointfileLongField rawValue={rawValue} customField={customField} />
           );
         }
         case 'line': {

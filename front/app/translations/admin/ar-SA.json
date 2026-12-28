@@ -3974,7 +3974,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "مفتوح للردود",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "اختياري",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "إذا لم تتم إضافة أي منطق، فسيتبع الاستطلاع سيره الطبيعي. إذا كانت كل من الصفحة وأسئلتها تحتوي على منطق، فسيكون لمنطق السؤال الأولوية. تأكد من أن هذا يتوافق مع سير الاستطلاع المقصود. لمزيد من المعلومات، تفضل بزيارة {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "موقع",
   "app.containers.AdminPage.ProjectEdit.survey.polygon": "منطقة",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "هل تريد المغادرة بالتأكيد؟",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "لن يتم حفظ تغييراتك الحالية.",

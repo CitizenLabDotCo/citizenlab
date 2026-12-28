@@ -1,5 +1,3 @@
-import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
-
 import { newNumberedPinGraphics } from 'components/EsriMap/utils';
 
 import { clearPointData } from './pointUtils';
@@ -19,16 +17,5 @@ describe('clearPointData', () => {
     // Without this, taking the last pin off empties its row but leaves the pin
     // itself on the map.
     expect(layer.graphics.length).toBe(0);
-  });
-
-  it('clears the address of a single point answer', () => {
-    const setAddress = jest.fn();
-
-    clearPointData(
-      fakeMapViewWith(new GraphicsLayer({ title: 'User Input' })),
-      setAddress
-    );
-
-    expect(setAddress).toHaveBeenCalledWith({ value: '', label: '' });
   });
 });

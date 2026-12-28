@@ -27,6 +27,7 @@ const okta = (visibility?: 'show' | 'link' | 'hide'): IdMethodData => ({
     name: 'okta',
     authentication_method: true,
     verification_method: false,
+    employee_only: true,
     visibility,
   },
 });

@@ -3974,7 +3974,6 @@
   "app.containers.AdminPage.ProjectEdit.survey.openForResponses3": "Oscailte le haghaidh freagraí",
   "app.containers.AdminPage.ProjectEdit.survey.optional2": "Roghnach",
   "app.containers.AdminPage.ProjectEdit.survey.pagesLogicHelperText1": "Mura gcuirtear aon loighic leis, leanfaidh an suirbhé a ghnáthshreabhadh. Má tá loighic sa leathanach agus sna ceisteanna araon, beidh tosaíocht ag loighic na gceisteanna. Cinntigh go bhfuil sé seo ailínithe leis an sreabhadh suirbhé atá beartaithe agat. Le haghaidh tuilleadh eolais, tabhair cuairt ar {supportPageLink}",
-  "app.containers.AdminPage.ProjectEdit.survey.point": "Suíomh",
   "app.containers.AdminPage.ProjectEdit.survey.polygon": "Limistéar",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportConfirmationQuestion": "An bhfuil tú cinnte gur mian leat imeacht?",
   "app.containers.AdminPage.ProjectEdit.survey.quitReportInfo2": "Ní shábhálfar do chuid athruithe reatha.",

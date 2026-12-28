@@ -302,7 +302,6 @@ resource 'Ideas' do
         parameter :text_multiloc_field, 'A multiloc text field'
         parameter :multiline_multiloc_field, 'A multiloc multiline text field'
         parameter :html_multiloc_field, 'A multiloc HTML field'
-        parameter :point_field, 'A point field'
         parameter :line_field, 'A line field'
         parameter :polygon_field, 'A polygon field'
         parameter :multipoint_field, 'A multipoint field'
@@ -334,7 +333,6 @@ resource 'Ideas' do
       let!(:text_multiloc_cf) { create(:custom_field, input_type: 'text_multiloc', resource: form, key: 'text_multiloc_field') }
       let!(:multiline_multiloc_cf) { create(:custom_field, input_type: 'multiline_text_multiloc', resource: form, key: 'multiline_multiloc_field') }
       let!(:html_multiloc_cf) { create(:custom_field_html_multiloc, resource: form, key: 'html_multiloc_field') }
-      let!(:point_cf) { create(:custom_field_point, resource: form, key: 'point_field') }
       let!(:line_cf) { create(:custom_field_line, resource: form, key: 'line_field') }
       let!(:polygon_cf) { create(:custom_field_polygon, resource: form, key: 'polygon_field') }
       let!(:multipoint_cf) { create(:custom_field_multipoint, resource: form, key: 'multipoint_field') }
@@ -359,7 +357,6 @@ resource 'Ideas' do
       let(:text_multiloc_field) { { 'en' => 'An answer' } }
       let(:multiline_multiloc_field) { { 'en' => "An answer\nwith a second line" } }
       let(:html_multiloc_field) { { 'fr-FR' => '<p>test value</p>' } }
-      let(:point_field) { 'POINT (4.31 50.85)' }
       let(:line_field) { 'LINESTRING (4.30 50.85, 4.660 51.15)' }
       let(:polygon_field) { 'POLYGON ((4.3 50.85, 4.31 50.85, 4.31 50.86, 4.3 50.85))' }
       let(:multipoint_field) { 'MULTIPOINT (4.35 50.85, 4.36 50.86)' }
@@ -389,7 +386,6 @@ resource 'Ideas' do
           'text_multiloc_field' => { 'en' => 'An answer' },
           'multiline_multiloc_field' => { 'en' => "An answer\nwith a second line" },
           'html_multiloc_field' => { 'fr-FR' => '<p>test value</p>' },
-          'point_field' => { 'type' => 'Point', 'coordinates' => [4.31, 50.85] },
           'line_field' => { 'type' => 'LineString', 'coordinates' => [[4.30, 50.85], [4.660, 51.15]] },
           'polygon_field' => {
             'type' => 'Polygon',
@@ -601,11 +597,11 @@ resource 'Ideas' do
         end
 
         context 'with geo fields' do
-          let!(:point_field) { create(:custom_field_point, resource: custom_form, key: 'custom_field_name3') }
+          let!(:multipoint_field) { create(:custom_field_multipoint, resource: custom_form, key: 'custom_field_name3') }
           let!(:line_field) { create(:custom_field_line, resource: custom_form, key: 'custom_field_name4') }
           let!(:polygon_field) { create(:custom_field_polygon, resource: custom_form, key: 'custom_field_name5') }
 
-          let(:custom_field_name3) { 'POINT (4.31 50.85)' }
+          let(:custom_field_name3) { 'MULTIPOINT (4.31 50.85)' }
           let(:custom_field_name4) { 'LINESTRING (4.30 50.85, 4.660 51.15)' }
           let(:custom_field_name5) { 'POLYGON ((4.3 50.85, 4.31 50.85, 4.31 50.86, 4.3 50.85))' }
 
@@ -621,7 +617,7 @@ resource 'Ideas' do
 
             # Verify that the custom field values are saved correctly.
             expect(input.reload.custom_field_answers.pluck(:key, :value).to_h).to eq({
-              'custom_field_name3' => { 'type' => 'Point', 'coordinates' => [4.31, 50.85] },
+              'custom_field_name3' => { 'type' => 'MultiPoint', 'coordinates' => [[4.31, 50.85]] },
               'custom_field_name4' => { 'type' => 'LineString', 'coordinates' => [[4.30, 50.85], [4.660, 51.15]] },
               'custom_field_name5' => {
                 'type' => 'Polygon',

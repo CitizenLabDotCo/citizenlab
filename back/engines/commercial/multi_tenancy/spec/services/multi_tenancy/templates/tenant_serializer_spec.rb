@@ -360,7 +360,7 @@ describe MultiTenancy::Templates::TenantSerializer do
     end
 
     it 'successfully exports map config & layers related to a custom field' do
-      field = create(:custom_field_point, :for_custom_form)
+      field = create(:custom_field_multipoint, :for_custom_form)
       map_config = create(:map_config, :with_positioning, :with_geojson_layers, mappable: field)
       layer = map_config.layers.first
 

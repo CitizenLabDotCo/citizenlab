@@ -360,7 +360,6 @@ en:
       rating_print_description: 'Rate this by writing a number between 1 (worst) and %{max_stars} (best).'
       sentiment_linear_scale_print_description: 'Please write a number between 1 and 5.'
       sentiment_linear_scale_print_labels: '1 = %{min_label}, 3 = %{neutral_label}, 5 = %{max_label}.'
-      point_print_description: 'Please draw an X on the map below to show the location or write the address instead.'
       line_print_description: 'Please draw a route on the map below.'
       polygon_print_description: 'Please draw a shape on the map below.'
       multipoint_print_description: 'Please draw an X on the map below for each location you want to add.'

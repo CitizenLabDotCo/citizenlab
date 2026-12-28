@@ -12,7 +12,7 @@ import usePhase from 'api/phases/usePhase';
 
 import useLocale from 'hooks/useLocale';
 
-import HeatmapTooltipContent from 'components/admin/FormResults/FormResultsQuestion/MappingQuestions/PointLocationQuestion/HeatmapTooltipContent';
+import HeatmapTooltipContent from 'components/admin/FormResults/FormResultsQuestion/MappingQuestions/components/HeatmapTooltipContent';
 import ButtonWithLink from 'components/UI/ButtonWithLink';
 import PhaseFilter from 'components/UI/PhaseFilter';
 import Warning from 'components/UI/Warning';
