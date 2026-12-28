@@ -450,8 +450,8 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - run: |
-          curl --request POST \
-            -u $CIRCLECI_API_TOKEN: \
+          curl --fail-with-body --request POST \
+            -u $CIRCLE_USER_TOKEN: \
             --url https://circleci.com/api/v2/project/github/CitizenLabDotCo/citizenlab/pipeline \
             --header 'content-type: application/json' \
             --header 'x-attribution-login: '"$CIRCLE_USERNAME" \
@@ -594,8 +594,8 @@ jobs:
     steps:
       - echo_pipeline_parameters
       - run: |
-          curl --request POST \
-            -u $CIRCLECI_API_TOKEN: \
+          curl --fail-with-body --request POST \
+            -u $CIRCLE_USER_TOKEN: \
             --url https://circleci.com/api/v2/project/github/CitizenLabDotCo/documentation/pipeline \
             --header 'content-type: application/json' \
             --header 'x-attribution-login: '"$CIRCLE_USERNAME" \
@@ -1025,8 +1025,8 @@ jobs:
               - equal: [<< pipeline.git.branch >>, production]
           steps:
             - run: |
-                curl --request POST \
-                  -u $CIRCLECI_API_TOKEN: \
+                curl --fail-with-body --request POST \
+                  -u $CIRCLE_USER_TOKEN: \
                   --url https://circleci.com/api/v2/project/github/CitizenLabDotCo/citizenlab/pipeline \
                   --header 'content-type: application/json' \
                   --header 'x-attribution-login: '"$CIRCLE_USERNAME" \
@@ -1289,7 +1289,7 @@ workflows:
     when: << pipeline.parameters.trigger >>
     jobs:
       - trigger-workflows:
-          # Holds CIRCLE_USER_TOKEN, so that no other job gets it.
+          # Holds CIRCLE_USER_TOKEN. Only for jobs that start a pipeline.
           context: ci-trigger
           filters:
             branches:
@@ -1387,7 +1387,7 @@ workflows:
               only:
                 - master
       - back-trigger-deploy:
-          context: circleci-api-token
+          context: ci-trigger
           requires:
             - back-test
             - back-lint
@@ -1463,7 +1463,7 @@ workflows:
             - back-build-docker-image-amd64
             - back-build-docker-image-arm64
       - back-deploy-developer-documentation:
-          context: circleci-api-token
+          context: ci-trigger
           filters:
             branches:
               only: production
@@ -1791,7 +1791,7 @@ workflows:
                 - /l10n_.*/
                 - master
       - front-trigger-deploy:
-          context: circleci-api-token
+          context: ci-trigger
           requires:
             - front-test
             - front-build
