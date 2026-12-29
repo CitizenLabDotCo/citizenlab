@@ -59,7 +59,7 @@ class OmniauthCallbackController < ApplicationController
 
   # An email address alone does not link a sign-in to an account that has a role. The
   # sign-in reaches such an account through its identity, through a verification with
-  # the same uid, or through a method that only the organisation's own staff can use.
+  # the same uid, or through a method that the organisation's own staff sign in with.
   def link_by_email_refused?(user, authver_method, auth, verify)
     return false if user.roles.blank? || authver_method.links_role_accounts_by_email?
 

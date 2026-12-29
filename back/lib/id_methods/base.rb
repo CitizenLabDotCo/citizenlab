@@ -119,10 +119,11 @@ module IdMethods
     end
 
     # Whether the email that this method returns can link a first sign-in to an existing
-    # account that has a role. Only for methods that residents cannot use: the
-    # organisation then manages the accounts and their addresses itself.
+    # account that has a role. Only for the methods that the organisation's own staff sign
+    # in with: it then manages the accounts and their addresses itself. #employee_only?
+    # does not give this: employees can also be people who only take part.
     def links_role_accounts_by_email?
-      employee_only?
+      false
     end
 
     def confirmed_email_always_present?

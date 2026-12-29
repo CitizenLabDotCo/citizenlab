@@ -104,7 +104,7 @@ context 'okta authentication' do
     expect(User.last.identities.first.auth_hash).not_to have_key('credentials')
   end
 
-  # Only staff can use this method, so its email also links to an account that has a role.
+  # The organisation's staff sign in with this method, so its email also links to an account that has a role.
   context 'when an admin without an identity already uses the email' do
     let!(:admin) { create(:admin, email: 'jordan.rivera@example.gov') }
 
