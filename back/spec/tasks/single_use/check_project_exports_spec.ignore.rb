@@ -16,7 +16,7 @@ describe 'single_use:check_project_exports' do
 
   after { task.reenable }
 
-  it 'exports every project three times, reports no error and writes nothing' do
+  it 'exports every project four times, reports no error and writes nothing' do
     create(:idea, project: create(:project_with_active_ideation_phase))
     create(:project)
 
@@ -24,7 +24,7 @@ describe 'single_use:check_project_exports' do
       .to not_change(Project, :count)
       .and not_change(User, :count)
       .and not_change(Idea, :count)
-      .and output(/Errors: 0.*Projects: 2, exports: 6/m).to_stdout
+      .and output(/Errors: 0.*Projects: 2, exports: 8/m).to_stdout
 
     expect(report['errors']).to be_empty
   end
@@ -32,8 +32,7 @@ describe 'single_use:check_project_exports' do
   it 'leaves out the exports with inputs when asked' do
     create(:project)
 
-    expect_any_instance_of(ProjectCopyService).to receive(:export).with(anything).once.and_call_original
-    expect { task.invoke(nil, 'without_inputs') }.to output(/Projects: 1, exports: 1/).to_stdout
+    expect { task.invoke(nil, 'without_inputs') }.to output(/Projects: 1, exports: 2/).to_stdout
   end
 
   it 'reports a project that cannot be exported, and goes on with the next' do
@@ -44,10 +43,11 @@ describe 'single_use:check_project_exports' do
       original.call(project, **options)
     end
 
-    expect { task.invoke(nil, 'without_inputs') }.to output(/Errors: 1.*Projects: 2, exports: 2/m).to_stdout
+    expect { task.invoke(nil, 'without_inputs') }.to output(/Errors: 2.*Projects: 2, exports: 4/m).to_stdout
 
     expect(report['errors']).to match [
-      { 'error' => 'ArgumentError: no export', 'context' => hash_including('project_id' => failing.id, 'mode' => {}) }
+      { 'error' => 'ArgumentError: no export', 'context' => hash_including('project_id' => failing.id, 'mode' => {}) },
+      { 'error' => 'ArgumentError: no export', 'context' => hash_including('project_id' => failing.id, 'mode' => { 'local_copy' => true }) }
     ]
   end
 
@@ -57,11 +57,11 @@ describe 'single_use:check_project_exports' do
       original.call(*args, **options).tap { |template| template['models']['project'].first['ideas_count'] = 5 }
     end
 
-    expect { task.invoke(nil, 'without_inputs') }.to output(/Errors: 1/).to_stdout
+    expect { task.invoke(nil, 'without_inputs') }.to output(/Errors: 2/).to_stdout
 
-    expect(report['errors'].pluck('error')).to eq [
+    expect(report['errors'].pluck('error')).to all eq(
       'ProjectCopyService::UnsupportedTemplateError: 1 unsupported, starting with models.project.ideas_count'
-    ]
+    )
     expect(report['errors'].first['context']).to include('project_id' => project.id)
   end
 

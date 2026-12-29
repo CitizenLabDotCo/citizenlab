@@ -5,20 +5,21 @@
 #
 # The export builds its records from ProjectCopyService::Schema and the import refuses
 # what is not in it, so this shows whether the two agree on the projects of a cluster.
-# Each project is exported without inputs, with inputs and anonymized users, and with
-# inputs and their real users. The exports with inputs are the slow ones.
+# Each project is exported without inputs, as a copy on the same platform, with inputs and
+# anonymized users, and with inputs and their real users. The exports with inputs are the
+# slow ones.
 #
 # `TenantScript` owns the tenant loop and the report. It prints its dry run banner,
 # which is right: there is nothing to execute.
 #
-#     rake single_use:check_project_exports                           # all tenants
+#     rake single_use:check_project_exports                           # all finalized tenants
 #     rake 'single_use:check_project_exports[foo.com]'                # one tenant
-#     rake 'single_use:check_project_exports[,without_inputs]'        # all tenants, no exports with inputs
+#     rake 'single_use:check_project_exports[,without_inputs]'        # all finalized tenants, no exports with inputs
 #     rake 'single_use:check_project_exports[foo.com,without_inputs]' # one tenant, no exports with inputs
 namespace :single_use do
   desc 'Export every project and check that an import would take the template. Writes only its report.'
   task :check_project_exports, %i[host inputs] => [:environment] do |_t, args|
-    modes = [{}]
+    modes = [{}, { local_copy: true }]
     unless args[:inputs] == 'without_inputs'
       modes << { include_ideas: true }
       modes << { include_ideas: true, anonymize_users: false }
@@ -37,7 +38,7 @@ namespace :single_use do
         modes.each do |mode|
           checked[:exports] += 1
           service = ProjectCopyService.new
-          service.refuse_unsupported_template!(service.export(project, **mode))
+          service.refuse_unsupported_template!(service.export(project, **mode), **mode.slice(:local_copy))
         rescue StandardError => e
           puts "❌ #{tenant.host}, project #{project.id}, #{mode}: #{e.class}"
           script.reporter.add_error(
