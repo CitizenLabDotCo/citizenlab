@@ -104,6 +104,33 @@ context 'okta authentication' do
     expect(User.last.identities.first.auth_hash).not_to have_key('credentials')
   end
 
+  # Only staff can use this method, so its email also links to an account that has a role.
+  context 'when an admin without an identity already uses the email' do
+    let!(:admin) { create(:admin, email: 'jordan.rivera@example.gov') }
+
+    it 'signs in to the admin account and stores the identity' do
+      get '/auth/okta'
+      follow_redirect!
+
+      expect(response).to redirect_to('/en/?sso_flow=signin&sso_success=true')
+      expect(cookies[AuthToken::Cookie::NAME]).to be_present
+      expect(admin.identities.pluck(:provider)).to eq ['okta']
+    end
+  end
+
+  context 'when a pending invite that gives a role uses the email' do
+    let!(:invitee) { create(:invited_user, email: 'jordan.rivera@example.gov', roles: [{ type: 'admin' }]) }
+
+    it 'accepts the invite' do
+      get '/auth/okta'
+      follow_redirect!
+
+      expect(cookies[AuthToken::Cookie::NAME]).to be_present
+      expect(invitee.reload.invite_status).to eq 'accepted'
+      expect(invitee.identities.pluck(:provider)).to eq ['okta']
+    end
+  end
+
   context 'when okta is not configured for the tenant' do
     before do
       OmniAuth.config.test_mode = false

@@ -118,6 +118,13 @@ module IdMethods
       raise NotImplementedError
     end
 
+    # Whether the email that this method returns can link a first sign-in to an existing
+    # account that has a role. Only for methods that residents cannot use: the
+    # organisation then manages the accounts and their addresses itself.
+    def links_role_accounts_by_email?
+      employee_only?
+    end
+
     def confirmed_email_always_present?
       false
     end

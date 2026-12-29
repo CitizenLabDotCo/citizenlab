@@ -162,6 +162,7 @@ export const sharedSteps = (
         const errorMap: Record<SignUpInError, ErrorCode> = {
           general: 'unknown',
           franceconnect_merging_failed: 'franceconnect_merging_failed',
+          account_link_not_allowed: 'account_link_not_allowed',
           not_entitled_under_minimum_age: 'auth_under_minimum_age',
           not_entitled_lives_outside: 'auth_lives_outside',
           not_entitled_no_match: 'auth_no_match',

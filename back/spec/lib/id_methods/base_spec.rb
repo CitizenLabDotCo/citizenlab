@@ -29,4 +29,20 @@ describe IdMethods::Base do
       expect(method_class.new.public_config_parameters).to eq [:public_param]
     end
   end
+
+  describe '#links_role_accounts_by_email?' do
+    it 'is false for a method that residents can use' do
+      expect(method_class.new.links_role_accounts_by_email?).to be false
+    end
+
+    it 'is true for a method that only employees can use' do
+      employee_method_class = Class.new(described_class) do
+        def employee_only?
+          true
+        end
+      end
+
+      expect(employee_method_class.new.links_role_accounts_by_email?).to be true
+    end
+  end
 end

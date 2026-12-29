@@ -48,12 +48,22 @@ class OmniauthCallbackController < ApplicationController
       return user if user
     end
 
-    if verify
-      # Try and find the user by verification for verification methods without an email
-      uid = authver_method.profile_to_uid(auth)
-      verification = Verification::VerificationService.new.verifications_by_uid(uid, authver_method).first
-      verification&.user
-    end
+    # Try and find the user by verification for verification methods without an email
+    find_user_by_verification(authver_method, auth) if verify
+  end
+
+  def find_user_by_verification(authver_method, auth)
+    uid = authver_method.profile_to_uid(auth)
+    Verification::VerificationService.new.verifications_by_uid(uid, authver_method).first&.user
+  end
+
+  # An email address alone does not link a sign-in to an account that has a role. The
+  # sign-in reaches such an account through its identity, through a verification with
+  # the same uid, or through a method that only the organisation's own staff can use.
+  def link_by_email_refused?(user, authver_method, auth, verify)
+    return false if user.roles.blank? || authver_method.links_role_accounts_by_email?
+
+    !(verify && find_user_by_verification(authver_method, auth) == user)
   end
 
   def auth_callback(verify: false, authver_method: nil) # rubocop:disable Metrics/MethodLength
@@ -62,7 +72,17 @@ class OmniauthCallbackController < ApplicationController
 
     @identity = Identity.find_or_build_with_omniauth(auth, authver_method)
 
-    @user = @identity.user || find_existing_user(authver_method, auth, user_attrs, verify: verify)
+    @user = @identity.user
+    if !@user
+      @user = find_existing_user(authver_method, auth, user_attrs, verify: verify)
+
+      if @user && link_by_email_refused?(@user, authver_method, auth, verify)
+        # `sso_flow: 'signin'` - the error message proposes to sign in another way
+        signin_failure_redirect(error_code: 'account_link_not_allowed', sso_flow: 'signin')
+        return
+      end
+    end
+
     @user = authentication_service.prevent_user_account_hijacking @user
 
     # For FranceConnect only: https://github.com/CitizenLabDotCo/citizenlab/pull/3055#discussion_r1019061643
@@ -182,7 +202,8 @@ class OmniauthCallbackController < ApplicationController
     redirect_to(
       add_uri_params(
         Frontend::UrlService.new.sso_return_url(pathname: sso_redirect_path),
-        filter_omniauth_params.merge(params)
+        # String keys, like the OmniAuth params: a value given here replaces theirs.
+        filter_omniauth_params.merge(params.stringify_keys)
       )
     )
   end

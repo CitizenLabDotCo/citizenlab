@@ -28,6 +28,7 @@ export type ErrorCode =
   | 'verification_taken'
   | 'resending_code_failed'
   | 'account_merge_not_allowed'
+  | 'account_link_not_allowed'
   | 'verification_signed_out';
 
 export interface State {
@@ -64,7 +65,8 @@ type NotEntitledError =
 export type SignUpInError =
   | NotEntitledError
   | 'general'
-  | 'franceconnect_merging_failed';
+  | 'franceconnect_merging_failed'
+  | 'account_link_not_allowed';
 export type VerificationError =
   | NotEntitledError
   | 'taken'
