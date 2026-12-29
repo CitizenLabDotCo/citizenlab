@@ -21,7 +21,8 @@ describe ProjectCopyService do
       [false, true].each do |include_ideas|
         slugs.each do |new_slug|
           template = Apartment::Tenant.switch('localhost') do
-            project = Project.all.sample
+            # A project with an internal role is not copied to another platform.
+            project = Project.where(internal_role: nil).sample
             # A fresh service per export: refs are only meaningful within one template,
             # and a reused instance can resolve a ref against a record of the previous
             # export (e.g. a basket whose user is not exported this time), producing a
