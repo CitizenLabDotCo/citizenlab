@@ -32,7 +32,7 @@ class Tenant < ApplicationRecord
   # one means a single bad row — from a path that bypassed the model, such as the clone's raw
   # INSERT — blocks every unrelated save, including its own soft-delete and any rake task that
   # iterates tenants. `host_changed?` is true on create, so new and edited hosts are unaffected.
-  validate :valid_host_format, if: :host_changed?
+  validates :host, host_format: true, if: :host_changed?
 
   after_initialize :custom_initialization
   after_create :create_apartment_tenant
@@ -230,11 +230,19 @@ class Tenant < ApplicationRecord
   end
 
   def create_apartment_tenant
-    Apartment::Tenant.create(schema_name)
+    Apartment::Tenant.create(safe_schema_name)
   end
 
   def delete_apartment_tenant
-    Apartment::Tenant.drop(schema_name)
+    Apartment::Tenant.drop(safe_schema_name)
+  end
+
+  # Apartment puts the name between double quotes in `CREATE SCHEMA` and `DROP SCHEMA`, but does
+  # not escape it. The host validation does not protect a host that was written with raw SQL.
+  def safe_schema_name
+    raise ArgumentError, "Unsafe schema name for tenant #{id}" if schema_name.include?('"')
+
+    schema_name
   end
 
   # Jobs are stored in the shared +public.que_jobs+ table and only reference their tenant
@@ -247,19 +255,11 @@ class Tenant < ApplicationRecord
   def update_tenant_schema
     old_schema = saved_change_to_host.first.tr('.', '_')
     new_schema = schema_name
-    ActiveRecord::Base.connection.execute("ALTER SCHEMA \"#{old_schema}\" RENAME TO \"#{new_schema}\"")
+    connection = ActiveRecord::Base.connection
+    connection.execute(
+      "ALTER SCHEMA #{connection.quote_column_name(old_schema)} RENAME TO #{connection.quote_column_name(new_schema)}"
+    )
     # If we were in the apartment of the altered tenant, we switch to the new schema.
     Apartment::Tenant.switch!(new_schema) if old_schema == Apartment::Tenant.current
-  end
-
-  def valid_host_format
-    return if host == 'localhost'
-    return unless host.exclude?('.') || host.include?(' ') || host.include?('_') || (host =~ /[A-Z]/)
-
-    errors.add(
-      :host,
-      :invalid_format,
-      message: 'The chosen host does not have a valid format'
-    )
   end
 end

@@ -3,6 +3,7 @@
 module CustomIdMethods::IdCardLookup
   class LoadIdCardsJob < ApplicationJob
     queue_as :default
+    self.log_arguments = false
 
     def run(card_ids)
       card_ids.each do |card_id|

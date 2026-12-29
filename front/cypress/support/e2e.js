@@ -1,6 +1,7 @@
 import 'cypress-axe';
 
 import './commands';
+import { stubGeocoder } from './geocoder';
 
 Cypress.on('uncaught:exception', (error) => {
   // don't fail test when cypress encounteres a "ResizeObserver loop limit exceeded" uncaught exception
@@ -36,4 +37,5 @@ beforeEach(() => {
   });
   cy.setConsentCookie();
   skipEarlyAccessInvitation();
+  stubGeocoder();
 });

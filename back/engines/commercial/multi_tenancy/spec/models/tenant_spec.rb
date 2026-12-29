@@ -9,6 +9,39 @@ RSpec.describe Tenant do
     end
   end
 
+  describe 'a host that contains SQL' do
+    # No spaces, underscores or uppercase characters, which an earlier format check refused.
+    let(:host) { %(x.y";create\tschema\tinjected;--.z) }
+
+    def injected?
+      described_class.connection.select_value("SELECT count(*) FROM pg_namespace WHERE nspname = 'injected'").positive?
+    end
+
+    it 'is refused on create and on update' do
+      expect(build(:tenant, host: host)).to be_invalid
+
+      tenant = create(:tenant, host: 'lowercase.example.com')
+      expect(tenant.update(host: host)).to be(false)
+      expect(injected?).to be(false)
+    end
+
+    it 'does not run when the validation is skipped on create' do
+      expect { build(:tenant, host: host).save!(validate: false) }.to raise_error(ArgumentError, /Unsafe schema name/)
+      expect(injected?).to be(false)
+    end
+
+    it 'does not run when the schema is renamed, listed or deleted' do
+      tenant = create(:tenant, host: 'lowercase.example.com')
+      tenant.host = host
+      tenant.without_config_sync { |t| t.save!(validate: false) }
+
+      expect(described_class.connection.schema_exists?(described_class.host_to_schema_name(host))).to be(true)
+      expect(AppConfiguration.from_tenants([tenant]).pluck(:id)).to eq [tenant.id]
+      expect { tenant.destroy! }.to raise_error(ArgumentError, /Unsafe schema name/)
+      expect(injected?).to be(false)
+    end
+  end
+
   describe 'host format validation' do
     it 'rejects an invalid host on create' do
       expect(build(:tenant, host: 'Uppercase.example.com')).to be_invalid

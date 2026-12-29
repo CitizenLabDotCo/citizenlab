@@ -97,3 +97,15 @@ ignore:
   # comes from our templates and from admins and moderators (see TAN-9429).
   # Revisit as soon as a fixed release is out.
   - CVE-2026-152881 # quadratic parsing time in RuleSet#parse_declarations!
+
+  # simplecov 0.22.0: fixed only in 1.3.3, a new major version. It is in the test
+  # group and only reads result files that our own test run wrote, so there is no
+  # outside input. Revisit with the simplecov 1 bump.
+  - GHSA-v34c-wjr3-v6v9 # resultset filenames with `..` segments are read into the report
+
+  # savon 2.17.5: fixed in 2.18.1, but 2.18 also changes the namespace prefixes in
+  # requests, so the upgrade needs a test against the real identity services.
+  # We do not use Savon::Model. The only WSDL that we load is the one of the Chilean
+  # civil registry, over https (COW), and the MAGDA client sets its own SOAPAction.
+  - GHSA-57m8-w3r7-5p3w # CRLF injection through a SOAPAction from an untrusted WSDL
+  - GHSA-hjvq-xxqv-7jxh # recursion in Savon::Model with an untrusted WSDL

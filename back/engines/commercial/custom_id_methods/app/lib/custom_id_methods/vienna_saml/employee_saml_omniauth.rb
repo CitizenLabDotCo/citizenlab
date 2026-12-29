@@ -19,6 +19,10 @@ module CustomIdMethods::ViennaSaml
       true
     end
 
+    def links_role_accounts_by_email?
+      true
+    end
+
     def verification_method_type
       :omniauth
     end

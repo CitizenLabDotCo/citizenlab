@@ -438,7 +438,10 @@ module BulkImportIdeas::Exporters
       default = "'Public Sans', 'Helvetica Neue', Arial, Helvetica, sans-serif"
       return default unless style['customFontName']
 
-      "'#{style['customFontName']}', #{default}"
+      # The name goes into a <style> element without HTML escaping. Remove the characters that can
+      # end the CSS string or the element.
+      font_name = style['customFontName'].gsub(/['"<>{};\\\r\n]/, '')
+      "'#{font_name}', #{default}"
     end
 
     # Font loader config will be used only for Adobe custom fonts
@@ -459,16 +462,41 @@ module BulkImportIdeas::Exporters
       # Fetch the CSS file
       base_url = AppConfiguration.instance.base_frontend_uri
       css_url = custom_font_url(style['customFontURL'], base_url)
-      css_content = Net::HTTP.get(css_url)
+      css_content = download_font_asset(css_url)
+      return unless css_content
+
+      # A download has no encoding, and the template can only include valid UTF-8.
+      css_content = css_content.dup.force_encoding(Encoding::UTF_8).scrub
 
       # Return the CSS with the font URLs replaced with base64-encoded data URIs
       css_host = css_url.host ? "#{css_url.scheme}://#{css_url.host}" : base_url
-      css_content.gsub(/url\(['"]?([^'")]+)['"]?\)/) do
+      styles = css_content.gsub(/url\(\s*['"]?([^'")]+?)['"]?\s*\)/) do |match|
+        next match if ::Regexp.last_match(1).start_with?('data:') # Already embedded
+
         font_url = custom_font_url(::Regexp.last_match(1), css_host)
-        font_data = Net::HTTP.get(font_url)
+        font_data = download_font_asset(font_url)
+        next "url('')" unless font_data
+
         base64_font = Base64.strict_encode64(font_data)
         "url('data:font/#{File.extname(font_url.to_s).delete('.')};base64,#{base64_font}')"
       end
+
+      # The CSS goes into a <style> element without HTML escaping. In CSS, `<\/` is equal to `</`,
+      # but it does not end the element.
+      styles.gsub('</') { '<\/' }
+    end
+
+    # Admins choose the URL, and the CSS file contains more URLs. SsrfFilter refuses each address
+    # that is not public, also after a redirect. If a download fails, the form uses the default font.
+    def download_font_asset(url)
+      return unless url
+
+      response = SsrfFilter.get(url, http_options: { open_timeout: 5, read_timeout: 10 })
+      response.body if response.is_a?(Net::HTTPSuccess)
+    rescue SsrfFilter::Error, Resolv::ResolvError, SocketError, SystemCallError, Timeout::Error,
+      OpenSSL::SSL::SSLError, IOError, Net::ProtocolError, URI::InvalidURIError => e
+      ErrorReporter.report(e)
+      nil
     end
 
     # Add the hostname to the font URL if it is a relative URL
@@ -478,6 +506,9 @@ module BulkImportIdeas::Exporters
         custom_font_url = URI.join(host, custom_font_url)
       end
       custom_font_url
+    rescue URI::InvalidURIError => e
+      ErrorReporter.report(e)
+      nil
     end
 
     def style
