@@ -4,7 +4,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   class UnsupportedTemplateError < StandardError; end
 
   def import(template, folder: nil, local_copy: false)
-    refuse_unsupported_template!(template)
+    refuse_unsupported_template!(template, local_copy: local_copy)
     fix_project_slugs_in_template!(template)
     drop_unmatchable_registration_fields!(template)
     # No translation required if it's a local copy
@@ -116,8 +116,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   #
   # The template is not changed. A reference to a record is that record itself, so a
   # copy of a record would no longer be the one that others refer to.
-  def refuse_unsupported_template!(template)
-    unsupported = unsupported_template_parts(template)
+  def refuse_unsupported_template!(template, local_copy: false)
+    unsupported = unsupported_template_parts(template, local_copy: local_copy)
     return if unsupported.empty?
 
     raise UnsupportedTemplateError, "#{unsupported.size} unsupported, starting with #{unsupported.first(5).join(', ')}"
@@ -125,7 +125,7 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   private
 
-  def unsupported_template_parts(template)
+  def unsupported_template_parts(template, local_copy:)
     return ['template'] unless template.is_a?(Hash)
 
     parts = (template.keys - %w[models source_file_ids]).map { |key| key.to_s.truncate(40) }
@@ -138,7 +138,15 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     parts.concat(models.flat_map { |model_name, records| unsupported_model_parts(model_name, records) })
     return parts.uniq if parts.any?
 
-    records_outside_the_project(models)
+    parts = records_outside_the_project(models)
+    parts += attributes_of_one_platform(models['project'].first) unless local_copy
+    parts
+  end
+
+  # A space and an internal role belong to one platform, so a copy from another platform
+  # holds neither.
+  def attributes_of_one_platform(project)
+    %w[space_id internal_role].reject { |name| project[name].nil? }.map { |name| "models.project.#{name}" }
   end
 
   # Records that the listed attributes allow, but that would end up outside the copied

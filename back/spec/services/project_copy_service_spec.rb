@@ -870,6 +870,8 @@ describe ProjectCopyService do
         'a form field without its form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'key' => 'field' } }
         'a form field of something that is not a form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'resource_ref' => template['models']['phase'].first, 'key' => 'field' } }
         'an option of a registration field' | add_option_to_registration_field
+        'a space' | ->(template) { template['models']['project'].first['space_id'] = SecureRandom.uuid }
+        'an internal role' | ->(template) { template['models']['project'].first['internal_role'] = 'community_monitor' }
         'no project' | ->(template) { template['models']['project'] = [] }
         'two projects' | ->(template) { template['models']['project'] << template['models']['project'].first.dup }
         'another top-level key' | ->(template) { template['settings'] = {} }
@@ -902,6 +904,12 @@ describe ProjectCopyService do
         described_class::UnsupportedTemplateError,
         '2 unsupported, starting with models.phase.ideas_count, models.static_page'
       )
+    end
+
+    it 'accepts a space and an internal role in a copy on the same platform' do
+      template['models']['project'].first.merge!('space_id' => SecureRandom.uuid, 'internal_role' => 'community_monitor')
+
+      expect { service.refuse_unsupported_template!(template, local_copy: true) }.not_to raise_error
     end
 
     it 'does not change the template it accepts' do
