@@ -665,6 +665,21 @@ describe ProjectCopyService do
       end
     end
 
+    it 'copies an idea that was moved from another project, without its phase and basket of that project' do
+      create(:idea_status_proposed)
+      other_project = create(:single_phase_budgeting_project)
+      idea = create(:idea, project: other_project, phases: other_project.phases)
+      create(:baskets_idea, idea: idea, basket: create(:basket, phase: other_project.phases.first))
+      project = create(:project_with_active_ideation_phase)
+      idea.update_columns(project_id: project.id)
+
+      template = service.export project, include_ideas: true
+
+      expect(template['models']['ideas_phase']).to be_empty
+      expect(template['models']['baskets_idea']).to be_empty
+      expect(service.import(template).ideas.sole.phases).to be_empty
+    end
+
     context 'with machine translations' do
       before { create(:idea_status, code: 'proposed') }
 

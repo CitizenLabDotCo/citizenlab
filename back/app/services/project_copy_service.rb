@@ -572,11 +572,11 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     end
   end
 
+  # An idea that was moved from another project can still be in a basket or a phase of
+  # that project. Those are not exported, so neither is the link to them.
   def yml_baskets_ideas(exported_ideas)
-    BasketsIdea.where(idea: exported_ideas).map do |b|
-      if lookup_ref(b.idea_id, :idea)
-        yml_record('baskets_idea', b, 0)
-      end.compact
+    BasketsIdea.where(idea: exported_ideas).filter_map do |b|
+      yml_record('baskets_idea', b, 0).compact if lookup_ref(b.basket_id, :basket)
     end
   end
 
@@ -587,8 +587,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
   end
 
   def yml_ideas_phases(exported_ideas, shift_timestamps: 0)
-    IdeasPhase.where(idea: exported_ideas).map do |i|
-      yml_record('ideas_phase', i, shift_timestamps)
+    IdeasPhase.where(idea: exported_ideas).filter_map do |i|
+      yml_record('ideas_phase', i, shift_timestamps) if lookup_ref(i.phase_id, :phase)
     end
   end
 
