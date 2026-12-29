@@ -852,6 +852,8 @@ describe ProjectCopyService do
         'a record without the record it belongs to' | ->(template) { template['models']['phase'].first.delete('project_ref') }
         'a record that belongs to something that is not a record' | ->(template) { template['models']['phase'].first['project_ref'] = 'project' }
         'a file that is not a file of the project' | ->(template) { template['models']['files/file'] << { 'name' => 'file.pdf' } }
+        'a form field without its form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'key' => 'field' } }
+        'a form field of something that is not a form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'resource_ref' => template['models']['phase'].first, 'key' => 'field' } }
         'an option of a registration field' | add_option_to_registration_field
         'no project' | ->(template) { template['models']['project'] = [] }
         'two projects' | ->(template) { template['models']['project'] << template['models']['project'].first.dup }

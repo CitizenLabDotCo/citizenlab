@@ -147,11 +147,13 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
     project_files = Set.new.compare_by_identity.merge(models.fetch('files/files_project', []).pluck('file_ref'))
     parts = models.fetch('files/file', []).reject { |file| project_files.include?(file) }.map { 'models.files/file' }
 
+    form_fields, other_fields = models.fetch('custom_field', []).partition { |field| field['resource_type'] == 'CustomForm' }
+    forms = Set.new.compare_by_identity.merge(models.fetch('custom_form', []))
+    parts.concat(form_fields.reject { |field| forms.include?(field['resource_ref']) }.map { 'models.custom_field.resource_ref' })
+
     # A registration field stands for the field of the platform it is imported on. Only
     # answers may point to it, or the import would change that platform's own field.
-    registration_fields = Set.new.compare_by_identity.merge(
-      models.fetch('custom_field', []).reject { |field| field['resource_type'] == 'CustomForm' }
-    )
+    registration_fields = Set.new.compare_by_identity.merge(other_fields)
     models.except('custom_field_answer').each do |model_name, records|
       records.each do |record|
         parts << "models.#{model_name}" if record.each_value.any? { |value| registration_fields.include?(value) }
