@@ -154,7 +154,7 @@ describe('Proposal edit page', () => {
     cy.intercept('PATCH', `**/ideas/${inputId}**`).as('patchInput');
 
     // Submit
-    cy.dataCy('e2e-submit-form').click();
+    cy.clickInputFormPageButton('e2e-submit-form');
     cy.wait(1000);
     cy.get('#e2e-accept-disclaimer').click();
     cy.wait('@patchInput');

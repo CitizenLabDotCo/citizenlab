@@ -190,10 +190,8 @@ describe('Input form builder', () => {
     cy.dataCy('e2e-next-page').should('be.visible').click();
 
     // Verify location is present and reverse-geocoded (from the lat long in
-    // URL). Match street + postcode but not the house number: that's the
-    // geocoding provider's data, which drifts over time (returned 36 until
-    // June 2026, then 34). The exact coordinates are asserted on submission
-    // via the ideaSubmission interception below.
+    // URL). The exact coordinates are asserted on submission via the
+    // ideaSubmission interception below.
     cy.contains(/Steenakker \d+, 5411/).should('exist');
 
     // Cannot proceed to the next page without filling in the required custom field

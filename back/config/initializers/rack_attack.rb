@@ -35,6 +35,31 @@ class Rack::Attack
         {}
       end
     end
+
+    # The path without a format suffix (.json, .xml, ...). A route accepts any
+    # suffix by default, so all its forms must count as the same path. Rack::Attack
+    # already normalizes the slashes, like Rails.
+    def path
+      @path ||= super.sub(%r{\.[^/]+\z}, '')
+    end
+
+    # The email address or phone number the request is about, as the controller
+    # reads it: from the query string or the body, for all content types, and also
+    # without the root key, which Rails adds to JSON params (see ParamsWrapper).
+    # Normalized, so that one address or number always gives the same key, also in a
+    # list, because a query with a list of one value finds the same record.
+    def identifier(root, key)
+      params = ActionDispatch::Request.new(env).parameters
+      nested = params[root]
+      value = (nested[key] if nested.is_a?(Hash)) || params[key]
+      value = Array.wrap(value).join.downcase.gsub(/\s+/, '').presence
+      return value unless key.end_with?('phone')
+
+      Phonelib.parse(value).e164.presence || value
+    rescue ActionDispatch::Http::Parameters::ParseError, ActionController::BadRequest,
+      ActionDispatch::Http::MimeNegotiation::InvalidType
+      nil # Rails answers these requests with a 400 or a 406.
+    end
   end
 end
 
@@ -54,8 +79,7 @@ class Rack::Attack
     nil
   end
 
-  # Any format suffix (.json, .xml, ...), as the route accepts them all.
-  PUBLIC_API_AUTHENTICATE_PATH = %r{\A/api/v\d+/authenticate(\.[^/]+)?/?\z}
+  PUBLIC_API_AUTHENTICATE_PATH = %r{\A/api/v\d+/authenticate/?\z}
 
   # The API client a public API request authenticates as, from its bearer token
   # like PublicApi::PublicApiController#token. The signature is checked, so a
@@ -111,21 +135,13 @@ class Rack::Attack
   # Signing in by email account.
   throttle('logins/email', limit: 10, period: 20.seconds) do |req|
     if req.path == '/web_api/v1/user_token' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('auth', 'email')&.to_s&.downcase&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('auth', 'email')
     end
   end
 
   throttle('logins/email/day', limit: 100, period: 24.hours) do |req|
     if req.path == '/web_api/v1/user_token' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('auth', 'email')&.to_s&.downcase&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('auth', 'email')
     end
   end
 
@@ -145,21 +161,13 @@ class Rack::Attack
   # Signing in by phone number.
   throttle('logins/phone', limit: 10, period: 20.seconds) do |req|
     if req.path == '/web_api/v1/user_token_phone' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('auth', 'phone')&.to_s&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('auth', 'phone')
     end
   end
 
   throttle('logins/phone/day', limit: 100, period: 24.hours) do |req|
     if req.path == '/web_api/v1/user_token_phone' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('auth', 'phone')&.to_s&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('auth', 'phone')
     end
   end
 
@@ -194,11 +202,7 @@ class Rack::Attack
   # Password reset email by email account.
   throttle('password_reset_email/email', limit: 1, period: 20.seconds) do |req|
     if req.path == '/web_api/v1/users/reset_password_email' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('user', 'email')&.to_s&.downcase&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('user', 'email')
     end
   end
 
@@ -249,15 +253,6 @@ class Rack::Attack
 
   CONFIRMATION_CODE_LIMITS = { '5s' => [1, 5.seconds], '2min' => [5, 2.minutes] }.freeze
 
-  # The identifier a request is about, read from its JSON body. Normalized so that
-  # casing and spacing can't be used to get a fresh counter: `A@B.com` and
-  # `a@b.com` are one key, and so are `+32 470 12 34 56` and `+32470123456`.
-  CONFIRMATION_CODE_IDENTIFIER = lambda do |req, root, key|
-    JSON.parse(req.body.string).dig(root, key)&.to_s&.downcase&.gsub(/\s+/, '')&.presence
-  rescue JSON::ParserError
-    nil
-  end
-
   CONFIRMATION_CODE_ENDPOINTS.each do |path, identifier|
     endpoint = path.split('/').last
 
@@ -269,7 +264,7 @@ class Rack::Attack
       next unless identifier
 
       throttle("#{endpoint}/#{identifier.last}/#{window}", limit: limit, period: period) do |req|
-        CONFIRMATION_CODE_IDENTIFIER.call(req, *identifier) if req.path == path && req.post?
+        req.identifier(*identifier) if req.path == path && req.post?
       end
     end
   end
@@ -294,11 +289,7 @@ class Rack::Attack
 
   throttle('user_check/email', limit: 5, period: 5.minutes) do |req|
     if req.path == '/web_api/v1/users/check_email' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('user', 'email')&.to_s&.downcase&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('user', 'email')
     end
   end
 
@@ -310,11 +301,7 @@ class Rack::Attack
 
   throttle('user_check_phone/phone', limit: 5, period: 5.minutes) do |req|
     if req.path == '/web_api/v1/users/check_phone' && req.post?
-      begin
-        JSON.parse(req.body.string).dig('user', 'phone')&.to_s&.gsub(/\s+/, '')&.presence
-      rescue JSON::ParserError
-        # do nothing
-      end
+      req.identifier('user', 'phone')
     end
   end
 
@@ -335,8 +322,8 @@ class Rack::Attack
   # AI assistant turns (a new message, a decision on a proposed change, or answers to the
   # assistant's questions), which run LLM calls.
   AI_ASSISTANT_TURN_PATH = Regexp.union(
-    %r{\A/web_api/v1/ai_assistant_conversations/[^/]+/messages(\.[^/]+)?\z},
-    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject|answer)(\.[^/]+)?\z}
+    %r{\A/web_api/v1/ai_assistant_conversations/[^/]+/messages\z},
+    %r{\A/web_api/v1/ai_assistant_tool_calls/[^/]+/(approve|reject|answer)\z}
   )
 
   throttle('ai_assistant_turns/user', limit: 60, period: 1.hour) do |req|
@@ -357,7 +344,7 @@ class Rack::Attack
   # Report chat turns. Each one can be dozens of paid model rounds. A report runs one
   # turn at a time, so this bounds an admin working across many reports. Keyed on the
   # user first; the IP limit is looser, since an office shares one.
-  REPORT_CHAT_TURN = %r{\A/web_api/v1/reports/[^/]+/chat(\.[^/]+)?\z}
+  REPORT_CHAT_TURN = %r{\A/web_api/v1/reports/[^/]+/chat\z}
 
   throttle('report_chat/user', limit: 30, period: 1.hour) do |req|
     USER_ID_FROM_JWT.call(req) if REPORT_CHAT_TURN.match?(req.path) && req.post?

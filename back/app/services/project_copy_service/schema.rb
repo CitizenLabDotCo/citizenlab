@@ -367,8 +367,8 @@ class ProjectCopyService
         'bio_multiloc' => :column,
         'registration_completed_at' => :timestamp,
         'verified' => :column,
-        'block_start_at' => :column,
-        'block_end_at' => :column,
+        'block_start_at' => :custom,
+        'block_end_at' => :custom,
         'block_reason' => :column,
         'unique_code' => :column,
         'password' => :optional
