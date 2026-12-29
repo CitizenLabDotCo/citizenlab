@@ -92,5 +92,28 @@ RSpec.describe RequestNewEmailConfirmationCodeJob do
 
       expect(user.reload.merge_target_email).to be_nil
     end
+
+    # Two requests of one user can overlap: this one loaded the user before the other
+    # one changed the pending address.
+    it 'holds the address the code is sent to when another request changed it meanwhile' do
+      job.perform(user, new_email: new_email)
+      user_loaded_earlier = User.find(user.id)
+      job.perform(User.find(user.id), new_email: 'other@email.com')
+
+      job.perform(user_loaded_earlier, new_email: new_email)
+
+      expect(user.reload.new_email).to eq new_email
+      expect(ActionMailer::Base.deliveries.last.to).to eq [new_email]
+    end
+
+    it 'issues the code on the current confirmation when the one it loaded is gone' do
+      job.perform(user, new_email: new_email)
+      user_loaded_earlier = User.find(user.id).tap(&:new_email_confirmation)
+      user.new_email_confirmation.consume!
+      job.perform(User.find(user.id), new_email: 'other@email.com')
+
+      expect { job.perform(user_loaded_earlier, new_email: new_email) }
+        .to change { NewEmailConfirmation.find_by(user_id: user.id).code_reset_count }.from(1).to(2)
+    end
   end
 end

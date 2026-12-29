@@ -10,13 +10,14 @@ class RequestMergeAccountConfirmationCodeJob < ApplicationJob
     # address the user merely typed.
     LogActivityJob.perform_later(user, 'requested_confirmation_code', user, Time.now.to_i)
 
-    confirmation = user.find_or_create_confirmation(:merge_account_confirmation)
-
     # Issue (and commit) the code before delivering it - see
     # RequestEmailConfirmationCodeJob for why delivery stays out of the transaction.
-    ActiveRecord::Base.transaction do
+    # The lock reads the user again first - see RequestNewEmailConfirmationCodeJob.
+    confirmation = nil
+    user.with_lock do
       # A user holds one pending address at a time, so this replaces any new_email.
       user.update!(merge_target_email: merge_target_email, new_email: nil)
+      confirmation = user.find_or_create_confirmation(:merge_account_confirmation)
       confirmation.reset_code!
       confirmation.update!(code_sent_at: Time.zone.now)
     end
