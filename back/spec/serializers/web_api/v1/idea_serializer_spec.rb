@@ -36,6 +36,14 @@ describe WebApi::V1::IdeaSerializer do
     end
   end
 
+  it 'does not include the stored author hash' do
+    idea = create(:idea, anonymous: true)
+    serialized = described_class.new(idea, params: { current_user: nil }).serializable_hash
+
+    expect(serialized.dig(:data, :attributes, :author_hash)).to eq idea.public_author_hash
+    expect(serialized.to_json).not_to include(idea.author_hash)
+  end
+
   context 'when serializing internal comments count of idea' do
     let(:project) { create(:project) }
     let(:idea) { create(:idea, project: project) }

@@ -56,6 +56,7 @@ resource 'Id methods' do
             name: 'cow',
             authentication_method: false,
             verification_method: true,
+            employee_only: false,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],
@@ -76,6 +77,7 @@ resource 'Id methods' do
             name: 'fake_sso',
             authentication_method: true,
             verification_method: true,
+            employee_only: false,
             method_metadata: {
               allowed_for_verified_actions: true,
               name: 'Fake SSO',
@@ -106,6 +108,7 @@ resource 'Id methods' do
             explainer_image_url: 'https://some.fake/image.png',
             authentication_method: false,
             verification_method: true,
+            employee_only: false,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],
@@ -138,6 +141,20 @@ resource 'Id methods' do
         attributes_by_name = response_data.to_h { |method| [method[:attributes][:name], method[:attributes]] }
         expect(attributes_by_name['nemlog_in'][:only_show_for_verification]).to be true
         expect(attributes_by_name['criipto'][:only_show_for_verification]).to be true
+      end
+    end
+
+    context 'when a method can only be used by employees' do
+      before do
+        configuration = AppConfiguration.instance
+        configuration.settings['id_config']['id_methods'] = [{ name: 'etat_lu' }]
+        configuration.save!
+      end
+
+      example 'Marks the method as employee-only' do
+        do_request
+        expect(status).to eq(200)
+        expect(response_data.first[:attributes]).to include(name: 'etat_lu', employee_only: true)
       end
     end
 
@@ -191,6 +208,7 @@ resource 'Id methods' do
             name: 'cow',
             authentication_method: false,
             verification_method: true,
+            employee_only: false,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],

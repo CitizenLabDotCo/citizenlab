@@ -82,3 +82,30 @@ ignore:
   # tokens come from identity providers (Azure AD, Google), which sign them and
   # emit a numeric `nbf`. Revisit with the jwt 3 bump (TAN-9428).
   - GHSA-gp6v-qjfx-hrxc # non-numeric `nbf` bypasses the Not Before check
+
+  # rdoc 6.14.2: fixed in 8.2.0. The flaw is in the `ri --server` documentation
+  # server and only on Windows. rdoc is here only as a dependency of irb (the
+  # Rails console); we never run that server, and we run on Linux. Moving to
+  # rdoc 8 would also pull in rbs and prism for no gain.
+  - GHSA-r7hm-9qmr-qfh4 # path traversal in `ri --server` on Windows
+
+  # css_parser 3.3.0: no fixed version yet (3.6.0, the latest, is affected too).
+  # An unclosed parenthesis in a CSS declaration makes parsing slow (about 17
+  # seconds for 640 KB). css_parser is only used by premailer, to inline the CSS
+  # of our emails. The styles citizens write are sanitized: each CSS property
+  # must match a strict pattern, which rejects such input. The rest of an email
+  # comes from our templates and from admins and moderators (see TAN-9429).
+  # Revisit as soon as a fixed release is out.
+  - CVE-2026-152881 # quadratic parsing time in RuleSet#parse_declarations!
+
+  # simplecov 0.22.0: fixed only in 1.3.3, a new major version. It is in the test
+  # group and only reads result files that our own test run wrote, so there is no
+  # outside input. Revisit with the simplecov 1 bump.
+  - GHSA-v34c-wjr3-v6v9 # resultset filenames with `..` segments are read into the report
+
+  # savon 2.17.5: fixed in 2.18.1, but 2.18 also changes the namespace prefixes in
+  # requests, so the upgrade needs a test against the real identity services.
+  # We do not use Savon::Model. The only WSDL that we load is the one of the Chilean
+  # civil registry, over https (COW), and the MAGDA client sets its own SOAPAction.
+  - GHSA-57m8-w3r7-5p3w # CRLF injection through a SOAPAction from an untrusted WSDL
+  - GHSA-hjvq-xxqv-7jxh # recursion in Savon::Model with an untrusted WSDL

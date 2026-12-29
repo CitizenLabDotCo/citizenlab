@@ -449,7 +449,7 @@ GEM
     bindata (2.5.0)
     binding_of_caller (1.0.0)
       debug_inspector (>= 0.0.1)
-    bootsnap (1.26.1)
+    bootsnap (1.27.1)
       msgpack (~> 1.5)
     browser (6.2.0)
     builder (3.3.0)
@@ -805,13 +805,13 @@ GEM
     netrc (0.11.0)
     nio4r (2.7.5)
     nkf (0.3.0)
-    nokogiri (1.19.6-aarch64-linux-gnu)
+    nokogiri (1.19.8-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.6-arm64-darwin)
+    nokogiri (1.19.8-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.6-x86_64-darwin)
+    nokogiri (1.19.8-x86_64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.6-x86_64-linux-gnu)
+    nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
     nori (2.7.1)
       bigdecimal
@@ -875,7 +875,7 @@ GEM
     parser (3.3.6.0)
       ast (~> 2.4.1)
       racc
-    pdf-reader (2.17.0)
+    pdf-reader (2.18.0)
       Ascii85 (>= 1.0, < 4.0, != 2.0.0)
       afm (>= 0.2.1, < 2)
       hashery (~> 2.0)
@@ -924,11 +924,11 @@ GEM
     pry-rescue (1.6.0)
       interception (>= 0.5)
       pry (>= 0.12.0)
-    psych (5.2.6)
+    psych (5.5.5)
       date
       stringio
     public_suffix (6.0.1)
-    puma (7.2.3)
+    puma (7.2.4)
       nio4r (~> 2.0)
     pundit (2.5.2)
       activesupport (>= 3.0.0)
@@ -1387,6 +1387,7 @@ DEPENDENCIES
   pry-byebug
   pry-rails
   pry-rescue
+  psych (>= 5.5.4)
   public_api!
   puma (~> 7.2.1)
   pundit (~> 2.5.2)
@@ -1434,6 +1435,7 @@ DEPENDENCIES
   spring
   spring-commands-rspec
   spring-watcher-listen (~> 2.1)
+  ssrf_filter (~> 1.5)
   stackprof (~> 0.2.27)
   strong_migrations (~> 2.5)
   surveys!
