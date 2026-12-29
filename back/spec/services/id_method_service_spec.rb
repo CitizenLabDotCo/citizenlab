@@ -17,6 +17,15 @@ describe IdMethodService do
     AppConfiguration.instance.save!
   end
 
+  describe 'all_methods' do
+    # A method is on this list on purpose: its email then reaches accounts that have a role.
+    it 'lets only the staff sign-in methods link an account with a role by email' do
+      names = service.all_methods.select(&:links_role_accounts_by_email?).map(&:name)
+
+      expect(names).to match_array %w[azureactivedirectory okta vienna_employee]
+    end
+  end
+
   describe 'configured_methods' do
     using RSpec::Parameterized::TableSyntax
 

@@ -8,6 +8,10 @@ module CustomIdMethods::EmployeeSso
     true
   end
 
+  def links_role_accounts_by_email?
+    true
+  end
+
   def employee_sso_config_parameters_schema
     {
       logo_url: {

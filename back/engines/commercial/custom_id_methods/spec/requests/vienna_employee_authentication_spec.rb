@@ -27,4 +27,17 @@ context 'Vienna SAML employee authentication' do
       expect(response).to redirect_to('/en/?sso_flow=signin&sso_success=true')
     end
   end
+
+  # The organisation's staff sign in with this method, so its email also links to an account that has a role.
+  context 'when an admin without an identity already uses the email' do
+    let!(:admin) { create(:admin, email: 'philipp.test@extern.wien.gv.at') }
+
+    before { send_auth_request }
+
+    it 'signs in to the admin account and stores the identity' do
+      expect(response).to redirect_to('/en/?sso_flow=signin&sso_success=true')
+      expect(cookies[AuthToken::Cookie::NAME]).to be_present
+      expect(admin.identities.pluck(:provider)).to eq ['vienna_employee']
+    end
+  end
 end

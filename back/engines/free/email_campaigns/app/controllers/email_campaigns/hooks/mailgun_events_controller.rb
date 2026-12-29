@@ -50,15 +50,17 @@ module EmailCampaigns
 
     # from https://documentation.mailgun.com/en/latest/user_manual.html#webhooks
     def verify
+      # Mailgun signs webhooks with the "HTTP webhook signing key" of the account, which is a
+      # separate setting from the API keys. Without it, the API key is used.
+      signing_key = ENV['MAILGUN_WEBHOOK_SIGNING_KEY'].presence || ENV.fetch('MAILGUN_API_KEY', nil)
       # If the key is missing, there is nothing to verify against, so hooks are rejected.
-      api_key = ENV.fetch('MAILGUN_API_KEY', nil)
-      return head :unauthorized if api_key.blank?
+      return head :unauthorized if signing_key.blank?
 
       signature = params[:signature]
       return head :not_acceptable if signature.blank?
 
       data = [signature[:timestamp], signature[:token]].join
-      expected = OpenSSL::HMAC.hexdigest('SHA256', api_key, data)
+      expected = OpenSSL::HMAC.hexdigest('SHA256', signing_key, data)
       head :not_acceptable unless ActiveSupport::SecurityUtils.secure_compare(signature[:signature].to_s, expected)
     end
 

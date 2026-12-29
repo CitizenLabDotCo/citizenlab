@@ -91,16 +91,10 @@ module CustomIdMethods::ViennaSaml
       env['omniauth.strategy'].options.merge!(metadata)
     end
 
-    def confirmed_email_always_present?
-      true
-    end
-
-    # Vienna uses SAML, which does not have an email_verified attribute.
-    # We assume that the email provided by Vienna is always confirmed.
-    # In any case, Vienna does not support log in by email so the
-    # security risk of an unverified email is mitigated.
+    # The SAML response has no email_verified attribute, and the portal does not guarantee
+    # that the address belongs to the person signing in. They confirm it with a code instead.
     def email_confirmed?(_auth)
-      true
+      false
     end
 
     # Removes the response object because it produces a Stacklevel too deep error when converting to JSON
