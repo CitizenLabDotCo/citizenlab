@@ -111,8 +111,8 @@ class ProjectCopyService < TemplateService # rubocop:disable Metrics/ClassLength
 
   # A template can come from another platform, so an import only takes what an export of
   # this release writes: the models and attributes of ProjectCopyService::Schema, in
-  # records that belong to the copied project. Names that an earlier release wrote are
-  # refused too.
+  # records that name the record of the template they belong to. Names that an earlier
+  # release wrote are refused too.
   #
   # The template is not changed. A reference to a record is that record itself, so a
   # copy of a record would no longer be the one that others refer to.

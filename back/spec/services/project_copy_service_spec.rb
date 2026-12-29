@@ -862,7 +862,7 @@ describe ProjectCopyService do
         'an attribute of a nested list that is not exported' | ->(template) { template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }] }
         'a nested list that is a single record' | ->(template) { template['models']['project'].first['text_images_attributes'] = { 'imageable_field' => 'description_multiloc' } }
         'a nested record that is a list' | ->(template) { template['models']['project'].first['admin_publication_attributes'] = [{ 'publication_status' => 'published' }] }
-        'a nested record that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
+        'a record of a nested list that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
         'a record that is not a hash' | ->(template) { template['models']['phase'] << 'phase' }
         'records that are not a list' | ->(template) { template['models']['phase'] = template['models']['phase'].first }
         'a record without the record it belongs to' | ->(template) { template['models']['phase'].first.delete('project_ref') }

@@ -9,7 +9,7 @@ require 'rails_helper'
 # attributes without requiring a comprehensive fixture, and it stays robust
 # against test data drift.
 #
-# Two examples:
+# The two main examples:
 #
 #   1. Column coverage — for every model in the schema, every column is
 #      exported, detected as a derived/bookkeeping column, or allowlisted in
@@ -20,6 +20,10 @@ require 'rails_helper'
 #      listed in `excluded_models` with a reason. Catches "added a project-scoped
 #      model that should be cloned but isn't" (and forces a conscious decision
 #      for every new model).
+#
+# One more example reads the source of the service, to check that the schema
+# lists exactly the models that the export writes. The last two keep
+# `ignored_columns` and `excluded_models` free of entries that no longer apply.
 describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/DescribeClass
   # Real (non-derived) columns that are intentionally NOT carried over by
   # ProjectCopyService#export, keyed by model name.
