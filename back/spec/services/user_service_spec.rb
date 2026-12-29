@@ -372,6 +372,25 @@ describe UserService do
             perform_update(user, returns_email: true, email_confirmed: false, allow_update_email: true, sso_email: 'Pending@example.com')
             expect(user.reload.new_email_confirmation.code).to eq('123456')
           end
+
+          it 'keeps the code when the user cannot be saved' do
+            expect do
+              perform_update(user, returns_email: true, email_confirmed: false, allow_update_email: true, sso_email: 'not-an-email')
+            end.to raise_error(ActiveRecord::RecordInvalid)
+
+            expect(user.reload.new_email_confirmation.code).to eq('123456')
+          end
+
+          it 'keeps a code that another request sent to the SSO email meanwhile' do
+            user_loaded_earlier = User.find(user.id)
+            RequestNewEmailConfirmationCodeJob.perform_now(user, new_email: sso_email)
+            code = user.new_email_confirmation.code
+
+            perform_update(user_loaded_earlier, returns_email: true, email_confirmed: false, allow_update_email: true)
+
+            expect(user.reload).to have_attributes(new_email: sso_email)
+            expect(user.new_email_confirmation.code).to eq(code)
+          end
         end
 
         it 'does nothing when the SSO email is not confirmed and email updates are not allowed' do

@@ -67,9 +67,13 @@ class UserService
       user_params = sso_user_attrs.slice(*attrs).compact
       user_params.delete(:remote_avatar_url) if user.avatar.present? # don't overwrite avatar if already present
 
-      resolve_sso_email!(user, user_params, sso_user_attrs[:email], authver_method.email_confirmed?(auth))
+      # A code can be requested at the same moment. The lock reads the user again, so that
+      # the pending address and its code are checked and written together.
+      user.with_lock do
+        resolve_sso_email!(user, user_params, sso_user_attrs[:email], authver_method.email_confirmed?(auth))
 
-      assign_merging_custom_fields(user, user_params).save!
+        assign_merging_custom_fields(user, user_params).save!
+      end
     end
 
     def assign_merging_custom_fields(user, attributes)
