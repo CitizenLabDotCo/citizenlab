@@ -33,6 +33,12 @@ RUN curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --yes --
     # `postgres` service in `docker-compose.yml`.
     && apt-get update && apt-get install -y postgresql-client-16
 
+# Use a more recent ExifTool than the one packaged for this Debian release.
+RUN curl -fsSL --retry 5 -o /tmp/exiftool.deb "https://snapshot.debian.org/archive/debian/20261211T203604Z/pool/main/libi/libimage-exiftool-perl/libimage-exiftool-perl_13.68%2Bdfsg-1_all.deb" \
+   && echo "ab3c6fe90e5f80d12e4efca935e0bca11f7e2b8af0264b5cb6381caaec65bfc1  /tmp/exiftool.deb" | sha256sum -c - \
+   && dpkg -i /tmp/exiftool.deb \
+   && rm /tmp/exiftool.deb
+
 # Create non-root user with proper UID/GID mapping
 ARG USERNAME=dev
 ARG USER_UID=1000

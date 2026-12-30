@@ -63,6 +63,14 @@ RSpec.describe BaseImageUploader do
       uploader.store!(file_to_upload) if file_to_upload
     end
 
+    it 'rejects a file that is not recognized as an image, whatever its declared type' do
+      file = Tempfile.new(['picture', '.jpg']).tap { |f| f.write('plain text') && f.rewind }
+      upload = { tempfile: file, filename: 'picture.jpg', content_type: 'image/jpeg' }
+      expect(Open3).not_to receive(:capture3)
+
+      expect { uploader.cache!(upload) }.to raise_error(CarrierWave::ProcessingError)
+    end
+
     it 'strips the image of all non-essential metadata, preserving only necessary structural info, ICC profile, and orientation' do
       original_image = MiniMagick::Image.open(fixture_file_with_exif)
       expect(original_image.exif).not_to be_empty, 'Original image should have EXIF data for this test to be meaningful'
