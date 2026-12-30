@@ -3,27 +3,28 @@
 require 'rails_helper'
 
 # This spec guards against silent data loss in ProjectCopyService#export (the
-# in-tenant project-clone path). Unlike the tenant template serializers, which
-# have a declarative DSL, ProjectCopyService is a hand-written builder of
-# `@template['models'][<key>] = yml_<x>(...)` arrays. We parse the source file
-# rather than executing the service: this captures conditional code paths
-# without requiring a comprehensive fixture, and it stays robust against test
-# data drift.
+# in-tenant project-clone path). The export builds every record from
+# ProjectCopyService::Schema, so we read the exported models and attributes
+# from the schema rather than executing the service: this captures conditional
+# attributes without requiring a comprehensive fixture, and it stays robust
+# against test data drift.
 #
-# Two examples:
+# The two main examples:
 #
-#   1. Column coverage — for every model that has a `yml_<x>` method, every
-#      column is exported, detected as a derived/bookkeeping column, or
-#      allowlisted in `ignored_columns`. Catches "added a column but forgot to
-#      add it to the yml_<x> method".
+#   1. Column coverage — for every model in the schema, every column is
+#      exported, detected as a derived/bookkeeping column, or allowlisted in
+#      `ignored_columns`. Catches "added a column but forgot to add it to the
+#      schema".
 #
 #   2. Model coverage — every persisted model is either covered by export or
 #      listed in `excluded_models` with a reason. Catches "added a project-scoped
 #      model that should be cloned but isn't" (and forces a conscious decision
 #      for every new model).
+#
+# One more example reads the source of the service, to check that the schema
+# lists exactly the models that the export writes. The last two keep
+# `ignored_columns` and `excluded_models` free of entries that no longer apply.
 describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/DescribeClass
-  let(:service_path) { Rails.root.join('app/services/project_copy_service.rb') }
-
   # Real (non-derived) columns that are intentionally NOT carried over by
   # ProjectCopyService#export, keyed by model name.
   let(:ignored_columns) do
@@ -32,7 +33,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
       # Project, with only `publication_status` (the rest is either derived
       # nested-set bookkeeping or tenant-wide publication scheduling state).
       # Listed here for completeness even though AdminPublication has no
-      # dedicated yml_method.
+      # entry of its own in the schema.
       'AdminPublication' => %w[
         children_allowed
         first_published_at
@@ -92,7 +93,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     }.freeze
   end
 
-  # Persisted models that intentionally have no `yml_<x>` method in ProjectCopyService,
+  # Persisted models that intentionally have no entry in ProjectCopyService::Schema,
   # keyed by reason.
   let(:excluded_models) do
     {
@@ -363,64 +364,15 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     (columns.compact + cache_columns_for(model)).uniq
   end
 
-  # Parse the service source file once. Returns a hash:
-  #   { <model_key> => [<set of literal hash keys assigned anywhere in the yml_<x> method>] }
-  # where <model_key> is the string passed to `@template['models'][<key>]`
-  # (e.g. 'polls/question'). The yml method to scan is discovered from the
-  # right-hand side of that assignment.
-  def parse_export_source
-    src = File.read(service_path)
-    lines = src.lines
-
-    # 1. Build export-key -> yml-method mapping. The `@template['models'][...]`
-    #    pattern only appears inside `export`, so no block detection needed.
-    export_to_method = {}
-    src.scan(%r{@template\['models'\]\['([\w/]+)'\][^=]*=\s*\S*\s*(yml_\w+)}) do |key, method|
-      export_to_method[key] = method
-    end
-
-    # 2. Extract literal string keys assigned anywhere inside each yml_<x> method,
-    #    and the names of any other yml_<y> methods it calls (so a method that
-    #    delegates to a helper inherits the helper's keys).
-    method_keys = Hash.new { |h, k| h[k] = [] }
-    method_calls = Hash.new { |h, k| h[k] = [] }
-    current_method = nil
-    lines.each do |line|
-      if (m = line.match(/^  def (yml_\w+)/))
-        current_method = m[1]
-      elsif current_method && line.match?(/^  end\s*$/)
-        current_method = nil
-      elsif current_method
-        method_keys[current_method].concat(line.scan(/'(\w+)'\s*=>/).flatten)
-        method_keys[current_method].concat(line.scan(/yml_\w+\['(\w+)'\]\s*=/).flatten)
-        method_calls[current_method].concat(line.scan(/\byml_\w+\b/))
-      end
-    end
-
-    # Resolve helper-method indirection: a yml_<x> method's covered keys are
-    # its own literal keys plus those of every yml_<y> helper it calls
-    # (transitively). Local vars named `yml_<x>` that happen to share a name
-    # with a defined method are filtered out by the `method_keys.key?` check.
-    resolved = Hash.new { |h, k| h[k] = [] }
-    method_keys.each_key do |method|
-      visited = Set.new
-      stack = [method]
-      until stack.empty?
-        m = stack.pop
-        next if visited.include?(m)
-
-        visited << m
-        resolved[method].concat(method_keys[m])
-        method_calls[m].each { |callee| stack << callee if method_keys.key?(callee) && callee != m }
-      end
-    end
-    resolved.each_value(&:uniq!)
-
-    export_to_method.transform_values { |method| resolved[method] || [] }
+  # The attributes the export writes for each model:
+  #   { <model_key> => [<attribute names>] }
+  # where <model_key> is the name of the model in a template (e.g. 'polls/question').
+  def exported_attributes
+    ProjectCopyService::Schema::ATTRIBUTES.transform_values(&:keys)
   end
 
-  # Translate the set of literal hash keys assigned by a yml_<x> method into
-  # the set of model columns they cover.
+  # Translate the attributes the export writes for a model into the set of
+  # model columns they cover.
   #
   #   '<x>_ref'         => column '<x>_id'         (polymorphic *_type is in derived_columns)
   #   'remote_<x>_url'  => column '<x>'             (CarrierWave mounted uploader)
@@ -444,7 +396,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     Rails.application.eager_load!
     report = {}
 
-    parse_export_source.each do |model_key, keys|
+    exported_attributes.each do |model_key, keys|
       model = model_key.classify.safe_constantize
       next if model.nil? || !(model < ApplicationRecord)
       next unless ActiveRecord::Base.connection.tables.include?(model.table_name)
@@ -487,8 +439,17 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
     end
   end
 
+  # The export writes each model with a line `@template['models'][<key>] = ...`. The
+  # schema is also what an import accepts, so it must list those models and no others.
+  it 'lists in the schema exactly the models that the export writes' do
+    source = Rails.root.join('app/services/project_copy_service.rb').read
+    written_models = source.scan(%r{@template\['models'\]\['([\w/]+)'\]}).flatten
+
+    expect(written_models).to match_array(ProjectCopyService::Schema::ATTRIBUTES.keys)
+  end
+
   it 'exports every project-scoped model (or explicitly ignores it)' do
-    exported_model_names = parse_export_source.keys.to_set(&:classify)
+    exported_model_names = exported_attributes.keys.to_set(&:classify)
 
     uncovered = persisted_base_models
       .reject { |m| exported_model_names.include?(m.name) || excluded_model_names.include?(m.name) }
@@ -506,7 +467,7 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
   # exported/derived (redundant entry that pretends a real gap exists).
   it 'has no stale or redundant entries in `ignored_columns`' do
     Rails.application.eager_load!
-    exported_keys_by_model = parse_export_source.transform_keys(&:classify)
+    exported_keys_by_model = exported_attributes.transform_keys(&:classify)
     problems = []
 
     ignored_columns.each do |model_name, columns|
@@ -539,11 +500,11 @@ describe 'ProjectCopyService export coverage' do # rubocop:disable RSpec/Describ
   end
 
   # Stale-entry guard: catches `excluded_models` rows where the model has been
-  # renamed/removed, OR where the model actually has a yml_<x> method in
+  # renamed/removed, OR where the model actually has an entry in the schema of
   # ProjectCopyService (redundant entry).
   it 'has no stale or redundant entries in `excluded_models`' do
     Rails.application.eager_load!
-    exported_model_names = parse_export_source.keys.to_set(&:classify)
+    exported_model_names = exported_attributes.keys.to_set(&:classify)
     problems = []
 
     excluded_model_names.each do |model_name|

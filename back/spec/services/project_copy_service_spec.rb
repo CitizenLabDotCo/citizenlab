@@ -21,7 +21,8 @@ describe ProjectCopyService do
       [false, true].each do |include_ideas|
         slugs.each do |new_slug|
           template = Apartment::Tenant.switch('localhost') do
-            project = Project.all.sample
+            # A project with an internal role is not copied to another platform.
+            project = Project.where(internal_role: nil).sample
             # A fresh service per export: refs are only meaningful within one template,
             # and a reused instance can resolve a ref against a record of the previous
             # export (e.g. a basket whose user is not exported this time), producing a
@@ -665,6 +666,21 @@ describe ProjectCopyService do
       end
     end
 
+    it 'copies an idea that was moved from another project, without its phase and basket of that project' do
+      create(:idea_status_proposed)
+      other_project = create(:single_phase_budgeting_project)
+      idea = create(:idea, project: other_project, phases: other_project.phases)
+      create(:baskets_idea, idea: idea, basket: create(:basket, phase: other_project.phases.first))
+      project = create(:project_with_active_ideation_phase)
+      idea.update_columns(project_id: project.id)
+
+      template = service.export project, include_ideas: true
+
+      expect(template['models']['ideas_phase']).to be_empty
+      expect(template['models']['baskets_idea']).to be_empty
+      expect(service.import(template).ideas.sole.phases).to be_empty
+    end
+
     context 'with machine translations' do
       before { create(:idea_status, code: 'proposed') }
 
@@ -818,5 +834,87 @@ describe ProjectCopyService do
     settings = AppConfiguration.instance.settings
     settings['core']['locales'] = locales
     AppConfiguration.instance.update!(settings: settings)
+  end
+
+  describe 'import of a template that an export does not write' do
+    let!(:template) { described_class.new.export(create(:project_with_active_ideation_phase)) }
+
+    it 'imports the template as exported' do
+      expect { service.import(template) }.to change(Project, :count).by(1)
+    end
+
+    describe 'refused templates' do
+      using RSpec::Parameterized::TableSyntax
+
+      add_option_to_registration_field = lambda do |template|
+        field = { 'resource_type' => 'User', 'code' => 'gender', 'key' => 'gender' }
+        template['models']['custom_field'] << field
+        template['models']['custom_field_option'] << { 'custom_field_ref' => field, 'key' => 'option' }
+      end
+
+      where(:description, :edit) do
+        'a model that is not exported' | ->(template) { template['models']['static_page'] = [{ 'title_multiloc' => { 'en' => 'Page' }, 'code' => 'custom' }] }
+        'another spelling of an exported model' | ->(template) { template['models']['Phase'] = template['models'].delete('phase') }
+        'a model name that is not a string' | ->(template) { template['models'][:phase] = template['models'].delete('phase') }
+        'an attribute that is not exported' | ->(template) { template['models']['phase'].first['ideas_count'] = 5 }
+        'an attribute name that is not a string' | ->(template) { template['models']['phase'].first[:title_multiloc] = { 'en' => 'Phase' } }
+        'an attribute of a nested record that is not exported' | ->(template) { template['models']['project'].first['admin_publication_attributes']['ordering'] = 3 }
+        'an attribute of a nested list that is not exported' | ->(template) { template['models']['project'].first['text_images_attributes'] = [{ 'imageable_field' => 'description_multiloc', 'ordering' => 3 }] }
+        'a nested list that is a single record' | ->(template) { template['models']['project'].first['text_images_attributes'] = { 'imageable_field' => 'description_multiloc' } }
+        'a nested record that is a list' | ->(template) { template['models']['project'].first['admin_publication_attributes'] = [{ 'publication_status' => 'published' }] }
+        'a record of a nested list that is not a hash' | ->(template) { template['models']['project'].first['text_images_attributes'] = ['text image'] }
+        'a record that is not a hash' | ->(template) { template['models']['phase'] << 'phase' }
+        'records that are not a list' | ->(template) { template['models']['phase'] = template['models']['phase'].first }
+        'a record without the record it belongs to' | ->(template) { template['models']['phase'].first.delete('project_ref') }
+        'a record that belongs to something that is not a record' | ->(template) { template['models']['phase'].first['project_ref'] = 'project' }
+        'a file that is not a file of the project' | ->(template) { template['models']['files/file'] << { 'name' => 'file.pdf' } }
+        'a form field without its form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'key' => 'field' } }
+        'a form field of something that is not a form' | ->(template) { template['models']['custom_field'] << { 'resource_type' => 'CustomForm', 'resource_ref' => template['models']['phase'].first, 'key' => 'field' } }
+        'an option of a registration field' | add_option_to_registration_field
+        'a space' | ->(template) { template['models']['project'].first['space_id'] = SecureRandom.uuid }
+        'an internal role' | ->(template) { template['models']['project'].first['internal_role'] = 'community_monitor' }
+        'no project' | ->(template) { template['models']['project'] = [] }
+        'two projects' | ->(template) { template['models']['project'] << template['models']['project'].first.dup }
+        'another top-level key' | ->(template) { template['settings'] = {} }
+        'file ids that are not strings' | ->(template) { template['source_file_ids'] = [{ 'id' => 1 }] }
+        'models that are not a hash' | ->(template) { template['models'] = template['models'].to_a }
+      end
+
+      with_them do
+        it 'refuses the template, and creates nothing' do
+          edit.call(template)
+
+          expect { service.import(template) }
+            .to raise_error(described_class::UnsupportedTemplateError)
+            .and not_change(Project, :count)
+            .and not_change(Phase, :count)
+            .and not_change(StaticPage, :count)
+        end
+      end
+    end
+
+    it 'refuses a template that is not a hash' do
+      expect { service.import([template]) }.to raise_error(described_class::UnsupportedTemplateError)
+    end
+
+    it 'names the first unsupported parts' do
+      template['models']['static_page'] = []
+      template['models']['phase'].first['ideas_count'] = 5
+
+      expect { service.import(template) }.to raise_error(
+        described_class::UnsupportedTemplateError,
+        '2 unsupported, starting with models.phase.ideas_count, models.static_page'
+      )
+    end
+
+    it 'accepts a space and an internal role in a copy on the same platform' do
+      template['models']['project'].first.merge!('space_id' => SecureRandom.uuid, 'internal_role' => 'community_monitor')
+
+      expect { service.refuse_unsupported_template!(template, local_copy: true) }.not_to raise_error
+    end
+
+    it 'does not change the template it accepts' do
+      expect { service.refuse_unsupported_template!(template) }.not_to(change { Marshal.dump(template) })
+    end
   end
 end
