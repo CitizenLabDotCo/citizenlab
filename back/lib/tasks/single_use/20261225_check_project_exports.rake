@@ -7,7 +7,8 @@
 # what is not in it, so this shows whether the two agree on the projects of a cluster.
 # Each project is exported without inputs, as a copy on the same platform, with inputs and
 # anonymized users, and with inputs and their real users. The exports with inputs are the
-# slow ones.
+# slow ones. A project with an internal role is not copied to another platform, so it is
+# only exported as a copy on the same platform.
 #
 # `TenantScript` owns the tenant loop and the report. It prints its dry run banner,
 # which is right: there is nothing to execute.
@@ -35,7 +36,8 @@ namespace :single_use do
     ) do |tenant, script|
       Project.find_each do |project|
         checked[:projects] += 1
-        modes.each do |mode|
+        project_modes = project.internal_role ? modes.select { |mode| mode[:local_copy] } : modes
+        project_modes.each do |mode|
           checked[:exports] += 1
           service = ProjectCopyService.new
           service.refuse_unsupported_template!(service.export(project, **mode), **mode.slice(:local_copy))
