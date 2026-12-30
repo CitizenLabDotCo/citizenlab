@@ -370,3 +370,102 @@ describe('Ideas Feed (Perspectives) on a phase that does not offer it', () => {
     cy.get('[data-cy="e2e-ideas-feed"]').should('not.exist');
   });
 });
+
+describe('Ideas Feed (Perspectives) on a phone', () => {
+  const viewportWidth = 375;
+  const imageAlt = randomString();
+  let projectId: string;
+  let projectSlug: string;
+  let phaseId: string;
+
+  const createWideImage = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 2000;
+    canvas.height = 100;
+    return canvas.toDataURL('image/png');
+  };
+
+  before(() => {
+    cy.apiCreateProject({
+      title: randomString(),
+      descriptionPreview: randomString(),
+      publicationStatus: 'published',
+    })
+      .then((project) => {
+        projectId = project.body.data.id;
+        projectSlug = project.body.data.attributes.slug;
+
+        return cy.apiCreatePhase({
+          projectId,
+          title: randomString(),
+          description: `<p><img src="${createWideImage()}" alt="${imageAlt}"></p>`,
+          startAt: '2018-03-01',
+          endAt: '2030-01-01',
+          participationMethod: 'ideation',
+          canComment: true,
+          canPost: true,
+          canReact: true,
+          presentation_mode: 'feed',
+          available_views: ['card', 'map', 'feed'],
+        });
+      })
+      .then((phase) => {
+        phaseId = phase.body.data.id;
+
+        return cy.apiCreateInputTopic({ projectId, title: randomString() });
+      })
+      .then(() =>
+        cy.apiCreateIdea({
+          phaseId,
+          ideaTitle: randomString(),
+          ideaContent: randomString(60),
+        })
+      );
+  });
+
+  beforeEach(() => {
+    cy.viewport(viewportWidth, 800);
+  });
+
+  after(() => {
+    if (projectId) {
+      cy.apiRemoveProject(projectId);
+    }
+  });
+
+  it('keeps the input count heading on one line', () => {
+    cy.visit(`/projects/${projectSlug}`);
+    cy.get('#e2e-ideas-container h2')
+      .first()
+      .should(($heading) => {
+        const lineHeight = parseFloat($heading.css('line-height'));
+        expect($heading.height()).to.be.lessThan(lineHeight * 1.5);
+      });
+  });
+
+  it('keeps the view buttons inside the page on a narrow phone', () => {
+    cy.viewport(320, 800);
+    cy.visit(`/projects/${projectSlug}`);
+    cy.get('.e2e-list-map-viewbuttons').should(($buttons) => {
+      const container = $buttons.closest('#e2e-ideas-container').get(0);
+      expect($buttons.get(0).getBoundingClientRect().right).to.be.at.most(
+        container.getBoundingClientRect().right
+      );
+    });
+  });
+
+  it('scales a wide image in the phase description to the sheet', () => {
+    cy.visit(
+      `/projects/${projectSlug}/ideas-feed?phase_id=${phaseId}&sheet_open=true`
+    );
+    cy.get<HTMLImageElement>(`[role="dialog"] img[alt="${imageAlt}"]`).should(
+      ($image) => {
+        const image = $image.get(0);
+        expect(image.naturalWidth).to.equal(2000);
+        expect(image.getBoundingClientRect().width).to.be.at.most(
+          viewportWidth
+        );
+      }
+    );
+  });
+});

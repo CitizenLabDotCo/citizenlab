@@ -161,6 +161,7 @@ const ViewButtons = ({
   return (
     <Box
       display="flex"
+      flexWrap="wrap"
       gap="4px"
       borderRadius={theme.borderRadius}
       w="fit-content"
