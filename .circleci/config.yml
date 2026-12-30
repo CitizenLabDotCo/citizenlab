@@ -922,18 +922,25 @@ jobs:
       - run:
           name: Publish the bundle for epic previews
           command: |
-            if [ -z "${EPIC_BUNDLE_ACCESS_KEY_ID:-}" ]; then
-              echo "No bundle credentials in this build (fork?), skipping the upload."
+            if [ -z "${EPIC_BUNDLE_ROLE_ARN:-}" ] || [ -z "${CIRCLE_OIDC_TOKEN_V3:-}" ]; then
+              echo "No bundle role in this build (fork?), skipping the upload."
               exit 0
             fi
             rm -f build/*.map build/assets/*.map
             tar -czf /tmp/build.tar.gz -C build .
-            AWS_ACCESS_KEY_ID="$EPIC_BUNDLE_ACCESS_KEY_ID" \
-            AWS_SECRET_ACCESS_KEY="$EPIC_BUNDLE_SECRET_ACCESS_KEY" \
-            AWS_DEFAULT_REGION="${EPIC_BUNDLE_REGION:-fr-par}" \
-              aws s3 cp /tmp/build.tar.gz "s3://$EPIC_BUNDLE_BUCKET/$CIRCLE_SHA1/build.tar.gz" \
-                --endpoint-url "${EPIC_BUNDLE_ENDPOINT:-https://s3.fr-par.scw.cloud}" \
-                --acl public-read
+            # Signs in with the OIDC token of this job, so no AWS key is stored.
+            read -r key secret token \<<< "$(env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY \
+              aws sts assume-role-with-web-identity \
+              --region eu-central-1 \
+              --role-arn "$EPIC_BUNDLE_ROLE_ARN" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "$CIRCLE_OIDC_TOKEN_V3" \
+              --duration-seconds 900 \
+              --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+              --output text)"
+            AWS_ACCESS_KEY_ID="$key" AWS_SECRET_ACCESS_KEY="$secret" AWS_SESSION_TOKEN="$token" \
+            AWS_REGION=eu-central-1 AWS_DEFAULT_REGION=eu-central-1 \
+              aws s3 cp /tmp/build.tar.gz "s3://$EPIC_BUNDLE_BUCKET/$CIRCLE_SHA1/build.tar.gz"
             echo "Published $EPIC_BUNDLE_BUCKET/$CIRCLE_SHA1/build.tar.gz"
 
   front-extract-intl:
