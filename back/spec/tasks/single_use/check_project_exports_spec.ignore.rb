@@ -35,6 +35,14 @@ describe 'single_use:check_project_exports' do
     expect { task.invoke(nil, 'without_inputs') }.to output(/Projects: 1, exports: 2/).to_stdout
   end
 
+  it 'exports a project with an internal role only as a copy on the same platform' do
+    create(:project, internal_role: 'community_monitor')
+
+    expect { task.invoke }.to output(/Errors: 0.*Projects: 1, exports: 1/m).to_stdout
+
+    expect(report['errors']).to be_empty
+  end
+
   it 'reports a project that cannot be exported, and goes on with the next' do
     failing, = create_list(:project, 2)
     allow_any_instance_of(ProjectCopyService).to receive(:export).and_wrap_original do |original, project, **options|
