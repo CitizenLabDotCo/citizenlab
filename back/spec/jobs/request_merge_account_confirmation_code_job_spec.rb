@@ -86,5 +86,28 @@ RSpec.describe RequestMergeAccountConfirmationCodeJob do
       expect(user.reload.merge_target_email).to eq 'somebody-else@example.org'
       expect(MergeAccountConfirmation.where(user_id: user.id).count).to eq 1
     end
+
+    # Two requests of one user can overlap: this one loaded the user before the other
+    # one changed the pending address.
+    it 'holds the address the code is sent to when another request changed it meanwhile' do
+      job.perform(user, merge_target_email: merge_target_email)
+      user_loaded_earlier = User.find(user.id)
+      job.perform(User.find(user.id), merge_target_email: 'somebody-else@example.org')
+
+      job.perform(user_loaded_earlier, merge_target_email: merge_target_email)
+
+      expect(user.reload.merge_target_email).to eq merge_target_email
+      expect(ActionMailer::Base.deliveries.last.to).to eq [merge_target_email]
+    end
+
+    it 'issues the code on the current confirmation when the one it loaded is gone' do
+      job.perform(user, merge_target_email: merge_target_email)
+      user_loaded_earlier = User.find(user.id).tap(&:merge_account_confirmation)
+      user.merge_account_confirmation.consume!
+      job.perform(User.find(user.id), merge_target_email: 'somebody-else@example.org')
+
+      expect { job.perform(user_loaded_earlier, merge_target_email: merge_target_email) }
+        .to change { MergeAccountConfirmation.find_by(user_id: user.id).code_reset_count }.from(1).to(2)
+    end
   end
 end

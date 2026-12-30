@@ -1576,6 +1576,7 @@
   "app.containers.AreaTerms.areaTerm": "area",
   "app.containers.AreaTerms.areasTerm": "areas",
   "app.containers.AuthProviders.emailTakenAndUserCanBeVerified": "An account with this email already exists. You can sign out, log in with this email address and verify your account on the settings page.",
+  "app.containers.Authentication.accountLinkNotAllowed": "An account already exists with this email address, and this login method cannot be linked to it.{br}{br}Log in as you normally do below. If that is not possible, contact the administrators of this platform.",
   "app.containers.Authentication.accountMergeNotAllowed": "This account cannot be linked. Use a different email address, or sign out and log in with this email instead.",
   "app.containers.Authentication.authenticationDialog": "Authentication",
   "app.containers.Authentication.confirmYourPhoneNumber": "Confirm your phone number",

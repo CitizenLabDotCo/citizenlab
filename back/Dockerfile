@@ -71,6 +71,12 @@ RUN bundle config set --local clean 'true'      \
    # (or at least it's not doing what I expect from it).
    && rm -rf ./vendor/bundle/ruby/3.4.0/cache
 
+# Use a more recent ExifTool than the one packaged for this Debian release.
+RUN curl -fsSL --retry 5 -o /tmp/exiftool.deb "https://snapshot.debian.org/archive/debian/20261211T203604Z/pool/main/libi/libimage-exiftool-perl/libimage-exiftool-perl_13.68%2Bdfsg-1_all.deb" \
+   && echo "ab3c6fe90e5f80d12e4efca935e0bca11f7e2b8af0264b5cb6381caaec65bfc1  /tmp/exiftool.deb" | sha256sum -c - \
+   && dpkg -i /tmp/exiftool.deb \
+   && rm /tmp/exiftool.deb
+
 COPY back/. .
 
 EXPOSE 4000

@@ -187,5 +187,20 @@ context 'etat_lu verification' do
       expect(user.reload.active?).to be(true)
       expect(user.confirmation_required?).to be(false)
     end
+
+    # Civil servants take part with this method. It is not the sign-in of the platform's staff.
+    context 'when an admin without an identity already uses the email' do
+      let!(:admin) { create(:admin, email: 'theo.musterman@ctie.etat.lu') }
+
+      it 'does not sign in to the admin account' do
+        expect do
+          get '/auth/etat_lu'
+          follow_redirect!
+        end.not_to change { [User.count, Identity.count] }
+
+        expect(cookies[AuthToken::Cookie::NAME]).to be_blank
+        expect(response.location).to include('authentication_error=true', 'error_code=account_link_not_allowed')
+      end
+    end
   end
 end

@@ -74,6 +74,11 @@ export default defineMessages({
     defaultMessage:
       'This account cannot be linked. Use a different email address, or sign out and log in with this email instead.',
   },
+  accountLinkNotAllowed: {
+    id: 'app.containers.Authentication.accountLinkNotAllowed',
+    defaultMessage:
+      'An account already exists with this email address, and this login method cannot be linked to it.{br}{br}Log in as you normally do below. If that is not possible, contact the administrators of this platform.',
+  },
   franceConnectMergingFailed: {
     id: 'app.components.AuthProviders.franceConnectMergingFailed',
     defaultMessage:

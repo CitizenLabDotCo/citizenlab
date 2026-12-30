@@ -41,3 +41,14 @@ describe('TRIGGER_VERIFICATION_ERROR', () => {
     expect(setError).toHaveBeenCalledWith('verification_taken');
   });
 });
+
+describe('TRIGGER_AUTH_ERROR', () => {
+  it('shows the sign-in options with the reason when the account cannot be linked', () => {
+    const { steps, setCurrentStep, setError } = setup();
+
+    steps.closed.TRIGGER_AUTH_ERROR('account_link_not_allowed');
+
+    expect(setCurrentStep).toHaveBeenCalledWith('pre-auth:start');
+    expect(setError).toHaveBeenCalledWith('account_link_not_allowed');
+  });
+});
