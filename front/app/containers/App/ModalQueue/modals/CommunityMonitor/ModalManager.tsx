@@ -16,6 +16,7 @@ import { isAdmin, isModerator } from 'utils/permissions/roles';
 import { useModalQueue } from '../..';
 
 import { triggerCommunityMonitorModal$ } from './events';
+import { isPopupSwitchedOn } from './popupMoments';
 
 const CommunityMonitorModalManager = () => {
   const { queueModal } = useModalQueue();
@@ -76,28 +77,36 @@ const CommunityMonitorModalManager = () => {
     ]
   );
 
+  // A yes or no, not the phase itself: the effect below runs again when one of its inputs
+  // changes, and a refetched phase should not give the popup another chance to show.
+  const isVisitSwitchedOn =
+    !!visitEntryPoint &&
+    !!phase &&
+    isPopupSwitchedOn(phase.data, visitEntryPoint);
+
   // Display the modal on the pages where it shows by itself
   useEffect(() => {
-    if (visitEntryPoint && canShowModal()) {
+    if (visitEntryPoint && isVisitSwitchedOn && canShowModal()) {
       notePopupShown(visitEntryPoint);
       queueModal('community-monitor');
     }
-  }, [visitEntryPoint, canShowModal, queueModal]);
+  }, [visitEntryPoint, isVisitSwitchedOn, canShowModal, queueModal]);
 
   // Listen for any action that triggers the community monitor modal
   useEffect(() => {
     const subscription = triggerCommunityMonitorModal$.subscribe((event) => {
       const entryPoint = event.eventValue;
+      const isSwitchedOn = !!phase && isPopupSwitchedOn(phase.data, entryPoint);
 
       // An admin's preview always opens. Anything else is checked first.
-      if (entryPoint === 'popup_preview' || canShowModal()) {
+      if (entryPoint === 'popup_preview' || (isSwitchedOn && canShowModal())) {
         notePopupShown(entryPoint);
         queueModal('community-monitor');
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [canShowModal, queueModal]);
+  }, [phase, canShowModal, queueModal]);
 
   return null;
 };

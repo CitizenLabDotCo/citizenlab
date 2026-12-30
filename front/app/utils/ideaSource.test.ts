@@ -82,7 +82,7 @@ describe('getIdeaSource', () => {
     });
 
     it('is the preview when an admin opened the popup as a preview and clicked it', () => {
-      const module = startVisit('/en/admin/community-monitor/settings/popup');
+      const module = startVisit('/en/admin/community-monitor/settings/general');
       module.notePopupShown('popup_preview');
       module.notePopupClicked(SURVEY);
 
@@ -90,7 +90,7 @@ describe('getIdeaSource', () => {
     });
 
     it('is the platform when a popup that was never noted as shown is clicked', () => {
-      const module = startVisit('/en/admin/community-monitor/settings/popup');
+      const module = startVisit('/en/admin/community-monitor/settings/general');
       module.notePopupClicked(SURVEY);
 
       expect(module.getIdeaSource(SURVEY).entry_point).toBe('platform');

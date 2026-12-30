@@ -41,10 +41,6 @@ export default defineMessages({
     id: 'app.containers.Admin.communityMonitor.settings.surveySettings3',
     defaultMessage: 'General settings',
   },
-  popupSettings: {
-    id: 'app.containers.Admin.communityMonitor.settings.popupSettings',
-    defaultMessage: 'Popup settings',
-  },
   accessRights: {
     id: 'app.containers.Admin.communityMonitor.settings.accessRights3',
     defaultMessage: 'Access and user data',
@@ -61,6 +57,10 @@ export default defineMessages({
     id: 'app.containers.AdminPage.ProjectEdit.survey.openForResponses3',
     defaultMessage: 'Open for responses',
   },
+  closedForResponses: {
+    id: 'app.containers.Admin.communityMonitor.settings.closedForResponses',
+    defaultMessage: 'Closed for responses',
+  },
   importInputs: {
     id: 'app.containers.AdminPage.ProjectEdit.survey.importInputs2',
     defaultMessage: 'Import',
@@ -68,5 +68,17 @@ export default defineMessages({
   editSurvey: {
     id: 'app.containers.AdminPage.ProjectEdit.survey.editSurvey2',
     defaultMessage: 'Edit',
+  },
+  exportResponsesToPdf: {
+    id: 'app.components.admin.ProjectEdit.survey.exportResponsesToPdf',
+    defaultMessage: 'Export responses to PDF',
+  },
+  exportResponsesToXlsx: {
+    id: 'app.components.admin.ProjectEdit.survey.exportResponsesToXlsx',
+    defaultMessage: 'Export responses to Excel',
+  },
+  deleteSurveyResults: {
+    id: 'app.components.admin.ProjectEdit.survey.deleteSurveyResults2',
+    defaultMessage: 'Delete survey results',
   },
 });

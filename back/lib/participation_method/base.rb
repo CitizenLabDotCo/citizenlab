@@ -221,6 +221,11 @@ module ParticipationMethod
       false
     end
 
+    # Returns whether the platform can invite residents to this method's survey with a popup.
+    def supports_survey_popup?
+      false
+    end
+
     # Returns whether this method's input form responses can be exported as a PDF
     # (branded cover page + one card per response). True for the survey and
     # ideation families; excludes methods without a real input form (e.g.

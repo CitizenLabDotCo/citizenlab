@@ -37,6 +37,11 @@ def phase_params(spec)
   spec.parameter :similarity_enabled, 'Enable searching for similar inputs during submission.', scope: :phase
   spec.parameter :similarity_threshold_title, 'The similarity threshold for the title of the input.', scope: :phase
   spec.parameter :similarity_threshold_body, 'The similarity threshold for the body of the input.', scope: :phase
+  spec.parameter :survey_popup_frequency, "Only for the community monitor. How often the popup shows at a moment it could, in percent. One of #{Phase::SURVEY_POPUP_FREQUENCIES.join(', ')}. Empty counts as 100.", scope: :phase
+  spec.parameter :survey_popup_homepage_enabled, 'Only for the community monitor. Show the popup on the homepage.', scope: :phase
+  spec.parameter :survey_popup_custom_page_enabled, 'Only for the community monitor. Show the popup on custom pages.', scope: :phase
+  spec.parameter :survey_popup_after_event_enabled, 'Only for the community monitor. Show the popup after a user registers for an event.', scope: :phase
+  spec.parameter :survey_popup_after_vote_enabled, 'Only for the community monitor. Show the popup after a user votes.', scope: :phase
 end
 
 resource 'Phases' do
@@ -68,6 +73,7 @@ resource 'Phases' do
     let(:prescreening_mode) { 'all' }
     let(:similarity_enabled) { true }
     let(:similarity_threshold_body) { 0.2 }
+    let(:survey_popup_after_vote_enabled) { false }
 
     context 'when admin' do
       before do
@@ -92,6 +98,8 @@ resource 'Phases' do
           similarity_enabled: similarity_enabled,
           similarity_threshold_body: similarity_threshold_body
         )
+        # Not in the response: only a community monitor phase is served with its popup settings.
+        expect(phase.reload.survey_popup_after_vote_enabled).to be false
       end
 
       example 'Rejects moving a phase off the timeline when its method has no standalone support', document: false do

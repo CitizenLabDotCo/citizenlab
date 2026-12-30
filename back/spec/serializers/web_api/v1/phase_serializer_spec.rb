@@ -97,6 +97,7 @@ describe WebApi::V1::PhaseSerializer do
         supports_form_logic: true,
         supports_public_visibility: false
       )
+      expect(result.dig(:data, :attributes).keys).not_to include(:survey_popup_frequency)
     end
   end
 
@@ -128,7 +129,12 @@ describe WebApi::V1::PhaseSerializer do
       expect(result.dig(:data, :attributes, :supports_survey_form)).to be true
       expect(result.dig(:data, :attributes)).to include(
         supports_form_logic: false,
-        supports_public_visibility: false
+        supports_public_visibility: false,
+        survey_popup_frequency: nil,
+        survey_popup_homepage_enabled: true,
+        survey_popup_custom_page_enabled: true,
+        survey_popup_after_event_enabled: true,
+        survey_popup_after_vote_enabled: true
       )
     end
   end

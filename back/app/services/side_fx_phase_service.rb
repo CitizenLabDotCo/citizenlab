@@ -60,6 +60,7 @@ class SideFxPhaseService
       submission_enabled commenting_enabled reacting_enabled
       reacting_like_method reacting_like_limited_max reacting_dislike_enabled presentation_mode available_views participation_method
       autoshare_results_enabled manual_voters_amount survey_popup_frequency
+      survey_popup_homepage_enabled survey_popup_custom_page_enabled survey_popup_after_event_enabled survey_popup_after_vote_enabled
     ].each do |attribute|
       if phase.send :"#{attribute}_previously_changed?"
         LogActivityJob.perform_later(

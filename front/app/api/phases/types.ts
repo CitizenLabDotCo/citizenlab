@@ -75,6 +75,10 @@ export interface IPhaseAttributes {
   survey_service?: TSurveyService | null;
   survey_embed_url?: string | null;
   survey_popup_frequency?: number | null;
+  survey_popup_homepage_enabled?: boolean;
+  survey_popup_custom_page_enabled?: boolean;
+  survey_popup_after_event_enabled?: boolean;
+  survey_popup_after_vote_enabled?: boolean;
   poll_anonymous?: boolean;
   ideas_order?: IdeaSortMethod;
   document_annotation_embed_url?: string | null;
@@ -154,6 +158,10 @@ export interface IUpdatedPhaseProperties {
   survey_service?: TSurveyService | null;
   survey_embed_url?: string | null;
   survey_popup_frequency?: number | null;
+  survey_popup_homepage_enabled?: boolean;
+  survey_popup_custom_page_enabled?: boolean;
+  survey_popup_after_event_enabled?: boolean;
+  survey_popup_after_vote_enabled?: boolean;
   poll_anonymous?: boolean;
   ideas_order?: IdeaSortMethod;
   document_annotation_embed_url?: string | null;
@@ -255,6 +263,12 @@ export const presentationModes = ['card', 'map', 'feed'] as const;
 export type PresentationMode = (typeof presentationModes)[number];
 
 export type PrescreeningMode = 'flagged_only' | 'all';
+
+export type SurveyPopupSwitch =
+  | 'survey_popup_homepage_enabled'
+  | 'survey_popup_custom_page_enabled'
+  | 'survey_popup_after_event_enabled'
+  | 'survey_popup_after_vote_enabled';
 
 export interface PhaseUpdateError extends CLErrorsWrapper {
   meta?: { phase_id: string };

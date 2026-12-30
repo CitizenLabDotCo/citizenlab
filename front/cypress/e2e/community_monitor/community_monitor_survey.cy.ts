@@ -210,7 +210,7 @@ describe('Export community monitor survey responses', () => {
 
   it('offers the responses export flow with PII review from the survey settings', () => {
     cy.intercept('**/phases/**/input_response_fields').as('responseFields');
-    cy.visit('admin/community-monitor/settings/survey');
+    cy.visit('admin/community-monitor/settings/general');
 
     cy.dataCy('e2e-more-survey-actions-button').click();
     cy.dataCy('e2e-export-responses-xlsx').click();

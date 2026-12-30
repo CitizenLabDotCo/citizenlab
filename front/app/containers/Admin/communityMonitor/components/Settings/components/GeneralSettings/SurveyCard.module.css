@@ -1,0 +1,12 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-20);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-space-8);
+  margin-inline-start: auto;
+}

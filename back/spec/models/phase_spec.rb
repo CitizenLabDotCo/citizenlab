@@ -823,6 +823,30 @@ RSpec.describe Phase do
     end
   end
 
+  describe 'survey popup settings' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:survey_popup_frequency, :valid) do
+      nil | true
+      100 | true
+      75  | true
+      50  | true
+      25  | true
+      10  | true
+      0   | false
+      53  | false
+      101 | false
+    end
+
+    with_them do
+      it { expect(build(:phase, survey_popup_frequency: survey_popup_frequency).valid?).to eq valid }
+    end
+
+    it 'requires each moment to be switched on or off' do
+      expect(build(:phase, survey_popup_after_vote_enabled: nil)).to be_invalid
+    end
+  end
+
   describe 'prescreening_mode' do
     using RSpec::Parameterized::TableSyntax
 
