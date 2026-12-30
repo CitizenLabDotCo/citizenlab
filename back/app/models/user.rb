@@ -74,6 +74,7 @@ class User < ApplicationRecord
   EMAIL_DOMAIN_BLACKLIST = EmailDomainBlacklist.load
   EMAIL_DOMAIN_BLOCKED_ERROR_CODE = 'zrb-42'
   EMAIL_BANNED_ERROR_CODE = 'zrb-43'
+  CREDENTIAL_ATTRIBUTES = %w[password_digest reset_password_token token_expiry_key].freeze
 
   # NOTE: Apr 2026 - Slug is still generated but no longer used in the codebase.
   # It will be removed in the near future when we are sure there is no further use for it.
@@ -338,6 +339,11 @@ class User < ApplicationRecord
   # We can expire a token by changing the token_expiry_key, which is checked when decoding the token in from_token_payload.
   def expire_token!
     update!(token_expiry_key: SecureRandom.hex(10))
+  end
+
+  # Keeps credentials out of the JSON of a user, wherever a whole record gets serialized.
+  def serializable_hash(options = nil)
+    super.except(*CREDENTIAL_ATTRIBUTES)
   end
 
   def avatar_blank?

@@ -43,13 +43,9 @@ class ResetPasswordService
   # Schedules a `LogActivityJob` which creates an activity to document that
   # a password reset has been requested for the user.
   # @param user [User] the user who requested the password reset
-  # @param token [String] the generated token
   # @return [void]
-  def log_activity(user, token)
-    LogActivityJob.perform_later(
-      user, 'requested_password_reset', user, Time.now.to_i,
-      payload: { token: token }
-    )
+  def log_activity(user)
+    LogActivityJob.perform_later(user, 'requested_password_reset', user, Time.now.to_i)
   end
 
   private

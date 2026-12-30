@@ -88,7 +88,10 @@ class WebApi::V1::ProjectSerializer < WebApi::V1::BaseSerializer
     object.schedule.participation_status
   end
 
-  attribute :preview_token, if: proc { |object, params| can_moderate? object, params }
+  # Report data is stored and shown to readers of the report, so it leaves the token out.
+  attribute :preview_token, if: proc { |object, params|
+    !params[:exclude_preview_token] && can_moderate?(object, params)
+  }
   attribute :completed_setup_steps, if: proc { |object, params| can_moderate? object, params }
 
   has_one :admin_publication

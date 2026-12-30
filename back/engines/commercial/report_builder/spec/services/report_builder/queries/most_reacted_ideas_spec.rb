@@ -28,6 +28,13 @@ RSpec.describe ReportBuilder::Queries::MostReactedIdeas do
         })
         expect(result[:idea_images].keys.length).to eq(2)
       end
+
+      it 'leaves out the preview token of the project, also for an admin' do
+        result = described_class.new(create(:admin)).run_query(phase_id: phase.id, number_of_ideas: 2)
+
+        expect(result[:project][:attributes]).to include(:completed_setup_steps)
+        expect(result[:project][:attributes]).not_to include(:preview_token)
+      end
     end
 
     context 'when phase_id is not provided' do

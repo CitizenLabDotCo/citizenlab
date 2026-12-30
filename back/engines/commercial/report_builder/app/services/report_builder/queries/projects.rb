@@ -88,7 +88,7 @@ module ReportBuilder
     end
 
     def serialize(entity, serializer)
-      serializer.new(entity, params: { current_user: @current_user }).serializable_hash[:data]
+      serializer.new(entity, params: { current_user: @current_user, exclude_preview_token: true }).serializable_hash[:data]
     end
   end
 end

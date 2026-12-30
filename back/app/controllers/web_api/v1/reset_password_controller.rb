@@ -15,7 +15,7 @@ class WebApi::V1::ResetPasswordController < ApplicationController
 
       # Sent synchronously: the user is waiting for this email to reset their password.
       reset_password_service.send_email user, token
-      reset_password_service.log_activity user, token
+      reset_password_service.log_activity user
     end
     head :accepted
   end

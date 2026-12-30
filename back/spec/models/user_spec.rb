@@ -56,6 +56,16 @@ RSpec.describe User do
     end
   end
 
+  describe '#as_json' do
+    let(:user) { create(:user, reset_password_token: 'token') }
+
+    it 'leaves out the credentials' do
+      expect(user.as_json).to include('id' => user.id, 'email' => user.email)
+      expect(user.as_json.keys).not_to include('password_digest', 'reset_password_token', 'token_expiry_key')
+      expect([user].to_json).not_to include(user.password_digest)
+    end
+  end
+
   describe '.destroy_all_async' do
     before_all { create_list(:user, 2) }
 
