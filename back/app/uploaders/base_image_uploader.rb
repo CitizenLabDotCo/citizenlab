@@ -147,9 +147,22 @@ class BaseImageUploader < BaseUploader
     img.extent "#{target_width}x#{target_height}" if current_width != target_width || current_height != target_height
   end
 
+  # CarrierWave uses the declared content type when it does not recognize the file's
+  # bytes. Only continue with files that are recognized as one of the accepted formats.
+  def check_format!
+    type = File.open(@file.path, 'rb') { |io| Marcel::Magic.by_magic(io)&.type }
+    return if ALLOWED_TYPES.include?(type&.delete_prefix('image/'))
+    # Marcel reads AVIFs with major brand mif1 as HEIF.
+    return if type == 'image/heif' && File.binread(@file.path, 64).include?('avif')
+
+    raise CarrierWave::ProcessingError
+  end
+
   # Strip the image of EXIF metadata, except ICC color profile, orientation,
   # and essential technical/structural metadata.
   def strip
+    check_format!
+
     command = 'exiftool'
     args = [
       '-all=',
