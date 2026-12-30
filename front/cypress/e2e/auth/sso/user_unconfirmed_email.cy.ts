@@ -1,6 +1,8 @@
+import moment = require('moment');
 import { randomEmail, randomString } from '../../../support/commands';
 import { fakeSSOGlobalSignup } from './utils';
 import { confirmEmail, signUp } from '../../../support/auth';
+import { createNativeSurveyProjectWithPermission } from '../utils';
 
 describe('SSO: user with unconfirmed email', () => {
   it('signs the user in after a round-trip through the fake OIDC provider', () => {
@@ -165,5 +167,62 @@ describe('SSO: user with unconfirmed email - edge cases', () => {
     // After confirming email, we expect to arrive on the success message
     cy.get('#e2e-authentication-modal').should('exist');
     cy.get('#e2e-sign-up-success-modal').should('exist');
+  });
+});
+
+// A signed-in account whose email was never confirmed, asked to confirm it by an
+// action that requires a confirmed email. It used to get an empty modal.
+describe('SSO: user with unconfirmed email - action requiring a confirmed email', () => {
+  let projectId = '';
+  let eventId = '';
+
+  before(() => {
+    createNativeSurveyProjectWithPermission({
+      projectTitle: randomString(),
+      action: 'attending_event',
+      permissionBody: {
+        permitted_by: 'users',
+        require_confirmed_email: true,
+        require_name: false,
+        custom_fields_behavior: 'disabled',
+      },
+    })
+      .then(({ projectId: id }) => {
+        projectId = id;
+
+        return cy.apiCreateEvent({
+          projectId,
+          title: randomString(),
+          description: randomString(),
+          location: randomString(),
+          startDate: moment().add(1, 'day').toDate(),
+          endDate: moment().add(2, 'days').toDate(),
+        });
+      })
+      .then((event) => {
+        eventId = event.body.data.id;
+      });
+  });
+
+  after(() => {
+    cy.apiRemoveProject(projectId);
+  });
+
+  it('lets the user confirm their email and register for an event', () => {
+    fakeSSOGlobalSignup(cy, 'tracy_smith');
+
+    // Leave the sign-up flow without confirming the email
+    cy.get('.e2e-modal-close-button').click();
+
+    cy.visit(`/events/${eventId}`);
+    cy.intercept('POST', `**/events/${eventId}/attendances`).as('attend');
+    cy.get('.e2e-event-attendance-button').click();
+
+    // The confirmation step shows the user's email, and a code was sent to it
+    cy.get('#e2e-authentication-modal').should('contain', '@');
+    confirmEmail(cy);
+
+    cy.get('#e2e-success-continue-button').click();
+    cy.wait('@attend').its('response.statusCode').should('eq', 201);
   });
 });

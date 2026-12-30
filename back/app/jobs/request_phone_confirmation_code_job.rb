@@ -8,18 +8,18 @@ class RequestPhoneConfirmationCodeJob < ApplicationJob
   # the SMS provider - is queued. The code has to exist by the time the request
   # returns: the frontend can submit it immediately (e2e tests do), and there is
   # no guarantee about when a worker picks the job up.
-  def self.issue_code_and_deliver_later(user)
-    issue_code!(user)
+  def self.issue_code_and_deliver_later(user, count_reset: true)
+    issue_code!(user, count_reset: count_reset)
     perform_later(user)
   end
 
   # Issues (and commits) a fresh code before it is delivered - see
   # RequestEmailConfirmationCodeJob for why delivery stays out of the transaction.
-  def self.issue_code!(user)
+  def self.issue_code!(user, count_reset: true)
     confirmation = user.find_or_create_confirmation(:phone_confirmation)
 
     ActiveRecord::Base.transaction do
-      confirmation.reset_code!
+      confirmation.reset_code!(count_reset: count_reset)
       confirmation.update!(code_sent_at: Time.zone.now)
     end
 

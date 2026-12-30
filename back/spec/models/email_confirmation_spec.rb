@@ -22,4 +22,24 @@ RSpec.describe EmailConfirmation do
       expect(user.confirmation_required?).to be false
     end
   end
+
+  describe '#code_usable?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:code, :code_sent_at, :usable) do
+      '123456' | 1.hour.ago   | true
+      '123456' | 25.hours.ago | false
+      '123456' | nil          | false
+      nil      | 1.hour.ago   | false
+    end
+
+    with_them do
+      it 'is only true for a code that was sent and has not expired' do
+        confirmation = create(:unconfirmed_user).find_or_create_confirmation(:email_confirmation)
+        confirmation.update!(code: code, code_sent_at: code_sent_at)
+
+        expect(confirmation.code_usable?).to be usable
+      end
+    end
+  end
 end

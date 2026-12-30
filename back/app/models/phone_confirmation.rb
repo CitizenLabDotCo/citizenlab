@@ -37,10 +37,10 @@ class PhoneConfirmation < Confirmation
     true
   end
 
-  def reset_code!
+  def reset_code!(count_reset: true)
     update!(
       code: generate_code,
-      code_reset_count: code_reset_count + 1,
+      code_reset_count: count_reset ? code_reset_count + 1 : code_reset_count,
       code_retry_count: 0
     )
   end

@@ -22,8 +22,8 @@ class WebApi::V1::RequestCodesController < ApplicationController
   def request_reconfirm_code_email
     authorize current_user, policy_class: RequestCodePolicy
 
-    unless only_if_first_time? && current_user.email_confirmation&.code_outstanding?
-      RequestEmailConfirmationCodeJob.perform_now current_user
+    unless only_if_first_time? && current_user.email_confirmation&.code_usable?
+      RequestEmailConfirmationCodeJob.perform_now current_user, count_reset: !only_if_first_time?
     end
 
     head :ok
@@ -115,9 +115,9 @@ class WebApi::V1::RequestCodesController < ApplicationController
     confirmation = current_user.phone_confirmation
 
     # The idempotent auto-send keeps its own answer: it asked for a code only if
-    # there wasn't one already, which is exactly what happened, so it gets the
+    # there wasn't a usable one already, which is exactly what happened, so it gets the
     # remaining cooldown rather than a rejection.
-    if only_if_first_time? && confirmation&.code_outstanding?
+    if only_if_first_time? && confirmation&.code_usable?
       render_retry_after(confirmation)
       return
     end
@@ -130,7 +130,7 @@ class WebApi::V1::RequestCodesController < ApplicationController
       consented: true,
       always_log: true
     )
-    RequestPhoneConfirmationCodeJob.issue_code_and_deliver_later(current_user)
+    RequestPhoneConfirmationCodeJob.issue_code_and_deliver_later(current_user, count_reset: !only_if_first_time?)
 
     render_retry_after(current_user.phone_confirmation)
   end
@@ -203,10 +203,13 @@ class WebApi::V1::RequestCodesController < ApplicationController
     render json: raw_json({ retry_after: confirmation&.seconds_until_resend_allowed.to_i })
   end
 
-  # Whether the caller asked for the idempotent "send only if no code is
+  # Whether the caller asked for the idempotent "send only if no usable code is
   # outstanding" behaviour. Used by the auto-send that fires when the flow lands
   # the user on a re-confirmation step: reopening the modal or recomputing
   # requirements then neither spams the user nor invalidates a code they hold.
+  # Such a send happens at most once per code lifetime and the user didn't ask
+  # for it, so it doesn't count towards the limit on requesting new codes:
+  # otherwise coming back to the step over a few days would lock the user out.
   def only_if_first_time?
     ActiveModel::Type::Boolean.new.cast(params.fetch(:request_code, {})[:only_if_first_time])
   end
