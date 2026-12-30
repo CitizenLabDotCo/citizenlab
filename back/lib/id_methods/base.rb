@@ -18,10 +18,15 @@ module IdMethods
     end
 
     # True if only employees of the organization can use this method, not residents.
-    # Users are then not prompted to verify with it on the homepage, in the user menu
-    # or in their profile. It can still be required in the access rights.
     def employee_only?
       false
+    end
+
+    # Whether users who are not verified are prompted to verify with this method on the
+    # homepage, in the user menu and in their profile. If false, the method can still be
+    # required in the access rights.
+    def prompt_verification?
+      verification? && !employee_only? && !config&.dig(:hide_from_profile)
     end
 
     # True if this method fakes an identity provider for testing. Outside development, it

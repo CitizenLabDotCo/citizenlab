@@ -4,13 +4,13 @@ import { render, screen } from 'utils/testUtils/rtl';
 
 import VerificationBadge from './VerificationBadge';
 
-const employeeMethod = {
-  attributes: { verification_method: true, employee_only: true },
+const hiddenMethod = {
+  attributes: { verification_method: true, prompt_verification: false },
 };
-const publicMethod = {
-  attributes: { verification_method: true, employee_only: false },
+const promptedMethod = {
+  attributes: { verification_method: true, prompt_verification: true },
 };
-let mockIdMethods = [publicMethod];
+let mockIdMethods = [promptedMethod];
 
 jest.mock('api/id_methods/useVerificationMethod', () =>
   jest.fn(() => ({ data: { data: mockIdMethods[0] } }))
@@ -22,20 +22,20 @@ jest.mock('api/id_methods/useIdMethods', () =>
 
 describe('VerificationBadge', () => {
   it('tells users that they are not verified', () => {
-    mockIdMethods = [publicMethod];
+    mockIdMethods = [promptedMethod];
     render(<VerificationBadge isVerified={false} />);
     expect(screen.getByText('Unverified')).toBeInTheDocument();
   });
 
-  it('tells users that they are not verified when only some methods are employee-only', () => {
-    mockIdMethods = [employeeMethod, publicMethod];
+  it('tells users that they are not verified when only some methods are hidden', () => {
+    mockIdMethods = [hiddenMethod, promptedMethod];
     render(<VerificationBadge isVerified={false} />);
     expect(screen.getByText('Unverified')).toBeInTheDocument();
   });
 
-  describe('when the verification method is employee-only', () => {
+  describe('when the verification method is hidden', () => {
     beforeEach(() => {
-      mockIdMethods = [employeeMethod];
+      mockIdMethods = [hiddenMethod];
     });
 
     it('shows nothing to users who are not verified', () => {

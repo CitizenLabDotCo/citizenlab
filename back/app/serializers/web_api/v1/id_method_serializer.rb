@@ -13,9 +13,9 @@ class WebApi::V1::IdMethodSerializer < WebApi::V1::BaseSerializer
     record.authentication?
   end
 
-  # Whether only employees can use the method, not residents.
-  attribute :employee_only do |record|
-    record.employee_only?
+  # Whether users who are not verified are prompted to verify with the method.
+  attribute :prompt_verification do |record|
+    record.prompt_verification?
   end
 
   # Each attribute is declared once, but only sent for methods where that

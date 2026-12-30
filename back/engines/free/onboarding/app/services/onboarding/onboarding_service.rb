@@ -44,7 +44,7 @@ module Onboarding
 
       Verification::VerificationService.new
         .active_methods(AppConfiguration.instance)
-        .any? { |method| !method.employee_only? }
+        .any?(&:prompt_verification?)
     end
   end
 end

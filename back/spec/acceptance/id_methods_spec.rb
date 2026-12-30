@@ -56,7 +56,7 @@ resource 'Id methods' do
             name: 'cow',
             authentication_method: false,
             verification_method: true,
-            employee_only: false,
+            prompt_verification: true,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],
@@ -77,7 +77,7 @@ resource 'Id methods' do
             name: 'fake_sso',
             authentication_method: true,
             verification_method: true,
-            employee_only: false,
+            prompt_verification: true,
             method_metadata: {
               allowed_for_verified_actions: true,
               name: 'Fake SSO',
@@ -108,7 +108,7 @@ resource 'Id methods' do
             explainer_image_url: 'https://some.fake/image.png',
             authentication_method: false,
             verification_method: true,
-            employee_only: false,
+            prompt_verification: true,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],
@@ -151,10 +151,25 @@ resource 'Id methods' do
         configuration.save!
       end
 
-      example 'Marks the method as employee-only' do
+      example 'Does not prompt users to verify with the method' do
         do_request
         expect(status).to eq(200)
-        expect(response_data.first[:attributes]).to include(name: 'etat_lu', employee_only: true)
+        expect(response_data.first[:attributes]).to include(name: 'etat_lu', prompt_verification: false)
+      end
+    end
+
+    context 'when a method is hidden from the profile' do
+      before do
+        configuration = AppConfiguration.instance
+        configuration.settings['id_config']['id_methods'] = [{ name: 'keycloak', provider: 'idporten', hide_from_profile: true }]
+        configuration.save!
+      end
+
+      example 'Does not prompt users to verify with the method and keeps the setting private' do
+        do_request
+        expect(status).to eq(200)
+        expect(response_data.first[:attributes]).to include(name: 'keycloak', prompt_verification: false)
+        expect(response_data.first[:attributes]).not_to have_key(:hide_from_profile)
       end
     end
 
@@ -208,7 +223,7 @@ resource 'Id methods' do
             name: 'cow',
             authentication_method: false,
             verification_method: true,
-            employee_only: false,
+            prompt_verification: true,
             method_metadata: {
               allowed_for_verified_actions: false,
               locked_attributes: [],

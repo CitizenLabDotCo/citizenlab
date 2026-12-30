@@ -82,7 +82,7 @@ type TGenericMethod<
     method_metadata?: MethodMetadata;
     authentication_method: boolean;
     verification_method: boolean;
-    employee_only: boolean;
+    prompt_verification: boolean;
   } & ExtraAttributes;
 };
 

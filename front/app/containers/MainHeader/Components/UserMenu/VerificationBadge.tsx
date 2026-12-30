@@ -5,7 +5,7 @@ import styled from 'styled-components';
 
 import useIdMethods from 'api/id_methods/useIdMethods';
 import useVerificationMethod from 'api/id_methods/useVerificationMethod';
-import { canResidentsVerify } from 'api/id_methods/utils';
+import { isVerificationPrompted } from 'api/id_methods/utils';
 
 import { FormattedMessage } from 'utils/cl-intl';
 
@@ -34,8 +34,8 @@ const VerificationBadge = ({ isVerified }: Props) => {
   const { data: idMethods } = useIdMethods();
   if (!firstVerificationMethod) return null;
 
-  // Don't point out to residents that they are not verified if they can't be.
-  if (!isVerified && !canResidentsVerify(idMethods)) return null;
+  // Only point out that users are not verified if the platform prompts them to verify.
+  if (!isVerified && !isVerificationPrompted(idMethods)) return null;
 
   return (
     <Badge color={isVerified ? colors.success : colors.textSecondary}>
