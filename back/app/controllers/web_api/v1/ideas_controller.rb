@@ -130,6 +130,8 @@ class WebApi::V1::IdeasController < ApplicationController
     end
     params_for_create = idea_params(form).except(:project_id, :phase_ids)
     files_params = extract_file_params(params_for_create)
+    # Assigning images processes them, so that only happens once the input is authorized.
+    images_params = params_for_create.delete(:idea_images_attributes)
     # Blank answers mean unanswered, as in #update. Left in, an optional select
     # sent as '' fails the publication validation for not being one of its options.
     custom_field_values = CustomFieldService.new.compact_custom_field_values!(params_for_create.delete(:custom_field_values).to_h)
@@ -168,6 +170,8 @@ class WebApi::V1::IdeasController < ApplicationController
     authorize input
     raise ApiError, :anonymous_participation_not_allowed if anonymous_not_allowed?(phase)
     raise ApiError.new(:idea_status_not_allowed, field: :idea_status_id, value: input.idea_status_id) if idea_status_not_allowed?(input)
+
+    input.idea_images_attributes = images_params if images_params
 
     verify_profanity input
 

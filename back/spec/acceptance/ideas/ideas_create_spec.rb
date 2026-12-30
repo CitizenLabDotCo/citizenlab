@@ -52,6 +52,16 @@ resource 'Ideas' do
       let(:body_multiloc) { idea.body_multiloc }
 
       context 'when visitor' do
+        describe do
+          let(:idea_images_attributes) { [{ image: file_as_base64('header.jpg', 'image/jpeg') }] }
+
+          example '[error] Does not process images when not authorized', document: false do
+            expect_any_instance_of(IdeaImageUploader).not_to receive(:cache!)
+            do_request
+            assert_status 401
+          end
+        end
+
         describe 'default permissions' do
           let(:author_id) { nil }
 
