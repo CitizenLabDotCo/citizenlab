@@ -227,6 +227,26 @@ commands:
             AWS_DEFAULT_REGION=eu-central-1 \
               ../.circleci/deploy-front.sh << parameters.bucket >>
 
+  # The rake tasks for the tenant templates read and write one bucket on AWS. The
+  # AWS SDK assumes the role itself, but only without other keys. The keys are
+  # empty and not unset, because the initializers of the app fetch them. AWS
+  # accepts the token only from production.
+  use-templates-release-role:
+    steps:
+      - run:
+          name: Use the role for the tenant templates
+          command: |
+            : "${TEMPLATES_RELEASE_ROLE_ARN:?The project has no role for the tenant templates}"
+            token_file=$(mktemp)
+            printf '%s' "$CIRCLE_OIDC_TOKEN_V3" > "$token_file"
+            {
+              echo "export AWS_ACCESS_KEY_ID="
+              echo "export AWS_SECRET_ACCESS_KEY="
+              echo "export AWS_WEB_IDENTITY_TOKEN_FILE=$token_file"
+              echo "export AWS_ROLE_ARN=$TEMPLATES_RELEASE_ROLE_ARN"
+              echo "export AWS_ROLE_SESSION_NAME=circleci-${CIRCLE_BUILD_NUM}"
+            } >> "$BASH_ENV"
+
 jobs:
   trigger-workflows:
     docker:
@@ -380,6 +400,7 @@ jobs:
       - run: bin/rails db:create db:schema:load
       - run: SPEC_OPTS="-t template_test -P "spec/**/*_spec.rb"" bundle exec rspec
       - run: SPEC_OPTS="-t template_test -P "engines/*/*/spec/**/*_spec.rb"" bundle exec rspec
+      - use-templates-release-role
       - run:
           command: bin/rake templates:verify['workspace/failed-templates.txt']
           no_output_timeout: 60m
@@ -397,6 +418,7 @@ jobs:
     steps:
       - attach_workspace:
           at: /tmp/workspace
+      - use-templates-release-role
       - run: bin/rake templates:release['/tmp/workspace/failed-templates.txt']
 
   back-docs-not-blocking:
