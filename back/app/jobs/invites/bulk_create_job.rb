@@ -7,11 +7,14 @@ module Invites
 
     def perform(current_user, params, import_id, xlsx_import: false)
       Invites::ImportRunner.new(import_id).run do
-        if xlsx_import
+        invitees = if xlsx_import
           bulk_create_xlsx(current_user, params)
         else
           bulk_create(current_user, params)
         end
+
+        # The result is stored and sent to the front end, so only the number of invitees.
+        { processed_count: invitees.size }
       end
     end
 

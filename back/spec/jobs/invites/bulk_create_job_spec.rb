@@ -45,15 +45,8 @@ RSpec.describe Invites::BulkCreateJob do
         described_class.perform_now(user, create_params, invites_import.id, **extra_args.except(:job_type))
         invites_import.reload
 
-        expect(invites_import.result.count).to eq(6)
-        expect(invites_import.result.map { |h| h['email'] }).to match_array(emails)
-        expect(invites_import.result.map { |h| h['locale'] }.uniq).to contain_exactly(locale, 'en', 'fr-FR')
-        invites_import.result.each do |invite|
-          expect(invite['roles']).to include(
-            { 'type' => 'admin' },
-            { 'project_id' => project.id, 'type' => 'project_moderator' }
-          )
-        end
+        # No user data: the result is stored and sent to the front end.
+        expect(invites_import.result).to eq('processed_count' => 6)
       end
 
       it 'creates expected invite records' do

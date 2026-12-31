@@ -46,10 +46,11 @@ describe ResetPasswordService do
 
   describe '#log_activity' do
     let(:user) { create(:user) }
-    let(:token) { 'token' }
 
-    it 'schedules a LogAcitvityJob' do
-      expect { service.log_activity(user, token) }.to have_enqueued_job(LogActivityJob)
+    it 'schedules a LogActivityJob without a payload' do
+      expect { service.log_activity(user) }
+        .to have_enqueued_job(LogActivityJob)
+        .with(user, 'requested_password_reset', user, kind_of(Integer))
     end
   end
 end

@@ -613,6 +613,24 @@ describe SideFxIdeaService do
     # end
   end
 
+  describe 'after_copy' do
+    it 'logs the filters and the destination phase, but no records' do
+      source_phase = create(:phase)
+      job = Ideas::CopyJob.new(:submitted_or_published, { phase: source_phase.id }, phase, user, allow_duplicates: true)
+      allow(job).to receive(:tracker).and_return(create(:jobs_tracker))
+
+      expect { service.after_copy(job, user) }
+        .to enqueue_job(LogActivityJob)
+        .with(
+          job.tracker,
+          'enqueued_idea_copy_job',
+          user,
+          job.tracker.created_at.to_i,
+          hash_including(payload: { filters: { phase: source_phase.id }, dest_phase_id: phase.id })
+        )
+    end
+  end
+
   describe 'after_destroy' do
     it "logs a 'deleted' action job when the idea is destroyed" do
       idea = create(:idea)

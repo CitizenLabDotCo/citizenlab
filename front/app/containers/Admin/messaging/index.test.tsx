@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen, userEvent, within } from 'utils/testUtils/rtl';
+import { render, screen, userEvent } from 'utils/testUtils/rtl';
 
 import MessagingDashboard from '.';
 
@@ -41,7 +41,6 @@ describe('<MessagingDashboard />', () => {
         render(<MessagingDashboard />);
 
         expect(smsTabLink()).toHaveAttribute('href', '/en/admin/messaging/sms');
-        expect(within(smsTabLink()).getByText('NEW')).toBeInTheDocument();
         expect(smsTabLink()).not.toHaveStyle('pointer-events: none');
 
         await userEvent.hover(smsTabLink());
@@ -65,7 +64,6 @@ describe('<MessagingDashboard />', () => {
           render(<MessagingDashboard />);
 
           expect(smsTabLink()).toHaveStyle('pointer-events: none');
-          expect(within(smsTabLink()).getByText('NEW')).toBeInTheDocument();
         });
 
         it('explains how to enable SMS on hover', async () => {

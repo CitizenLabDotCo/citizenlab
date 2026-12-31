@@ -73,6 +73,13 @@ RSpec.describe ReportBuilder::Queries::Projects do
         expect(result[:projects].pluck(:id)).to contain_exactly(@project1.id, @project2.id)
       end
 
+      it 'leaves out the preview tokens' do
+        result = query.run_query(start_at: Date.new(2021, 1, 1), end_at: Date.new(2021, 4, 1))
+
+        expect(result[:projects].first[:attributes]).to include(:completed_setup_steps)
+        expect(result[:projects].first[:attributes]).not_to include(:preview_token)
+      end
+
       it 'returns projects with ongoing phases (NULL end_at)' do
         result = query.run_query(
           start_at: Date.new(2022, 1, 1),

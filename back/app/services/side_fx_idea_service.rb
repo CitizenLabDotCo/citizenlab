@@ -136,12 +136,15 @@ class SideFxIdeaService
 
   # @param [Jobs::TrackableJob] job
   def after_copy(job, user)
+    # Only ids: a record in the payload is stored with all its attributes.
+    _scope, filters, dest_phase = job.arguments
+
     LogActivityJob.perform_later(
       job.tracker,
       'enqueued_idea_copy_job',
       user,
       job.tracker.created_at.to_i,
-      payload: { job_args: job.arguments }
+      payload: { filters: filters.to_h, dest_phase_id: dest_phase.id }
     )
   end
 
